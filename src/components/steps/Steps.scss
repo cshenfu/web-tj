@@ -1,0 +1,85 @@
+.step-component {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 32px;
+
+    .step-item {
+        width: 285px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 16px;
+        color: #5c6170;
+        margin-left: -18px;
+
+        &:first {
+            margin-left: 0;
+        }
+
+        span {
+            margin: 0 8px;
+        }
+    }
+
+    .step-one-active {
+        background: url(@/assets/img/step/step-one-active.png) no-repeat;
+        background-size: auto 100%;
+        color: #ffffff;
+    }
+
+    .step-two {
+        background: url(@/assets/img/step/step-two.png) no-repeat;
+        background-size: auto 100%;
+        margin-left: -18px;
+    }
+
+    .step-two-active {
+        background: url(@/assets/img/step/step-two-active.png) no-repeat;
+        background-size: auto 100%;
+        color: #ffffff;
+    }
+
+    .step-three {
+        background: url(@/assets/img/step/step-three.png) no-repeat;
+        background-size: auto 100%;
+        margin-left: -18px;
+    }
+
+    .step-three-active {
+        background: url(@/assets/img/step/step-three-active.png) no-repeat;
+        background-size: auto 100%;
+        color: #ffffff;
+    }
+}
+
+.step-handle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 97px;
+
+    span {
+        width: 200px;
+        height: 44px;
+        border-radius: 4px;
+        border: 2px solid #036b64;
+        background: #ffffff;
+        color: #036b64;
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+
+        &.step-next {
+            box-shadow: 0px 5px 18px 0px #9ac4c1;
+            background: linear-gradient(90deg, #3fafa8 0%, #036b64 100%);
+            border: none;
+            color: #ffffff;
+            margin-left: 24px;
+        }
+    }
+}

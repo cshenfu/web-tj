@@ -1,0 +1,32 @@
+$primary-color: #036B64;
+.flex-horizontal{
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    >span{
+        display: flex;
+        align-items: center;
+        &.float-left{
+            margin-left: 20px;
+        }
+        &.cursor-point{
+            cursor: pointer;
+            margin-left: 12px;
+        }
+        label{
+            white-space: nowrap;
+            margin-right: 15px;
+        }
+    }
+}
+.item-illustrate{
+    color: #7C8294;
+    font-size: 12px;
+    text-align: right;
+    margin-top: 5px;
+    margin-bottom: 20px;
+    span{
+        color: $primary-color;
+        cursor: pointer;
+    }
+}

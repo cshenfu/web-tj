@@ -1,0 +1,50 @@
+$primary-color: #036b64;
+$illustrate-color: #7C8294;
+.frist-step-form {
+    width: 700px;
+    margin: 0 auto;
+    :deep(.ant-form-item .ant-form-item-label >label::after) {
+        display: none;
+    }
+    .flex-horizontal {
+        display: flex;
+        align-items: center;
+        >div {
+            height: 20px;
+            display: flex;
+            align-items: center;
+            margin: 0 20px 0 0;
+
+            a {
+                color: $primary-color;
+            }
+
+            .upload-file {
+                cursor: pointer;
+
+                span {
+                    display: flex;
+                    align-items: center;
+                    color: $primary-color;
+                }
+            }
+        }
+    }
+    .left-indent{
+        padding-left: 185px;
+        margin-bottom: 20px;
+        label{
+            white-space: nowrap;
+            margin-right: 16px;
+        }
+        p{
+            &.form-item-p{
+                margin-top: 20px;
+            }
+        }
+    }
+    .form-item-illustrate{
+        color: $illustrate-color;
+        font-size: 12px;
+    }
+}

@@ -1,0 +1,178 @@
+<template>
+  <div class="report-result">
+    <div class="result-logo">
+        <img src="@/assets/img/GIF2.gif" alt="" class="report-gif">
+    </div>
+    <div class="report-progress">
+        <div class="progress-bar">
+            <div class="progress-bar__outer" >
+                <div class="progress-bar__inner" :style="barStyle">
+                    <div  class="progress__text" :style="{'--border-color':fontSizeMargin}"> {{percentage}}% </div>
+                </div>
+                <div :style="barIconStyle" class="progress-icon-content">
+                        <iconpark-icon name="huojian" class="progress-icon"></iconpark-icon>
+                    </div>
+            </div>
+        </div>
+    </div>
+    <div class="report-title">报告生成中…</div>
+    <div class="report-content">
+        预计<span class="report-content-time">{{dayLong}}</span>个小时可完成报告生成，会以短信方式推送您报告生成结果
+您也可到<span class="report-content-item" @click="goMyItem">【我的项目】</span>中查看报告生成状态及报告文件
+    </div>
+    <div class="report-tel">
+        <div class="report-tel-title">推送报告结果的手机号</div>
+        <a-input v-model="tel" style="width: 158px;height:32px;margin: 0 12px 0 16px;"></a-input>
+        <a-button type="primary">提交</a-button>
+    </div>
+    <a-divider  class="report-line"/>
+    <div class="report-tip">温馨提示：您可关闭该页面，不会影响报告生成</div>
+  </div>
+</template>
+
+<script setup>
+import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import Login from '../pages/login/Login.vue';
+
+const router = useRouter();
+const percentage = ref(100);
+/**
+* 路由对象
+*/
+const route = useRoute();
+const num = Number(((427/100)* percentage.value).toFixed(2))
+
+const barWidth = computed(()=> {
+ return percentage.value > 100 ? 100: percentage.value < 8 ? 10 : percentage.value;
+})
+const barStyle= computed(()=> {return {width:barWidth.value+'%',height:'26px',background: "linear-gradient(90deg, #3FAFA8 0%, #049087 100%)"}})
+const barIconWidth = computed(()=> {
+    return num > 426? 102 :percentage.value < 10 ? 12 :percentage.value + 2;
+})
+const fontSizeMargin = computed(()=>percentage.value < 11 ? '5px': '10px')
+const barIconStyle= computed(()=> {return {left:barIconWidth.value + '%'}})
+
+const dayLong = ref(0)
+const goMyItem =()=> {
+    router.push({path: '/myItem'});
+}
+
+
+
+</script>
+<style scoped lang='scss'>
+.report-result {
+    width: 429px;
+    margin: 150px auto 0 auto;
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+    align-items: center;
+    .result-logo {
+        position: relative;
+        width: 127px;
+        height: 106px;
+        background-image: url("@/assets/img/result-bg.png");
+        background-size: 100% 100%;
+        background-repeat: no-repeat;
+        .report-gif {
+            width: 34px;
+            height: 34px;
+            position: absolute;
+            top: 34px;
+            left:53px;
+            // transform: translate(-50%,-48%);
+        }
+    }
+    .report-progress {
+        width: 429px;
+        margin: 25px 0  10px 0;
+    }
+    .progress-bar{
+        display:flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box; 
+        height: 38px;
+        background: #F2F7F7;
+        border-radius: 19px;
+        width: 427px;
+        .progress-bar__outer{
+            width: 95%;
+            height: 26px;
+            border-radius: 19px;
+            background-color: linear-gradient(90deg, #3FAFA8 0%, #049087 100%);
+            position: relative;
+        }
+        .progress-bar__inner{
+            border-radius: 19px;
+            height: 100%;
+            transition: width 0.6s ease;
+            text-align: right;
+            .progress__text {
+                line-height: 26px;
+                padding-right: var(--border-color);
+                color: #FFFFFF;
+                font-size: 16px;
+                // padding: 0 10px;
+        }
+        }
+        .progress-icon-content {
+            position: absolute;
+            top: -4px;
+            left:0;
+        }
+        .progress-icon {
+            font-size: 34px;
+        }
+    
+    }
+    .report-title {
+        font-size: 18px;
+        font-family: PingFangSC, PingFang SC;
+        font-weight: bold;
+        color: #363B4D;
+        line-height: 28px;
+        margin-bottom: 12px;
+    }
+    .report-content {
+        width: 427px;
+        overflow-wrap: break-word;
+        font-size: 14px;
+        color: #21263F;
+        line-height: 26px;
+        font-weight: bold;
+        text-align: center;
+        .report-content-time {
+            color: #FC5F55;
+            margin: 0 10px;
+            // cursor: pointer;
+        }
+        .report-content-item {
+            color: #036B64;
+            cursor: pointer;
+        }
+    }
+    .report-tel {
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+        margin: 40px 0 24px 0;
+        .report-tel-title {
+            font-size: 14px;
+            color: #5C6170;
+            line-height: 12px;
+        }
+        .report-line {
+            width: 427px;
+        }
+    }
+    .report-tip {
+        font-size: 12px;
+        font-weight: 400;
+        color: #5C6170;
+        line-height: 12px;
+    }
+}
+</style>

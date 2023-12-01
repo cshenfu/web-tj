@@ -1,0 +1,58 @@
+// 高级参数
+.advanced-btn {
+    width: 240px;
+    height: 29px;
+    border-radius: 15px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    font-weight: 400;
+    color: #363B4D;
+    line-height: 29px;
+    display:flex;
+    align-items: center;
+    justify-content: center;
+    margin: 32px 0 40px 0;
+    &:hover {
+        color: #036B64;
+        cursor: pointer;
+        border: 1px solid #036B64;
+        .advanced-icon {
+            color:#036B64;
+        }
+    }
+    .advanced-icon {
+        color:#363B4D ;
+        margin-left: 10px;
+    }
+}
+.put-away-btn{
+    width: 240px;
+    height: 29px;
+    background: #F5F6F9;
+    border-radius: 15px;
+    font-size: 14px;
+    font-weight: 400;
+    color: #363B4D;
+    line-height: 29px;
+    display:flex;
+    align-items: center;
+    justify-content: center;
+    margin: 8px 0 40px 0;
+    &:hover {
+        color: #036B64;
+        cursor: pointer;
+        border: 1px solid #036B64;
+        .put-away-icon {
+            color:#036B64;
+        }
+    }
+    .put-away-icon {
+        transform: rotate(180deg);
+        margin-left: 10px;
+    }
+}
+.public-input-large{
+    width: 340PX;
+    height: 32PX;
+    margin-top: 5px;
+}

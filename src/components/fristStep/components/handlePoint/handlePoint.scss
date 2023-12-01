@@ -1,0 +1,20 @@
+.handle-point-component{
+    ul{
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        li{
+            width: 48%;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            >span{
+                margin-right: 5px;
+            }
+            :deep(.ant-input-number) {
+                width: 130px;
+                border-radius: 0;
+            }
+        }
+    }
+}

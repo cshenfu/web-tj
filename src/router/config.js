@@ -1,0 +1,39 @@
+export const routes = [
+    {
+        path: '/',
+        name: 'layout',
+        component: () => import('@/layout/Layout.vue'),
+        redirect: '/home',
+        children:[
+            {
+                path: '/home',
+                name: 'home',
+                component: () => import('@/pages/home/Home.vue'),
+                meta: {
+                    title: '首页',
+                },
+            },
+            {
+                path: '/index',
+                name: 'index',
+                component: () => import('@/pages/home/Index.vue'),
+                meta: {
+                    title: '首页',
+                },
+            },
+            {
+                path: '/project',
+                name: 'project',
+                component: () => import('@/pages/project/Project.vue'),
+                meta: {
+                    title: '我的项目',
+                },
+            },
+        ]
+    },
+    {
+        path: '/login',
+        name: 'login',
+        component: () => import('@/pages/login/Login.vue'),
+    }
+];
