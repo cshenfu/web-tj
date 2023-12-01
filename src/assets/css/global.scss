@@ -52,7 +52,13 @@
     }
 }
 .public-input-large{
-    width: 340PX;
+    width: 274PX;
     height: 32PX;
-    margin-top: 5px;
+}
+
+.special-item {    
+    .ant-form-item-required::before {  
+        content: none !important;  
+    }  
+
 }

@@ -2,9 +2,9 @@
     <div class="report-title">《风电电站项目》一键生成可行性研究报告</div>
     <steps>
         <template #header>
-            <FristStep></FristStep>
-            <!-- <second-step></second-step>
-            <ThreeStep></ThreeStep> -->
+            <!-- <FristStep></FristStep> -->
+            <second-step></second-step>
+            <!-- <ThreeStep></ThreeStep> -->
         </template>
     </steps>
     <!-- <ReportResult></ReportResult> -->
@@ -14,11 +14,11 @@
     import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed, h } from 'vue';
 
     import Upload from '@/components/upload/Upload.vue';
-    import secondStep from '../../components/secondStep.vue';
-    import ReportResult from '../../components/ReportResult.vue';
+    import secondStep from '@/components/steps/secondStep/secondStep.vue';
+    import ReportResult from '@/components/ReportResult.vue';
     import steps from '@/components/steps/Steps.vue';
-    import ThreeStep from '../../components/threeStep/ThreeStep.vue';
-    import FristStep from '../../components/fristStep/FristStep.vue';
+    import ThreeStep from '@/components/steps/threeStep/ThreeStep.vue';
+    import FristStep from '@/components/fristStep/FristStep.vue';
 
     import { useRoute, useRouter } from 'vue-router';
 

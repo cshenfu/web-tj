@@ -8,7 +8,7 @@
     </div>
 </template>
 <script setup>
-import EditTable from '../editTable/EditTable.vue';
+import EditTable from '../../editTable/EditTable.vue';
 </script>
 <style lang="scss" scoped>
 .three-component{

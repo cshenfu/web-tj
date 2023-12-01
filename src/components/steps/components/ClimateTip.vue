@@ -9,9 +9,6 @@
     </ul>
 </template>
 
-<script setup>
-import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
-</script>
 <style scoped lang='scss'>
 .climate-tip  {
     width: 402px;
