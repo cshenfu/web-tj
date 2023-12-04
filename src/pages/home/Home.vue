@@ -2,8 +2,8 @@
     <div class="report-title">《风电电站项目》一键生成可行性研究报告</div>
     <steps>
         <template #header>
-            <!-- <FristStep></FristStep> -->
-            <second-step></second-step>
+            <FirstStep></FirstStep>
+            <!-- <second-step></second-step> -->
             <!-- <ThreeStep></ThreeStep> -->
         </template>
     </steps>
@@ -18,7 +18,7 @@
     import ReportResult from '@/components/ReportResult.vue';
     import steps from '@/components/steps/Steps.vue';
     import ThreeStep from '@/components/steps/threeStep/ThreeStep.vue';
-    import FristStep from '@/components/fristStep/FristStep.vue';
+    import FirstStep from '@/components/firstStep/FirstStep.vue';
 
     import { useRoute, useRouter } from 'vue-router';
 
@@ -58,6 +58,10 @@
         //console.log('3.-组件挂载到页面之后执行-------onMounted')
     });
     watchEffect(() => {});
+
+    const onCustomValidate = () => {
+        console.log(111);
+    }
 </script>
 <style scoped lang="less">
     .report-title {

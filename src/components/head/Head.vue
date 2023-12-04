@@ -41,7 +41,7 @@ const menu = reactive([
         route: '/aaa'
     },{
         title: '一键生成报告',
-        route: '/home'
+        route: '/index'
     },{
         title: '我的项目',
         route: '/project'

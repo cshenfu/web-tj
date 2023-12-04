@@ -1,4 +1,10 @@
 $primary-color: #036B64;
+:deep(.ant-select-selector){
+    box-shadow: none !important;
+}
+.handle-item{
+    margin-top: 10px;
+}
 .flex-horizontal{
     display: flex;
     align-items: center;
@@ -24,9 +30,12 @@ $primary-color: #036B64;
     font-size: 12px;
     text-align: right;
     margin-top: 5px;
-    margin-bottom: 20px;
     span{
         color: $primary-color;
         cursor: pointer;
+        &.disable{
+            color: #7C8294;
+            cursor: not-allowed;
+        }
     }
 }

@@ -1,0 +1,66 @@
+<template>
+    <div class="handle-point-component">
+        <p>
+            <span class="handle-point-control">
+                <i :class="handlePointCount == 1 ? 'active' : ''" @click="changePointCount(1)">1</i>
+                <i :class="handlePointCount == 3 ? 'active' : ''" @click="changePointCount(3)">3</i>
+                <i :class="handlePointCount == 4 ? 'active' : ''" @click="changePointCount(4)">4</i>
+            </span>
+            <span>个拐点</span>
+        </p>
+        <ul>
+            <li v-for="(item, itemIndex) in handlePointData">
+                <span>{{ itemIndex + 1 }}</span>
+                <a-input-number :controls="false" placeholder="请输入经度坐标" @blur="checkLngLat(item.lng, itemIndex)" v-model:value="item.lng" autocomplete="off" />
+                <a-input-number :controls="false" placeholder="请输入纬度坐标" @blur="checkLngLat(item.lat, itemIndex)" v-model:value="item.lat" autocomplete="off" />
+            </li>
+        </ul>
+        <p class="errorMsg" v-show="errorKey">
+            {{ errorMsg }}
+        </p>
+    </div>
+</template>
+<style scoped lang="scss">
+    @import './handlePoint.scss';
+</style>
+<script setup>
+    import { reactive, ref } from 'vue';
+    // 错误提示变量
+    let errorKey = ref(false);
+    let errorMsg = ref('');
+    // 坐标点数据变量
+    let handlePointCount = ref(1);
+    let handlePointData = reactive([{}]);
+    // 切换拐点类型事件
+    const changePointCount = (count) => {
+        handlePointCount.value = count;
+        handlePointData = [{}];
+        for (let i = 1; i < count; i++) {
+            handlePointData.push({});
+        }
+    };
+    // 验证输入格式是否正确
+    const checkLngLat = (value, index) => {
+
+    }
+    // 获取有效拐点坐标信息
+    const getData = () => {
+        let result = true;
+        handlePointData.every((item) => {
+            result =
+                item.lng >= 73.33 && item.lng <= 135.05 && item.lat >= 3.51 && item.lat <= 53.33;
+            errorKey.value = !result;
+            errorMsg.value =
+                '请输入有效经纬度(中国的经度范围是73°33′E至135°05′E，纬度范围是3°51′N至53°33′N)';
+            return result;
+        });
+        if (result) {
+            return handlePointData;
+        } else {
+            return null;
+        }
+    };
+    defineExpose({
+        getData,
+    });
+</script>
