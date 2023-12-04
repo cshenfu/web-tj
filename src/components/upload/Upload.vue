@@ -26,8 +26,11 @@
       <div class="up-list" v-if="showUploadList">
           <ul>
               <li v-for="(item,index) in fileList" :key="item.name">
-                  <span  @mouseover="showDelteBtn(index)" @mouseleave="hideDelteBtn()">{{ item.name }}</span>
-                  <iconpark-icon v-show="showDelteBtnIndex == index" name="shanchu" size="12" class="upload-shanchu" @click="deleteItem(index)"></iconpark-icon>
+                <iconpark-icon :name="fileIconList[fileType] || 'txt'" size="18" class="file-icon"></iconpark-icon>
+                <div  @mouseover="showDelteBtn(index)" @mouseleave="hideDelteBtn()" class="up-load-file-title">
+                    {{ item.name }}
+                    <iconpark-icon v-show="showDelteBtnIndex == index" name="shanchu" size="14" class="upload-shanchu" @click="deleteItem(index)"></iconpark-icon>
+                </div>
               </li>
           </ul>
       </div>
@@ -37,6 +40,7 @@
   <script setup>
   import { ref, reactive, toRefs, onBeforeMount, onMounted, watch,watchEffect, computed } from 'vue';
   import { message,Upload  } from 'ant-design-vue';
+  import {fileIconList} from "@/assets/js/static.js";
   const props = defineProps({
       multiple: {
           type: Boolean,
@@ -75,6 +79,8 @@
       }
   });
   const emit = defineEmits(['upFileList']);
+
+
   onMounted(()=> {
       if(props.defaultFiles.length > 0) {
           fileList.value = props.defaultFiles
@@ -83,7 +89,10 @@
   })
   const fileList = ref([]);
   const loading = ref(false);
+  // 文件名称
   const fileName = ref('')
+  // 文件类型
+  const fileType = ref('')
   const showDelteBtnIndex = ref(null)
   
   watch(
@@ -97,16 +106,19 @@
       let flag = true;
       console.log('--111--',file);
       fileName.value = file.name
-      const type = file.name.substring(file.name.lastIndexOf('.') + 1).toLowerCase();
+      const type= file.name.substring(file.name.lastIndexOf('.') + 1).toLowerCase();
       const fileTypeResult = props.fileTypes.split(',');
       const isFileType = fileTypeResult.includes(type);
+      console.log(type,'文件类型',fileTypeResult);
+      
     if (!isFileType) {
-      flag = false;
+        flag = false;
         message.error(props.fileTypeMessage);
         return flag || Upload.LIST_IGNORE;
     }
+    fileType.value  = type
     if(props.fileSize) {
-      const isFileSize = file.size / 1024 / 1024 < props.fileSize;
+      const isFileSize = (file.size / 1024 / 1024).toFixed(2) < props.fileSize;
       if (!isFileSize) {
           flag = false;
           message.error(props.fileSizeMessage);
@@ -126,9 +138,8 @@
       for(var pair of formData.entries()) {
           console.log(pair[0]+ ', '+ pair[1]); 
       }
+      // 调上传接口，然后将返回回来的结果更新到方法里面
       emit("upFileList",fileList.value)
-      console.log('file',formData.get('file'));
-      console.log('fileList',fileList.value);
   };
   const handleChange = info => {
     if (info.file.status !== 'uploading') {
@@ -171,24 +182,31 @@
               display: flex;
               justify-content: center;
               align-items: center;
+              cursor: pointer;
           }
       }
   }
   .up-list {
       ul {
           li {
-              height:16px;
+              height:18px;
               font-size: 12px;
               font-family: PingFangSC, PingFang SC;
               color: #363B4D;
               line-height: 12px;
-              margin: 4px 0;
+              margin: 10px 0 0 0;
               cursor: pointer;
               display: flex;
               align-items: center;
                .upload-shanchu {
                   margin-left: 14px;
                   cursor: pointer;
+              }
+              .up-load-file-title {
+                line-height: 18px;
+              }
+              .file-icon {
+                margin-right: 8px;
               }
           }
       }
