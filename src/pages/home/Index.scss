@@ -3,12 +3,27 @@ $primary-color: #036B64;
 .align-center {
     text-align: center;
     color: #363B4D;
+    height: calc(100vh - 94px);
+    background: url(../../assets/img/index/index-bg.png) no-repeat;
+    background-position: center;
+    // background-size: 100%;
+    background-size: cover;
+    overflow: hidden;
     >h2{
         font-size: 24px;
         font-family: PingFangSC, PingFang SC;
         font-weight: 600;
         color: #363B4D;
-        margin: 40px auto 24px auto;
+        margin: 40px auto 34px auto;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        span{
+            margin: 0 8px;
+        }
+        img{
+            height: 20px;
+        }
     }
     >h4{
         display: flex;
@@ -40,7 +55,9 @@ $primary-color: #036B64;
             border: 2px solid #ffffff;
             border-radius: 6px;
             transition: all linear 0.3s;
-
+            background: url(../../assets/img/index/item-bg.png) no-repeat;
+            background-size: 390px 368px;
+            background-position: -32px -30px;
             &:hover {
                 border-color: $primary-color;
             }
@@ -66,13 +83,23 @@ $primary-color: #036B64;
                 color: #7C8294;
             }
             button{
-                margin: 40px 0 30px 0;
+                margin: 40px auto 30px auto;
                 width: 200px;
                 height: 44px;
                 border: none;
                 background: linear-gradient(90deg, #3FAFA8 0%, #036B64 100%);
                 box-shadow: 0px 5px 18px 0px #9AC4C1;
                 border-radius: 22px;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                &.close-button{
+                    cursor: not-allowed;
+                }
+                img{
+                    height: 16px;
+                    margin-left: 5px;
+                }
             }
         }
     }

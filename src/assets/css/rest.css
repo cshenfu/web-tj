@@ -176,3 +176,10 @@ select:-webkit-autofill {
   background-repeat: no-repeat;
   background-position: bottom right;
 }
+
+:deep(.ant-input-suffix) {
+  display: none;
+}
+:deep(.ant-input-number) {
+  box-shadow: none;
+}

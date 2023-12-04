@@ -1,0 +1,388 @@
+<template>
+    <a-form
+        ref="formRef"
+        name="custom-validation"
+        class="frist-step-form"
+        :model="formState"
+        :rules="rules"
+        v-bind="layout"
+        :label-col="labelCol"
+    >
+        <a-form-item label="项目名称" name="name">
+            <a-input
+                v-model:value="formState.name"
+                placeholder="请输入您的项目名称"
+                autocomplete="off"
+            />
+        </a-form-item>
+        <a-form-item label="项目总规装机容量" name="totalCapacity">
+            <a-input placeholder="请输入总装机容量" suffix="MW" v-model:value="formState.totalCapacity" />
+        </a-form-item>
+        <a-form-item label="本期规划装机容量" name="currentCapacity">
+            <a-input placeholder="请输入本期装机容量" suffix="MW" v-model:value="formState.currentCapacity" />
+        </a-form-item>
+        <a-form-item has-feedback label="储能系统" name="storage">
+            <a-radio-group v-model:value="formState.storage" :options="storageOptions" />
+        </a-form-item>
+        <div class="left-indent" v-if="formState.storage">
+            <a-form-item class="auto-form-item" has-feedback label="配置容量占本期比例" name="storageRatio">
+                <a-select class="special-select" v-model:value="formState.select" placeholder="">
+                    <a-select-option v-for="item in selectStorageRatio" :value="item['value']">{{
+                        item['label']
+                    }}</a-select-option>
+                </a-select>
+            </a-form-item>
+        </div>
+        <a-form-item has-feedback label="场区地形" name="terrain">
+            <a-radio-group v-model:value="formState.terrain" :options="siteOptions" />
+        </a-form-item>
+        <!-- 其他类型逻辑 -->
+        <div class="left-indent">
+            <a-form-item class="auto-form-item" has-feedback label="其他类型" name="otherTerrain" v-show="formState.terrain == 4">
+                <a-input class="special-input" placeholder="请输入其他类型名称" v-model:value="formState.otherTerrain" />
+            </a-form-item>
+            <p class="form-item-p">
+                <label>地形现场照片</label>
+                <uploadImg></uploadImg>
+            </p>
+            <p class="form-item-illustrate left-deep-indent">
+                非必填。支持JPG、PNG格式，最多上传2张照片，用于报告中展示。
+            </p>
+        </div>
+        <a-form-item has-feedback label="场区坐标" name="pointType">
+            <a-radio-group v-model:value="formState.pointType" :options="pointOptions" />
+        </a-form-item>
+        <!-- 批量导入逻辑 -->
+        <div class="flex-horizontal left-indent" v-show="formState.pointType == 0">
+            <div>
+                <span>点击这里先</span>
+                <a href="javascript:;">下载导入模板.xlsx</a>
+            </div>
+            <div>
+                <a-upload
+                    class="upload-file"
+                    v-model:file-list="fileList"
+                    name="file"
+                    action="https://www.mocky.io/v2/5cc8019d300000980a055e76"
+                    :headers="{
+                        authorization: 'authorization-text',
+                    }"
+                    @change="handleChange"
+                >
+                    <span>
+                        <iconpark-icon name="shangchuan"></iconpark-icon>
+                        上传已填写模板数据
+                    </span>
+                </a-upload>
+            </div>
+        </div>
+        <!-- 手动录入逻辑 -->
+        <div class="left-indent" v-show="formState.pointType == 1">
+            <handlePoint ref="handlePointRef"></handlePoint>
+            <p class="form-item-illustrate">
+                <span>说明：</span>
+                <span
+                    >手动输入暂不支持4个点以上点位数据，超过4个点请使用批量导入功能。请按照封闭区域点位顺序添加。经纬度需是基于CGCS
+                    2000坐标系</span
+                >
+            </p>
+        </div>
+        <div class="left-indent" v-if="formState.pointType == 0">
+            <PolyMap></PolyMap>
+        </div>
+        <div class="line-break"></div>
+        <!-- 高级参数设置 -->
+        <div v-show="showMoreKey">
+            <a-form-item label="倾向使用的风机类型">
+               <fanClassify ref="fanClassifyRef"></fanClassify>
+            </a-form-item>
+            <a-form-item has-feedback label="风机点位" name="fanLocation">
+                <a-radio-group v-model:value="formState.fanLocation" :options="fanLocationOptions" />
+            </a-form-item>
+            <!-- 批量导入逻辑 -->
+            <div class="left-indent">
+                <div>
+                    <span>点击这里先</span>
+                    <a href="javascript:;">下载导入模板.xlsx</a>
+                </div>
+                <div>
+                    <a-upload
+                        class="upload-file"
+                        v-model:file-list="fileList"
+                        name="file"
+                        action="https://www.mocky.io/v2/5cc8019d300000980a055e76"
+                        :headers="{
+                            authorization: 'authorization-text',
+                        }"
+                        @change="handleChange"
+                    >
+                        <span>
+                            <iconpark-icon name="shangchuan"></iconpark-icon>
+                            上传已填写模板数据
+                        </span>
+                    </a-upload>
+                </div>
+            </div>
+        </div>
+        <div class="show-more" v-show="!showMoreKey" @click="showMoreKey = true">
+            <span>高级参数设置</span>
+            <iconpark-icon :size="10" name="shuangjiantoushouqi"></iconpark-icon>
+            <div class="show-more-illustrate">
+                <i>!</i>
+                <span>点击这里可进行更详细数据参数设置</span> 
+            </div>
+        </div>
+        <div class="retract-more" v-show="showMoreKey" @click="showMoreKey = false">
+            <span>收起</span>
+            <iconpark-icon :size="10" class="retract-icon" name="shuangjiantoushouqi"></iconpark-icon>
+        </div>
+        <div class="handle-submit-group">
+            <a-button @click.prevent="onSubmitForm(1)">保存</a-button>
+            <a-button class="step-next" @click.prevent="onSubmitForm(2)">下一步</a-button>
+        </div>
+        <button @click="oneCheck()">单项验证</button>
+    </a-form>
+</template>
+<script setup>
+    import { reactive, ref, toRaw } from 'vue';
+    import PolyMap from '@/components/polyMap/polyMap.vue';
+    import handlePoint from './components/handlePoint/handlePoint.vue';
+    import fanClassify from './components/fanClassify/fanClassify.vue';
+    import uploadImg from './components/uploadImg/uploadImg.vue';
+    import { Form } from 'ant-design-vue';
+    
+    const formRef = ref();
+    const handlePointRef = ref(null);
+    const fanClassifyRef = ref(null);
+    const useForm = Form.useForm;
+    const labelCol = { style: { width: '270px',marginRight: '16px' } }
+    const formState = ref({
+        name: '',
+        totalCapacity: '', // 总装机容量
+        currentCapacity: '', // 本期装机容量
+        storage: 0, // 储能系统
+        storageRatio: null, // 配置容量占本期比例
+        terrain: 1, // 地形类型
+        otherTerrain: '', // 其他地形名称
+        pointType: 0, // 场区坐标类型 1批量导入 2手动录入
+        fanLocation: 0 // 风机点位
+    });
+    // 验证反馈
+    let validateName =  async (_rult, value) => {
+        if (!value) {
+            return Promise.reject('请输入您的项目名称');
+        } else {
+            return Promise.resolve();
+        }
+    }
+    let validateTotalCapacity =  async (_rult, value) => {
+        if (!value) {
+            return Promise.reject('请输入总装机容量');
+        } else {
+            return Promise.resolve();
+        }
+    }
+    let validateCurrentCapacity =  async (_rult, value) => {
+        if (!value) {
+            return Promise.reject('请输入本期装机容量');
+        } else {
+            return Promise.resolve();
+        }
+    }
+    let validateOtherTerrain = async (_rule, value) => {
+        if (formState.terrain == 4 && value === '') {
+            return Promise.reject('请输入其他类型名称')
+        } else {
+            return Promise.resolve()
+        }
+    }
+    let validateStorageRatio = async (_rule, value) => {
+        if (formState.storage == 1 && !value) {
+            return Promise.reject('请选择配置容量占本期比例')
+        } else {
+            return Promise.resolve()
+        }
+    }
+    const rules = {
+        name: [
+            {
+                required: true,
+                // validator: validateName,
+                trigger: 'blur',
+            },
+        ],
+        totalCapacity: [
+            {
+                required: true,
+                validator: validateTotalCapacity,
+                trigger: 'blur',
+            },
+        ],
+        currentCapacity: [
+            {
+                required: true,
+                validator: validateCurrentCapacity,
+                trigger: 'blur',
+            },
+        ],
+        // 储能
+        storage: [
+            {
+                required: true,
+            },
+        ],
+        // 地形
+        terrain: [
+            {
+                required: true
+            }
+        ],
+        // 场区坐标导入类型
+        pointType: [
+            {
+                required: true
+            }
+        ],
+        // 风机点位
+        fanLocation: [
+            {
+                required: true
+            }
+        ],
+        // 其他类型
+        otherTerrain: [
+            {
+                required: true,
+                validator: validateOtherTerrain,
+                trigger: 'blur',
+            }
+        ],
+        // 配置容量占本期比例
+        storageRatio: [
+            {
+                required: true,
+                validator: validateStorageRatio,
+                trigger: 'change'
+            }
+        ]
+    };
+    
+    const {resetFields, validate, validateInfos} = useForm(formState, rules);
+    const oneCheck = () => {
+        console.log(formRef.value.validate());
+        formRef.value.validate(["name"]);
+    }
+    // 是否显示高级参数
+    let showMoreKey = ref(false);
+    // 储能系统常量
+    const storageOptions = [
+        {
+            label: '配置',
+            value: 1,
+        },
+        {
+            label: '不配置',
+            value: 0,
+        },
+    ];
+    // 储能下拉框常量
+    const selectStorageRatio = [
+        {
+            value: 0,
+            label: '占10%，1个小时储电',
+        },
+        {
+            value: 1,
+            label: '占10%，2个小时储电',
+        },
+        {
+            value: 2,
+            label: '占20%，1个小时储电',
+        },
+        {
+            value: 3,
+            label: '占20%，2个小时储电',
+        },
+    ];
+    // 场区地形常量
+    const siteOptions = [
+        {
+            label: '山地',
+            value: 1,
+        },
+        {
+            label: '丘陵',
+            value: 2,
+        },
+        {
+            label: '平原',
+            value: 3,
+        },
+        {
+            label: '其他',
+            value: 4,
+        },
+    ];
+    // 场区坐标常量
+    const pointOptions = [
+        {
+            label: '批量导入',
+            value: 0,
+        },
+        {
+            label: '手动录入',
+            value: 1,
+        },
+    ];
+    // 上传模板文件常量
+    const handleChange = (info) => {
+        if (info.file.status !== 'uploading') {
+            console.log(info.file, info.fileList);
+        }
+        if (info.file.status === 'done') {
+            message.success(`${info.file.name} file uploaded successfully`);
+        } else if (info.file.status === 'error') {
+            message.error(`${info.file.name} file upload failed.`);
+        }
+    };
+    // 风机点位常量
+    const fanLocationOptions = [
+        {
+            label: '有',
+            value: 1,
+        },
+        {
+            label: '暂无',
+            value: 0,
+        },
+    ];
+    const fileList = ref([]);
+    const layout = {
+        labelCol: {
+            span: 4,
+        },
+        wrapperCol: {
+            span: 14,
+        },
+    };
+    // 自定义验证逻辑
+    const customValidate = () => {
+        handlePointRef.value.getData();
+        fanClassifyRef.value.getData();
+    }
+    // 手动提交表单
+    const onSubmitForm = (type) => {
+        customValidate();
+        formRef.value.validate();
+        validate().then(() => {
+            // 表单验证通过
+            console.log(formRef.value);
+        }).catch(err => {
+            // 表单验证没通过
+            console.log('错误', err)
+        })
+    }
+</script>
+<style scoped lang="scss">
+    @import './FirstStep.scss';
+</style>

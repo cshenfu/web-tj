@@ -1,7 +1,7 @@
 <template>
     <div>
-        <p class="flex-horizontal" v-for="(exist,existIndex) in existData">
-            <a-select v-model:value="exist.classify" placeholder="">
+        <p class="flex-horizontal" v-for="(exist,existIndex) in existData" :key="existIndex">
+            <a-select v-model:value="exist.classify" placeholder="请选择风机类型">
                 <a-select-option v-for="item in fanSelectOptions" :value="item['value']">{{
                     item['label']
                 }}</a-select-option>
@@ -9,18 +9,18 @@
             <span class="cursor-point" v-show="existData.length > 1" @click="subExist(existIndex)">
                 <iconpark-icon name="shanjian"></iconpark-icon>
             </span>
-            <span class="cursor-point" v-show="absentData.length + existData.length <= 5" @click="addExist()">
+            <span class="cursor-point" v-show="fanClassifyCountMax" @click="addExist()">
                 <iconpark-icon name="tianjia"></iconpark-icon>
             </span>
         </p>
         <p class="item-illustrate">
             若系统库中无符合您的型号，点击
-            <span @click="handleComponentKey = !handleComponentKey">手动填写</span>
+            <span :class="absentData.length ? 'disable' : ''" @click="!absentData.length && absentData.push({})">手动填写</span>
         </p>
     </div>
     <!-- 手动填写模块 -->
-    <div v-show="handleComponentKey">
-        <div class="flex-horizontal" v-for="absent in absentData">
+    <div class="handleComponent">
+        <div class="flex-horizontal handle-item" v-for="(absent, absentIndex) in absentData">
             <span>
                 <label>品牌</label>
                 <a-input placeholder="如：金风" v-model:value="absent.classify" />
@@ -30,10 +30,10 @@
                 <a-input placeholder="如：6.25" v-model:value="absent.power" />
             </span>
             <span class="cursor-point">
-                <iconpark-icon name="shanjian"></iconpark-icon>
+                <iconpark-icon name="shanjian" @click="subAbsent(absentIndex)"></iconpark-icon>
             </span>
-            <span class="cursor-point">
-                <iconpark-icon name="tianjia"></iconpark-icon>
+            <span class="cursor-point" v-show="fanClassifyCountMax">
+                <iconpark-icon name="tianjia" @click="addAbsent()"></iconpark-icon>
             </span>
         </div>
     </div>
@@ -42,23 +42,22 @@
     @import './fanClassify.scss';
 </style>
 <script setup>
-    import { reactive, ref } from 'vue';
+    import { reactive, ref, computed } from 'vue';
     // 控制手动填写模块显隐
     let handleComponentKey = ref(false);
     // 不存在的风机类型数据
-    const absentData = reactive([{
-        classify: ''
-    }]);
+    const absentData = reactive([]);
     // 已存在的风机类型数据
     const existData = reactive([{
         classify: '',
         power: ''
     }]);
 
-    const fanClassifyData = reactive({
-        absent: absentData,
-        exist: existData,
-    });
+    // 判断用户添加风机类型数量
+    const fanClassifyCountMax = computed(() => {
+        // 手动填写显示情况下判断
+        return (absentData.length + existData.length) < 5
+    })
     // 风机下拉框常量
     const fanSelectOptions = [
         {
@@ -81,4 +80,23 @@
             classify: ''
         })
     }
+    // 删减手填风机类型
+    const subAbsent = (index) => {
+        absentData.splice(index,1)
+    }
+    // 添加手填风机类型
+    const addAbsent = () => {
+        absentData.push({
+            classify: '',
+            power: ''
+        })
+    }
+    // 获取风机类型数据结果
+    const getData = () => {
+        console.log(existData);
+        console.log(absentData);
+    }
+    defineExpose({
+        getData
+    })
 </script>
