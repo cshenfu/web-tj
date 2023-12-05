@@ -331,8 +331,6 @@ const formState = reactive({
     value19: [],
     value20:[]
 });
-const validateStatus = ref('')
-const help = ref('')
 // 表单校验规则
 const rules = {
     value1: [

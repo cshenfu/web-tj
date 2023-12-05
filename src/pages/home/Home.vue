@@ -1,11 +1,9 @@
 <template>
     <div class="report-title">《风电电站项目》一键生成可行性研究报告</div>
-    <steps>
-        <template #header>
-            <FirstStep></FirstStep>
-            <!-- <second-step></second-step> -->
-            <!-- <ThreeStep></ThreeStep> -->
-        </template>
+    <steps v-slot="slotProps">
+        <FirstStep v-show="slotProps.stepCount==0"></FirstStep>
+        <second-step v-show="slotProps.stepCount==1"></second-step>
+        <ThreeStep v-show="slotProps.stepCount==2"></ThreeStep>
     </steps>
     <!-- <ReportResult></ReportResult> -->
 </template>
