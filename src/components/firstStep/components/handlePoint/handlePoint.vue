@@ -11,20 +11,34 @@
         <ul>
             <li v-for="(item, itemIndex) in handlePointData">
                 <span>{{ itemIndex + 1 }}</span>
-                <a-input-number :controls="false" placeholder="请输入经度坐标" @blur="checkLngLat(item.lng, itemIndex)" v-model:value="item.lng" autocomplete="off" />
-                <a-input-number :controls="false" placeholder="请输入纬度坐标" @blur="checkLngLat(item.lat, itemIndex)" v-model:value="item.lat" autocomplete="off" />
+                <a-input-number :step="0.000001" :min="73.33" :max="135.05" :controls="false" placeholder="请输入经度坐标" @blur="checkLngLat(item.lng, itemIndex)" v-model:value="item.lng" autocomplete="off" />
+                <a-input-number :step="0.000001" :min="3.51" :max="53.33" :controls="false" placeholder="请输入纬度坐标" @blur="checkLngLat(item.lat, itemIndex)" v-model:value="item.lat" autocomplete="off" />
             </li>
         </ul>
-        <p class="errorMsg" v-show="errorKey">
-            {{ errorMsg }}
-        </p>
+        <div class="errorMsg" v-show="errorKey">
+            <!-- {{ errorMsg }} -->
+            <p>请输入有效的经纬度范围</p>
+            <p>中国的经度范围是73°33′E至135°05′E，纬度范围是3°51′N至53°33′N</p>
+        </div>
     </div>
 </template>
 <style scoped lang="scss">
     @import './handlePoint.scss';
 </style>
 <script setup>
-    import { reactive, ref } from 'vue';
+    import { reactive, ref, defineProps, onMounted } from 'vue';
+    const props = defineProps({
+        // 手动录入坐标回显（用于编辑）
+        pointData: {
+            type: Array,
+            default: () => {
+                return []
+            }
+        }
+    })
+    onMounted(() => {
+        // 初始化判断是新增还是调整
+    })
     // 错误提示变量
     let errorKey = ref(false);
     let errorMsg = ref('');

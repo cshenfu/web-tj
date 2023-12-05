@@ -7,10 +7,11 @@ $font-color:#363B4D;
     >p{
         display: flex;
         align-items: center;
-        &.errorMsg{
-            font-size: 14px;
-            color: #ff4d4f;
-        }
+    }
+    .errorMsg{
+        font-size: 14px;
+        color: #ff4d4f;
+        padding-top: 3px;
     }
     .handle-point-control{
         display: inline-block;

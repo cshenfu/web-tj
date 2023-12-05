@@ -15,7 +15,7 @@
         </p>
         <p class="item-illustrate">
             若系统库中无符合您的型号，点击
-            <span :class="absentData.length ? 'disable' : ''" @click="!absentData.length && absentData.push({})">手动填写</span>
+            <span :class="absentData.length || existData.length === 5 ? 'disable' : ''" @click="!absentData.length && existData.length !==5 && absentData.push({})">手动填写</span>
         </p>
     </div>
     <!-- 手动填写模块 -->
@@ -23,11 +23,18 @@
         <div class="flex-horizontal handle-item" v-for="(absent, absentIndex) in absentData">
             <span>
                 <label>品牌</label>
-                <a-input placeholder="如：金风" v-model:value="absent.classify" />
+                <a-tooltip :trigger="['focus']" placement="topLeft" overlay-class-name="numeric-input">
+                    <template v-if="absent.classify" #title>
+                    <span class="numeric-input-title">
+                        {{ absent.classify }}
+                    </span>
+                    </template>
+                    <a-input placeholder="如：金风" v-model:value="absent.classify" />
+                </a-tooltip>
             </span>
             <span class="float-left">
                 <label>额定功率</label>
-                <a-input placeholder="如：6.25" v-model:value="absent.power" />
+                <a-input-number :controls="false" placeholder="如：6.25" v-model:value="absent.power" />
             </span>
             <span class="cursor-point">
                 <iconpark-icon name="shanjian" @click="subAbsent(absentIndex)"></iconpark-icon>
