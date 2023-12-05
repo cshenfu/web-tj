@@ -1,3 +1,44 @@
 <template>
-    我的项目
+  <div  class="project-list">
+    
+    <div class="project-tabs">
+        <ul class="project-tabs-ul">
+            <li class="project-tabs-li" @click="chooseTabs(1)" :class="activeKey==1?'active':''">我的项目({{ arr.length  }})</li>
+            <li class="project-tabs-li" @click="chooseTabs(2)" :class="activeKey==2?'active':''">项目草稿({{ arr.length  }})</li>
+        </ul>
+    </div>
+  </div>
 </template>
+
+<script setup>
+import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
+
+import { useRoute, useRouter } from 'vue-router';
+const activeKey = ref('1')
+const arr = ref([1,2,3,4,5,6,7,8,9,10])
+const chooseTabs = (index) => {
+    activeKey.value = index
+}
+
+/**
+* 路由对象
+*/
+const route = useRoute();
+/**
+* 路由实例
+*/
+const router = useRouter();
+
+const data = reactive({})
+onBeforeMount(() => {
+  //console.log('2.组件挂载页面之前执行----onBeforeMount')
+})
+onMounted(() => {
+  //console.log('3.-组件挂载到页面之后执行-------onMounted')
+})
+
+
+</script>
+<style scoped lang='scss'>
+@import './project.scss'
+</style>

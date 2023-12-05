@@ -8,7 +8,7 @@
     margin: 15px 0;
 }
 </style>
-<script setup lang="ts">
+<script setup>
 import AMapLoader from '@amap/amap-jsapi-loader';
 import { ref, onMounted } from 'vue';
 window._AMapSecurityConfig = {

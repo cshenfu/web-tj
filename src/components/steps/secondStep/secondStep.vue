@@ -25,7 +25,7 @@
                 <div class="upload-tower-content">
                         <Upload
                             :showUploadList ="false"
-                            :defaultFiles= "defaultFiles"
+                            :defaultFiles= "formState.value4"
                             :fileTypes="'txt'" 
                             :fileSize="100"
                             :dataObj="dataObj"
@@ -222,7 +222,7 @@
                     :fileSize="200"
                     :dataObj="dataObj"
                     :maxCount="1"
-                    :fileTypeMessage="'目前支持 doc、docx、pdf 格式'"
+                    fileTypeMessage="目前支持 doc、docx、pdf 格式"
                     fileSizeMessage="文件最大200M"
                     @upFileList="getEIA"
                     >
@@ -241,17 +241,17 @@
             </a-radio-group>
             <a-form-item label="" name="value19" v-if="formState.value18 ==1">
                 <Upload 
-                :action=action
-                :fileTypes="fileType" 
-                :fileSize="fileSize"
+                :fileTypes="FILE_TYPES" 
+                :fileSize="200"
                 :dataObj="dataObj"
-                :maxCount="maxCount"
-                :fileTypeMessage="'请选择正确的文件类型'"
-                fileSizeMessage="请选择大小限制的"
+                :maxCount="1"
+                fileTypeMessage="目前支持 doc、docx、pdf 格式"
+                fileSizeMessage="文件最大200M"
+                @upFileList="getWaterReport"
                 >
                 <template #tip>
                     <div class="tip">目前支持 doc、docx、pdf 格式<br/>
-                    pdf需非拍摄、扫描照片/图片，最多上传1个文件
+                        pdf需非拍摄、扫描的纯照片/图片格式，最多上传1个文件，文件最大200M
                     </div>
                 </template>
                 </Upload>
@@ -261,15 +261,16 @@
       <a-flex :justify="'center'" :align="'center'" v-if="showContent">
         <div class="put-away-btn" @click="changeAdvanced">收起 <iconpark-icon name="shuangjiantoushouqi" size="12" class="advanced-icon put-away-icon"></iconpark-icon></div>
       </a-flex>
-      <a-form-item :wrapper-col="{  span: 22, offset: 8}">
-        <a-button @click="onSubmit" class="save-btn" html-type="submit">保存</a-button>
-        <a-button class="next-step" @click="resetForm"  type="primary">下一步</a-button>
+      <a-form-item class="form-btn-footer" :wrapperCol="{style:{width:'100%'}}">
+        <a-button @click="onSubmit" class="save-btn" html-type="submit" v-if="isEditOrAdd">保存</a-button>
+        <a-button class="next-step" @click="nexThreetStep"  type="primary">下一步</a-button>
       </a-form-item>
     </a-form>
   </div>
 </template>
 <script setup>
 import { reactive, ref, toRaw } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import {FILE_TYPES} from './secondStep'
 import {useShowBtn} from '../step'
 import Upload from '../../upload/Upload.vue';
@@ -278,11 +279,11 @@ import AnemometerTowerUpload from '../components/AnemometerTowerUpload.vue';
 
 const {imgShowBtnIndex,showImgDelteBtn,hideImgDelteBtn}  = useShowBtn()
 
-const action = "https://www.mocky.io/v2/5cc8019d300000980a055e76"
-const fileSize = 0.09
-const fileType = "xlsx,xls"
+const route = useRoute()
+const router = useRouter()
+console.log('==route==',route);
+
 const maxCount = 2
-const defaultFiles = ref([])
 const dataObj = ref({
   id:1,
   val:2
@@ -299,10 +300,7 @@ const wrapperCol = {
         width: '534px',
     },
 };
-const secondStep = ref(null)
-const getPopupContainer=  () => {  
-      return secondStep.value;  
-    };  
+const isEditOrAdd = ref(route.query.id ? true : false) 
 // 展开收起
 const showContent =ref(false)
 const changeAdvanced = ()=> {
@@ -310,9 +308,8 @@ const changeAdvanced = ()=> {
 }
 //form表单字段
 const formState = reactive({
-    value1: '',
-    value2: '1',
-    value3: '1',
+    value1: '110kV',
+    value2: '0',
     value4: [],
     value5:'0',
     value6: '0',
@@ -464,7 +461,7 @@ const getTowerUploadFileList = (val)=> {
         }
     ];
     formRef.value.validateFields(['value4'])
-    console.log(defaultFiles,'获取上传文件数据', val);
+    console.log('获取上传文件数据', val);
 
 }
 // 删除测风塔数据文件
@@ -504,14 +501,17 @@ const deleteTowerImgItem = (index,childrenIndex)=> {
 // 获取地质勘查报告
 const getGeoReport = (val)=> {
     formState.value7 = val
+    formRef.value.validateFields(['value7'])
 }
 // 获取地形图文件
 const getTerrainMap = (val)=> {
     formState.value9 = val
+    formRef.value.validateFields(['value9'])
 }
 // 获取接入系统报告文件
 const getSystemReport = (val)=> {
     formState.value14 = val
+    formRef.value.validateFields(['value14'])
 }
 // 获取气候图片
 const getWeatherImg = (val)=> {
@@ -525,203 +525,46 @@ const deleteWeatherImgItem = (index)=>{
 }
 // 获取环评报告
 const getEIA = (val)=> {
+    formState.value19 = val
+    formRef.value.validateFields(['value19'])
+}
+// 获取水保报告
+const getWaterReport = (val)=> {
     formState.value17 = val
     formRef.value.validateFields(['value17'])
 }
+// 校验表单数据
+const validateForm= ()=> {
+    let flag=false
+    formRef.value.validate().then(() => {
+        flag = true
+        console.log('values', formState, toRaw(formState));
+        }).catch(error => {
+            flag = false
+        formRef.value.scrollToField(error.errorFields[0].name) // 滚动到对应字段位置
+        console.log('error', error);
+    });
+
+}
+// 保存数据为草稿
 const onSubmit = () => {
-  formRef.value.validate().then(() => {
-   console.log('values', formState, toRaw(formState));
-}).catch(error => {
-  formRef.value.scrollToField(error.errorFields[0].name) // 滚动到对应字段位置
-  console.log('error', error);
-  });
+    let result = validateForm()
+    if(!result) return
+    router.push({
+        name: 'threeStep',
+        params: {
+            formState: formState,
+            formRef: formRef
+        }
+    })
 };
-const resetForm = () => {
-  formRef.value.resetFields();
+// 进入第三步
+const nexThreetStep = () => {
+    let result = validateForm()
+    if(!result) return
 };
 </script>
 <style scoped lang="scss">
-.second-step {
-  width: 820px;
-  margin:  0 auto;
-
-  .tip {
-    font-size: 12px;
-    font-family: PingFangSC, PingFang SC;
-    color: #7C8294;
-    line-height: 20px;
-  }
-  .custom-content {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-   justify-items: center;
-    margin-top: 20px;
-    .custom-btn {
-        // margin-top: 20px;
-        display: flex;
-        align-items: center;
-        font-size: 14px;
-        cursor: pointer;
-        &:first-child {
-            margin-right: 10px;
-        }
-        span {
-            font-family: PingFangSC, PingFang SC;
-            font-weight: 500;
-            margin-left: 6px;
-            color: #036B64;
-            line-height: 20px;
-        }
-        a {
-            color: #363B4D;
-        }
-    }
-}
-  .custom-bable {
-    display: flex;
-    align-items: flex-start;
-    // line-height: 32px;
-    span {
-      line-height: 14px;
-      margin-right: 5px;
-    }
-    .tip-data {
-      &:hover {
-        color: #036B64;
-        cursor: pointer;
-      }
-    }
-  }
-    .weather-content {
-        display: flex;
-        .img-list {
-            display: flex;
-            li {
-                position: relative;
-                margin-right: 12px;
-                cursor: pointer;
-                .upload-img-shanchu {
-                    position: absolute;
-                    top: -10px;
-                    right: -10px;
-                }
-            }
-            img {
-                width: 52px;
-                height: 52px;
-                border-radius: 4px;
-                border: 1px solid #036B64;
-            }
-        }
-    }
-    .weather-file-content {
-        margin-left: 65px;
-    }
-    .weather-tip {
-        margin-top: 12px;
-    }
-    .show-more{
-        width: 240px;
-        height: 30px;
-        margin: 8px auto 40px auto;
-        border-radius: 15px;
-        border: 1px solid #036B64;
-        color: #036B64;
-        font-size: 14px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        position: relative;
-        cursor: pointer;
-        span{
-            margin-right: 4px;
-        }
-        .show-more-illustrate{
-            position: absolute;
-            width: 172px;
-            height: 84px;
-            display: flex;
-            background: url(@/assets/img/tip.png) no-repeat;
-            background-size: 172px 84px;
-            background-position: left top;
-            align-items: flex-start;
-            right: -170px;
-            top: -40px;
-            color: #363B4D;
-            font-size: 12px;
-            padding: 22px 20px 22px 28px;
-            i{
-                flex: none;
-                width: 14px;
-                height: 14px;
-                border-radius: 100%;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                background: #036B64;
-                color: #ffffff;
-                font-style: normal;
-                margin-right: 5px;
-                margin-top: 3px;
-                font-size: 10px;
-            }
-        }
-    }
-    .retract-more{
-        width: 240px;
-        height: 30px;
-        margin: 0 auto 40px auto;
-        border-radius: 15px;
-        background: #F5F6F9;
-        color: #363B4D;
-        font-size: 14px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        position: relative;
-        cursor: pointer;
-        span{
-            margin-right: 4px;
-        }
-        .retract-icon{
-            color: #363B4D;
-            transform: rotate(180deg);
-        }
-    }
-}
-.save-btn {
-  width: 200px;
-  height: 44px;
-  background: #FFFFFF;
-  border-radius: 4px;
-  border: 2px solid #036B64;
- 
-}
-.next-step {
-  width: 200px;
-  height: 44px;
-  background: linear-gradient(90deg, #3FAFA8 0%, #036B64 100%);
-  box-shadow: 0px 5px 18px 0px #9AC4C1;
-  border-radius: 4px;
-  margin-left: 24px;
-  border: none;
-}
-.position-margin {
-  margin-top: 5px;
-}
-.position-margin-bottom {
-    margin-bottom: 20px;
-}
-.input-margin {
-    margin-bottom: 0;
-}
-.input-margin-top {
-    margin-top: 0;
-}
-.upload-tower-content {
-    display: flex;
-    flex-direction: column;
-}
+@import "./second.scss"
 
 </style>
