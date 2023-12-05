@@ -183,3 +183,16 @@ select:-webkit-autofill {
 :deep(.ant-input-number) {
   box-shadow: none;
 }
+.ant-select-item-option-content{
+  padding: 4px;
+}
+.ant-select-item-option-selected {
+  background: #F5F6F9 !important;
+  color: #036b64 !important;
+}
+.ant-select-dropdown{
+  padding: 0 !important;
+}
+.ant-input:focus,.ant-input-number:focus{
+  box-shadow: none !important;
+}

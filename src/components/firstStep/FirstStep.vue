@@ -16,16 +16,31 @@
             />
         </a-form-item>
         <a-form-item label="项目总规装机容量" name="totalCapacity">
-            <a-input placeholder="请输入总装机容量" suffix="MW" v-model:value="formState.totalCapacity" />
+            <a-input
+                autocomplete="off"
+                placeholder="请输入总装机容量"
+                suffix="MW"
+                v-model:value="formState.totalCapacity"
+            />
         </a-form-item>
         <a-form-item label="本期规划装机容量" name="currentCapacity">
-            <a-input placeholder="请输入本期装机容量" suffix="MW" v-model:value="formState.currentCapacity" />
+            <a-input
+                autocomplete="off"
+                placeholder="请输入本期装机容量"
+                suffix="MW"
+                v-model:value="formState.currentCapacity"
+            />
         </a-form-item>
         <a-form-item has-feedback label="储能系统" name="storage">
             <a-radio-group v-model:value="formState.storage" :options="storageOptions" />
         </a-form-item>
         <div class="left-indent" v-if="formState.storage">
-            <a-form-item class="auto-form-item" has-feedback label="配置容量占本期比例" name="storageRatio">
+            <a-form-item
+                class="auto-form-item"
+                has-feedback
+                label="配置容量占本期比例"
+                name="storageRatio"
+            >
                 <a-select class="special-select" v-model:value="formState.select" placeholder="">
                     <a-select-option v-for="item in selectStorageRatio" :value="item['value']">{{
                         item['label']
@@ -38,8 +53,18 @@
         </a-form-item>
         <!-- 其他类型逻辑 -->
         <div class="left-indent">
-            <a-form-item class="auto-form-item" has-feedback label="其他类型" name="otherTerrain" v-show="formState.terrain == 4">
-                <a-input class="special-input" placeholder="请输入其他类型名称" v-model:value="formState.otherTerrain" />
+            <a-form-item
+                class="auto-form-item"
+                has-feedback
+                label="其他类型"
+                name="otherTerrain"
+                v-show="formState.terrain == 4"
+            >
+                <a-input
+                    class="special-input"
+                    placeholder="请输入其他类型名称"
+                    v-model:value="formState.otherTerrain"
+                />
             </a-form-item>
             <p class="form-item-p">
                 <label>地形现场照片</label>
@@ -94,10 +119,13 @@
         <!-- 高级参数设置 -->
         <div v-show="showMoreKey">
             <a-form-item label="倾向使用的风机类型">
-               <fanClassify ref="fanClassifyRef"></fanClassify>
+                <fanClassify ref="fanClassifyRef"></fanClassify>
             </a-form-item>
             <a-form-item has-feedback label="风机点位" name="fanLocation">
-                <a-radio-group v-model:value="formState.fanLocation" :options="fanLocationOptions" />
+                <a-radio-group
+                    v-model:value="formState.fanLocation"
+                    :options="fanLocationOptions"
+                />
             </a-form-item>
             <!-- 批量导入逻辑 -->
             <div class="left-indent">
@@ -129,18 +157,22 @@
             <iconpark-icon :size="10" name="shuangjiantoushouqi"></iconpark-icon>
             <div class="show-more-illustrate">
                 <i>!</i>
-                <span>点击这里可进行更详细数据参数设置</span> 
+                <span>点击这里可进行更详细数据参数设置</span>
             </div>
         </div>
         <div class="retract-more" v-show="showMoreKey" @click="showMoreKey = false">
             <span>收起</span>
-            <iconpark-icon :size="10" class="retract-icon" name="shuangjiantoushouqi"></iconpark-icon>
+            <iconpark-icon
+                :size="10"
+                class="retract-icon"
+                name="shuangjiantoushouqi"
+            ></iconpark-icon>
         </div>
         <div class="handle-submit-group">
             <a-button @click.prevent="onSubmitForm(1)">保存</a-button>
             <a-button class="step-next" @click.prevent="onSubmitForm(2)">下一步</a-button>
         </div>
-        <button @click="oneCheck()">单项验证</button>
+        <a-button @click="oneCheck()">单项验证</a-button>
     </a-form>
 </template>
 <script setup>
@@ -150,13 +182,13 @@
     import fanClassify from './components/fanClassify/fanClassify.vue';
     import uploadImg from './components/uploadImg/uploadImg.vue';
     import { Form } from 'ant-design-vue';
-    
+
     const formRef = ref();
     const handlePointRef = ref(null);
     const fanClassifyRef = ref(null);
     const useForm = Form.useForm;
-    const labelCol = { style: { width: '270px',marginRight: '16px' } }
-    const formState = ref({
+    const labelCol = { style: { width: '270px', marginRight: '16px' } };
+    const formState = reactive({
         name: '',
         totalCapacity: '', // 总装机容量
         currentCapacity: '', // 本期装机容量
@@ -165,49 +197,54 @@
         terrain: 1, // 地形类型
         otherTerrain: '', // 其他地形名称
         pointType: 0, // 场区坐标类型 1批量导入 2手动录入
-        fanLocation: 0 // 风机点位
+        fanLocation: 0, // 风机点位
     });
     // 验证反馈
-    let validateName =  async (_rult, value) => {
+    let validateName = async (_rult, value) => {
         if (!value) {
             return Promise.reject('请输入您的项目名称');
         } else {
             return Promise.resolve();
         }
-    }
-    let validateTotalCapacity =  async (_rult, value) => {
-        if (!value) {
+    };
+    let validateTotalCapacity = async (_rult, value) => {
+        const formateValue = Number(value);
+        console.log(formateValue);
+        if (!value || isNaN(formateValue)) {
+            formState.totalCapacity = '';
             return Promise.reject('请输入总装机容量');
         } else {
+            formState.totalCapacity = formateValue;
             return Promise.resolve();
         }
-    }
-    let validateCurrentCapacity =  async (_rult, value) => {
+    };
+    let validateCurrentCapacity = async (_rult, value) => {
         if (!value) {
             return Promise.reject('请输入本期装机容量');
         } else {
             return Promise.resolve();
         }
-    }
+    };
     let validateOtherTerrain = async (_rule, value) => {
+        console.log(formState.terrain);
         if (formState.terrain == 4 && value === '') {
-            return Promise.reject('请输入其他类型名称')
+            return Promise.reject('请输入其他类型名称');
         } else {
-            return Promise.resolve()
+            return Promise.resolve();
         }
-    }
+    };
     let validateStorageRatio = async (_rule, value) => {
         if (formState.storage == 1 && !value) {
-            return Promise.reject('请选择配置容量占本期比例')
+            return Promise.reject('请选择配置容量占本期比例');
         } else {
-            return Promise.resolve()
+            return Promise.resolve();
         }
-    }
+    };
     const rules = {
         name: [
             {
                 required: true,
-                // validator: validateName,
+                validator: validateName,
                 trigger: 'blur',
             },
         ],
@@ -234,20 +271,20 @@
         // 地形
         terrain: [
             {
-                required: true
-            }
+                required: true,
+            },
         ],
         // 场区坐标导入类型
         pointType: [
             {
-                required: true
-            }
+                required: true,
+            },
         ],
         // 风机点位
         fanLocation: [
             {
-                required: true
-            }
+                required: true,
+            },
         ],
         // 其他类型
         otherTerrain: [
@@ -255,23 +292,22 @@
                 required: true,
                 validator: validateOtherTerrain,
                 trigger: 'blur',
-            }
+            },
         ],
         // 配置容量占本期比例
         storageRatio: [
             {
                 required: true,
                 validator: validateStorageRatio,
-                trigger: 'change'
-            }
-        ]
+                trigger: 'change',
+            },
+        ],
     };
-    
-    const {resetFields, validate, validateInfos} = useForm(formState, rules);
+
+    const { resetFields, validate, validateInfos } = useForm(formState, rules);
     const oneCheck = () => {
-        console.log(formRef.value.validate());
-        formRef.value.validate(["name"]);
-    }
+        formRef.value.validateFields(['name'], { force: true });
+    };
     // 是否显示高级参数
     let showMoreKey = ref(false);
     // 储能系统常量
@@ -369,19 +405,22 @@
     const customValidate = () => {
         handlePointRef.value.getData();
         fanClassifyRef.value.getData();
-    }
+    };
     // 手动提交表单
     const onSubmitForm = (type) => {
         customValidate();
         formRef.value.validate();
-        validate().then(() => {
-            // 表单验证通过
-            console.log(formRef.value);
-        }).catch(err => {
-            // 表单验证没通过
-            console.log('错误', err)
-        })
-    }
+        validate()
+            .then(() => {
+                // 表单验证通过
+                console.log(formRef.value);
+            })
+            .catch((err) => {
+                // 表单验证没通过
+                formRef.value.scrollToField(error.errorFields[0].name);
+                console.log('错误', err);
+            });
+    };
 </script>
 <style scoped lang="scss">
     @import './FirstStep.scss';
