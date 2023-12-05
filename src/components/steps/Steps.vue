@@ -17,7 +17,7 @@
             <span>项目投资设置</span>
         </div>
     </div>
-    <slot  :stepCount="stepCount"></slot>
+    <slot name="header" :stepCount="stepCount"></slot>
     <!-- <div class="step-handle">
         <a-button @click="validate(2)">保存</a-button>
         <a-button @click="validate(1)" class="step-next" v-if="stepCount < 2" type="primary"  html-type="submit">下一步</a-button>
