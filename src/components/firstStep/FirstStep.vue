@@ -71,39 +71,32 @@
                 <uploadImg></uploadImg>
             </p>
             <p class="form-item-illustrate left-deep-indent">
-                非必填。支持JPG、PNG格式，最多上传2张照片，用于报告中展示。
+                非必填。支持JPG、PNG格式，最多上传2张照片，每个文件最大限制5M。用于报告中展示。
             </p>
         </div>
         <a-form-item has-feedback label="场区坐标" name="pointType">
             <a-radio-group v-model:value="formState.pointType" :options="pointOptions" />
         </a-form-item>
         <!-- 批量导入逻辑 -->
-        <div class="flex-horizontal left-indent" v-show="formState.pointType == 0">
-            <div>
+        <div class="left-indent" v-show="formState.pointType == 0">
+            <p class="line-download">
                 <span>点击这里先</span>
                 <a href="javascript:;">下载导入模板.xlsx</a>
-            </div>
-            <div>
-                <a-upload
-                    class="upload-file"
-                    v-model:file-list="fileList"
-                    name="file"
-                    action="https://www.mocky.io/v2/5cc8019d300000980a055e76"
-                    :headers="{
-                        authorization: 'authorization-text',
-                    }"
-                    @change="handleChange"
-                >
-                    <span>
-                        <iconpark-icon name="shangchuan"></iconpark-icon>
-                        上传已填写模板数据
-                    </span>
-                </a-upload>
-            </div>
+            </p>
+            <Upload
+                :fileTypes="'xlsx'"
+                :fileSizeMessage="'每个文件最大限制为5M'"
+                :fileTypeMessage="'请上传.xlsx格式模板数据文件'"
+                @upFileList="upFileList"
+            >
+                <template v-slot:tip>
+                    <span class="illustrate">上传已填写的模板数据</span>
+                </template>
+            </Upload>
         </div>
         <!-- 手动录入逻辑 -->
         <div class="left-indent" v-show="formState.pointType == 1">
-            <handlePoint ref="handlePointRef"></handlePoint>
+            <handlePoint :pointData="formState.pointData || []" ref="handlePointRef"></handlePoint>
             <p class="form-item-illustrate">
                 <span>说明：</span>
                 <span
@@ -172,7 +165,6 @@
             <a-button @click.prevent="onSubmitForm(1)">保存</a-button>
             <a-button class="step-next" @click.prevent="onSubmitForm(2)">下一步</a-button>
         </div>
-        <a-button @click="oneCheck()">单项验证</a-button>
     </a-form>
 </template>
 <script setup>
@@ -181,8 +173,9 @@
     import handlePoint from './components/handlePoint/handlePoint.vue';
     import fanClassify from './components/fanClassify/fanClassify.vue';
     import uploadImg from './components/uploadImg/uploadImg.vue';
+    import Upload from '../upload/Upload.vue';
     import { Form } from 'ant-design-vue';
-
+    import eventBus from '../../utils/eventBus';
     const formRef = ref();
     const handlePointRef = ref(null);
     const fanClassifyRef = ref(null);
@@ -196,7 +189,8 @@
         storageRatio: null, // 配置容量占本期比例
         terrain: 1, // 地形类型
         otherTerrain: '', // 其他地形名称
-        pointType: 0, // 场区坐标类型 1批量导入 2手动录入
+        pointType: 0, // 场区坐标类型 0批量导入 1手动录入
+        pointData: null, // 手动录入场区坐标数据集
         fanLocation: 0, // 风机点位
     });
     // 验证反馈
@@ -401,6 +395,10 @@
             span: 14,
         },
     };
+    // 文件上传
+    const upFileList = (file) => {
+        console.log(file);
+    }
     // 自定义验证逻辑
     const customValidate = () => {
         handlePointRef.value.getData();
@@ -414,10 +412,11 @@
             .then(() => {
                 // 表单验证通过
                 console.log(formRef.value);
+                eventBus.emit('validateStep', 2);
             })
             .catch((err) => {
                 // 表单验证没通过
-                formRef.value.scrollToField(error.errorFields[0].name);
+                formRef.value.scrollToField(err.errorFields[0].name);
                 console.log('错误', err);
             });
     };

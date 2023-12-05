@@ -10,7 +10,7 @@
             :before-upload="beforeUpload"
         >
             <div style="margin-top: 8px">
-                <iconpark-icon :size="16" name="shangchuanwenjian"></iconpark-icon>
+                <iconpark-icon :size="20" name="shangchuanwenjian"></iconpark-icon>
             </div>
         </a-upload>
         <ul class="file-components">

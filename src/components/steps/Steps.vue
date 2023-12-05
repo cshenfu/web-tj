@@ -27,26 +27,31 @@
 <style scoped lang="scss">
     @import './Steps.scss';
 </style>
-<script setup lang="ts">
+<script setup>
     import eventBus from '../../utils/eventBus';
-    import { reactive, ref, defineProps, onMounted } from 'vue';
-    let stepCount = ref(0);
+    import { reactive, ref, defineProps, onMounted, onUnmounted } from 'vue';
+    let stepCount = ref(2);
     const props = defineProps({
-      resultData: {
-        type: Object,
-        deep: true,
-        default: () => {
-          return {
-
-          }
-        }
-      }
-    })
+        resultData: {
+            type: Object,
+            deep: true,
+            default: () => {
+                return {};
+            },
+        },
+    });
     onMounted(() => {
-      console.log(props.resultData);
-    })
+        eventBus.on('validateStep', onValidateStep);
+    });
+    onUnmounted(() => {
+        eventBus.off('validateStep');
+    });
     // 手动触发验证
     const validate = (type) => {
-        eventBus.emit('handleValidateEvent', type) // 2代表保存成草稿 1代表进行保存并进行下一步
-    }
+        eventBus.emit('handleValidateEvent', type); // 2代表保存成草稿 1代表进行保存并进行下一步
+    };
+    // 变更步骤
+    const onValidateStep = (value) => {
+        stepCount.value = value - 1;
+    };
 </script>

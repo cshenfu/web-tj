@@ -26,7 +26,19 @@
     @import './handlePoint.scss';
 </style>
 <script setup>
-    import { reactive, ref } from 'vue';
+    import { reactive, ref, defineProps, onMounted } from 'vue';
+    const props = defineProps({
+        // 手动录入坐标回显（用于编辑）
+        pointData: {
+            type: Array,
+            default: () => {
+                return []
+            }
+        }
+    })
+    onMounted(() => {
+        // 初始化判断是新增还是调整
+    })
     // 错误提示变量
     let errorKey = ref(false);
     let errorMsg = ref('');
