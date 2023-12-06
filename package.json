@@ -20,6 +20,7 @@
     "axios": "^1.6.1",
     "dayjs": "^1.11.10",
     "echarts": "^5.4.3",
+    "esdk-obs-browserjs": "^3.23.5",
     "file-saver": "^2.0.5",
     "js-cookie": "^3.0.5",
     "jszip": "^3.10.1",
@@ -34,6 +35,7 @@
     "vue": "^3.3.4",
     "vue-cropper": "^1.1.1",
     "vue-router": "^4.2.5",
+    "vue3-pdf-app": "^1.0.3",
     "xlsx": "^0.18.5"
   },
   "devDependencies": {

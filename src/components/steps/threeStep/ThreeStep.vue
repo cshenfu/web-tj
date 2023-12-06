@@ -1,9 +1,5 @@
 <template>
     <div class="three-component">
-        <SearchBar :searchKey="searchKey" @handleSearch="handleSearch" @resetSearch="resetSearch">
-            <a-input placeholder="请输入" v-model:value="searchKey.a"></a-input>
-            <a-input placeholder="请输入" v-model:value="searchKey.b"></a-input>
-        </SearchBar>
         <div class="illustrate">
             <iconpark-icon class="illustrate-icon" name="jinggao"></iconpark-icon>
             <span
@@ -15,12 +11,15 @@
             <a-button @click.prevent="onSubmitForm(1)">保存草稿</a-button>
             <a-button class="step-next" @click.prevent="onSubmitForm(2)">一键生成报告</a-button>
         </div>
+        <!-- <pdfPreview style="margin-bottom: 200px;" :src="'https://cdn.jsdelivr.net/gh/themusecatcher/resources@0.0.3/Markdown.pdf'" :theme="'light'" :width="'100vw'" height="calc(100vh - 94px)" :downloadComplete="false"></pdfPreview> -->
+        <obsClient></obsClient>
     </div>
 </template>
 <script setup>
     import { reactive } from 'vue';
     import EditTable from '../../editTable/EditTable.vue';
-    import SearchBar from '../../searchBar/SearchBar.vue';
+    import pdfPreview from '../../pdfPreview/pdfPreview.vue';
+    import obsClient from '../../obsClient/obsClient.vue';
     const searchKey = reactive({
         a: 'CHN',
         b: 'US'
@@ -38,7 +37,7 @@
         }
         handleSearch({});
     }
-    // const resetSearch
+    // 数据源常量
     const dataSource = reactive([{
         name: '项目资金比例',
         unit: '%',
@@ -61,6 +60,7 @@
         min: 0,
         max: 1000000
     }]);
+    // 表头常量
     const columns = reactive([
         {
             title: '费用项',
@@ -89,6 +89,7 @@
             type: 1,
         },
     ]);
+    // 提交数据操作
     const onSubmitForm = (type) => {
         console.log(type);
     };

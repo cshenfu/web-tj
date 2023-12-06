@@ -5,10 +5,10 @@
             <span>新能源投资智能评估平台</span>
         </div>
         <div class="head-menu">
-            <span @click="goJump(item, itemIndex)" v-for="(item, itemIndex) in menu" :key="item.route" :class="activeIndex == itemIndex ? 'active' : ''">{{ item['title'] }}</span>
-            <!-- <span @click="activeIndex = 0" >资源图谱</span>
-            <span @click="activeIndex = 1" :class="activeIndex == 1 ? 'active' : ''">一键生成报告</span>
-            <span @click="activeIndex = 2" :class="activeIndex == 2 ? 'active' : ''">我的项目</span> -->
+            <span @click="goJump(item, itemIndex)" v-for="(item, itemIndex) in menu" :key="item.route" :class="activeIndex == itemIndex ? 'active' : ''">
+                {{ item['title'] }}
+                <img class="ment-icon" v-if="item.isBeta" src="../../assets/img/index/beta.png" alt="">
+            </span>
         </div>
         <div class="head-user">
             <a-dropdown placement="bottomRight">
@@ -41,7 +41,8 @@ const menu = reactive([
         route: '/aaa'
     },{
         title: '一键生成报告',
-        route: '/index'
+        route: '/index',
+        isBeta: true
     },{
         title: '我的项目',
         route: '/project'

@@ -15,7 +15,7 @@ export class ServiceModule {
             timeout: 1000 * 60 * 20,
             baseURL: url,
             headers: {
-                'Content-Type': 'application/json',
+                'Content-Type': 'application/json;charset=utf8',
             },
         });
         axiosInstance.interceptors.request.use(requestInterceptor);
