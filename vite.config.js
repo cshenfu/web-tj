@@ -15,6 +15,14 @@ module.exports = defineConfig({
         open: 'http://localhost:3200',
         port: 3200,
         host: true,
+        proxy: {
+            '/api': {
+                target: 'https://iam.myhuaweicloud.com/',
+                changeOrigin: true,
+                // secure: true, // 是否是https接口
+                rewrite: path => path.replace(/^\/api/, "")
+            }
+        }
     },
     css: {
         preprocessorOptions: {

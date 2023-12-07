@@ -20,8 +20,8 @@ const tokenData = reactive({
                     "domain": {
                         "name": "hid_ri_1f1n3l1494_c"        //IAM用户所属帐号名
                     },
-                    "name": "hid_ri_1f1n3l1494_c",             //IAM用户名
-                    "password": "daonimabi@12138"      //IAM用户密码
+                    "name": "henry",             //IAM用户名
+                    "password": "lijian521125"      //IAM用户密码
                 }
             }
         },
@@ -34,7 +34,12 @@ const tokenData = reactive({
 }
 );
 onMounted(() => {
-    getToken(tokenData).then(res => {
+    const header = {headers:{
+        'Authorization': '<Your signed string>',
+            '0': '{',
+            '1': '}'
+    }};
+    getToken(tokenData, header).then(res => {
         console.log(res);
     })
 })
