@@ -1,4 +1,6 @@
-import { defineConfig } from 'vite';
+import {
+    defineConfig
+} from 'vite';
 import vue from '@vitejs/plugin-vue';
 import viteCompression from 'vite-plugin-compression';
 import visualizer from 'rollup-plugin-visualizer';
@@ -13,30 +15,40 @@ module.exports = defineConfig({
         open: 'http://localhost:3200',
         port: 3200,
         host: true,
-        proxy: {},
+        proxy: {
+            '/api': {
+                target: 'https://iam.myhuaweicloud.com/',
+                changeOrigin: true,
+                // secure: true, // 是否是https接口
+                rewrite: path => path.replace(/^\/api/, "")
+            }
+        }
     },
     css: {
         preprocessorOptions: {
             less: {
                 javascriptEnabled: true,
                 // additionalData: '@root-entry-name: default;',
-               
+
             },
             sass: {},
         },
     },
     resolve: {
         extensions: ['.ts', '.js', '.vue', '.json'],
-        alias: [{ find: '@', replacement: path.resolve(__dirname, './src') }],
+        alias: [{
+            find: '@',
+            replacement: path.resolve(__dirname, './src')
+        }],
     },
     plugins: [
         vue({
             template: {
-              compilerOptions: {
-                isCustomElement: tag => tag.startsWith('iconpark-')
-              }
+                compilerOptions: {
+                    isCustomElement: tag => tag.startsWith('iconpark-')
+                }
             }
-          }),
+        }),
         visualizer({
             open: false,
             gzipSize: true,
@@ -75,9 +87,9 @@ module.exports = defineConfig({
                     }
                 },
                 chunkFileNames: (chunkInfo) => {
-                    const facadeModuleId = chunkInfo.facadeModuleId
-                        ? chunkInfo.facadeModuleId.split('/')
-                        : [];
+                    const facadeModuleId = chunkInfo.facadeModuleId ?
+                        chunkInfo.facadeModuleId.split('/') :
+                        [];
                     const fileName1 = facadeModuleId[facadeModuleId.length - 2] || '[name]';
                     return `js/${fileName1}/[name].[hash].js`;
                 },

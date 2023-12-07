@@ -66,6 +66,13 @@ $primary-color: #036B64;
                     background: $primary-color;
                 }
             }
+            .ment-icon{
+                position: absolute;
+                width: 28px;
+                height: 12px;
+                top: 8px;
+                right: -15px;
+            }
         }
     }
     .head-user{

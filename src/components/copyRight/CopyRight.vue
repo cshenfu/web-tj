@@ -5,7 +5,7 @@
         <span>ICP备案号：京ICP备202301xxxx号</span>
         <i></i>
         <span>
-            <img src="" alt="">
+            <img class="police-icon" src="../../assets/img/police.png" alt="">
             公安备案号：4403050200XXXX</span>
     </div>
 </template>
@@ -28,6 +28,9 @@
     span{
         display: flex;
         align-items: center;
+    }
+    .police-icon{
+        margin-right: 5px;
     }
 }
 </style>

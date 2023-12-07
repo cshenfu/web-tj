@@ -18,7 +18,7 @@
     import ReportResult from '@/components/ReportResult.vue';
     import steps from '@/components/steps/Steps.vue';
     import ThreeStep from '@/components/steps/threeStep/ThreeStep.vue';
-    import FirstStep from '@/components/firstStep/FirstStep.vue';
+    import FirstStep from '@/components/steps/firstStep/FirstStep.vue';
 
     import { useRoute, useRouter } from 'vue-router';
 

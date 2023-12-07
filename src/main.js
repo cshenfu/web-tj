@@ -10,7 +10,6 @@ import '@/assets/css/rest.css';
 import '@/assets/css/global.scss';
 
 
-
 import router from '@/router/router.js';
 
 

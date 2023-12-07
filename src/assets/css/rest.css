@@ -196,3 +196,6 @@ select:-webkit-autofill {
 .ant-input:focus,.ant-input-number:focus{
   box-shadow: none !important;
 }
+.ant-picker-cell-in-view.ant-picker-cell-in-range:before{
+  background: #f2f7f7 !important;
+}

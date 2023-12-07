@@ -173,9 +173,9 @@
     import handlePoint from './components/handlePoint/handlePoint.vue';
     import fanClassify from './components/fanClassify/fanClassify.vue';
     import uploadImg from './components/uploadImg/uploadImg.vue';
-    import Upload from '../upload/Upload.vue';
+    import Upload from '../../upload/Upload.vue';
     import { Form } from 'ant-design-vue';
-    import eventBus from '../../utils/eventBus';
+    import eventBus from '../../../utils/eventBus';
     const formRef = ref();
     const handlePointRef = ref(null);
     const fanClassifyRef = ref(null);

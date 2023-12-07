@@ -4,6 +4,7 @@ import { requestConfig } from './base';
 // import { userStore } from '@/utils/store/module/userStore';
 
 export async function requestInterceptor(config) {
+    console.log(config);
     config.headers = (config.headers || {}) ;
     // const TokenName = (await userStore.getItem('tokenName'));
     const TokenName = 'a';
