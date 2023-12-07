@@ -1,0 +1,80 @@
+<template>
+  <div class="table-list">
+    <a-table
+      :loading="loading"
+      :scroll="{x:800,}"
+      ref="tableList"
+      :dataSource="tableData"
+      :columns="tableColumn"
+      :pagination="false"
+      v-bind="$attrs"
+    >
+    <template #headerCell="{ column,text, record }">
+      <template v-if="column.selfHeader">
+        <slot :name="column.selfHeader?column.selfHeader:''" v-bind="record"></slot>
+      </template>
+    </template>
+    <template #bodyCell="{ column, text, record }">
+      <template v-if="column.scopedSlots" slot-scope="text,record">
+        <slot :name="column.scopedSlots?column.scopedSlots:''" v-bind="record" ></slot>
+      </template>
+    </template>
+    </a-table>
+    <div v-if="isShowPage" class="table-pagination">
+      <a-pagination
+          v-model:current="page.current"
+          v-model:page-size="page.size"
+          :total="page.totalNum"
+          :show-total="(total) => `共${total}条`"
+          @change="changePage"
+        />
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
+const props = defineProps({
+  loading: {
+      type: Boolean,
+      default: false
+  },
+  // 表格数据
+  tableData: {
+    type: Array,
+    default: () => []
+  },
+  // 表格列
+  tableColumn: {
+    type: Array,
+  },
+  // 是否展示分页
+  isShowPage: {
+    type: Boolean,
+    default: true
+  },
+  // 传入的分页参数
+  page: { 
+      type: Object,
+  },
+  pageSizeOptions: {
+    type: Array,
+    default: () => ['10', '20', '50','100']
+  }
+})
+const emit = defineEmits(['changePage'])
+//改变页码
+const changePage = (page, pageSize) =>{
+  emit('changePage',{ page, pageSize})
+}
+</script>
+<style scoped lang='scss'>
+.table-list {
+  margin-top: 16px;
+}
+.table-pagination {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+</style>

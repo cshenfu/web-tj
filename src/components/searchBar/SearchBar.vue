@@ -63,8 +63,8 @@
         height: auto;
     }
     :deep(.ant-input) {
-        width: 140px !important;
-        margin: 0 10px 10px 0 !important;
+        // width: 140px !important;
+        // margin: 0 10px 10px 0 !important;
     }
 </style>
 <script setup>

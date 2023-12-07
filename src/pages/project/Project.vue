@@ -1,17 +1,24 @@
 <template>
   <div  class="project-list">
-    
     <div class="project-tabs">
         <ul class="project-tabs-ul">
             <li class="project-tabs-li" @click="chooseTabs(1)" :class="activeKey==1?'active':''">我的项目({{ arr.length  }})</li>
             <li class="project-tabs-li" @click="chooseTabs(2)" :class="activeKey==2?'active':''">项目草稿({{ arr.length  }})</li>
         </ul>
     </div>
+    <div class="project-content">
+        <my-project-list v-if="activeKey ==1"></my-project-list>
+        <draft-project-list  v-if="activeKey ==2"></draft-project-list>  
+    </div>
   </div>
 </template>
 
 <script setup>
 import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
+import MyProjectList from './components/MyProjectList.vue'
+import DraftProjectList from  './components/DraftProjectList.vue'
+
+
 
 import { useRoute, useRouter } from 'vue-router';
 const activeKey = ref('1')
