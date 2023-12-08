@@ -12,15 +12,16 @@ const env = process.env.NODE_ENV;
 
 module.exports = defineConfig({
     server: {
-        open: 'http://localhost:3200',
+        // open: 'http://localhost:3200',
         port: 3200,
         host: true,
+        // https: true,
         proxy: {
             '/api': {
-                target: 'https://iam.myhuaweicloud.com/',
+                target: 'https://iam.myhuaweicloud.com',
                 changeOrigin: true,
                 // secure: true, // 是否是https接口
-                rewrite: path => path.replace(/^\/api/, "")
+                rewrite: (path) => path.replace(/^\/api/, "")
             }
         }
     },
