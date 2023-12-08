@@ -91,7 +91,7 @@
               </div>
           </template>
       </table-list>
-      <tips-modal  title="删除提示" okText="确认删除"  v-if="openDeleteModal" @handleDeleteFileModal="handleDeleteFileModal">
+      <tips-modal  title="删除提示" okText="确认删除"  :openTipsModal.sync="openDeleteModal" @handleChangeFileModal="handleDeleteFileModal">
           <span class="modalTip"> 确定删除此草稿内容吗?</span>
       </tips-modal>
     </div>
@@ -185,7 +185,7 @@
       if(val){
         message.success('操作成功');
       }else{
-        message.error('删除失败，请重新操作”');
+        message.error('删除失败，请重新操作');
       }
       console.log('关闭',val);
   }

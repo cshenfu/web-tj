@@ -2,8 +2,9 @@
     <div class="tips-modal-content">
         <a-modal 
             v-model:open="open"
-            @ok="handleOk(true)" 
-            class="tips-modal" :width="width"  
+            @ok="handleOk(true)"
+            class="tips-modal" 
+            :width="width"  
             :getContainer="getContainer">
                 <template #title>
                     <template v-if="$slots.customTitle">
@@ -57,7 +58,7 @@ const open = computed({
     return props.openTipsModal
   },
   set(value) {
-    emit('handleDeleteFileModal',value)
+    emit('handleChangeFileModal',value)
   }
 })
 const  tipTypes = {
@@ -71,23 +72,30 @@ const btnClassName = computed(()=>{
     'footer-btn-danger':'footer-btn-normal'
     return result
 })
-const emit = defineEmits(['handleDeleteFileModal'])
+const emit = defineEmits(['handleChangeFileModal'])
 
 // 关闭
 const handleOk = (val) => {
-    emit('handleDeleteFileModal',val)
+    emit('handleChangeFileModal',val)
 }
 const  getContainer = ()=> {
     return document.querySelector(".tips-modal-content");
   }
 </script>
 <style scoped lang='scss'>
-:deep(.ant-modal-body){
-    margin-left: 20px;
-    margin-bottom: 28px;
-}
+.tips-modal-content {
+    :deep(.ant-modal-body){
 
+        .modalTip {
+            font-size: 14px;
+            color: #363B4D;
+            line-height: 26px;
+            margin: 16px 0 0 16px;
+        }
+    }
+}
 .tips-modal {
+
     .modal-title-content{
         display: flex;
         align-items: center;
@@ -107,6 +115,7 @@ const  getContainer = ()=> {
         .normal {
             color: #FF8411;
         }
+
     }
     .footer-content {
         display: flex;
@@ -144,12 +153,6 @@ const  getContainer = ()=> {
     .footer-btn-normal {
         background: #FF8411;
         color: #fff;
-    }
-    .modalTip {
-        font-size: 14px;
-        color: #363B4D;
-        line-height: 26px;
-        margin: 16px 0 0 16px;
     }
     
 

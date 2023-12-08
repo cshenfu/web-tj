@@ -117,8 +117,28 @@
             </div>
         </template>
     </table-list>
-    <tips-modal  title="删除提示" okText="确认删除"  :openTipsModal.sync="openDeleteModal" @handleDeleteFileModal="handleDeleteFileModal">
+    <tips-modal  title="删除提示" okText="确认删除"  :openTipsModal.sync="openDeleteModal" @handleChangeFileModal="handleDeleteFileModal">
         <span class="modalTip"> 确定删除此项目及所有历史版本么？删除后不可恢复</span>
+    </tips-modal>
+    <tips-modal  tipType="success" class="tip-content-modal" okText="确认"  :openTipsModal.sync="openTuningModal" @handleChangeFileModal="handleTuningFileModal" :width="'490px'">
+       <template #customTitle>一键调优</template>
+       <div class="tuning-tip">
+            <iconpark-icon name="jinggao" size="22" class="success"></iconpark-icon>
+            <span class="tuning-tip-title">当前报告计算项目收益为{{7}}%</span>
+        </div>
+        <a-form
+            class="tuning-form"
+            ref="tuningFormRef"
+            :model="formState"
+        >
+            <a-form-item
+                label="调整收益"
+                name="adjustingEarning"
+                :rules="[{ required: true, message: '项目收益率值需在30%以内，请重新合理调整～' }]"
+                >
+                <a-input v-model:value="formState.adjustingEarning" placeholder="请输入调整收益" />
+            </a-form-item>
+        </a-form>
     </tips-modal>
   </div>
 </template>
@@ -133,12 +153,15 @@ import DropDownList from '../../../components/tableList/components/DropDownList.
 import TipsModal from './TipsModal.vue';
 import {MY_TABLE_LIST_CLOUMN} from '../project'
 import { message  } from 'ant-design-vue';
+import {useRouter} from "vue-router";
+const router = useRouter();
 
 const searchKey = reactive({
     value1: 'CHN',
     value2: 'US',
     value24:[]
 });
+const chooseListDetil = ref({});
 
 const data = [
   {
@@ -193,19 +216,55 @@ const resetSearch = () => {
 }
 // 预览文件
 const checkFile = (file) => {
+    chooseListDetil.value = file;
 console.log('预览',file);
 }
 // 打印
 const printFile =(file)=> {
+    chooseListDetil.value = file;
     console.log('预览',file);
 }
 // 调整
 const handleChangeFile = (file) => {
+
+    router.push({
+        path: '/home',
+    })
     console.log('调整',file);
 }
-// 一键调整
+// 一键调整--打开弹窗
+const openTuningModal = ref(false)
 const handleChangeAllFile = (file) => {
+    chooseListDetil.value = file;
+    openTuningModal.value = !openTuningModal.value
     console.log('调整',file);
+}
+const tuningFormRef = ref(null)
+const formState = reactive({
+    adjustingEarning: '',
+});
+// 一键调优校验数据
+const onTuningSubmit = () => {
+    let falg = false;
+    tuningFormRef.value.validate().then(() => {
+        falg = true;
+    }).catch(error => {
+        falg = false;
+    });
+    return falg;
+};
+// 校验数据并关闭
+const handleTuningFileModal = (val)=> {
+    if(onTuningSubmit()&& val) {
+        openTuningModal.value = !openTuningModal.value
+        return
+    } 
+    if(!val){
+        tuningFormRef.value.resetFields();
+        openTuningModal.value = !openTuningModal.value
+    }
+    console.log('一键调优',val);
+    
 }
 // 删除
 const handleDeleteFile = (file) => {
@@ -223,10 +282,11 @@ const handleDeleteFileModal = (val) => {
     if(val){
         message.success('操作成功');
     }else{
-        message.error('删除失败，请重新操作”');
+        message.error('删除失败，请重新操作');
     }
     console.log('关闭',val);
 }
+
 onBeforeMount(() => {
   //console.log('2.组件挂载页面之前执行----onBeforeMount')
 })
@@ -287,6 +347,27 @@ onMounted(() => {
     .finish-icon {
         background: #E8F7E3;
         color: #50B72A;
+    }
+    .tuning-tip {
+        display: flex;
+        align-items: center;
+        width: 442px;
+        height: 42px;
+        background: #E5F0EF;
+        border-radius: 4px;
+        .success {
+            color: #036B64;
+            margin:0 9px 0 12px;
+        }
+        .tuning-tip-title {
+            font-size: 14px;
+            font-weight: 400;
+            color: #21263F;
+            line-height: 26px;
+        }
+    }
+    .tuning-form {
+        margin-top: 20px;
     }
 }
 </style>
