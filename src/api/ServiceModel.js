@@ -13,8 +13,7 @@ export class ServiceModule {
     constructor(url) {
         const axiosInstance = axios.create({
             timeout: 1000 * 60 * 20,
-            // baseURL: url,
-            baseURL: '',
+            baseURL: url,
             headers: {
                 'Content-Type': 'application/json;charset=utf8',
             },

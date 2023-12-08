@@ -34,12 +34,7 @@ const tokenData = reactive({
 }
 );
 onMounted(() => {
-    const header = {headers:{
-        'Authorization': '<Your signed string>',
-            '0': '{',
-            '1': '}'
-    }};
-    getToken(tokenData, header).then(res => {
+    getToken(tokenData).then(res => {
         console.log(res);
     })
 })

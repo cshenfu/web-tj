@@ -36,7 +36,7 @@
                         size="large"
                         style="width: 100%"
                         type="primary"
-                        @click="login()"
+                        @click="customLogin()"
                         >登录
                     </a-button>
                 </a-form-item>
@@ -91,6 +91,11 @@
         //console.log('3.-组件挂载到页面之后执行-------onMounted')
     });
     watchEffect(() => {});
+    const customLogin = () => {
+        router.push({
+            path: '/index'
+        })
+    }
 </script>
 <style scoped lang="scss">
 @import './Login.scss';

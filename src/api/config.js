@@ -3,7 +3,7 @@
 const requestConfig = {
     development: {
         // publicServiceUrl: 'http://jsonplaceholder.typicode.com/',
-        publicServiceUrl: 'https://iam.myhuaweicloud.com/',
+        publicServiceUrl: 'https://iam.myhuaweicloud.com',
     },
     test: {
         publicServiceUrl: 'http://testapi.enableai-website:11002',
