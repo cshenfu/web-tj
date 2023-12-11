@@ -18,7 +18,6 @@
 <script setup>
     import { reactive } from 'vue';
     import EditTable from '../../editTable/EditTable.vue';
-    import pdfPreview from '../../pdfPreview/pdfPreview.vue';
     import obsClient from '../../obsClient/obsClient.vue';
     const searchKey = reactive({
         a: 'CHN',
@@ -93,7 +92,7 @@
     const onSubmitForm = (type) => {
         console.log(type);
         if (type == 2) {
-            
+
         }
     };
 </script>

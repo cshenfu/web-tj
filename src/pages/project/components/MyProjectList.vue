@@ -218,7 +218,8 @@ const resetSearch = () => {
 // 预览文件
 const checkFile = (file) => {
     chooseListDetil.value = file;
-console.log('预览',file);
+    console.log('预览',file);
+    window.open(location.origin + '/pdfPreview');
 }
 // 打印
 const printFile =(file)=> {
