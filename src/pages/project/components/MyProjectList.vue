@@ -75,7 +75,7 @@
     >
 
         <template #value4="record">
-            <div v-if="record.value4 ==1">
+            <div v-if="record.value4 ==1" class="status-content" @click="goToResult">
                 <div class="status-tag pending-icon">生成中</div>
                 <div class="long-time">(预计还剩{{record.value4}}小时)</div>
             </div>
@@ -271,7 +271,7 @@ const handleDeleteFile = (file) => {
     openDeleteModal.value = !openDeleteModal.value
     console.log('删除',file);
 }
-// 获取页面
+// 获取页面分页
 const changePage =(val)=>{
     page.value.current = val.page;
     page.value.size = val.pageSize;
@@ -285,6 +285,9 @@ const handleDeleteFileModal = (val) => {
         message.error('删除失败，请重新操作');
     }
     console.log('关闭',val);
+}
+const goToResult =()=> {
+    router.push({path:'/reportResult'})
 }
 
 onBeforeMount(() => {
@@ -325,6 +328,9 @@ onMounted(() => {
                 border-right-width: 1px;
             }
         }
+    }
+    .status-content {
+        cursor: pointer;
     }
     .status-tag {
         width: 52px;

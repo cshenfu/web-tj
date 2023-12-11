@@ -20,7 +20,7 @@
 <style scoped lang="scss">
     @import './EditTable.scss';
 </style>
-<script setup lang="ts">
+<script setup>
     import { reactive, ref, defineProps } from 'vue';
 
     const props = defineProps({

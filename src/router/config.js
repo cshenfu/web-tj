@@ -29,6 +29,14 @@ export const routes = [
                     title: '我的项目',
                 },
             },
+            {
+                path: '/reportResult',
+                name: 'reportResult',
+                component: () => import('@/pages/resultReport/ReportResult.vue'),
+                meta: {
+                    title: '项目生成中',
+                },
+            },
         ]
     },
     {

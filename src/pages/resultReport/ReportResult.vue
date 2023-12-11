@@ -33,7 +33,6 @@
 <script setup>
 import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import Login from '../pages/login/Login.vue';
 
 const router = useRouter();
 const percentage = ref(100);
