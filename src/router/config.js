@@ -3,7 +3,7 @@ export const routes = [
         path: '/',
         name: 'layout',
         component: () => import('@/layout/Layout.vue'),
-        redirect: '/home',
+        redirect: '/index',
         children:[
             {
                 path: '/home',
@@ -30,6 +30,14 @@ export const routes = [
                 },
             },
         ]
+    },
+    {
+        path: '/pdfPreview',
+        name: 'pdfPreview',
+        component: () => import('@/pages/pdfPreview/pdfPreview.vue'),
+        meta: {
+            title: '项目预览',
+        },
     },
     {
         path: '/login',

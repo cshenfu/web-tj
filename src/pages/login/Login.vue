@@ -41,8 +41,9 @@
                     </a-button>
                 </a-form-item>
             </a-form>
-        </div>
+        </div>    
     </div>
+    <CopyRight></CopyRight>
 </template>
 
 <script setup>
@@ -51,6 +52,7 @@
 
     import { useRoute, useRouter } from 'vue-router';
     import { verifyPhone, verifyPwd } from '@/utils/verify';
+    import CopyRight from '../../components/copyRight/CopyRight.vue';
     /**
      * 登录信息
      */

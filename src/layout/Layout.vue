@@ -6,11 +6,13 @@
         <a-layout-content>
             <router-view></router-view>
         </a-layout-content>
+        <CopyRight></CopyRight>
     </a-layout>
 </template>
 
 <script setup>
     import Head from '@/components/head/Head.vue';
+    import CopyRight from '../components/copyRight/CopyRight.vue';
 </script>
 
 <style lang="scss" scoped>

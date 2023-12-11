@@ -1,16 +1,17 @@
 <script setup>
-import { computed, defineProps, onMounted } from 'vue'
+import { computed, onMounted, ref, reactive } from 'vue'
 import VuePdfApp from 'vue3-pdf-app'
 import 'vue3-pdf-app/dist/icons/main.css'
 
-const props = defineProps({
-  src: 'https://cdn.mozilla.net/pdfjs/tracemonkey.pdf',
+const props = reactive({
+  src: 'https://support.huaweicloud.com/api-obs/obs-api-zh.pdf',
   width: '100%',
   height: '100vh',
   pageScale: 'page-fit', // 默认自适应展示一页
   theme: 'dark',
   fileName: ''
 })
+const pdfUrl = ref('');
 const viewerWidth = computed(() => {
   if (typeof props.width === 'number') {
     return props.width + 'px'
@@ -25,8 +26,10 @@ const viewerHeight = computed(() => {
     return props.height
   }
 })
+const pdfKey = ref(false);
 
 onMounted(() => {
+  pdfUrl.value = 'https://support.huaweicloud.com/api-obs/obs-api-zh.pdf';
 })
 // emitted only once when Pdfjs library is binded to vue component
 // Can be used to set Pdfjs config before pdf document opening.
@@ -43,6 +46,10 @@ function pagesRendered (pdfApp) {
   console.log('pagesRendered pdfApp:', pdfApp)
   emit('loaded', pdfApp)
 }
+const closePdf = () => {
+  console.log('关闭预览');
+}
+
 </script>
 <template>
   <!-- viewer.properties: 该文件已放置本地，使用相对路径引入，亦可放置cdn上，使用网络路径引入 -->
@@ -60,16 +67,23 @@ function pagesRendered (pdfApp) {
             }
         }
     }"
-    :page-scale="pageScale"
-    :theme="theme"
+    :page-scale="props.pageScale"
+    :theme="props.theme"
     :style="`width: ${viewerWidth}; height: ${viewerHeight};`"
-    :pdf="src"
-    :fileName="fileName"
+    :pdf="props.src"
+    :fileName="props.fileName"
     @pages-rendered="pagesRendered"
-    v-bind="$attrs"></VuePdfApp>
+    v-bind="$attrs">
+    <!-- <template #viewer-prepend>
+      <span @click="$emit('closePdf')" :id="'cursorHandToolId'">
+          <iconpark-icon class="close-icon" name="cha"></iconpark-icon>
+      </span>
+    </template> -->
+  </VuePdfApp>
+
 </template>
 <style lang="less" scoped>
-@themeColor: #036B64;
+@themeColor: #f5f5f5;
 .vuePdfApp{
     -webkit-user-select: none; /* Chrome和Safari中有效 */
     -moz-user-select: none; /* Firefox中有效 */
@@ -78,8 +92,9 @@ function pagesRendered (pdfApp) {
     position: fixed;
     left: 0;
     right: 0;
-    top: 50px;
-    bottom: 44px;
+    top: 0;
+    bottom: 0;
+    z-index: 99;
 }
 :deep(*) {
   box-sizing: content-box;
@@ -152,6 +167,19 @@ function pagesRendered (pdfApp) {
   --pdf-dialog-button-color: #383838;
   :deep(.thumbnail.selected>.thumbnailSelectionRing) {
     background-color: rgb(105, 105, 105);
+  }
+}
+#cursorHandToolId{
+  position: absolute;
+  left: 54px;
+  top: 10px;
+  z-index: 9999;
+  color: #333;
+  font-weight: bold;
+  .close-icon{
+    color: #333;
+    cursor: pointer;
+    
   }
 }
 </style>

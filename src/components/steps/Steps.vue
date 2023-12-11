@@ -29,7 +29,7 @@
 </style>
 <script setup>
     import eventBus from '../../utils/eventBus';
-    import { reactive, ref, defineProps, onMounted, onUnmounted } from 'vue';
+    import { reactive, ref, onMounted, onUnmounted } from 'vue';
     let stepCount = ref(0);
     const props = defineProps({
         resultData: {

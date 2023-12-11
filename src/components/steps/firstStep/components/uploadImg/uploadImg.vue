@@ -29,7 +29,7 @@
     @import './uploadImg.scss';
 </style>
 <script setup>
-    import { reactive, defineProps } from 'vue';
+    import { reactive } from 'vue';
 
     const props = defineProps({
         fileType: {

@@ -26,7 +26,7 @@
     @import './handlePoint.scss';
 </style>
 <script setup>
-    import { reactive, ref, defineProps, onMounted } from 'vue';
+    import { reactive, ref, onMounted } from 'vue';
     const props = defineProps({
         // 手动录入坐标回显（用于编辑）
         pointData: {

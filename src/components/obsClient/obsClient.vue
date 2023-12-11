@@ -8,6 +8,8 @@
 import ObsClient from 'esdk-obs-browserjs/src/obs.js';
 import { getToken } from '@/api/modules/huaweicloud';
 import {ref, onMounted, reactive} from 'vue';
+import axios from 'axios';
+
 
 const tokenData = reactive({
     "auth": {
@@ -33,10 +35,27 @@ const tokenData = reactive({
     }
 }
 );
+const url = ref('https://iam.cn-east-3.myhuaweicloud.com/v3/auth/tokens');
+
+let config = {
+    methods: 'post',
+    url: url.value,
+    headers: {
+        'Access-Control-Allow-Origin': '*',
+        '0': '{',
+        '1': '}'
+    },
+    data: tokenData
+}
 onMounted(() => {
-    getToken(tokenData).then(res => {
+    axios(config).then(res => {
         console.log(res);
+    }).catch(error => {
+        console.log(error);
     })
+    // getToken(tokenData, {'Access-Control-Allow-Origin':'https://iam.myhuaweicloud.com'}).then(res => {
+    //     console.log(res);
+    // })
 })
 
 let imgUrl = ref('');

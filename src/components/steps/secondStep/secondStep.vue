@@ -276,6 +276,7 @@ import {useShowBtn} from '../step'
 import Upload from '../../upload/Upload.vue';
 import ClimateTip from '../components/ClimateTip.vue';
 import AnemometerTowerUpload from '../components/AnemometerTowerUpload.vue';
+import eventBus from '../../../utils/eventBus';
 
 const {imgShowBtnIndex,showImgDelteBtn,hideImgDelteBtn}  = useShowBtn()
 
@@ -539,6 +540,7 @@ const validateForm= ()=> {
     formRef.value.validate().then(() => {
         flag = true
         console.log('values', formState, toRaw(formState));
+        eventBus.emit('validateStep', 3);
         }).catch(error => {
             flag = false
         formRef.value.scrollToField(error.errorFields[0].name) // 滚动到对应字段位置

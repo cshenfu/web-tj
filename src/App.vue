@@ -1,6 +1,6 @@
 <script setup>
   import zhCN from 'ant-design-vue/es/locale/zh_CN';
-  import copyRight from './components/copyRight/CopyRight.vue';
+  // import copyRight from './components/copyRight/CopyRight.vue';
   import customerService from './components/customerService/customerService.vue';
 </script>
 
@@ -11,7 +11,7 @@
       }
     }">
       <router-view></router-view>
-      <copyRight></copyRight>
+      <!-- <copyRight></copyRight> -->
       <customerService></customerService>
     </a-config-provider>
 </template>

@@ -68,7 +68,7 @@
     }
 </style>
 <script setup>
-    import { ref, onMounted, defineEmits, defineProps } from 'vue';
+    import { ref, onMounted } from 'vue';
     const emits = defineEmits(['handleSearch', 'resetSearch'])
     const props = defineProps({
         searchKey: {

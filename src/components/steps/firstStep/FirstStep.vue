@@ -122,27 +122,19 @@
             </a-form-item>
             <!-- 批量导入逻辑 -->
             <div class="left-indent">
-                <div>
+                <p class="line-download">
                     <span>点击这里先</span>
                     <a href="javascript:;">下载导入模板.xlsx</a>
-                </div>
-                <div>
-                    <a-upload
-                        class="upload-file"
-                        v-model:file-list="fileList"
-                        name="file"
-                        action="https://www.mocky.io/v2/5cc8019d300000980a055e76"
-                        :headers="{
-                            authorization: 'authorization-text',
-                        }"
-                        @change="handleChange"
-                    >
-                        <span>
-                            <iconpark-icon name="shangchuan"></iconpark-icon>
-                            上传已填写模板数据
-                        </span>
-                    </a-upload>
-                </div>
+                </p>
+                <Upload
+                    :fileTypes="'xlsx'"
+                    :fileTypeMessage="'请上传.xlsx格式模板数据文件'"
+                    @upFileList="upFileList"
+                >
+                    <template v-slot:tip>
+                        <span class="illustrate">上传已填写的模板数据</span>
+                    </template>
+                </Upload>
             </div>
         </div>
         <div class="show-more" v-show="!showMoreKey" @click="showMoreKey = true">
@@ -398,7 +390,7 @@
     // 文件上传
     const upFileList = (file) => {
         console.log(file);
-    }
+    };
     // 自定义验证逻辑
     const customValidate = () => {
         handlePointRef.value.getData();

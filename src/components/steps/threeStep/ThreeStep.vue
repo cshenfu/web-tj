@@ -12,7 +12,7 @@
             <a-button class="step-next" @click.prevent="onSubmitForm(2)">一键生成报告</a-button>
         </div>
         <!-- <pdfPreview style="margin-bottom: 200px;" :src="'https://cdn.jsdelivr.net/gh/themusecatcher/resources@0.0.3/Markdown.pdf'" :theme="'light'" :width="'100vw'" height="calc(100vh - 94px)" :downloadComplete="false"></pdfPreview> -->
-        <obsClient></obsClient>
+        <!-- <obsClient></obsClient> -->
     </div>
 </template>
 <script setup>
@@ -92,6 +92,9 @@
     // 提交数据操作
     const onSubmitForm = (type) => {
         console.log(type);
+        if (type == 2) {
+            
+        }
     };
 </script>
 <style lang="scss" scoped>
