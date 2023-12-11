@@ -98,8 +98,7 @@
             <span v-if="!record.value8">--</span>
         </template>
         <template #value9="record">
-            <div >{{ record.value9 }}</div>
-            <span v-if="!record.value9">--</span>
+            <div @click="goToHistory(record)"  class="history-num"> {{ record.value9 }} <iconpark-icon name="chakan" size="12" v-if="record.value9 > 0" class="num-icon"></iconpark-icon></div>
         </template>
         <template #operation="record">
             <div class="operation-btn">
@@ -175,7 +174,7 @@ const data = [
     value6:"10,000 万元",
     value7:"20%",
     value8:"10%",
-    value9:"3",
+    value9:3,
     value10:"2023-11-18 09:00",
     value11:"2023-11-18 09:00",
   },
@@ -188,7 +187,7 @@ const data = [
     value6:"10,000 万元",
     value7:"20%",
     value8:"10%",
-    value9:"3",
+    value9:0,
     value10:"2023-11-18 09:00",
     value11:"2023-11-18 09:00",
   }
@@ -238,6 +237,10 @@ const handleChangeFile = (file) => {
 
     router.push({
         path: '/home',
+        query: {
+            id: file.id,
+            type: 'edit',
+        }
     })
     console.log('调整',file);
 }
@@ -295,8 +298,19 @@ const handleDeleteFileModal = (val) => {
     }
     console.log('关闭',val);
 }
+// 查看报告结果生成页
 const goToResult =()=> {
     router.push({path:'/reportResult'})
+}
+// 查看历史版本
+const goToHistory =(record)=> {
+    router.push({
+        path:'/historical',
+        query:{
+            id: record.id,
+            projectTitle: record.value1
+        }
+    })
 }
 
     onBeforeMount(() => {
@@ -381,6 +395,14 @@ const goToResult =()=> {
     }
     .tuning-form {
         margin-top: 20px;
+    }
+    .history-num {
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+        .num-icon {
+            margin-left: 5px;
+        }
     }
 }
 </style>

@@ -30,6 +30,14 @@ export const routes = [
                 },
             },
             {
+                path: '/historical',
+                name: 'historicalVersion',
+                component: () => import('@/pages/project/HistoricalVersion.vue'),
+                meta: {
+                    title: '历史版本',
+                },
+            },
+            {
                 path: '/reportResult',
                 name: 'reportResult',
                 component: () => import('@/pages/resultReport/ReportResult.vue'),
