@@ -17,11 +17,13 @@ module.exports = defineConfig({
         host: true,
         // https: true,
         proxy: {
-            '/api': {
+            '/api': {  
                 target: 'https://iam.myhuaweicloud.com',
                 changeOrigin: true,
                 // secure: true, // 是否是https接口
-                rewrite: (path) => path.replace(/^\/api/, "")
+                pathRewrite: {  
+                    '^/api': '' // 将路径中的'/api'重写为空字符串  
+                }  
             }
         }
     },

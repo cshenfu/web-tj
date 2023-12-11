@@ -154,6 +154,7 @@ import TipsModal from './TipsModal.vue';
 import {MY_TABLE_LIST_CLOUMN} from '../project'
 import { message  } from 'ant-design-vue';
 import {useRouter} from "vue-router";
+import print from "print-js";
 const router = useRouter();
 
 const searchKey = reactive({
@@ -223,6 +224,13 @@ console.log('预览',file);
 const printFile =(file)=> {
     chooseListDetil.value = file;
     console.log('预览',file);
+    printJS({
+        printable: "https://test-dt.obs.cn-east-3.myhuaweicloud.com/c1/Final-%E5%8D%97%E5%B1%B1%E5%BE%AE%E8%AF%BE%E9%A1%B9%E7%9B%AE%E6%96%B0%E9%97%BB%E7%A8%BF-1211.pdf",
+        type:'pdf',
+        header:null,
+        targetStyles:['*'],
+        style:"@page {margin:0 10mm}"
+    })
 }
 // 调整
 const handleChangeFile = (file) => {
