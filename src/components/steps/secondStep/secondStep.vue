@@ -271,12 +271,13 @@
 <script setup>
 import { reactive, ref, toRaw } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import eventBus from '../../../utils/eventBus';
 import {FILE_TYPES} from './secondStep'
 import {useShowBtn} from '../step'
 import Upload from '../../upload/Upload.vue';
 import ClimateTip from '../components/ClimateTip.vue';
 import AnemometerTowerUpload from '../components/AnemometerTowerUpload.vue';
-import eventBus from '../../../utils/eventBus';
+import { message  } from 'ant-design-vue';
 
 const {imgShowBtnIndex,showImgDelteBtn,hideImgDelteBtn}  = useShowBtn()
 
@@ -301,7 +302,7 @@ const wrapperCol = {
         width: '534px',
     },
 };
-const isEditOrAdd = ref(route.query.id ? true : false) 
+const isEditOrAdd = ref(route.query.id ? false : true) 
 // 展开收起
 const showContent =ref(false)
 const changeAdvanced = ()=> {
@@ -535,22 +536,24 @@ const getWaterReport = (val)=> {
     formRef.value.validateFields(['value17'])
 }
 // 校验表单数据
-const validateForm= ()=> {
-    let flag=false
-    formRef.value.validate().then(() => {
-        flag = true
-        console.log('values', formState, toRaw(formState));
-        eventBus.emit('validateStep', 3);
+const validateForm= async()=> {
+    let flag = false
+    return formRef.value.validate().then(() => {
+            flag = true
+            console.log('values', formState, toRaw(formState));
+            return flag
         }).catch(error => {
             flag = false
-        formRef.value.scrollToField(error.errorFields[0].name) // 滚动到对应字段位置
-        console.log('error', error);
+            formRef.value.scrollToField(error.errorFields[0].name) // 滚动到对应字段位置
+            console.log('error', error);
+            message.error(error.errorFields[0].errors[0])
+            return flag
     });
 
 }
 // 保存数据为草稿
-const onSubmit = () => {
-    let result = validateForm()
+const onSubmit = async() => {
+    let result = await validateForm()
     if(!result) return
     router.push({
         name: 'threeStep',
@@ -561,9 +564,11 @@ const onSubmit = () => {
     })
 };
 // 进入第三步
-const nexThreetStep = () => {
-    let result = validateForm()
+const nexThreetStep = async() => {
+    let result = await validateForm() 
+    console.log('---22222--',result);
     if(!result) return
+    eventBus.emit('validateStep', 3);
 };
 </script>
 <style scoped lang="scss">

@@ -7,7 +7,7 @@
             <ThreeStep v-show="slotProps.stepCount==2"></ThreeStep>
         </template>
     </steps>
-    <!-- <ReportResult></ReportResult> -->
+
 </template>
 
 <script setup>
@@ -15,7 +15,6 @@
 
     import Upload from '@/components/upload/Upload.vue';
     import secondStep from '@/components/steps/secondStep/secondStep.vue';
-    import ReportResult from '@/components/ReportResult.vue';
     import steps from '@/components/steps/Steps.vue';
     import ThreeStep from '@/components/steps/threeStep/ThreeStep.vue';
     import FirstStep from '@/components/steps/firstStep/FirstStep.vue';
