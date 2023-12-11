@@ -29,6 +29,7 @@
                         :controls="false"
                         :precision="0"
                         v-model:value="searchKey.value3"
+                        class="site-input-left"
                         style="width: 100px; text-align: center"
                         placeholder="最小容量"
                     />
@@ -324,7 +325,6 @@ const goToHistory =(record)=> {
 <style scoped lang='scss'>
 .my-project-list {
     .search-item {
-        // height: 32px;
         display: flex;
         justify-content: space-around;
         align-items:center;
@@ -334,18 +334,28 @@ const goToHistory =(record)=> {
         }
         .search-label-self {
             flex: 0 0 auto;
-            // padding: 0 12px;
-            // min-width: 60px;
             margin-right: 12px;
             font-size: 12px;
             color: #363B4D;
         }
         .site-input-split {
+            margin-left: 1px ;
             background-color: #fff;
         }
+        .site-input-left {
+            border-right-width: 1px;
+            border-right-color: transparent;
+            &:hover, &:focus {
+                border-right-color: #036B64;
+                border-left-width: 1px; 
+                border-right-width: 1px;
+            }
+        }
         .site-input-right {
-            border-left-width: 0;
-            &:hover {
+            border-left-width: 1px;
+            border-left-color: transparent;
+            &:hover, &:focus {
+                border-left-color: #036B64;
                 border-left-width: 1px; 
                 border-right-width: 1px;
             }
@@ -401,6 +411,7 @@ const goToHistory =(record)=> {
         display: flex;
         align-items: center;
         cursor: pointer;
+        color: #036B64;
         .num-icon {
             margin-left: 5px;
         }

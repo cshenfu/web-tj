@@ -244,7 +244,7 @@
       router.push({
           path: '/home',
           query: {
-              id: file.id,
+              id: file.id || 12212,
               type: 'edit',
           }
       })
