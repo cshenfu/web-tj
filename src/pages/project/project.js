@@ -90,7 +90,53 @@ const DRAFT_TABLE_LIST_CLOUMN= [
         scopedSlots: 'operation',
     },
 ]
+const HISTORY_TABLE_LIST_CLOUMN = [
+    {
+        title: '项目编号', 
+        dataIndex: 'value1',
+        selfHeader:'selfName'
+    },
+    {
+        title: '项目名称',
+        dataIndex: 'value2',
+    },
+    {
+        title: '项目区域',
+        dataIndex: 'value3',
+    },
+    {
+        title: '状态',
+        scopedSlots: 'value4',
+    },
+    {
+        title: '总容量/本期容量',
+        scopedSlots: 'value5',
+    },
+    {
+        title: '总投资金额',
+        dataIndex: 'value6',
+    },
+    {
+        title: '项目资金比例',
+        scopedSlots: 'value7',
+    },
+    {
+        title: '收益率',
+        scopedSlots: 'value8',
+    },
+    {
+        title: '创建时间',
+        dataIndex: 'value11',
+    },
+    {
+        title: '操作',
+        scopedSlots: 'operation',
+        width:116,
+        fixed: 'right',
+    },
+]
 export{
     MY_TABLE_LIST_CLOUMN,
-    DRAFT_TABLE_LIST_CLOUMN
+    DRAFT_TABLE_LIST_CLOUMN,
+    HISTORY_TABLE_LIST_CLOUMN
 }

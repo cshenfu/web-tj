@@ -168,6 +168,13 @@
   // 编辑
   const editFile = (file) => {
       console.log('编辑',file);
+      router.push({
+        path: '/home',
+        query: {
+            id: file.id,
+            type: 'edit',
+        }
+    })
   }
   // 删除
   const handleDeleteFile = (file) => {
