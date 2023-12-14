@@ -9,7 +9,7 @@ import ObsClient from 'esdk-obs-browserjs/src/obs.js';
 import { getToken } from '@/api/modules/huaweicloud';
 import {ref, onMounted, reactive} from 'vue';
 import axios from 'axios';
-
+import {useObsUpLoadFile} from './obsUpload'
 
 const tokenData = reactive({
     "auth": {
