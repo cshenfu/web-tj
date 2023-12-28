@@ -29,7 +29,7 @@ const tokenData = reactive({
                     name: 'cn-east-3', //项目名称
                 },
             },
-        },
+        }}
     });
     const url = ref('https://iam.cn-east-3.myhuaweicloud.com/v3/auth/tokens');
 
