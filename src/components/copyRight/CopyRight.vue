@@ -2,7 +2,7 @@
     <div class="copyRight">
         <span>©2023 五环绿能（北京）工程科技有限</span>
         <i></i>
-        <span>ICP备案号：京ICP备2023040731号-1</span>
+        <span class="special" @click="goJump">ICP备案号：京ICP备2023040731号-1</span>
         <i></i>
         <span>
             <img class="police-icon" src="../../assets/img/police.png" alt="">
@@ -28,9 +28,21 @@
     span{
         display: flex;
         align-items: center;
+        &.special{
+            cursor: pointer;
+            &:hover{
+                color: #036B64;
+            }
+        }
     }
     .police-icon{
         margin-right: 5px;
     }
 }
 </style>
+<script setup>
+// 新窗口打开备案链接
+const goJump = () => {
+    window.open('https://beian.miit.gov.cn/#/Integrated/recordQuery')
+}
+</script>
