@@ -2,7 +2,7 @@
     <div class="copyRight">
         <span>©2023 五环绿能（北京）工程科技有限</span>
         <i></i>
-        <span>ICP备案号：京ICP备202301xxxx号</span>
+        <span>ICP备案号：京ICP备2023040731号-1</span>
         <i></i>
         <span>
             <img class="police-icon" src="../../assets/img/police.png" alt="">

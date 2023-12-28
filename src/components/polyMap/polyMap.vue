@@ -1,5 +1,7 @@
 <template>
-<div id="container"></div>
+    <div class="poly-map-components">
+        <div id="container"></div>
+    </div>
 </template>
 <style scoped lang="scss">
 #container{

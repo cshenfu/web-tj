@@ -52,6 +52,9 @@ $primary-color: #036B64;
             position: relative;
             margin: 0 20px;
             cursor: pointer;
+            &.disabled{
+                cursor: not-allowed;
+            }
             &.active{
                 &::after{
                     content: '';

@@ -21,7 +21,7 @@
     @import './EditTable.scss';
 </style>
 <script setup>
-    import { reactive, ref, defineProps } from 'vue';
+    import { reactive, ref } from 'vue';
 
     const props = defineProps({
         columns: {

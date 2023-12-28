@@ -11,6 +11,7 @@ import * as path from 'path';
 const env = process.env.NODE_ENV;
 
 module.exports = defineConfig({
+    base: './',
     server: {
         // open: 'http://localhost:3200',
         port: 3200,

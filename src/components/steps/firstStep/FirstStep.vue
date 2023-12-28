@@ -1,133 +1,98 @@
 <template>
-    <a-form
-        ref="formRef"
-        name="custom-validation"
-        class="frist-step-form"
-        :model="formState"
-        :rules="rules"
-        v-bind="layout"
-        :label-col="labelCol"
-    >
-        <a-form-item label="项目名称" name="name">
-            <a-input
-                v-model:value="formState.name"
-                placeholder="请输入您的项目名称"
-                autocomplete="off"
-            />
-        </a-form-item>
-        <a-form-item label="项目总规装机容量" name="totalCapacity">
-            <a-input
-                autocomplete="off"
-                placeholder="请输入总装机容量"
-                suffix="MW"
-                v-model:value="formState.totalCapacity"
-            />
-        </a-form-item>
-        <a-form-item label="本期规划装机容量" name="currentCapacity">
-            <a-input
-                autocomplete="off"
-                placeholder="请输入本期装机容量"
-                suffix="MW"
-                v-model:value="formState.currentCapacity"
-            />
-        </a-form-item>
-        <a-form-item has-feedback label="储能系统" name="storage">
-            <a-radio-group v-model:value="formState.storage" :options="storageOptions" />
-        </a-form-item>
-        <div class="left-indent" v-if="formState.storage">
-            <a-form-item
-                class="auto-form-item"
-                has-feedback
-                label="配置容量占本期比例"
-                name="storageRatio"
-            >
-                <a-select class="special-select" v-model:value="formState.select" placeholder="">
-                    <a-select-option v-for="item in selectStorageRatio" :value="item['value']">{{
-                        item['label']
-                    }}</a-select-option>
-                </a-select>
-            </a-form-item>
-        </div>
-        <a-form-item has-feedback label="场区地形" name="terrain">
-            <a-radio-group v-model:value="formState.terrain" :options="siteOptions" />
-        </a-form-item>
-        <!-- 其他类型逻辑 -->
-        <div class="left-indent">
-            <a-form-item
-                class="auto-form-item"
-                has-feedback
-                label="其他类型"
-                name="otherTerrain"
-                v-show="formState.terrain == 4"
-            >
+    <div class="first-step-components">
+        <a-form
+            ref="formRef"
+            name="custom-validation"
+            class="frist-step-form"
+            :model="formState"
+            :rules="rules"
+            v-bind="layout"
+            :label-col="labelCol"
+        >
+            <a-form-item label="项目名称" name="name">
                 <a-input
-                    class="special-input"
-                    placeholder="请输入其他类型名称"
-                    v-model:value="formState.otherTerrain"
+                    v-model:value="formState.name"
+                    placeholder="请输入您的项目名称"
+                    autocomplete="off"
                 />
             </a-form-item>
-            <p class="form-item-p">
-                <label>地形现场照片</label>
-                <uploadImg></uploadImg>
-            </p>
-            <p class="form-item-illustrate left-deep-indent">
-                非必填。支持JPG、PNG格式，最多上传2张照片，每个文件最大限制5M。用于报告中展示。
-            </p>
-        </div>
-        <a-form-item has-feedback label="场区坐标" name="pointType">
-            <a-radio-group v-model:value="formState.pointType" :options="pointOptions" />
-        </a-form-item>
-        <!-- 批量导入逻辑 -->
-        <div class="left-indent" v-show="formState.pointType == 0">
-            <p class="line-download">
-                <span>点击这里先</span>
-                <a href="javascript:;">下载导入模板.xlsx</a>
-            </p>
-            <Upload
-                :fileTypes="'xlsx'"
-                :fileSizeMessage="'每个文件最大限制为5M'"
-                :fileTypeMessage="'请上传.xlsx格式模板数据文件'"
-                @upFileList="upFileList"
-            >
-                <template v-slot:tip>
-                    <span class="illustrate">上传已填写的模板数据</span>
-                </template>
-            </Upload>
-        </div>
-        <!-- 手动录入逻辑 -->
-        <div class="left-indent" v-show="formState.pointType == 1">
-            <handlePoint :pointData="formState.pointData || []" ref="handlePointRef"></handlePoint>
-            <p class="form-item-illustrate">
-                <span>说明：</span>
-                <span
-                    >手动输入暂不支持4个点以上点位数据，超过4个点请使用批量导入功能。请按照封闭区域点位顺序添加。经纬度需是基于CGCS
-                    2000坐标系</span
+            <a-form-item label="项目总规装机容量" name="totalCapacity">
+                <a-input
+                    autocomplete="off"
+                    placeholder="请输入总装机容量"
+                    suffix="MW"
+                    v-model:value="formState.totalCapacity"
+                />
+            </a-form-item>
+            <a-form-item label="本期规划装机容量" name="currentCapacity">
+                <a-input
+                    autocomplete="off"
+                    placeholder="请输入本期装机容量"
+                    suffix="MW"
+                    v-model:value="formState.currentCapacity"
+                />
+            </a-form-item>
+            <a-form-item has-feedback label="储能系统" name="storage">
+                <a-radio-group v-model:value="formState.storage" :options="storageOptions" />
+            </a-form-item>
+            <div class="left-indent" v-if="formState.storage">
+                <a-form-item
+                    class="auto-form-item"
+                    has-feedback
+                    label="配置容量占本期比例"
+                    name="storageRatio"
                 >
-            </p>
-        </div>
-        <div class="left-indent" v-if="formState.pointType == 0">
-            <PolyMap></PolyMap>
-        </div>
-        <div class="line-break"></div>
-        <!-- 高级参数设置 -->
-        <div v-show="showMoreKey">
-            <a-form-item label="倾向使用的风机类型">
-                <fanClassify ref="fanClassifyRef"></fanClassify>
+                    <a-select
+                        class="special-select"
+                        v-model:value="formState.select"
+                        placeholder=""
+                    >
+                        <a-select-option
+                            v-for="item in selectStorageRatio"
+                            :value="item['value']"
+                            >{{ item['label'] }}</a-select-option
+                        >
+                    </a-select>
+                </a-form-item>
+            </div>
+            <a-form-item has-feedback label="场区地形" name="terrain">
+                <a-radio-group v-model:value="formState.terrain" :options="siteOptions" />
             </a-form-item>
-            <a-form-item has-feedback label="风机点位" name="fanLocation">
-                <a-radio-group
-                    v-model:value="formState.fanLocation"
-                    :options="fanLocationOptions"
-                />
+            <!-- 其他类型逻辑 -->
+            <div class="left-indent">
+                <a-form-item
+                    class="auto-form-item"
+                    has-feedback
+                    label="其他类型"
+                    name="otherTerrain"
+                    v-show="formState.terrain == 4"
+                >
+                    <a-input
+                        class="special-input"
+                        placeholder="请输入其他类型名称"
+                        v-model:value="formState.otherTerrain"
+                    />
+                </a-form-item>
+                <p class="form-item-p">
+                    <label>地形现场照片</label>
+                    <uploadImg></uploadImg>
+                </p>
+                <p class="form-item-illustrate left-deep-indent">
+                    非必填。支持JPG、PNG格式，最多上传2张照片，每个文件最大限制5M。用于报告中展示。
+                </p>
+            </div>
+            <a-form-item has-feedback label="场区坐标" name="pointType">
+                <a-radio-group v-model:value="formState.pointType" :options="pointOptions" />
             </a-form-item>
             <!-- 批量导入逻辑 -->
-            <div class="left-indent">
+            <div class="left-indent" v-show="formState.pointType == 0">
                 <p class="line-download">
                     <span>点击这里先</span>
                     <a href="javascript:;">下载导入模板.xlsx</a>
                 </p>
                 <Upload
                     :fileTypes="'xlsx'"
+                    :fileSizeMessage="'每个文件最大限制为5M'"
                     :fileTypeMessage="'请上传.xlsx格式模板数据文件'"
                     @upFileList="upFileList"
                 >
@@ -136,28 +101,75 @@
                     </template>
                 </Upload>
             </div>
-        </div>
-        <div class="show-more" v-show="!showMoreKey" @click="showMoreKey = true">
-            <span>高级参数设置</span>
-            <iconpark-icon :size="10" name="shuangjiantoushouqi"></iconpark-icon>
-            <div class="show-more-illustrate">
-                <i>!</i>
-                <span>点击这里可进行更详细数据参数设置</span>
+            <!-- 手动录入逻辑 -->
+            <div class="left-indent" v-show="formState.pointType == 1">
+                <handlePoint
+                    :pointData="formState.pointData || []"
+                    ref="handlePointRef"
+                ></handlePoint>
+                <p class="form-item-illustrate">
+                    <span>说明：</span>
+                    <span
+                        >手动输入暂不支持4个点以上点位数据，超过4个点请使用批量导入功能。请按照封闭区域点位顺序添加。经纬度需是基于CGCS
+                        2000坐标系</span
+                    >
+                </p>
             </div>
-        </div>
-        <div class="retract-more" v-show="showMoreKey" @click="showMoreKey = false">
-            <span>收起</span>
-            <iconpark-icon
-                :size="10"
-                class="retract-icon"
-                name="shuangjiantoushouqi"
-            ></iconpark-icon>
-        </div>
-        <div class="handle-submit-group">
-            <a-button @click.prevent="onSubmitForm(1)">保存</a-button>
-            <a-button class="step-next" @click.prevent="onSubmitForm(2)">下一步</a-button>
-        </div>
-    </a-form>
+            <div class="left-indent" v-if="formState.pointType == 0">
+                <PolyMap></PolyMap>
+            </div>
+            <div class="line-break"></div>
+            <!-- 高级参数设置 -->
+            <div v-show="showMoreKey">
+                <a-form-item label="倾向使用的风机类型">
+                    <fanClassify ref="fanClassifyRef"></fanClassify>
+                </a-form-item>
+                <a-form-item has-feedback label="风机点位" name="fanLocation">
+                    <a-radio-group
+                        v-model:value="formState.fanLocation"
+                        :options="fanLocationOptions"
+                    />
+                </a-form-item>
+                <!-- 批量导入逻辑 -->
+                <div class="left-indent">
+                    <p class="line-download">
+                        <span>点击这里先</span>
+                        <a href="javascript:;">下载导入模板.xlsx</a>
+                    </p>
+                    <Upload
+                        :fileTypes="'xlsx'"
+                        :fileTypeMessage="'请上传.xlsx格式模板数据文件'"
+                        @upFileList="upFileList"
+                    >
+                        <template v-slot:tip>
+                            <span class="illustrate">上传已填写的模板数据</span>
+                        </template>
+                    </Upload>
+                </div>
+            </div>
+            <div class="show-more" v-show="!showMoreKey" @click="showMoreKey = true">
+                <span>高级参数设置</span>
+                <iconpark-icon :size="10" name="shuangjiantoushouqi"></iconpark-icon>
+                <div class="show-more-illustrate">
+                    <i>!</i>
+                    <span>点击这里可进行更详细数据参数设置</span>
+                </div>
+            </div>
+            <div class="retract-more" v-show="showMoreKey" @click="showMoreKey = false">
+                <span>收起</span>
+                <iconpark-icon
+                    :size="10"
+                    class="retract-icon"
+                    name="shuangjiantoushouqi"
+                ></iconpark-icon>
+            </div>
+            <div class="handle-submit-group">
+                <a-button @click.prevent="onSubmitForm(1)">保存</a-button>
+                <a-button class="step-next" @click.prevent="onSubmitForm(2)">下一步</a-button>
+            </div>
+        </a-form>
+        <obsClient></obsClient>
+    </div>
 </template>
 <script setup>
     import { reactive, ref, toRaw } from 'vue';
@@ -166,6 +178,7 @@
     import fanClassify from './components/fanClassify/fanClassify.vue';
     import uploadImg from './components/uploadImg/uploadImg.vue';
     import Upload from '../../upload/Upload.vue';
+    import obsClient from '../../obsClient/obsClient.vue';
     import { Form } from 'ant-design-vue';
     import eventBus from '../../../utils/eventBus';
     const formRef = ref();

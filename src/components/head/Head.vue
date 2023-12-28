@@ -1,13 +1,23 @@
 <template>
     <div class="head-component">
         <div class="head-logo">
-            <img src="@/assets/img/login/login-logo.png" alt="">
+            <img src="@/assets/img/login/login-logo.png" alt="" />
             <span>新能源投资智能评估平台</span>
         </div>
         <div class="head-menu">
-            <span @click="goJump(item, itemIndex)" v-for="(item, itemIndex) in menu" :key="item.route" :class="activeIndex == itemIndex ? 'active' : ''">
+            <span
+                @click="goJump(item, itemIndex)"
+                v-for="(item, itemIndex) in menu"
+                :key="item.route"
+                :class="item.disabled ? 'disabled' : activeIndex == itemIndex ? 'active' : ''"
+            >
                 {{ item['title'] }}
-                <img class="ment-icon" v-if="item.isBeta" src="../../assets/img/index/beta.png" alt="">
+                <img
+                    class="ment-icon"
+                    v-if="item.isBeta"
+                    src="../../assets/img/index/beta.png"
+                    alt=""
+                />
             </span>
         </div>
         <div class="head-user">
@@ -28,30 +38,35 @@
     </div>
 </template>
 <style scoped lang="scss">
-@import './Head.scss';
+    @import './Head.scss';
 </style>
 <script setup>
-import {reactive, ref} from 'vue';
-import { useRouter } from 'vue-router';
-const route = useRouter();
-let activeIndex = ref(1);
-const menu = reactive([
-    {
-        title: '资源图谱',
-        route: '/aaa'
-    },{
-        title: '一键生成报告',
-        route: '/index',
-        isBeta: true
-    },{
-        title: '我的项目',
-        route: '/project'
-    }
-])
-const goJump = (menu, index) => {
-    activeIndex.value = index;
-    route.push({
-        path: menu['route']
-    })
-}
+    import { reactive, ref } from 'vue';
+    import { useRouter } from 'vue-router';
+    const route = useRouter();
+    let activeIndex = ref(1);
+    const menu = reactive([
+        {
+            title: '资源图谱',
+            route: '/aaa',
+            disabled: true,
+        },
+        {
+            title: '一键生成报告',
+            route: '/index',
+            isBeta: true,
+        },
+        {
+            title: '我的项目',
+            route: '/project',
+        },
+    ]);
+    const goJump = (menu, index) => {
+        if (!menu['disabled']) {
+            activeIndex.value = index;
+            route.push({
+                path: menu['route'],
+            });
+        }
+    };
 </script>
