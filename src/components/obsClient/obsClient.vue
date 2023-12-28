@@ -5,22 +5,22 @@
     </div>
 </template>
 <script setup>
-    import ObsClient from 'esdk-obs-browserjs/src/obs.js';
-    import { getToken } from '@/api/modules/huaweicloud';
-    import { ref, onMounted, reactive } from 'vue';
-    import axios from 'axios';
+import ObsClient from 'esdk-obs-browserjs/src/obs.js';
+import { getToken } from '@/api/modules/huaweicloud';
+import {ref, onMounted, reactive} from 'vue';
+import axios from 'axios';
+import {useObsUpLoadFile} from './obsUpload'
 
-    const tokenData = reactive({
-        auth: {
-            identity: {
-                methods: ['password'],
-                password: {
-                    user: {
-                        domain: {
-                            name: 'hid_ri_1f1n3l1494_c', //IAM用户所属帐号名
-                        },
-                        name: 'henry', //IAM用户名
-                        password: 'lijian521125', //IAM用户密码
+const tokenData = reactive({
+    "auth": {
+        "identity": {
+            "methods": [
+                "password"
+            ],
+            "password": {
+                "user": {
+                    "domain": {
+                        "name": "hid_ri_1f1n3l1494_c"        //IAM用户所属帐号名
                     },
                 },
             },

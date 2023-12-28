@@ -5,6 +5,7 @@ import vue from '@vitejs/plugin-vue';
 import viteCompression from 'vite-plugin-compression';
 import visualizer from 'rollup-plugin-visualizer';
 import * as path from 'path';
+import requireTransform from 'vite-plugin-require-transform';
 
 
 // https://vitejs.dev/config/
@@ -63,6 +64,10 @@ module.exports = defineConfig({
             threshold: 50e3,
             deleteOriginFile: false,
         }),
+        requireTransform({
+            fileRegex: /.js$|.vue$/
+         }),
+      
     ],
     build: {
         chunkSizeWarningLimit: 3000,
