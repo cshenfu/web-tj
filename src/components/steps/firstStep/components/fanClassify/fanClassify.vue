@@ -1,5 +1,5 @@
 <template>
-    <div>
+    <div class="fan-classify-components">
         <p class="flex-horizontal" v-for="(exist,existIndex) in existData" :key="existIndex">
             <a-select v-model:value="exist.classify" placeholder="请选择风机类型">
                 <a-select-option v-for="item in fanSelectOptions" :value="item['value']">{{
@@ -29,12 +29,12 @@
                         {{ absent.classify }}
                     </span>
                     </template>
-                    <a-input placeholder="如：金风" v-model:value="absent.classify" />
+                    <a-input placeholder="如：金风" style="width: 120px;" v-model:value="absent.classify" />
                 </a-tooltip>
             </span>
             <span class="float-left">
                 <label>额定功率</label>
-                <a-input-number :controls="false" placeholder="如：6.25" v-model:value="absent.power" />
+                <a-input-number style="width: 120px;" :controls="false" placeholder="如：6.25" v-model:value="absent.power" />
             </span>
             <span class="cursor-point">
                 <iconpark-icon name="shanjian" @click="subAbsent(absentIndex)"></iconpark-icon>

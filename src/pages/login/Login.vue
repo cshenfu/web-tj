@@ -14,8 +14,9 @@
             </div>
             <h2></h2>
             <a-form ref="loginFormRef" :model="loginForm" :rules="rules">
-                <a-form-item label="" name="mobile">
+                <a-form-item label="" name="mobile" class="input-mobile">
                     <a-input
+                        :allowClear="true"
                         v-model:value="loginForm.mobile"
                         maxlength="11"
                         placeholder="请输入手机号"

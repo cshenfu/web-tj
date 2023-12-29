@@ -23,6 +23,11 @@ $primary-color: #036B64;
             font-size: 14px;
             font-weight: 600;
             position: relative;
+            flex: none;
+            max-width: 180px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
             &::after{
                 content: '';
                 position: absolute;
@@ -52,10 +57,13 @@ $primary-color: #036B64;
             position: relative;
             margin: 0 20px;
             cursor: pointer;
+            color: #5C6170;
+            font-weight: bold;
             &.disabled{
                 cursor: not-allowed;
             }
             &.active{
+                color: #036B64;
                 &::after{
                     content: '';
                     position: absolute;

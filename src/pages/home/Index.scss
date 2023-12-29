@@ -55,7 +55,8 @@ $primary-color: #036B64;
             border: 2px solid #ffffff;
             border-radius: 6px;
             transition: all linear 0.3s;
-            background: url(../../assets/img/index/item-bg.png) no-repeat;
+            // background: url(../../assets/img/index/item-bg.png) no-repeat;
+            background: rgba($color: #ffffff, $alpha: 0.7);
             background-size: 390px 368px;
             background-position: -32px -30px;
             &:hover {

@@ -47,7 +47,7 @@
                   v-model:value="searchKey.value4"
                   placeholder="最大容量"
                   class="site-input-right"
-                  style="width: 220px; text-align: center"
+                  style="width: 220px; text-align: center;"
               >
               <template #suffix>
                   <iconpark-icon name="sousuo" size="12"></iconpark-icon>

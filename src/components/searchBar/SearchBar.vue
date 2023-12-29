@@ -57,6 +57,9 @@
                     color: #fff;
                 }
             }
+            // :deep(.search-item) {
+            //     margin-bottom: 12px;
+            // }
         }
     }
     .search-bar-more {
@@ -82,10 +85,12 @@
     let showMore = ref(false);
     let showMoreKey = ref();
     onMounted(() => {
-        showMoreKey.value = searchCont.value.offsetHeight > 50;
-        const screenWidth = ref(
-            window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth,
-        );
+        if (searchCont.value) {
+            showMoreKey.value = searchCont.value.offsetHeight > 50;
+        }
+        // const screenWidth = ref(
+        //     window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth,
+        // );
         window.onresize = () => {
             showMoreKey.value = searchCont.value.offsetHeight > 50;
         };

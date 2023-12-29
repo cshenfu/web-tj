@@ -213,6 +213,10 @@
                 justify-content: center;
                 align-items: center;
                 cursor: pointer;
+                transition: border-color linear 0.2s;
+                &:hover{
+                    border-color: #036b64;
+                }
             }
         }
     }

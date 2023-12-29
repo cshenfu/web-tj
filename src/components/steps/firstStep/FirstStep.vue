@@ -168,7 +168,7 @@
                 <a-button class="step-next" @click.prevent="onSubmitForm(2)">下一步</a-button>
             </div>
         </a-form>
-        <obsClient></obsClient>
+        <!-- <obsClient></obsClient> -->
     </div>
 </template>
 <script setup>
@@ -178,7 +178,7 @@
     import fanClassify from './components/fanClassify/fanClassify.vue';
     import uploadImg from './components/uploadImg/uploadImg.vue';
     import Upload from '../../upload/Upload.vue';
-    import obsClient from '../../obsClient/obsClient.vue';
+    // import obsClient from '../../obsClient/obsClient.vue';
     import { Form } from 'ant-design-vue';
     import eventBus from '../../../utils/eventBus';
     const formRef = ref();

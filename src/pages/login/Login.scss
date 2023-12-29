@@ -78,9 +78,25 @@
             font-size: 14px;
             height: 44px;
         }
+        .input-mobile{
+            :deep(.ant-input) {
+                &:hover{
+                    border-color: #036b64;
+                    background: #ffffff;
+                }
+            }
+        }
         :deep(.ant-input-affix-wrapper) {
             background: #f2f4f7;
             border-color: #f2f4f7;
+            box-shadow: none;
+            &:hover{
+                border-color: #036b64;
+                background: #ffffff;
+                .ant-input{
+                    background: #ffffff;
+                }
+            }
         }
         :deep(.ant-input-affix-wrapper .ant-input) {
             height: 31px;

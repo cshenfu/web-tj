@@ -7,6 +7,7 @@
             <h5>专属客户经理</h5>
             <h3>400-8067-888</h3>
             <h5>官方企业微信客服支持</h5>
+            <img src="../../assets/img/index/wxcode.png" alt="">
         </div>
         <div class="customer">
             <iconpark-icon name="kefu" class="customer-icon"></iconpark-icon>
@@ -67,6 +68,9 @@ $font-light-color:#7C8294;
                 color: $font-light-color;
                 margin-bottom: 16px;
                 font-size: 12px;
+            }
+            img{
+                width: 72px;
             }
         }
         .customer {

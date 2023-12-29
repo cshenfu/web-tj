@@ -1,7 +1,7 @@
 <template>
     <div class="three-component">
         <div class="illustrate">
-            <iconpark-icon class="illustrate-icon" name="jinggao"></iconpark-icon>
+            <iconpark-icon class="illustrate-icon" :size="16" name="jinggao"></iconpark-icon>
             <span
                 >说明：系统提供以下费用项的默认值，您可根据公司项目进行相关费用的单价调整，也可不进行调整</span
             >

@@ -21,10 +21,10 @@
             </span>
         </div>
         <div class="head-user">
-            <a-dropdown placement="bottomRight">
+            <a-dropdown :trigger="['click']" placement="bottomRight" @visibleChange="visibleChange">
                 <div class="ant-dropdown-link" @click.prevent>
                     <span class="name">中国大唐集团有限公司</span>
-                    <iconpark-icon name="sanjiaoxiala"></iconpark-icon>
+                    <iconpark-icon :name="isShow ? 'sanjiaoshouqi' :'sanjiaoxiala'"></iconpark-icon>
                 </div>
                 <template #overlay>
                     <a-menu class="account-management system-wrap">
@@ -45,6 +45,7 @@
     import { useRouter } from 'vue-router';
     const route = useRouter();
     let activeIndex = ref(1);
+    const isShow = ref(false);
     const menu = reactive([
         {
             title: '资源图谱',
@@ -69,4 +70,7 @@
             });
         }
     };
+    const visibleChange = (value) => {
+        isShow.value = value;
+    }
 </script>

@@ -19,6 +19,7 @@
     .ant-layout {
         background-color: transparent;
         padding-top: 50px;
+        min-height: calc(100vh);
         .fix-top{
             position: fixed;
             top: 0;

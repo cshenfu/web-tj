@@ -1,39 +1,58 @@
 $primary-color: #036B64;
-:deep(.ant-select-selector){
+
+:deep(.ant-select-selector) {
     box-shadow: none !important;
 }
-.handle-item{
-    margin-top: 10px;
+
+.fan-classify-components {
+    width: 400px;
+    :deep(.ant-form-item-control-input) {
+        // width: 400px !important;
+    }
+
+    .handle-item {
+        margin-top: 10px;
+    }
+
+    
 }
-.flex-horizontal{
+.flex-horizontal {
     display: flex;
     align-items: center;
     margin-bottom: 10px;
-    >span{
+
+    >span {
         display: flex;
         align-items: center;
-        &.float-left{
+
+        &.float-left {
             margin-left: 20px;
         }
-        &.cursor-point{
+
+        &.cursor-point {
             cursor: pointer;
             margin-left: 12px;
         }
-        label{
+
+        label {
             white-space: nowrap;
             margin-right: 15px;
         }
     }
 }
-.item-illustrate{
+
+.item-illustrate {
     color: #7C8294;
     font-size: 12px;
     text-align: right;
     margin-top: 5px;
-    span{
+    margin-bottom: 10px;
+
+    span {
         color: $primary-color;
         cursor: pointer;
-        &.disable{
+
+        &.disable {
             color: #7C8294;
             cursor: not-allowed;
         }
