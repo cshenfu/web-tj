@@ -11,7 +11,7 @@
 </template>
 
 <script setup>
-    import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed, h } from 'vue';
+    import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect,onBeforeUnmount, computed, h } from 'vue';
 
     import Upload from '@/components/upload/Upload.vue';
     import secondStep from '@/components/steps/secondStep/secondStep.vue';
@@ -53,14 +53,25 @@
     onBeforeMount(() => {
         //console.log('2.组件挂载页面之前执行----onBeforeMount')
     });
-    onMounted(() => {
-        //console.log('3.-组件挂载到页面之后执行-------onMounted')
-    });
     watchEffect(() => {});
 
     const onCustomValidate = () => {
         console.log(111);
     }
+    const handleBeforeUnload = (event) => {
+    console.log('浏览器窗口即将关闭');  
+      // 阻止默认行为，以防止页面刷新或跳转  
+      event.preventDefault();  
+      event.returnValue = '是否需要取消';  
+  }
+  onMounted(() => {
+    window.addEventListener('beforeunload', handleBeforeUnload);  
+    window.addEventListener('unload', handleBeforeUnload);  
+  })
+  onBeforeUnmount(()=> {
+    window.removeEventListener('beforeunload', handleBeforeUnload);  
+    window.removeEventListener('unload', handleBeforeUnload);  
+  }) 
 </script>
 <style scoped lang="less">
     .report-title {

@@ -146,6 +146,10 @@ $primary-color:#036B64;
   .operation-btn-item {
     padding-right: 15px;
     cursor: pointer;
+    &:hover {
+      color: #036B64;
+      font-weight: bold;
+    }
   }
 }
 .operation-btn-more{
@@ -153,17 +157,27 @@ $primary-color:#036B64;
   background: #FFFFFF;
   box-shadow: 0px 0px 8px 0px rgba(0,0,0,0.15);
   .operation-btn-more-li {
-    padding: 15px;
+    font-size: 12px;
+    line-height: 12px;
+    padding: 7px 12px;
     text-align: center;
     cursor: pointer;
     color: #036B64;
     &:hover {
       background: #F2F7F7;
+      color: #036B64;
+      font-weight: bold;
     }
   }
 }
 
 // 下拉框去除阴影
-.ant-select-selector{
+.ant-select-selector,.ant-picker,.ant-input-affix-wrapper:focus,.ant-input-affix-wrapper-focused {
   box-shadow: none !important;
 }
+::-webkit-input-placeholder {
+  color:7C8294!important;
+  font-weight: 400;
+  font-size: 12px;
+}
+

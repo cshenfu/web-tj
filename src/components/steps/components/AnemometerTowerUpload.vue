@@ -12,6 +12,7 @@
                     <a-form-item-rest >  
                         <div class="upload-img-content">
                             <Upload
+                                name="pic"
                                 class="input-margin-top"
                                 :showUploadList ="false"
                                 :fileTypes="fileType" 

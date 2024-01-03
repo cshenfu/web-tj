@@ -14,7 +14,8 @@
                 ></iconpark-icon>
             </span>
             <a-button type="primary" @click="emits('handleSearch', props.searchKey)">搜索</a-button>
-            <i @click="emits('resetSearch', {})">重置</i>
+            <a-button class="rest-btn"  @click="emits('handleSearch', {})">重置</a-button>
+            <!-- <p @click="emits('resetSearch', {})">重置</p> -->
         </div>
     </div>
 </template>
@@ -33,10 +34,10 @@
                 display: flex;
                 align-items: center;
                 justify-content: flex-end;
-                button {
-                    margin: 0 16px;
+                .rest-btn {
+                    margin-left: 16px;
                 }
-                i {
+                p {
                     letter-spacing: 2px;
                     cursor: pointer;
                     font-style: normal;

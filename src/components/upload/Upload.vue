@@ -2,6 +2,7 @@
     <div class="upload-content">
         <div class="upload-item">
             <a-upload
+                :accept="accept"
                 :showUploadList="false"
                 v-model:file-list="fileList"
                 :name="name"
@@ -132,6 +133,14 @@
             fileList.value = props.defaultFiles;
         },
     );
+    const accept = computed(() => {
+        let arr = props.fileTypes.split(',');
+        let str = '';
+        arr.forEach((item) => {
+            str += `.${item}`;
+        });
+        return str;
+    });
     // 文件校验
     const beforeUpload = (file, fileList) => {
         let flag = true;
@@ -214,7 +223,7 @@
                 align-items: center;
                 cursor: pointer;
                 transition: border-color linear 0.2s;
-                &:hover{
+                &:hover {
                     border-color: #036b64;
                 }
             }
@@ -239,6 +248,7 @@
                     cursor: pointer;
                 }
                 .up-load-file-title {
+                    display: flex;
                     line-height: 18px;
                 }
                 .file-icon {

@@ -10,14 +10,14 @@
       :wrapper-col="wrapperCol"
       :scrollToFirstError="true"
     >
-        <a-form-item label="拟接入变电站额定电压" name="value1">
+        <a-form-item label="拟接入变电站额定电压" name="value1" class="form-item-margin">
             <a-radio-group v-model:value="formState.value1">
                 <a-radio value="110kV">110kV</a-radio>
                 <a-radio value="220kV">220kV</a-radio>
             </a-radio-group>
         </a-form-item>
-        <a-form-item label="测风塔数据" name="value2">
-            <a-radio-group v-model:value="formState.value2" :class="formState.value2==1?'position-margin':''">
+        <a-form-item label="测风塔数据" name="value2"  class="form-item-margin">
+            <a-radio-group v-model:value="formState.value2" :class="formState.value2==1?'position-margin':''" @change="changeTower('value4')">
                 <a-radio value="1">有</a-radio>
                 <a-radio value="0">暂无</a-radio>
             </a-radio-group>
@@ -50,8 +50,8 @@
                
             </a-form-item>
         </a-form-item>
-        <a-form-item label="地质勘查报告" name="value5">
-            <a-radio-group v-model:value="formState.value5" :class="formState.value5==1?'position-margin':''">
+        <a-form-item label="地质勘查报告" name="value5"  class="form-item-margin">
+            <a-radio-group v-model:value="formState.value5" :class="formState.value5==1?'position-margin form-item-margin':''">
                 <a-radio value="1">有</a-radio>
                 <a-radio value="0">暂无</a-radio>
             </a-radio-group>
@@ -81,7 +81,7 @@
                 </a-form-item>
             </template>
         </a-form-item>
-        <a-form-item label="地形图" name="value8">
+        <a-form-item label="地形图" name="value8"  class="form-item-margin">
             <a-radio-group v-model:value="formState.value8" :class="formState.value8==1?'position-margin':''">
                 <a-radio value="1">有</a-radio>
                 <a-radio value="0">暂无</a-radio>
@@ -103,7 +103,7 @@
                 </Upload>
             </a-form-item>
         </a-form-item>
-        <a-form-item label="接入系统报告" name="value10">
+        <a-form-item label="接入系统报告" name="value10" class="form-item-margin">
             <a-radio-group v-model:value="formState.value10" class="position-margin position-margin-bottom">
                 <a-radio value="1">有</a-radio>
                 <a-radio value="0">暂无</a-radio>
@@ -111,7 +111,7 @@
             <a-form-item label="拟接入变电站名称" name="value11">
                 <a-input v-model:value="formState.value11" placeholder="请输入拟接入变电站名称" class="public-input-large " />
             </a-form-item>
-            <a-form-item label="拟接入变电站位置" >
+            <a-form-item label="拟接入变电站位置" class="form-item-margin-zero">
                 <a-input-group compact>
                     <a-input-number placeholder="请输入经度坐标" max="135.05" min="73.33"  :controls="false" v-model:value="formState.value12" style="width: 138px" />
                     <a-input-number placeholder="请输入纬度坐标" max="53.33" min="3.51" :controls="false" v-model:value="formState.value13" style="width: 138px" />
@@ -141,7 +141,7 @@
             <template v-slot:label>
             <div class="custom-bable">
                 <span>气象站相关数据 </span>
-                <a-popover  trigger="hover" style="width: 400px;">
+                <a-popover  trigger="click" style="width: 400px;">
                     <template #content>
                     <ClimateTip></ClimateTip>
                     </template>
@@ -175,9 +175,10 @@
                     </Upload>
                 </div>
             </a-form-item>
-            <a-form-item label="气象图片" v-if="formState.value15 ==1">
+            <a-form-item label="气象图片" v-if="formState.value15 ==1" class="form-item-margin-zero">
                 <div class="weather-content">
                     <Upload
+                        name="pic"
                         :showUploadList="false"
                         class="input-margin-top"
                         fileTypes="jpg,jpeg,png" 
@@ -199,7 +200,7 @@
                 <div class="tip weather-tip">目前支持jpg、jpeg、png 格式，最多上传2个文件，文件最大5M</div>
             </a-form-item>
         </a-form-item>
-        <a-divider />
+        <a-divider  />
         <a-flex :justify="'center'" :align="'center'" v-if="!showContent" >
             <div class="show-more" v-show="!showContent" @click="changeAdvanced">
                  <span>高级参数设置</span>
@@ -211,7 +212,7 @@
             </div>
         </a-flex>
       <template v-if="showContent">
-        <a-form-item label="环评报告" name="value16">
+        <a-form-item label="环评报告" name="value16"  class="form-item-margin">
             <a-radio-group v-model:value="formState.value16">
                 <a-radio value="1">有</a-radio>
                 <a-radio value="0">暂无</a-radio>
@@ -499,6 +500,11 @@ const uploadTowerImgList = (val) => {
 const deleteTowerImgItem = (index,childrenIndex)=> {
     console.log(index,'删除图片',childrenIndex);
     formState.value4[index]['children'].splice(childrenIndex,1);
+}
+// 单选按钮更改时，需要变更数据
+const changeTower = (e)=>{
+    console.log('更改数据',e);
+    formState[e]= []
 }
 // 获取地质勘查报告
 const getGeoReport = (val)=> {

@@ -22,8 +22,8 @@
     </div>
     <div class="report-tel">
         <div class="report-tel-title">推送报告结果的手机号</div>
-        <a-input v-model="tel" style="width: 158px;height:32px;margin: 0 12px 0 16px;"></a-input>
-        <a-button type="primary">提交</a-button>
+        <a-input placeholder="请输入手机号" @blur="blurChange" :class="isError?'is-error':''"  :maxlength="11" v-model="tel" style="width: 158px;height:32px;margin: 0 12px 0 16px;"></a-input>
+        <a-button type="primary" @click="saveTel">提交</a-button>
     </div>
     <a-divider  class="report-line"/>
     <div class="report-tip">温馨提示：您可关闭该页面，不会影响报告生成</div>
@@ -33,9 +33,10 @@
 <script setup>
 import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { message } from 'ant-design-vue';
 
 const router = useRouter();
-const percentage = ref(100);
+const percentage = ref(40);
 /**
 * 路由对象
 */
@@ -55,6 +56,27 @@ const barIconStyle= computed(()=> {return {left:barIconWidth.value + '%'}})
 const dayLong = ref(0)
 const goMyItem =()=> {
     router.push({path: '/myItem'});
+}
+// 手机号规则校验
+const  verifyPhone = ()=> {
+    return /^(0|86|17951)?(13[0-9]|15[012356789]|166|17[3678]|18[0-9]|14[57])[0-9]{8}$/;
+}
+const  tel = ref('')
+const isError = ref(false)
+const blurChange =(e) => {
+    // 手机号规则校验
+    if(!verifyPhone().test(e.target.value)) {
+        isError.value = true;
+        message.error(`请输入正确的手机号码`);
+        return;
+    }else {
+        isError.value = false;
+        return;
+    }
+}
+const saveTel = ()=> {
+    if(isError.value) return;
+
 }
 
 
@@ -141,7 +163,7 @@ const goMyItem =()=> {
         font-size: 14px;
         color: #21263F;
         line-height: 26px;
-        font-weight: bold;
+        // font-weight: bold;
         text-align: center;
         .report-content-time {
             color: #FC5F55;
@@ -149,6 +171,7 @@ const goMyItem =()=> {
             // cursor: pointer;
         }
         .report-content-item {
+            font-weight: bold;
             color: #036B64;
             cursor: pointer;
         }
@@ -172,6 +195,9 @@ const goMyItem =()=> {
         font-weight: 400;
         color: #5C6170;
         line-height: 12px;
+    }
+    .is-error{
+        border: 1px solid #FC5F55;
     }
 }
 </style>

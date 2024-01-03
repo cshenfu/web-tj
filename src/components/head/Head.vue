@@ -21,7 +21,7 @@
             </span>
         </div>
         <div class="head-user">
-            <a-dropdown :trigger="['click']" placement="bottomRight" @visibleChange="visibleChange">
+            <a-dropdown :trigger="['click']" placement="bottomRight" @onOpenChange="visibleChange">
                 <div class="ant-dropdown-link" @click.prevent>
                     <span class="name">中国大唐集团有限公司</span>
                     <iconpark-icon :name="isShow ? 'sanjiaoshouqi' :'sanjiaoxiala'"></iconpark-icon>
