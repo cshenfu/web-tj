@@ -167,3 +167,11 @@ $primary-color:#036B64;
 .ant-select-selector{
   box-shadow: none !important;
 }
+// 数字框去除阴影
+.ant-input-affix-wrapper{
+  box-shadow: none;
+}
+// 错误提示样式
+.ant-form-item-explain-error{
+  font-size: 12px;
+}

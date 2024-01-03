@@ -28,10 +28,14 @@
     span{
         display: flex;
         align-items: center;
+        flex: none;
+        width: 220px;
+        justify-content: center;
         &.special{
             cursor: pointer;
             &:hover{
                 color: #036B64;
+                font-weight: bold;
             }
         }
     }

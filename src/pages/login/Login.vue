@@ -1,10 +1,14 @@
 <template>
     <div class="login-component">
+        <img
+            :style="{ left: loginBgLeft + 'px' }"
+            src="../../assets/img/login/login-bg.png"
+            alt=""
+            class="login-bg"
+        />
         <div class="logo-box">
-            <img src="@/assets/img/login/login-logo.png" alt="">
-            <span>
-                中国大唐集团有限公司
-            </span>
+            <img src="@/assets/img/login/login-logo.png" alt="" />
+            <span> 中国大唐集团有限公司 </span>
         </div>
         <div class="login-content">
             <div class="title">
@@ -17,6 +21,7 @@
                 <a-form-item label="" name="mobile" class="input-mobile">
                     <a-input
                         :allowClear="true"
+                        autocomplete="off"
                         v-model:value="loginForm.mobile"
                         maxlength="11"
                         placeholder="请输入手机号"
@@ -24,11 +29,20 @@
                     />
                 </a-form-item>
                 <a-form-item label="" name="password">
-                    <a-input-password
+                    <a-input
+                        autocomplete="off"
+                        :type="isPassword ? 'password' : 'text'"
+                        size="large"
                         v-model:value="loginForm.password"
                         placeholder="请输入密码"
-                        size="large"
-                    />
+                    >
+                        <template #suffix>
+                            <iconpark-icon
+                                @click="isPassword = !isPassword"
+                                :name="isPassword ? 'chakan' : 'doc'"
+                            ></iconpark-icon>
+                        </template>
+                    </a-input>
                 </a-form-item>
                 <a-form-item>
                     <a-button
@@ -42,7 +56,7 @@
                     </a-button>
                 </a-form-item>
             </a-form>
-        </div>    
+        </div>
     </div>
     <CopyRight></CopyRight>
 </template>
@@ -54,9 +68,11 @@
     import { useRoute, useRouter } from 'vue-router';
     import { verifyPhone, verifyPwd } from '@/utils/verify';
     import CopyRight from '../../components/copyRight/CopyRight.vue';
+    import { message } from 'ant-design-vue';
     /**
      * 登录信息
      */
+    const loginFormRef = ref(null);
     const loginForm = reactive({
         mobile: '',
         password: '',
@@ -71,6 +87,7 @@
         ],
         password: [{ required: true, message: '密码不能为空', trigger: 'change' }],
     });
+    const isPassword = ref(true);
     /**
      * 路由对象
      */
@@ -87,7 +104,14 @@
     onBeforeMount(() => {
         //console.log('2.组件挂载页面之前执行----onBeforeMount')
     });
+    const loginBgLeft = ref(0);
+    const handleResize = () => {
+        if (window.innerWidth < 1400) {
+            loginBgLeft.value = window.innerWidth - 1400;
+        }
+    };
     onMounted(() => {
+        window.addEventListener('resize', handleResize);
         login().then((res) => {
             console.log('打印', res);
         });
@@ -95,11 +119,15 @@
     });
     watchEffect(() => {});
     const customLogin = () => {
-        router.push({
-            path: '/index'
-        })
-    }
+        loginFormRef.value.validateFields().then(() => {
+            router.push({
+                path: '/index',
+            });
+        }).catch(error => {
+            message.error('用户名或密码错误，请重新输入');
+        });
+    };
 </script>
 <style scoped lang="scss">
-@import './Login.scss';
+    @import './Login.scss';
 </style>

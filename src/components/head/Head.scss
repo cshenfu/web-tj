@@ -97,7 +97,19 @@ $primary-color: #036B64;
             cursor: pointer;
             span{
                 margin-right: 8px;
+                font-size: 12px;
+                font-weight: bold;
             }
+        }
+    }
+}
+@media screen and (max-width: 1280px) {
+    .head-user{
+        .name {
+            width: 80px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
     }
 }

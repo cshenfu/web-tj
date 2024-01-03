@@ -78,7 +78,7 @@
                     <uploadImg></uploadImg>
                 </p>
                 <p class="form-item-illustrate left-deep-indent">
-                    非必填。支持JPG、PNG格式，最多上传2张照片，每个文件最大限制5M。用于报告中展示。
+                    非必填，支持 JPG、PNG格式，上限2个，单文件最大5M。用于报告中展示
                 </p>
             </div>
             <a-form-item has-feedback label="场区坐标" name="pointType">
@@ -164,7 +164,7 @@
                 ></iconpark-icon>
             </div>
             <div class="handle-submit-group">
-                <a-button @click.prevent="onSubmitForm(1)">保存</a-button>
+                <a-button @click.prevent="onSubmitForm(1)">保存草稿</a-button>
                 <a-button class="step-next" @click.prevent="onSubmitForm(2)">下一步</a-button>
             </div>
         </a-form>

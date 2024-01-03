@@ -3,10 +3,14 @@
     width: 100%;
     height: calc(100vh - 44px);
     background-color: #ffffff;
-    background-image: url(@/assets/img/login/login-bg.png);
-    background-size: 1143px 608px;
-    background-repeat: no-repeat;
-    background-position: left bottom;
+    .login-bg{
+        position: absolute;
+        width: 1143px;
+        height: 608px;
+        left: 0;
+        bottom: 0;
+        transition: all linear 0.02s;
+    }
     .login-content {
         height: 100%;
         display: flex;
@@ -67,39 +71,38 @@
             background: linear-gradient(90deg, #3fafa8 0%, #036b64 100%);
             box-shadow: 0px 5px 18px 0px #9ac4c1;
             border-radius: 4px;
-        }
-
-        :deep(.ant-form .ant-row .ant-form-item-explain-error) {
-            font-size: 12px;
-        }
-        :deep(.ant-input) {
-            background: #f2f4f7;
-            border-color: #f2f4f7;
-            font-size: 14px;
-            height: 44px;
-        }
-        .input-mobile{
-            :deep(.ant-input) {
-                &:hover{
-                    border-color: #036b64;
-                    background: #ffffff;
-                }
-            }
+            margin-top: 60px;
+            font-weight: bold;
         }
         :deep(.ant-input-affix-wrapper) {
-            background: #f2f4f7;
-            border-color: #f2f4f7;
+            background: #F2F4F7;
+            border-color: #F2F4F7;
+            border-width: 2px;
             box-shadow: none;
             &:hover{
                 border-color: #036b64;
                 background: #ffffff;
-                .ant-input{
-                    background: #ffffff;
-                }
+            }
+            .ant-input{
+                background: transparent;
+                font-size: 14px;
+                height: 30px;
             }
         }
-        :deep(.ant-input-affix-wrapper .ant-input) {
-            height: 31px;
+        :deep(.ant-input-affix-wrapper-focused) {
+            border-color: #036b64;
+            background: #ffffff;
+        } 
+        :deep(.ant-input-affix-wrapper-status-error) {
+            background: #ffffff;
+            border-color: #ff4d4f;
+            border-width: 2px;
+            &:hover{
+                border-color: #ff4d4f;
+            }
+        }
+        :deep(.ant-form-item-explain-error) {
+            font-size: 12px;
         }
         :deep(.ant-form) {
             width: 380px;

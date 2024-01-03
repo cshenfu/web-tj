@@ -6,12 +6,14 @@
                     item['label']
                 }}</a-select-option>
             </a-select>
-            <span class="cursor-point" v-show="existData.length > 1" @click="subExist(existIndex)">
-                <iconpark-icon name="shanjian"></iconpark-icon>
-            </span>
-            <span class="cursor-point" v-show="fanClassifyCountMax" @click="addExist()">
-                <iconpark-icon name="tianjia"></iconpark-icon>
-            </span>
+            <div class="cursor-point-components">
+                <span class="cursor-point" v-if="existData.length > 1" @click="subExist(existIndex)">
+                    <iconpark-icon name="shanjian"></iconpark-icon>
+                </span>
+                <span class="cursor-point" v-if="fanClassifyCountMax" @click="addExist()">
+                    <iconpark-icon name="tianjia"></iconpark-icon>
+                </span>
+            </div>
         </p>
         <p class="item-illustrate">
             若系统库中无符合您的型号，点击
@@ -36,12 +38,14 @@
                 <label>额定功率</label>
                 <a-input-number style="width: 120px;" :controls="false" placeholder="如：6.25" v-model:value="absent.power" />
             </span>
-            <span class="cursor-point">
-                <iconpark-icon name="shanjian" @click="subAbsent(absentIndex)"></iconpark-icon>
-            </span>
-            <span class="cursor-point" v-show="fanClassifyCountMax">
-                <iconpark-icon name="tianjia" @click="addAbsent()"></iconpark-icon>
-            </span>
+            <div class="cursor-point-components">
+                <span class="cursor-point">
+                    <iconpark-icon name="shanjian" @click="subAbsent(absentIndex)"></iconpark-icon>
+                </span>
+                <span class="cursor-point" v-show="fanClassifyCountMax">
+                    <iconpark-icon name="tianjia" @click="addAbsent()"></iconpark-icon>
+                </span>
+            </div>
         </div>
     </div>
 </template>

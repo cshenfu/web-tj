@@ -21,14 +21,14 @@
             </span>
         </div>
         <div class="head-user">
-            <a-dropdown :trigger="['click']" placement="bottomRight" @visibleChange="visibleChange">
+            <a-dropdown :trigger="['click']" placement="bottomRight" @openChange="visibleChange">
                 <div class="ant-dropdown-link" @click.prevent>
                     <span class="name">中国大唐集团有限公司</span>
                     <iconpark-icon :name="isShow ? 'sanjiaoshouqi' :'sanjiaoxiala'"></iconpark-icon>
                 </div>
                 <template #overlay>
-                    <a-menu class="account-management system-wrap">
-                        <a-menu-item>
+                    <a-menu class="account-management system-wrap"  @click="onClick">
+                        <a-menu-item key="logout">
                             <div class="item">退出系统</div>
                         </a-menu-item>
                     </a-menu>
@@ -43,7 +43,7 @@
 <script setup>
     import { reactive, ref } from 'vue';
     import { useRouter } from 'vue-router';
-    const route = useRouter();
+    const router = useRouter();
     let activeIndex = ref(1);
     const isShow = ref(false);
     const menu = reactive([
@@ -65,12 +65,21 @@
     const goJump = (menu, index) => {
         if (!menu['disabled']) {
             activeIndex.value = index;
-            route.push({
+            router.push({
                 path: menu['route'],
             });
         }
     };
     const visibleChange = (value) => {
         isShow.value = value;
+    }
+    const onClick = ({key}) => {
+        console.log(key);
+        if (key === 'logout') {
+            // 退出操作
+            router.push({
+                path: '/login'
+            })
+        }
     }
 </script>

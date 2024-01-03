@@ -11,7 +11,6 @@ $primary-color: #036B64;
     overflow: hidden;
     >h2{
         font-size: 24px;
-        font-family: PingFangSC, PingFang SC;
         font-weight: 600;
         color: #363B4D;
         margin: 40px auto 34px auto;
@@ -40,7 +39,7 @@ $primary-color: #036B64;
             color: $primary-color;
             font-size: 14px;
             font-weight: 500;
-            margin: 0 24px;
+            margin: 0 12px;
         }
     }
     .flex-horizontal {
@@ -48,7 +47,7 @@ $primary-color: #036B64;
         justify-content: center;
         margin-top: 60px;
         >div {
-            margin: 0 30px;
+            margin: 0 20px;
             flex: none;
             width: 330px;
             height: 310px;
@@ -59,6 +58,7 @@ $primary-color: #036B64;
             background: rgba($color: #ffffff, $alpha: 0.7);
             background-size: 390px 368px;
             background-position: -32px -30px;
+            box-shadow: 0px 2px 25px 0px rgba(27, 51, 112, 0.1);
             &:hover {
                 border-color: $primary-color;
             }
@@ -70,13 +70,15 @@ $primary-color: #036B64;
             }
 
             h6 {
-                width: 122px;
+                display: inline-block;
                 height: 22px;
                 line-height: 22px;
                 background: #CDE1E0;
+                font-weight: normal;
                 border-radius: 2px;
                 font-size: 14px;
                 margin: 26px auto;
+                padding: 0 12px;
             }
 
             p {
