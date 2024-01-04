@@ -43,6 +43,7 @@
         margin-right: 5px;
       }
       .tip-data {
+        color: #7C8294;
         &:hover {
           color: #036B64;
           cursor: pointer;
@@ -183,4 +184,12 @@
   .upload-tower-content {
       display: flex;
       flex-direction: column;
+  }
+  // 表单之间的间距
+:deep(.form-item-margin) {
+    margin-bottom: 20px !important;
+  }
+// 表单之间的间距
+:deep(.form-item-margin-zero) {
+    margin-bottom: 0px !important;
   }

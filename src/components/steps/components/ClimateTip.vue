@@ -14,5 +14,25 @@
     width: 402px;
     height: 232px;
     overflow-x: auto;
+&::-webkit-scrollbar {
+    width: 6px; /* 设置滚动条宽度 */
+}
+&::-webkit-scrollbar-button {
+    display: none; /* 隐藏滚动条两侧按钮 */
+}
+/* 滑道部分 */
+&::-webkit-scrollbar-track {
+    background: transparent;
+}
+/* 滑块部分 */
+&::-webkit-scrollbar-thumb {
+    background-color: #DEE1EA; /* 设置滑块背景色 */
+    border-radius: 4px; /* 设置滑块边角半径 */
+}
+ 
+/* 当悬停时显示的效果 */
+&::-webkit-scrollbar-thumb:hover {
+    background-color: #DEE1EA; /* 设置滑块悬停时的背景色 */
+}
 }
 </style>

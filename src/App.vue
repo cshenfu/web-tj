@@ -1,4 +1,5 @@
 <script setup>
+import {message} from 'ant-design-vue';
   import zhCN from 'ant-design-vue/es/locale/zh_CN';
   // import copyRight from './components/copyRight/CopyRight.vue';
   import customerService from './components/customerService/customerService.vue';

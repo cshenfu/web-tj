@@ -2,7 +2,7 @@
   <div class="table-list">
     <a-table
       :loading="loading"
-      :scroll="{x:800,}"
+      :scroll="{y:height,x:width}"
       ref="tableList"
       :dataSource="tableData"
       :columns="tableColumn"
@@ -20,7 +20,7 @@
       </template>
     </template>
     </a-table>
-    <div v-if="isShowPage" class="table-pagination">
+    <div v-if="isShowPage && page.totalNum > 10" class="table-pagination">
       <a-pagination
           v-model:current="page.current"
           v-model:page-size="page.size"
@@ -38,6 +38,14 @@ const props = defineProps({
   loading: {
       type: Boolean,
       default: false
+  },
+  width: {
+    type: Number,
+    default: 800
+  },
+  height: {
+    type: Number,
+    default: 500
   },
   // 表格数据
   tableData: {
@@ -70,7 +78,10 @@ const changePage = (page, pageSize) =>{
 </script>
 <style scoped lang='scss'>
 .table-list {
-  // margin-top: 16px;
+  margin-top: 16px;
+  :deep(.ant-table-wrapper .ant-table-tbody >tr.ant-table-row:hover>td,.ant-table-wrapper .ant-table-tbody >tr >td.ant-table-cell-row-hover){
+    // background: #036B64;
+  }
 }
 .table-pagination {
   display: flex;
