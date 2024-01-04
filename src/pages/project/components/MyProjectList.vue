@@ -4,7 +4,7 @@
             <a-flex :vertical="false" wrap="wrap" class="my-project-list-search">
                 <a-select
                     v-model:value="searchKey.value1"
-                    style="width: 140px; margin-right: 10px"
+                    style="width: 140px; margin-right: 10px;margin-bottom: 12px;"
                     placeholder="所属区域"
                 >
                 <a-select-option value="jack">Jack</a-select-option>
@@ -14,7 +14,7 @@
             </a-select>
             <a-select
                 v-model:value="searchKey.value2"
-                style="width: 140px;margin-right: 10px"
+                style="width: 140px;margin-right: 10px;margin-bottom: 12px;"
                 placeholder="全部状态"
             >
                 <a-select-option value="jack">Jack</a-select-option>
@@ -22,7 +22,7 @@
                 <a-select-option value="disabled" disabled>Disabled</a-select-option>
                 <a-select-option value="Yiminghe">yiminghe</a-select-option>
             </a-select>
-            <div class="search-item">
+            <div class="search-item" style="margin-bottom: 12px;">
                 <span class="search-label-self">项目容量</span>
                 <a-input-group compact>
                     <a-input-number
@@ -50,7 +50,7 @@
                     />
                 </a-input-group>
             </div>
-            <div class="search-item">
+            <div class="search-item" style="margin-bottom: 12px;">
                 <span class="search-label-self">创建时间</span>
                 <a-range-picker inputReadOnly class="custom-time-picker" v-model:value="searchKey.value24" :format="dateFormat" :valueFormat="dateFormat" show-time />
             </div>
@@ -58,7 +58,7 @@
                 v-model:value="searchKey.value4"
                 placeholder="最大容量"
                 class="site-input-right"
-                style="width: 220px; text-align: center"
+                style="width: 220px; text-align: center;margin-bottom: 12px;"
             >
             <template #suffix>
                 <iconpark-icon name="sousuo" size="12"></iconpark-icon>

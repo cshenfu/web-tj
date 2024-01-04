@@ -70,7 +70,7 @@ const changePage = (page, pageSize) =>{
 </script>
 <style scoped lang='scss'>
 .table-list {
-  margin-top: 16px;
+  // margin-top: 16px;
 }
 .table-pagination {
   display: flex;
