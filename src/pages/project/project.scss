@@ -69,3 +69,16 @@ $illustrate-color: #7C8294;
     flex: 1;
     margin-bottom: 0;
 }
+// 文本溢出显示省略号
+@mixin ellipsisText($size:3) { 
+    overflow: hidden;  
+    display: -webkit-box;  
+    -webkit-line-clamp: $size;  
+    -webkit-box-orient: vertical;  
+    text-overflow: ellipsis;  
+  }
+
+.ellipsis-text-name{
+    cursor: pointer;
+    @include ellipsisText(3);  
+}

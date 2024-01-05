@@ -142,22 +142,6 @@ select:-webkit-autofill {
 }
  
 /*  设置默认滚动条样式 */
-::-webkit-input-placeholder {
-  color: #afbdcc;
-}
-:-moz-placeholder {
-  color: #afbdcc;
-}
-::-moz-placeholder {
-  color: #afbdcc;
-}
-:-ms-input-placeholder {
-  color: #afbdcc;
-}
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
 ::-webkit-scrollbar-track {
   background-color: transparent;
 }
@@ -193,9 +177,28 @@ select:-webkit-autofill {
 .ant-select-dropdown{
   padding: 0 !important;
 }
+/* input框的样式 */
 .ant-input:focus,.ant-input-number:focus{
+  border-width: 1px;
   box-shadow: none !important;
 }
 .ant-picker-cell-in-view.ant-picker-cell-in-range:before{
   background: #f2f7f7 !important;
+}
+
+::-webkit-input-placeholder {
+  color: #afbdcc;
+}
+:-moz-placeholder {
+  color: #afbdcc;
+}
+::-moz-placeholder {
+  color: #afbdcc;
+}
+:-ms-input-placeholder {
+  color: #afbdcc;
+}
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
 }

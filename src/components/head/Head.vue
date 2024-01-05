@@ -41,7 +41,7 @@
     @import './Head.scss';
 </style>
 <script setup>
-    import { reactive, ref } from 'vue';
+    import { reactive, ref,onMounted } from 'vue';
     import { useRouter } from 'vue-router';
     const router = useRouter();
     let activeIndex = ref(1);
@@ -82,4 +82,13 @@
             })
         }
     }
+    onMounted(() => {
+        // 获取当前路由
+        const currentRoute = router.currentRoute.value.path;
+        menu.forEach((item, index) => {
+            if (item.route === currentRoute) {
+                activeIndex.value = index;
+            }
+        });
+    })
 </script>

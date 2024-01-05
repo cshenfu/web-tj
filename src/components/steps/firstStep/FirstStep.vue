@@ -239,7 +239,7 @@
             return Promise.resolve();
         }
     };
-    const rules = {
+    const rules = reactive({
         name: [
             {
                 required: true,
@@ -301,7 +301,7 @@
                 trigger: 'change',
             },
         ],
-    };
+    });
 
     const { resetFields, validate, validateInfos } = useForm(formState, rules);
     const oneCheck = () => {

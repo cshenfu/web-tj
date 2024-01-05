@@ -5,7 +5,7 @@
                 <a-select @dropdownVisibleChange="openDropDown" v-model:value="searchKey.value1" style="width: 140px;margin-right: 10px;margin-bottom: 12px;" placeholder="所属区域">
                     <template #suffixIcon>
                         <iconpark-icon name="xiala" v-if="!isSelectOpen"></iconpark-icon>
-                        <iconpark-icon name="shouqi" v-if="isSelectOpen"></iconpark-icon>
+                        <iconpark-icon name="shouqi" v-if="isSelectOpen" :class="isSelectOpen? 'green':''"></iconpark-icon>
                     </template>
                     <a-select-option value="jack">Jack</a-select-option>
                     <a-select-option value="lucy">Lucy</a-select-option>
@@ -16,13 +16,13 @@
                     <span class="search-label-self">项目容量</span>
                     <div class="range-number-cont" :class="isError ? 'error' : isActive ? 'active' : 'unActive'">
                         <div class="range-number-input">
-                            <a-input-number style="width: 100%" @mouseover="mouseover" @mouseout="mouseout"
+                            <a-input-number style="width: 100%;height: 34px;" @mouseover="mouseover" @mouseout="mouseout"
                                 @focus="(isActive = true), (isFocus = true)" @blur="blur" :controls="false"
                                 placeholder="最小值" :min="0" v-model:value="searchKey.min"></a-input-number>
                         </div>
                         <span class="custom-icon">~</span>
                         <div class="range-number-input">
-                            <a-input-number style="width: 100%" @mouseover="mouseover" @mouseout="mouseout"
+                            <a-input-number style="width: 100%;height: 34px;" @mouseover="mouseover" @mouseout="mouseout"
                                 @focus="(isActive = true), (isFocus = true)" @blur="blur" :controls="false"
                                 placeholder="最大值" v-model:value="searchKey.max"></a-input-number>
                         </div>
@@ -31,7 +31,11 @@
                 <div class="search-item">
                     <span class="search-label-self">创建时间</span>
                     <a-range-picker inputReadOnly class="custom-time-picker" v-model:value="searchKey.value24"
-                        :format="dateFormat" :valueFormat="dateFormat" show-time />
+                        :format="dateFormat" :valueFormat="dateFormat" show-time >
+                        <template #suffixIcon>
+                            <iconpark-icon name="riqi"></iconpark-icon>
+                        </template>
+                    </a-range-picker>
                 </div>
                 <a-input v-model:value="searchKey.value4" placeholder="最大容量" class="site-input-right"
                     style="width: 220px; text-align: center;">
@@ -43,7 +47,14 @@
         </SearchBar>
         <table-list class="project-table" :loading="loading" :tableData="data" :tableColumn="DRAFT_TABLE_LIST_CLOUMN"
             :page="page" @changePage="changePage">
-
+            <template #value2="record">
+                <a-popover overlay-class-name="name-popover-self">
+                    <template #content>
+                        {{ record.value2 }}
+                    </template>
+                    <div class="ellipsis-text-name">{{ record.value2 }}</div>
+                </a-popover>
+            </template>
             <template #value5="record">
                 <div>{{ record.value5 }}</div>
                 <!-- <span v-if="!record.value5">--</span> -->
@@ -125,7 +136,7 @@ const data = [
 const page = ref({
     current: 1,
     size: 10,
-    totalNum: 10000
+    totalNum: 100
 })
 const isSelectOpen = ref(false);
 const openDropDown = (open)=> {
@@ -206,13 +217,14 @@ onMounted(() => {
 
 </script>
 <style scoped lang='scss'>
+@import "../project.scss";
 .my-project-list {
     .my-project-list-search{
         display: flex;
         align-items: flex-start;
     }
     .search-item {
-        // height: 32px;
+        // height: 40px;
         display: flex;
         justify-content: space-around;
         align-items: center;
@@ -332,6 +344,10 @@ onMounted(() => {
     .finish-icon {
         background: #E8F7E3;
         color: #50B72A;
+    }
+    
+    .green{
+        color: #036B64;
     }
 }
 </style>

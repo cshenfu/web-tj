@@ -5,7 +5,7 @@
                 <a-select @dropdownVisibleChange="(e)=> openDropDown(e,'first')" v-model:value="searchKey.value1" style="width: 140px; margin-right: 10px;margin-bottom: 12px;" placeholder="所属区域">
                     <template #suffixIcon>
                         <iconpark-icon name="xiala" v-if="!isSelectOpen.first"></iconpark-icon>
-                        <iconpark-icon name="shouqi" v-if="isSelectOpen.first"></iconpark-icon>
+                        <iconpark-icon name="shouqi" v-if="isSelectOpen.first" :class="isSelectOpen.first? 'green':''"></iconpark-icon>
                     </template>
                     <a-select-option value="jack">Jack</a-select-option>
                     <a-select-option value="lucy">Lucy</a-select-option>
@@ -14,8 +14,8 @@
                 </a-select>
                 <a-select @dropdownVisibleChange="(e)=> openDropDown(e,'second')" v-model:value="searchKey.value2" style="width: 140px;margin-right: 10px" placeholder="全部状态">
                     <template #suffixIcon>
-                        <iconpark-icon name="xiala" v-if="!isSelectOpen.second"></iconpark-icon>
-                        <iconpark-icon name="shouqi" v-if="isSelectOpen.second"></iconpark-icon>
+                        <iconpark-icon name="xiala" v-if="!isSelectOpen.second" ></iconpark-icon>
+                        <iconpark-icon name="shouqi" v-if="isSelectOpen.second"  :class="isSelectOpen.second? 'green':''"></iconpark-icon>
                     </template>
                     <a-select-option value="jack">Jack</a-select-option>
                     <a-select-option value="lucy">Lucy</a-select-option>
@@ -26,13 +26,13 @@
                     <span class="search-label-self">项目容量</span>
                     <div class="range-number-cont" :class="isError ? 'error' : isActive ? 'active' : 'unActive'">
                         <div class="range-number-input">
-                            <a-input-number style="width: 100%" @mouseover="mouseover" @mouseout="mouseout"
+                            <a-input-number style="width: 100%;height: 34px;" @mouseover="mouseover" @mouseout="mouseout"
                                 @focus="(isActive = true), (isFocus = true)" @blur="blur" :controls="false"
                                 placeholder="最小值" :min="0" v-model:value="formState.min"></a-input-number>
                         </div>
                         <span class="custom-icon">~</span>
                         <div class="range-number-input">
-                            <a-input-number style="width: 100%" @mouseover="mouseover" @mouseout="mouseout"
+                            <a-input-number style="width: 100%;height: 34px;" @mouseover="mouseover" @mouseout="mouseout"
                                 @focus="(isActive = true), (isFocus = true)" @blur="blur" :controls="false"
                                 placeholder="最大值" v-model:value="formState.max"></a-input-number>
                         </div>
@@ -57,15 +57,22 @@
                 </a-input>
             </a-flex>
         </SearchBar>
-        <table-list class="project-table" :loading="loading" :tableData="data" :tableColumn="MY_TABLE_LIST_CLOUMN"
+        <table-list class="project-table" id="projectTable" :loading="loading" :tableData="data" :tableColumn="MY_TABLE_LIST_CLOUMN"
             :page="page" @changePage="changePage">
-
             <template #value4="record">
                 <div v-if="record.value4 == 1" class="status-content" @click="goToResult">
                     <div class="status-tag pending-icon">生成中</div>
                     <div class="long-time">(预计还剩{{ record.value4 }}小时)</div>
                 </div>
                 <div class="status-tag finish-icon" v-if="record.value4 == 2">已生成</div>
+            </template>
+            <template #value2="record">
+                <a-popover overlay-class-name="name-popover-self">
+                    <template #content>
+                        {{ record.value2 }}
+                    </template>
+                    <div class="ellipsis-text-name">{{ record.value2 }}</div>
+                </a-popover>
             </template>
             <template #value5="record">
                 <div>{{ record.value5 }}</div>
@@ -146,7 +153,7 @@ const chooseListDetil = ref({});
 const data = [
     {
         value1: "FDL0767899",
-        value2: "毕节市织金县风电场工程",
+        value2: "毕节市织金县风电场工程毕节市织金县风电场工程毕节市织金县风电场工程毕节市织金县风电场工程毕节市织金县风电场工程毕节市织金县风电场工程",
         value3: "贵州省/毕节市/织金县",
         value4: "1",
         value5: "200MW / 100MW",
@@ -426,15 +433,20 @@ onMounted(() => {
 });
 </script>
 <style scoped lang='scss'>
+@import "../project.scss";
 .my-project-list {
     .search-item {
         display: flex;
-        justify-content: space-around;
+        justify-content: flex-start;
         align-items: center;
         margin-right: 12px;
+        //  border: 1px solid red;
 
         &:last-child {
             margin-right: 0;
+        }
+        .custom-time-picker {
+            height: 30px;
         }
 
         .search-label-self {
@@ -604,5 +616,9 @@ onMounted(() => {
             margin-left: 5px;
         }
     }
+    .green{
+        color: #036B64;
+    }
+
 }
 </style>

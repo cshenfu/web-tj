@@ -23,7 +23,7 @@
                         :allowClear="true"
                         autocomplete="off"
                         v-model:value="loginForm.mobile"
-                        maxlength="11"
+                        :maxlength="11"
                         placeholder="请输入手机号"
                         size="large"
                     />
@@ -38,8 +38,9 @@
                     >
                         <template #suffix>
                             <iconpark-icon
+                                style="cursor: pointer;"
                                 @click="isPassword = !isPassword"
-                                :name="isPassword ? 'chakan' : 'doc'"
+                                :name="isPassword ? 'yincang' : 'xianshi'"
                             ></iconpark-icon>
                         </template>
                     </a-input>

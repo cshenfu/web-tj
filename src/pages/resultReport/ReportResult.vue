@@ -59,7 +59,7 @@ const goMyItem =()=> {
 }
 // 手机号规则校验
 const  verifyPhone = ()=> {
-    return /^(0|86|17951)?(13[0-9]|15[012356789]|166|17[3678]|18[0-9]|14[57])[0-9]{8}$/;
+    return /^1[3-9]\d{9}$/;
 }
 const  tel = ref('')
 const isError = ref(false)

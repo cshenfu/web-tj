@@ -141,7 +141,7 @@
             <template v-slot:label>
             <div class="custom-bable">
                 <span>气象站相关数据 </span>
-                <a-popover  trigger="click" style="width: 400px;">
+                <a-popover  trigger="hover" style="width: 400px;">
                     <template #content>
                     <ClimateTip></ClimateTip>
                     </template>
@@ -213,7 +213,7 @@
         </a-flex>
       <template v-if="showContent">
         <a-form-item label="环评报告" name="value16"  class="form-item-margin">
-            <a-radio-group v-model:value="formState.value16">
+            <a-radio-group v-model:value="formState.value16" :class="formState.value16==1?'position-margin':''">
                 <a-radio value="1">有</a-radio>
                 <a-radio value="0">暂无</a-radio>
             </a-radio-group>
@@ -235,8 +235,8 @@
                 </Upload>
             </a-form-item>
         </a-form-item>
-        <a-form-item label="水保报告" name="value18">
-            <a-radio-group v-model:value="formState.value18">
+        <a-form-item label="水保报告" name="value18" >
+            <a-radio-group v-model:value="formState.value18" :class="formState.value18==1?'position-margin':''">
                 <a-radio value="1">有</a-radio>
                 <a-radio value="0">暂无</a-radio>
             </a-radio-group>
@@ -263,7 +263,7 @@
         <div class="put-away-btn" @click="changeAdvanced">收起 <iconpark-icon name="shuangjiantoushouqi" size="12" class="advanced-icon put-away-icon"></iconpark-icon></div>
       </a-flex>
       <a-form-item class="form-btn-footer" :wrapperCol="{style:{width:'100%'}}">
-        <a-button @click="onSubmit" class="save-btn" html-type="submit" v-if="isEditOrAdd">保存</a-button>
+        <a-button @click="onSubmit" class="save-btn" html-type="submit" v-if="isEditOrAdd">保存草稿</a-button>
         <a-button class="next-step" @click="nexThreetStep"  type="primary">下一步</a-button>
       </a-form-item>
     </a-form>
