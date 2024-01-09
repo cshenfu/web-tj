@@ -175,10 +175,15 @@ $primary-color:#036B64;
 .ant-select-selector,.ant-picker,.ant-input-affix-wrapper:focus,.ant-input-affix-wrapper-focused {
   box-shadow: none !important;
 }
+// 文本框与下拉框文字颜色
 ::-webkit-input-placeholder {
-  color:7C8294!important;
+  color:#7C8294!important;
   font-weight: 400;
   font-size: 12px;
+}
+.ant-select-selection-placeholder{
+  font-size: 12px;
+  color: #7C8294!important;
 }
 
 // 数字框去除阴影

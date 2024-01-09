@@ -4,11 +4,11 @@
             <slot></slot>
         </div>
         <div class="search-handle-group">
-            <span v-if="showMoreKey" @click="showMore = !showMore">
+            <span v-if="showMoreKey" @click="showMore = !showMore" class="icon-up">
                 <iconpark-icon
                     size="8"
                     class="aaa"
-                    :style="{ transform: 'rotate(' + (showMore ? 180 : 0) + 'deg)' }"
+                    :style="{ transform: 'rotate(' + (showMore ? 180 : 0) + 'deg)'}"
                     :size="10"
                     name="xiala"
                 ></iconpark-icon>
@@ -34,6 +34,9 @@
                 display: flex;
                 align-items: center;
                 justify-content: flex-end;
+                .icon-up {
+                    margin-right: 24px;
+                }
                 .rest-btn {
                     margin-left: 16px;
                 }
