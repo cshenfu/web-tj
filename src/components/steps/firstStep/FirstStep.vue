@@ -213,15 +213,34 @@
             formState.totalCapacity = '';
             return Promise.reject('请输入总装机容量');
         } else {
-            formState.totalCapacity = formateValue;
-            return Promise.resolve();
+             if(formateValue < 50 || formateValue > 1000) {
+                return Promise.reject('总装机容量范围为50~1000,可输入2位小数点');
+            }else{
+                if(formState.currentCapacity&&(formState.currentCapacity < formateValue || formState.currentCapacity > formateValue) ){
+                    formRef.value.validateFields(['currentCapacity']);
+                }
+                formState.totalCapacity = formateValue.toFixed(2);
+                return Promise.resolve();
+            }
+        
         }
     };
     let validateCurrentCapacity = async (_rult, value) => {
-        if (!value) {
+        const formateValue = Number(value);
+        if (!value || isNaN(formateValue)) {
+            formState.currentCapacity = '';
             return Promise.reject('请输入本期装机容量');
         } else {
-            return Promise.resolve();
+             if(formateValue < 50 || formateValue > 200) {
+                return Promise.reject('总装机容量范围为50~200,可输入2位小数点');
+            }else{
+                if(formState.totalCapacity < formateValue){
+                    return Promise.reject('本期装机容量不能大于总装机容量');
+                }
+                formState.currentCapacity = formateValue.toFixed(2);
+                return Promise.resolve();
+            }
+        
         }
     };
     let validateOtherTerrain = async (_rule, value) => {

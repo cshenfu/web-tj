@@ -55,6 +55,22 @@ export const routes = [
             title: '项目预览',
         },
     },
+    // {
+    //     path: '/tripartiteAuthorization',
+    //     name: 'tripartiteAuthorization',
+    //     component: () => import('@/pages/tripartiteAuthorization/index.vue'),
+    //     meta: {
+    //         title: '项目预览',
+    //     },
+    // },
+    // {
+    //     path: '/children',
+    //     name: 'children',
+    //     component: () => import('@/pages/tripartiteAuthorization/children.vue'),
+    //     meta: {
+    //         title: '项目预览',
+    //     },
+    // },
     {
         path: '/login',
         name: 'login',
