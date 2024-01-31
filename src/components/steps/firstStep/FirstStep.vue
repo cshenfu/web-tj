@@ -55,11 +55,11 @@
                     </a-select>
                 </a-form-item>
             </div>
-            <a-form-item has-feedback label="场区地形" name="terrain">
+            <!-- <a-form-item has-feedback label="场区地形" name="terrain">
                 <a-radio-group v-model:value="formState.terrain" :options="siteOptions" />
-            </a-form-item>
+            </a-form-item> -->
             <!-- 其他类型逻辑 -->
-            <div class="left-indent">
+            <!-- <div class="left-indent">
                 <a-form-item
                     class="auto-form-item"
                     has-feedback
@@ -80,7 +80,7 @@
                 <p class="form-item-illustrate left-deep-indent">
                     非必填，支持 JPG、PNG格式，上限2个，单文件最大5M。用于报告中展示
                 </p>
-            </div>
+            </div> -->
             <a-form-item has-feedback label="场区坐标" name="pointType">
                 <a-radio-group v-model:value="formState.pointType" :options="pointOptions" />
             </a-form-item>
@@ -122,7 +122,8 @@
             <!-- 高级参数设置 -->
             <div v-show="showMoreKey">
                 <a-form-item label="倾向使用的风机类型">
-                    <fanClassify ref="fanClassifyRef"></fanClassify>
+                    <fanClassifyNew ref="fanClassifyRef" />
+                    <!-- <fanClassify ref="fanClassifyRef"></fanClassify> -->
                 </a-form-item>
                 <a-form-item has-feedback label="风机点位" name="fanLocation">
                     <a-radio-group
@@ -130,6 +131,7 @@
                         :options="fanLocationOptions"
                     />
                 </a-form-item>
+
                 <!-- 批量导入逻辑 -->
                 <div class="left-indent">
                     <p class="line-download">
@@ -146,6 +148,21 @@
                         </template>
                     </Upload>
                 </div>
+                <a-form-item label="地形现场照片">
+                    <uploadImg></uploadImg>
+                    <p class="form-item-illustrate">
+                        非必填，支持 JPG、PNG格式，上限2个，单文件最大5M。用于报告中展示
+                    </p>
+                    <!-- <div class="left-indent">
+                        <p class="form-item-p">
+                            <label>地形现场照片</label>
+                            <uploadImg></uploadImg>
+                        </p>
+                        <p class="form-item-illustrate left-deep-indent">
+                            非必填，支持 JPG、PNG格式，上限2个，单文件最大5M。用于报告中展示
+                        </p>
+                    </div> -->
+                </a-form-item>
             </div>
             <div class="show-more" v-show="!showMoreKey" @click="showMoreKey = true">
                 <span>高级参数设置</span>
@@ -176,6 +193,7 @@
     import PolyMap from '@/components/polyMap/polyMap.vue';
     import handlePoint from './components/handlePoint/handlePoint.vue';
     import fanClassify from './components/fanClassify/fanClassify.vue';
+    import fanClassifyNew from './components/fanClassify/fanClassifyNew.vue';
     import uploadImg from './components/uploadImg/uploadImg.vue';
     import Upload from '../../upload/Upload.vue';
     // import obsClient from '../../obsClient/obsClient.vue';
@@ -301,7 +319,7 @@
         // 风机点位
         fanLocation: [
             {
-                required: true,
+                required: false,
             },
         ],
         // 其他类型
