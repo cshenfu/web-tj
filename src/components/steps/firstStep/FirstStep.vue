@@ -148,6 +148,43 @@
                         </template>
                     </Upload>
                 </div>
+                <a-form-item has-feedback label="升压站点位" name="boosterLocation">
+                    <a-radio-group
+                        v-model:value="formState.boosterLocation"
+                        :options="fanLocationOptions"
+                    />
+                    <div class="handle-point-component" v-if="formState.boosterLocation ==1">
+                            <p class="handle-point-content">
+                                <span class="handle-point-control">
+                                    <i :class="handlePointCount == 1 ? 'active' : ''" @click="changePointCount(1)">1</i>
+                                    <i :class="handlePointCount == 2 ? 'active' : ''" @click="changePointCount(2)">2</i>
+                                </span>
+                                <span>个拐点</span>
+                            </p>
+                            <a-flex  justify="flex-start" class="booster-list" v-for="(item, itemIndex) in formState.handlePointData">
+                                <a-form-item :rules="[{  required: true,trigger: 'blur',message:'请输入经度坐标'}]"  has-feedback label=""  :name="['handlePointData', itemIndex,'lng']" class="booster-list-item">
+                                    <a-input-number  :step="0.000001" :min="73.33" :max="135.05" :controls="false" placeholder="请输入经度坐标" @blur="checkLngLat(item.lng, itemIndex)" v-model:value="item.lng" autocomplete="off" />
+                                </a-form-item>
+                                <a-form-item :rules="[{  required: true,trigger: 'blur',message:'请输入纬度坐标'}]" has-feedback label=""  :name="['handlePointData', itemIndex,'lat']"  class="booster-list-item">
+                                    <a-input-number :step="0.000001" :min="3.51" :max="53.33" :controls="false" placeholder="请输入纬度坐标" @blur="checkLngLat(item.lat, itemIndex)" v-model:value="item.lat" autocomplete="off" />
+                                </a-form-item>
+                                <a-form-item :rules="[{  required: true, validator: checkBestIsSelect,}]" has-feedback label="" :name="['handlePointData', itemIndex,'best']"  class="booster-list-item ">
+                                    <a-select
+                                        class="booster-select"
+                                        v-model:value="item.best"
+                                        placeholder="是否最优"
+                                    >
+                                        <a-select-option
+                                            v-for="item in selectbestRatio"
+                                            :value="item['value']"
+                                            >{{ item['label'] }}</a-select-option
+                                        >
+                                    </a-select>
+                                </a-form-item>
+                            </a-flex>
+                        </div>
+                   
+                </a-form-item>
                 <a-form-item label="地形现场照片">
                     <uploadImg></uploadImg>
                     <p class="form-item-illustrate">
@@ -215,6 +252,8 @@
         pointType: 0, // 场区坐标类型 0批量导入 1手动录入
         pointData: null, // 手动录入场区坐标数据集
         fanLocation: 0, // 风机点位
+        boosterLocation: 0, // 升压站点位
+        handlePointData:[{}]
     });
     // 验证反馈
     let validateName = async (_rult, value) => {
@@ -226,7 +265,6 @@
     };
     let validateTotalCapacity = async (_rult, value) => {
         const formateValue = Number(value);
-        console.log(formateValue);
         if (!value || isNaN(formateValue)) {
             formState.totalCapacity = '';
             return Promise.reject('请输入总装机容量');
@@ -276,6 +314,20 @@
             return Promise.resolve();
         }
     };
+    let checkBestIsSelect = async(_rule, value) => {
+        // 检查formState.handlePointData中best为1的，返回数组
+        const bestValue = formState.handlePointData.filter(item => item.best === 1);        
+        if (!value && value !== 0) {
+            return Promise.reject('请选择是否最优');
+        } else {
+           // 检查
+           if(bestValue.length > 1){
+                return Promise.reject('最优只能选择一个');
+            }else{    
+                return Promise.resolve();
+            }
+        }
+    }
     const rules = reactive({
         name: [
             {
@@ -338,6 +390,12 @@
                 trigger: 'change',
             },
         ],
+        // 升压站点位
+        boosterLocation: [
+            {
+                required: true,
+            },
+        ]
     });
 
     const { resetFields, validate, validateInfos } = useForm(formState, rules);
@@ -449,8 +507,7 @@
     // 手动提交表单
     const onSubmitForm = (type) => {
         customValidate();
-        formRef.value.validate();
-        validate()
+        formRef.value.validate()
             .then(() => {
                 // 表单验证通过
                 console.log(formRef.value);
@@ -462,7 +519,33 @@
                 console.log('错误', err);
             });
     };
+    // 升压站站点
+    const selectbestRatio = [
+        {
+            value: 1,
+            label: '最优',
+        },
+        {
+            value: 0,
+            label: '非最优',
+        },]
+    // 升压站坐标点数据变量
+    const handlePointCount = ref(1);
+    // const handlePointData = ref([{}]);
+    // 切换拐点类型事const
+    const changePointCount = (count) => {
+        handlePointCount.value = count;
+        formState.handlePointData = [{}];
+        for (let i = 1; i < count; i++) {
+            formState.handlePointData.push({});
+        }
+    };
+    // 验证输入格式是否正确
+    const checkLngLat = (value, index) => {
+
+    }
 </script>
 <style scoped lang="scss">
     @import './FirstStep.scss';
+    @import './components/handlePoint/handlePoint.scss';
 </style>
