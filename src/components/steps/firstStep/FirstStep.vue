@@ -150,6 +150,7 @@
                 </div>
                 <a-form-item has-feedback label="升压站点位" name="boosterLocation">
                     <a-radio-group
+                        :class="formState.boosterLocation==1?'position-margin':''"
                         v-model:value="formState.boosterLocation"
                         :options="fanLocationOptions"
                     />
