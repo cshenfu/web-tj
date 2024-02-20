@@ -256,4 +256,21 @@ $illustrate-color: #7C8294;
     .position-margin {
         margin-top: 5px;
     }
+    .error-info-title{
+        font-size: 12px;
+        color: #7C8294;
+        padding: 16px 0 12px 0;
+    }
+    .error-info-list{
+        li{
+            font-size: 12px;
+            color: #363B4D;
+            border: 1px solid #E4E6EE;
+            border-bottom: none;
+            padding: 10px 12px;
+            &:last-child{
+                border-bottom: 1px solid #E4E6EE;
+            }
+        }
+    }
 }

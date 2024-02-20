@@ -35,7 +35,7 @@
             <a-form-item has-feedback label="储能系统" name="storage">
                 <a-radio-group v-model:value="formState.storage" :options="storageOptions" />
             </a-form-item>
-            <div class="left-indent" v-if="formState.storage">
+            <div class="left-indent" style="margin-bottom: 0" v-if="formState.storage">
                 <a-form-item
                     class="auto-form-item"
                     has-feedback
@@ -116,12 +116,13 @@
                 </p>
             </div>
             <div class="left-indent" v-if="formState.pointType == 0">
-                <PolyMap></PolyMap>
+                <!-- <PolyMap></PolyMap> -->
+                <txMap></txMap>
             </div>
             <div class="line-break"></div>
             <!-- 高级参数设置 -->
             <div v-show="showMoreKey">
-                <a-form-item label="倾向使用的风机类型">
+                <a-form-item label="倾向使用的风机类型" name="fanClassify">
                     <fanClassifyNew ref="fanClassifyRef" />
                     <!-- <fanClassify ref="fanClassifyRef"></fanClassify> -->
                 </a-form-item>
@@ -147,6 +148,15 @@
                             <span class="illustrate">上传已填写的模板数据</span>
                         </template>
                     </Upload>
+                    <p class="error-info-title">
+                        <InfoCircleOutlined style="color: #FE830F;" />
+                        导入数据存在以下异常，请修正后重新上传
+                    </p>
+                    <ul class="error-info-list">
+                        <li>第08行，坐标不在拐点坐标区域内</li>
+                        <li>第08行，坐标不在拐点坐标区域内</li>
+                        <li>第10行，坐标数据格式不对</li>
+                    </ul>
                 </div>
                 <a-form-item has-feedback label="升压站点位" name="boosterLocation">
                     <a-radio-group
@@ -154,15 +164,15 @@
                         v-model:value="formState.boosterLocation"
                         :options="fanLocationOptions"
                     />
-                    <div class="handle-point-component" v-if="formState.boosterLocation ==1">
+                    <div class="handle-point-component" v-if="formState.boosterLocation == 1">
                             <p class="handle-point-content">
-                                <span class="handle-point-control">
+                                <span class="handle-point-control-other">
                                     <i :class="handlePointCount == 1 ? 'active' : ''" @click="changePointCount(1)">1</i>
                                     <i :class="handlePointCount == 2 ? 'active' : ''" @click="changePointCount(2)">2</i>
                                 </span>
-                                <span>个拐点</span>
+                                <span>个升压站点位</span>
                             </p>
-                            <a-flex  justify="flex-start" class="booster-list" v-for="(item, itemIndex) in formState.handlePointData">
+                            <a-flex justify="flex-start" class="booster-list" v-for="(item, itemIndex) in formState.handlePointData">
                                 <a-form-item :rules="[{  required: true,trigger: 'blur',message:'请输入经度坐标'}]"  has-feedback label=""  :name="['handlePointData', itemIndex,'lng']" class="booster-list-item">
                                     <a-input-number  :step="0.000001" :min="73.33" :max="135.05" :controls="false" placeholder="请输入经度坐标" @blur="checkLngLat(item.lng, itemIndex)" v-model:value="item.lng" autocomplete="off" />
                                 </a-form-item>
@@ -229,6 +239,7 @@
 <script setup>
     import { reactive, ref, toRaw } from 'vue';
     import PolyMap from '@/components/polyMap/polyMap.vue';
+    import txMap from '../../polyMap/txMap.vue';
     import handlePoint from './components/handlePoint/handlePoint.vue';
     import fanClassify from './components/fanClassify/fanClassify.vue';
     import fanClassifyNew from './components/fanClassify/fanClassifyNew.vue';
@@ -237,6 +248,7 @@
     // import obsClient from '../../obsClient/obsClient.vue';
     import { Form } from 'ant-design-vue';
     import eventBus from '../../../utils/eventBus';
+    import { InfoCircleOutlined } from '@ant-design/icons-vue';
     const formRef = ref();
     const handlePointRef = ref(null);
     const fanClassifyRef = ref(null);
@@ -309,7 +321,8 @@
         }
     };
     let validateStorageRatio = async (_rule, value) => {
-        if (formState.storage == 1 && !value) {
+        // if (formState.storage == 1 && !value) {
+        if (formState.storage == 1 && formState.select == null) {
             return Promise.reject('请选择配置容量占本期比例');
         } else {
             return Promise.resolve();
@@ -327,6 +340,16 @@
             }else{    
                 return Promise.resolve();
             }
+        }
+    }
+    let validateFanClassify = async(_rule, value) => {
+        // 检查风机类型
+        // console.log(fanClassifyRef.value.existType);
+        // console.log(fanClassifyRef.value.getData());
+        if (fanClassifyRef.value.existType && !fanClassifyRef.value.getData().length) {
+            return Promise.reject('请至少输入一组有效的风机类型信息');
+        } else {
+            return Promise.resolve();
         }
     }
     const rules = reactive({
@@ -369,10 +392,18 @@
                 required: true,
             },
         ],
+        // 风机类型
+        fanClassify: [
+            {
+                required: false,
+                validator: validateFanClassify,
+                trigger: 'blur',
+            }
+        ],
         // 风机点位
         fanLocation: [
             {
-                required: false,
+                required: true,
             },
         ],
         // 其他类型
@@ -549,4 +580,42 @@
 <style scoped lang="scss">
     @import './FirstStep.scss';
     @import './components/handlePoint/handlePoint.scss';
+    .handle-point-control-other{
+        background-color: #E5F0EF;
+        border-radius: 20px;
+        margin-right: 5px;
+        i{
+            cursor: pointer;
+            display: inline-block;
+            text-align: center;
+            font-style: normal;
+            line-height: 20px;
+            font-size: 12px;
+            width: 20px;
+            height: 20px;
+            margin-right: 5px;
+            border-radius: 100%;
+            &.active{
+                background: #036B64;
+                color: #ffffff;
+            }
+            &:last-child{
+                margin-right: 0;
+            }
+        }
+    }
+    .handle-point-component{
+        margin-top: 12px;
+        :deep(.ant-form-item) {
+            .ant-input-number-affix-wrapper {
+                border-radius: 4px 0 0 4px;
+            }
+            &:nth-child(2n) {
+                .ant-input-number-affix-wrapper {
+                    border-radius: 0 4px 4px 0;
+                    border-left: none;
+                }
+            }
+        }
+    }
 </style>

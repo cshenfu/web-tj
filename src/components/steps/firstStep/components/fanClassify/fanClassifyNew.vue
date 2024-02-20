@@ -18,12 +18,12 @@
                         {{ absent.classify }}
                     </span>
                     </template>
-                    <a-input placeholder="如：金风" style="width: 120px;" v-model:value="absent.classify" />
+                    <a-input @blur="checkValue" placeholder="如：金风" style="width: 120px;" v-model:value="absent.classify" />
                 </a-tooltip>
             </span>
             <span class="float-left">
                 <label>额定功率</label>
-                <a-input-number style="width: 120px;" :controls="false" placeholder="如：6.25" v-model:value="absent.power" />
+                <a-input-number @blur="checkValue" style="width: 120px;" :controls="false" placeholder="如：6.25" v-model:value="absent.power" />
             </span>
             <div class="cursor-point-components">
                 <span class="cursor-point" v-show="absentData.length > 1">
@@ -40,7 +40,8 @@
     @import './fanClassify.scss';
 </style>
 <script setup>
-    import { reactive, ref, computed } from 'vue';
+    import { message } from 'ant-design-vue';
+import { reactive, ref, computed } from 'vue';
     // 是否有风机类型
     const existType = ref('0')
     // 控制手动填写模块显隐
@@ -94,12 +95,25 @@
             power: ''
         })
     }
+    // 检测风机类型数据是否包含相同项
+    const checkValue = () => {
+        let errorKey = false;
+        absentData.map(ele => {
+            const filterResult = absentData.filter(item => item.classify === ele.classify && item.power === ele.power)
+            if (filterResult.length > 1) {
+                errorKey = true
+            }            
+        })
+        errorKey && message.error('数据中存在重复项')
+    }
     // 获取风机类型数据结果
     const getData = () => {
-        console.log(existData);
-        console.log(absentData);
+        // console.log(existData);
+        // console.log(absentData);
+        return absentData.filter(ele => ele.classify !== '' && ele.power !== '')
     }
     defineExpose({
-        getData
+        getData,
+        existType
     })
 </script>

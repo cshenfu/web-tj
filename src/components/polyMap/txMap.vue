@@ -1,0 +1,175 @@
+<template>
+    <div id="container" :style="{'width': '100%', 'height': '100%' }"></div>
+    <!-- <a-button @click="exportMapToImg">导出成图片</a-button> -->
+</template>
+<script setup>
+    import { initCustomFormatter, nextTick, onMounted, reactive, onUnmounted } from 'vue';
+    const props = defineProps({
+        height: {
+            type: Number,
+            default: 400
+        }
+    })
+    const TMap = window.TMap;
+    let map = null;
+    const state = reactive({
+        markerLayer: '',
+        marker: null,
+        infoWindow: null,
+        value: 1,
+    });
+
+    onMounted(() => {
+        nextTick(() => {
+            init();
+            document.getElementsByClassName('logo-text')[0].parentNode.style.display = 'none'
+        })
+    });
+    onUnmounted(() => {
+        map && map.destroy();
+    })
+    var path = [
+        [40.03854009824492, 116.26174449920654],
+        [40.03854009824492, 116.26260280609131],
+        [40.03870438053774, 116.26341819763184],
+        [40.038342958971086, 116.26384735107422],
+        [40.037882965115706, 116.26423358917236],
+        [40.03768582394209, 116.2642765045166],
+        [40.037455825185845, 116.26311779022217],
+        [40.037258682777356, 116.26328945159912],
+        [40.03719296851454, 116.26243114471436],
+        [40.037488682198514, 116.26165866851807],
+        [40.03791582192258, 116.26208782196045],
+        [40.038178675807515, 116.26140117645264],
+        [40.03847438521698, 116.26140117645264],
+    ];
+    var path1 = [
+        [40.041117253378246, 116.2722415837743],
+        [40.03942536171407, 116.2726277820093],
+        [40.03970460886076, 116.27483769345417],
+        [40.041404706498625, 116.27443003983899],
+    ]
+    //转为LatLng数组
+    path = path.map((p) => {
+        return new TMap.LatLng(p[0], p[1]);
+    });
+    path1 = path1.map((p) => {
+        return new TMap.LatLng(p[0], p[1]);
+    });
+
+    const init = () => {
+        map = new TMap.Map(document.getElementById('container'), {
+            center: new TMap.LatLng(40.038515, 116.272185),
+            // zoom: 4.2,
+            baseMap: [{
+                type: 'vector' // 设置成矢量底图
+            }],
+            renderOptions: {
+                preserveDrawingBuffer: true
+            },
+            // baseMap: {  // 设置卫星地图
+            //       type: 'satellite'
+            // }
+        });
+        var polygon = new TMap.MultiPolygon({
+            id: 'polygon-layer',
+            map: map,
+            styles: {
+                polygon: new TMap.ExtrudablePolygonStyle({
+                    color: 'rgba(0,125,255,0)', //面填充色
+                    showBorder: true, //是否显示拔起面的边线
+                    // extrudeHeight: 30, //多边形拔起高度
+                    borderColor: '#ff0000', //边线颜色
+                }),
+            },
+            geometries: [
+                {
+                    id: 'p1',
+                    styleId: 'polygon',
+                    paths: path,
+                },{
+                    id: 'p2',
+                    styleId: 'polygon',
+                    paths: path1,
+                },
+            ],
+        });
+        //初始化marker
+        var marker = new TMap.MultiMarker({
+            id: 'marker-layer',
+            map: map,
+            styles: {
+                "marker": new TMap.MarkerStyle({
+                    "width": 25,
+                    "height": 35,
+                    "anchor": { x: 16, y: 32 },
+                })
+            },
+            geometries: [{
+                "id": "marker1",
+                "customData": '一组数据',
+                "styleId": 'marker',
+                "position": new TMap.LatLng(39.954104, 116.357503),
+                "properties": {
+                    "title": "marker1"
+                }
+            }, {
+                "id": "marker2",
+                "styleId": 'marker',
+                "position": new TMap.LatLng(39.994104, 116.287503),
+                "properties": {
+                    "title": "marker2"
+                }
+            }, {
+                "id": "marker3",
+                "styleId": 'marker',
+                "position": new TMap.LatLng(39.984104, 116.307503),
+                "properties": {
+                    "title": "marker3"
+                }
+            }
+
+            ]
+        });
+        //初始化infoWindow
+        var infoWindow = new TMap.InfoWindow({
+                map: map,
+                position: new TMap.LatLng(39.984104, 116.307503),
+                offset: { x: 0, y: -32 }, //设置信息窗相对position偏移像素
+                content: `<div class="custom-infoWindow"></div>`
+        });
+        infoWindow.close();//初始关闭信息窗关闭
+        marker.on('click', function(evt){
+            infoWindow.open();
+            console.log(evt.geometry);
+            const htmls = `<div class="custom-infoWindow">${evt.geometry.customData || '空的'}<p>离开解放东路跨境电商离开家反<br/>倒是路口附近的说法拉开距离看电视剧费多少</p></div>`;
+            infoWindow.setContent(htmls);
+            infoWindow.setPosition(evt.geometry.position);
+        })
+    };
+
+    const exportMapToImg = () => {
+        var node = document.getElementById('container');
+        domtoimage
+          .toPng(node)
+          .then(function (dataUrl) {
+            // 导出图片
+            var link = document.createElement('a');
+            link.download = 'image.png';
+            link.href = dataUrl;
+            link.click();
+          })
+          .catch(function (error) {
+            console.error('domtoimage 出现问题! ', error);
+          });
+    }
+</script>
+<style lang="scss">
+    .custom-infoWindow{
+        // position: absolute;
+        // width: 220px;
+        border-radius: 6px;
+        // height: 140px;
+        background: yellowgreen;
+    }
+</style>
