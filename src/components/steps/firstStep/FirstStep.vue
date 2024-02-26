@@ -162,15 +162,17 @@
                             <span class="illustrate">上传已填写的模板数据</span>
                         </template>
                     </Upload>
-                    <p class="error-info-title">
-                        <InfoCircleOutlined style="color: #FE830F;" />
-                        导入数据存在以下异常，请修正后重新上传
-                    </p>
-                    <ul class="error-info-list">
-                        <li>第08行，坐标不在拐点坐标区域内</li>
-                        <li>第08行，坐标不在拐点坐标区域内</li>
-                        <li>第10行，坐标数据格式不对</li>
-                    </ul>
+                    <template v-if="fanLocationErrorInfos.length">
+                        <p class="error-info-title">
+                            <InfoCircleOutlined style="color: #FE830F;" />
+                            导入数据存在以下异常，请修正后重新上传
+                        </p>
+                        <ul class="error-info-list">
+                            <li>第08行，坐标不在拐点坐标区域内</li>
+                            <li>第08行，坐标不在拐点坐标区域内</li>
+                            <li>第10行，坐标数据格式不对</li>
+                        </ul>
+                    </template>
                 </div>
                 <a-form-item has-feedback label="升压站点位" name="boosterLocation">
                     <a-radio-group
@@ -567,6 +569,8 @@
             value: 0,
         },
     ];
+    // 风机点位文件数据验证结果
+    const fanLocationErrorInfos = [];
     const fileList = ref([]);
     const layout = {
         labelCol: {
