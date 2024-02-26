@@ -98,6 +98,9 @@ import TableList from '../../../components/tableList/TableList.vue';
 import TipsModal from './TipsModal.vue';
 import { DRAFT_TABLE_LIST_CLOUMN } from '../project'
 import { message } from 'ant-design-vue';
+import { useRouter} from 'vue-router';
+
+const router = useRouter();
 
 const searchKey = reactive({
     value1: 'CHN',

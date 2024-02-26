@@ -35,6 +35,20 @@
             <a-form-item has-feedback label="储能系统" name="storage">
                 <a-radio-group v-model:value="formState.storage" :options="storageOptions" />
             </a-form-item>
+            <div class="left-indent" style="margin-bottom: 0" v-if="formState.storage === 2">
+                <a-form-item
+                    class="auto-form-item"
+                    has-feedback
+                    label="租借单价"
+                    name="storagePrice"
+                >   
+                    <a-row type="flex" align="middle">
+                        <a-input-number v-model:value="formState.storagePrice" :controls="false"></a-input-number>
+                        <span style="margin-left: 12px;">万元 MWH/年</span>
+                    </a-row>
+                    
+                </a-form-item>
+            </div>
             <div class="left-indent" style="margin-bottom: 0" v-if="formState.storage">
                 <a-form-item
                     class="auto-form-item"
@@ -123,7 +137,7 @@
             <!-- 高级参数设置 -->
             <div v-show="showMoreKey">
                 <a-form-item label="倾向使用的风机类型" name="fanClassify">
-                    <fanClassifyNew ref="fanClassifyRef" />
+                    <fanClassifyNew @checkValue="validateFanClassify()" ref="fanClassifyRef" />
                     <!-- <fanClassify ref="fanClassifyRef"></fanClassify> -->
                 </a-form-item>
                 <a-form-item has-feedback label="风机点位" name="fanLocation">
@@ -260,6 +274,7 @@
         currentCapacity: '', // 本期装机容量
         storage: 0, // 储能系统
         storageRatio: null, // 配置容量占本期比例
+        storagePrice: '', // 配置容量租借单价
         terrain: 1, // 地形类型
         otherTerrain: '', // 其他地形名称
         pointType: 0, // 场区坐标类型 0批量导入 1手动录入
@@ -322,12 +337,19 @@
     };
     let validateStorageRatio = async (_rule, value) => {
         // if (formState.storage == 1 && !value) {
-        if (formState.storage == 1 && formState.select == null) {
+        if (formState.storage && formState.select == null) {
             return Promise.reject('请选择配置容量占本期比例');
         } else {
             return Promise.resolve();
         }
     };
+    let validateStoragePrice = async (_rule, value) => {
+        if (formState.storage == 2 && !formState.storagePrice) {
+            return Promise.reject('请输入租借单价');
+        } else {
+            return Promise.resolve();
+        }
+    }
     let checkBestIsSelect = async(_rule, value) => {
         // 检查formState.handlePointData中best为1的，返回数组
         const bestValue = formState.handlePointData.filter(item => item.best === 1);        
@@ -343,13 +365,24 @@
         }
     }
     let validateFanClassify = async(_rule, value) => {
+        formRef.value.clearValidate(['fanClassify'])
         // 检查风机类型
-        // console.log(fanClassifyRef.value.existType);
-        // console.log(fanClassifyRef.value.getData());
-        if (fanClassifyRef.value.existType && !fanClassifyRef.value.getData().length) {
+        if (fanClassifyRef.value.existType * 1 && !fanClassifyRef.value.getData().length) {
             return Promise.reject('请至少输入一组有效的风机类型信息');
         } else {
-            return Promise.resolve();
+            let errorKey = false;
+            const data = fanClassifyRef.value.getData()
+            data.map(ele => {
+                const filterResult = data.filter(item => item.classify === ele.classify && item.power === ele.power)
+                if (filterResult.length > 1) {
+                    errorKey = true
+                }            
+            })
+            if (errorKey) {
+                return Promise.reject('风机类型信息中存在重复项');
+            } else {
+                return Promise.resolve();
+            }
         }
     }
     const rules = reactive({
@@ -397,7 +430,7 @@
             {
                 required: false,
                 validator: validateFanClassify,
-                trigger: 'blur',
+                trigger: 'change',
             }
         ],
         // 风机点位
@@ -422,6 +455,14 @@
                 trigger: 'change',
             },
         ],
+        // 储能系统租借单价
+        storagePrice: [
+            {
+                required: true,
+                validator: validateStoragePrice,
+                trigger: 'blur'
+            }
+        ],
         // 升压站点位
         boosterLocation: [
             {
@@ -438,9 +479,17 @@
     let showMoreKey = ref(false);
     // 储能系统常量
     const storageOptions = [
+        // {
+        //     label: '配置',
+        //     value: 1,
+        // },
         {
-            label: '配置',
+            label: '自建',
             value: 1,
+        },
+        {
+            label: '租借',
+            value: 2
         },
         {
             label: '不配置',
