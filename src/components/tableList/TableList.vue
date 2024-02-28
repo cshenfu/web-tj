@@ -78,7 +78,7 @@ const changePage = (page, pageSize) =>{
 </script>
 <style scoped lang='scss'>
 .table-list {
-  margin-top: 16px;
+  // margin-top: 16px;
   :deep(.ant-table-wrapper .ant-table-tbody >tr.ant-table-row:hover>td,.ant-table-wrapper .ant-table-tbody >tr >td.ant-table-cell-row-hover){
     // background: #036B64;
   }
