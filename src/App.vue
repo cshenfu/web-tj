@@ -1,10 +1,13 @@
 <script setup>
 import {message} from 'ant-design-vue';
-  import zhCN from 'ant-design-vue/es/locale/zh_CN';
+import zhCN from 'ant-design-vue/es/locale/zh_CN';
   // import copyRight from './components/copyRight/CopyRight.vue';
   import { onMounted } from 'vue';
   import customerService from './components/customerService/customerService.vue';
   import {checkLogIsOpen} from './utils/utils.js'
+  import dayjs from 'dayjs';
+  import 'dayjs/locale/zh-cn';
+  dayjs.locale('zh-cn');
 
 onMounted(()=> {
   checkLogIsOpen()

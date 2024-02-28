@@ -18,8 +18,8 @@ export async function requestInterceptor(config) {
 
 export function responseInterceptor(response) {
     const url = response.config.baseURL + response.config.url;
-    if (response.status === 200) {
-        if (!(response.data.code === 200 || response.data.code === 1)) {
+        if (response.status === 200) {
+                if (!(response.data.code === 200 || response.data.code === 1)) {
             // logger.error(response.data.message, url);
             message.error(response.data.message).then((r) => r);
         }

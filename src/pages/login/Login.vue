@@ -70,6 +70,7 @@
     import { verifyPhone, verifyPwd } from '@/utils/verify';
     import CopyRight from '../../components/copyRight/CopyRight.vue';
     import { message } from 'ant-design-vue';
+    import {getSerialNumber,errorCode} from '@/api/modules/deviceAuthentication';
     /**
      * 登录信息
      */
@@ -113,19 +114,27 @@
     };
     onMounted(() => {
         window.addEventListener('resize', handleResize);
-        login().then((res) => {
-            console.log('打印', res);
-        });
+        // login().then((res) => {
+        //     console.log('打印', res);
+        // });
         //console.log('3.-组件挂载到页面之后执行-------onMounted')
     });
     watchEffect(() => {});
     const customLogin = () => {
+        getSerialNumber().then(res => {
+            console.log('res', res); 
+            if(res.data.msg === 'success'){
+                console.log('data', data);
+            }else{
+                message.error(errorCode[`${res.data.code}`]);
+            }
+        })
         loginFormRef.value.validateFields().then(() => {
             router.push({
                 path: '/index',
             });
         }).catch(error => {
-            message.error('用户名或密码错误，请重新输入');
+            // message.error('用户名或密码错误，请重新输入');
         });
     };
 </script>
