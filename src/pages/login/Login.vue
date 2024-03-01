@@ -129,6 +129,16 @@
                 message.error(errorCode[`${res.data.code}`]);
             }
         })
+        let data = {
+            isUserSide: true,
+            password: '123456',
+            username:'liushengpeng'
+        }
+        login(data).then((res) => {
+            console.log('打印', res);
+            localStorage.setItem('accessToken', res.accessToken);
+            localStorage.setItem('refreshToken', res.refreshToken);
+        });
         loginFormRef.value.validateFields().then(() => {
             router.push({
                 path: '/index',
