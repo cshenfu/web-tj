@@ -16,7 +16,9 @@ export async function requestInterceptor(config) {
     return config;
 }
 
-export function responseInterceptor(response) {
+export function responseInterceptor(response,val) {
+    console.log(response,'aaaaa',val);
+    
     const url = response.config.baseURL + response.config.url;
         if (response.status === 200) {
                 if (!(response.data.code === 200 || response.data.code === 1)) {
@@ -44,5 +46,7 @@ export function responseInterceptor(response) {
 }
 
 export function responseInterceptorRejected(err) {
+    console.log('请求错误',err);
+    
     return Promise.reject(err);
 }

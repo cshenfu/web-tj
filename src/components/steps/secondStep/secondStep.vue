@@ -29,7 +29,7 @@
                             :fileTypes="'txt'" 
                             :fileSize="100"
                             :dataObj="dataObj"
-                            :maxCount="maxCount"
+                            :maxCount="20"
                             :fileTypeMessage="'请选择正确的文件类型'"
                             fileSizeMessage="请选择大小限制的"
                             @upFileList ="getTowerUploadFileList"
@@ -58,8 +58,8 @@
             <template v-if="formState.value5 ==1">
                 <a-form-item label="是否本场区" name="value6" class="input-margin">
                     <a-radio-group v-model:value="formState.value6">
-                        <a-radio value="1">有</a-radio>
-                        <a-radio value="0">暂无</a-radio>
+                        <a-radio value="1">是本场区</a-radio>
+                        <a-radio value="0">临近场区</a-radio>
                     </a-radio-group>
                 </a-form-item>
                 <a-form-item label="" name="value7" class="input-margin">
@@ -449,20 +449,21 @@ const rules = {
 };
 // 获取测风塔数据文件
 const getTowerUploadFileList = (val)=> {
+    formState.value4 = val
     // 修改文件之后，需要重置一下图片
-      formState.value4 =  [
-        {
-            name: val[0].name,
-            status: 'sucess',
-            path: 'https://wwww.baidu.com',
-            message:''
-        },
-        {
-            name: '222222' +val[0].name,
-            status: 'sucess',
-            path: 'https://wwww.qq.com',
-        }
-    ];
+    //   formState.value4 =  [
+    //     {
+    //         name: val[0].name,
+    //         status: 'sucess',
+    //         path: 'https://wwww.baidu.com',
+    //         message:''
+    //     },
+    //     {
+    //         name: '222222' +val[0].name,
+    //         status: 'sucess',
+    //         path: 'https://wwww.qq.com',
+    //     }
+    // ];
     formRef.value.validateFields(['value4'])
     console.log('获取上传文件数据', val);
 

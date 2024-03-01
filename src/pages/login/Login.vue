@@ -70,7 +70,7 @@
     import { verifyPhone, verifyPwd } from '@/utils/verify';
     import CopyRight from '../../components/copyRight/CopyRight.vue';
     import { message } from 'ant-design-vue';
-    import {getSerialNumber,errorCode} from '@/api/modules/deviceAuthentication';
+    import {getSerialNumber,errorCode,getECCSignData} from '@/api/modules/deviceAuthentication';
     /**
      * 登录信息
      */
@@ -123,7 +123,7 @@
     const customLogin = () => {
         getSerialNumber().then(res => {
             console.log('res', res); 
-            if(res.data.msg === 'success'){
+            if(res.data.msg === "Success"){
                 console.log('data', data);
             }else{
                 message.error(errorCode[`${res.data.code}`]);

@@ -107,6 +107,10 @@
         fileSize: Number,
         fileTypeMessage: String,
         fileSizeMessage: String,
+        isNeedCheckFileNames: {
+            type: Boolean,
+            default: false,
+        },
         showUploadList: {
             type: Boolean,
             default: true,
@@ -120,6 +124,7 @@
         }
     });
     const fileList = ref([]);
+    const uploadedFiles = new Set(); // 已上传文件集合  
     const loading = ref(false);
     // 文件名称
     const fileName = ref('');
@@ -144,6 +149,7 @@
     });
     // 文件校验
     const beforeUpload = (file, fileList) => {
+        const isFileUploaded = uploadedFiles.has(file.name);  
         let flag = true;
         console.log('--111--', file);
         fileName.value = file.name;
@@ -152,6 +158,11 @@
         const isFileType = fileTypeResult.includes(type);
         console.log(type, '文件类型', fileTypeResult);
 
+        if (isFileUploaded &&props.isNeedCheckFileNames) {
+            flag = false;
+            message.error('文件已上传');
+            return flag || Upload.LIST_IGNORE;
+        }
         if (!isFileType) {
             flag = false;
             message.error(props.fileTypeMessage);
@@ -165,6 +176,7 @@
                 message.error(props.fileSizeMessage);
             }
         }
+        uploadedFiles.add(file.name);
         return flag || Upload.LIST_IGNORE;
     };
     // 上传文件

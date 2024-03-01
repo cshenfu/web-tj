@@ -20,7 +20,7 @@ export class ServiceModule {
         });
         axiosInstance.interceptors.request.use(requestInterceptor);
 
-        axiosInstance.interceptors.response.use(responseInterceptor, responseInterceptorRejected);
+        axiosInstance.interceptors.response.use((e)=>responseInterceptor(e,axiosInstance), (e)=>responseInterceptorRejected(e,axiosInstance));
 
         this.#_Service = axiosInstance;
     }

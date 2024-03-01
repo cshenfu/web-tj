@@ -134,6 +134,7 @@ const upImgList = (val,index) => {
                 display: flex;
                 .upload-error-icon {
                     margin-right: 6px;
+                    color: #FE830F;
                 }
             }
             .upload-success {
