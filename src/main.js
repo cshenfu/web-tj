@@ -25,4 +25,8 @@ app.directive('debounce', {
         })
     }
 })
+// 路由拦截功能
+router.beforeEach((to, from, next) => {
+    next();
+})
 app.use(Antd).use(pinia).use(router).mount('#app');

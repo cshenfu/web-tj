@@ -27,7 +27,7 @@
                     <a-select-option value="Yiminghe">yiminghe</a-select-option>
                 </a-select>
                 <div class="search-item">
-                    <span class="search-label-self">项目容量</span>
+                    <span class="search-label-self">本期容量</span>
                     <a-input-group compact>
                         <a-input-number
                             :controls="false"

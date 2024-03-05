@@ -10,7 +10,7 @@
         <div class="handle-submit-group">
             <a-button @click.prevent="onSubmitForm(1)">保存草稿</a-button>
             <a-button class="step-next" @click.prevent="onSubmitForm(2)">一键生成报告</a-button>
-        </div>        
+        </div>
     </div>
 </template>
 <script setup>
@@ -18,12 +18,12 @@
     import EditTable from '../../editTable/EditTable.vue';
     const searchKey = reactive({
         a: 'CHN',
-        b: 'US'
+        b: 'US',
     });
     // 搜索
     const handleSearch = (searchKey) => {
         console.log(searchKey);
-    }
+    };
     // 重置
     const resetSearch = () => {
         for (const key in searchKey) {
@@ -32,30 +32,154 @@
             }
         }
         handleSearch({});
-    }
+    };
     // 数据源常量
-    const dataSource = reactive([{
-        name: '项目资金比例',
-        unit: '%',
-        default: 20,
-        price: null,
-        min: 0,
-        max: 100
-    },{
-        name: '定员人数',
-        unit: '人',
-        default: 12,
-        price: null,
-        min: 1,
-        max: 100
-    },{
-        name: '人工工资及福利',
-        unit: '人/年',
-        default: 15000,
-        price: null,
-        min: 0,
-        max: 1000000
-    }]);
+    const dataSource = reactive([
+        {
+            name: '项目资金比例',
+            dataIndex: 'basicContingencyRate',
+            unit: '%',
+            default: 20,
+            price: null,
+            min: 20,
+            max: 100,
+        },
+        {
+            name: '定员人数',
+            dataIndex: 'fixNumPerson',
+            unit: '人',
+            default: 12,
+            price: null,
+            min: 1,
+            max: 100,
+        },
+        {
+            name: '人工工资（不含福利）',
+            dataIndex: 'wages',
+            unit: '人/年',
+            default: 80000,
+            price: null,
+            min: 0,
+            max: 1000000,
+        },
+        {
+            name: '长期贷款利率',
+            dataIndex: 'longLoanRate',
+            unit: '%',
+            default: 4.9,
+            price: null,
+            min: 0,
+            max: 20,
+        },
+        {
+            name: '短期贷款利率',
+            dataIndex: 'shortLoanRate',
+            unit: '%',
+            default: 3.2,
+            price: null,
+            min: 0,
+            max: 20,
+        },
+        {
+            name: '风机质保期',
+            dataIndex: 'deviceWarranty',
+            unit: '年',
+            default: 5,
+            price: null,
+            min: 1,
+            max: 50,
+        },
+        {
+            name: '材料费（质保期内）',
+            dataIndex: 'warrantyInMaterial',
+            unit: '元/kM',
+            default: 5,
+            price: null,
+            min: 0,
+            max: 1000,
+        },
+        {
+            name: '材料费（质保期外）',
+            dataIndex: 'warrantyOutMaterial',
+            unit: '元/kM',
+            default: 11,
+            price: null,
+            min: 0,
+            max: 1000,
+        },
+        {
+            name: '其他费',
+            dataIndex: 'otherFee',
+            unit: '元/kM',
+            default: 30,
+            price: null,
+            min: 0,
+            max: 1000,
+        },
+        {
+            name: '保险费率',
+            dataIndex: 'safeRate',
+            unit: '%',
+            default: 0.25,
+            price: null,
+            min: 0,
+            max: 1,
+        },
+        {
+            name: '修理费（质保期内）',
+            dataIndex: 'warrantyInFix',
+            unit: '元/kM',
+            default: 16,
+            price: null,
+            min: 0,
+            max: 1000,
+        },
+        {
+            name: '修理费（质保期外）',
+            dataIndex: 'warrantyOutFix',
+            unit: '元/kM',
+            default: 40,
+            price: null,
+            min: 0,
+            max: 1000,
+        },
+        {
+            name: '折旧年限',
+            dataIndex: 'depreciationPeriod',
+            unit: '年',
+            default: 20,
+            price: null,
+            min: 5,
+            max: 20,
+        },
+        {
+            name: '折旧残值',
+            dataIndex: 'depreciationResidual',
+            unit: '%',
+            default: 5,
+            price: null,
+            min: 4,
+            max: 5,
+        },
+        {
+            name: '征地费',
+            dataIndex: 'landAcquisitionFee',
+            unit: '元/亩',
+            default: 2000,
+            price: null,
+            min: 100,
+            max: 10000,
+        },
+        {
+            name: '土地经济补偿费',
+            dataIndex: 'landCompensation',
+            unit: '元/亩',
+            default: 1000,
+            price: null,
+            min: 0,
+            max: 10000,
+        },
+    ]);
     // 表头常量
     const columns = reactive([
         {
@@ -89,7 +213,7 @@
     const onSubmitForm = (type) => {
         console.log(type);
         if (type == 2) {
-
+            // 直接生成报告
         }
     };
 </script>

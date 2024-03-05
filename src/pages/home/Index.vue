@@ -44,16 +44,67 @@
             </div>
         </div>
     </div>
+    <a-modal :width="418" v-model:visible="TipsDialogVisible" :footer="null">
+        <slot name="title">
+            <span class="model-title-info">
+                <iconpark-icon :class="messageInfoData[messageType]['type']" size="22" name="jinggao"></iconpark-icon>
+           {{messageInfoData[messageType]['title']}}
+            </span>
+        </slot>
+     
+      <p class="model-content">{{ messageInfoData[messageType]['describe'] }}</p>
+      <p class="model-content model-content-desc">
+        <i>您的客户经理：</i> 王经理 13100000000<br/><i>平台客服：</i>xxx-xxxxxxx
+      </p>
+      <slot name="footer">
+        <p align="right">
+            <a-button :style="{'background': messageInfoData[messageType]['type'] == 'success' ? '#036B64' : '#FE830F', 'color': '#ffffff'}" @click.stop="TipsDialogVisible = false">我知道了</a-button>
+        </p>    
+        </slot>
+    </a-modal>
+    <ObsClient></ObsClient>
 </template>
 <style scoped lang="scss">
     @import './Index.scss';
 </style>
 <script setup>
     // 生成报告
-    import { useRouter } from 'vue-router';
+    import { ref } from 'vue';
+import { useRouter } from 'vue-router';
+    import ObsClient from '../../components/obsClient/obsClient.vue';
     const route = useRouter();
+    const messageType = ref(4);
+    const messageInfoData = {
+        1: {
+            type: 'warning',
+            title: '套餐续费提醒',
+            describe: '您的套餐已到期，需重新购买后才能使用，请联系您的客户经理或平台客服进行套餐购买'
+        }, 
+        2: {
+            type: 'success',
+            title: '套餐购买提示',
+            describe: '您未购买此功能的套餐，请联系您的客户经理或平台客服进行套餐购买'
+        },
+        3: {
+            type: 'success',
+            title: '提示',
+            describe: '当前功能受限访问，请联系您的客户经理或平台客服解除功能限制'
+        },
+        4: {
+            type: 'warning',
+            title: '套餐续费提示',
+            describe: '您的套餐次数已消耗完，需重新购买才能使用，请联系您的客户客服或平台客户进行套餐购买'
+        },
+        5: {
+            type: 'warning',
+            title: '试用期到期提示',
+            describe: '您的试用期会员服务已到期，请联系您的客户经理或平台客服进行套餐购买'
+        }
+    }
+    const TipsDialogVisible = ref(false)
     const reporting = () => {
-        console.log(999);
+        // 验证套餐有效情况
+        // TipsDialogVisible.value = true
         route.push({
             path: '/home',
         });

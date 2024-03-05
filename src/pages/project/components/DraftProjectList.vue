@@ -7,6 +7,7 @@
                     v-model:value="searchKey.value1"
                     style="width: 140px; margin-right: 10px; margin-bottom: 12px"
                     placeholder="所属区域"
+                    allowClear
                 >
                     <template #suffixIcon>
                         <iconpark-icon name="xiala" v-if="!isSelectOpen"></iconpark-icon>
@@ -22,7 +23,7 @@
                     <a-select-option value="Yiminghe">yiminghe</a-select-option>
                 </a-select>
                 <div class="search-item">
-                    <span class="search-label-self">项目容量</span>
+                    <span class="search-label-self">本期容量</span>
                     <div
                         class="range-number-cont"
                         :class="isError ? 'error' : isActive ? 'active' : 'unActive'"
@@ -64,6 +65,7 @@
                         :format="dateFormat"
                         :valueFormat="dateFormat"
                         show-time
+                        allowClear
                     >
                         <template #suffixIcon>
                             <iconpark-icon name="riqi"></iconpark-icon>
@@ -73,8 +75,9 @@
                 <div class="search-item">
                     <a-input
                         v-model:value="searchKey.value4"
-                        placeholder="最大容量"
+                        placeholder="项目名称"
                         style="width: 220px; text-align: center"
+                        allowClear
                     >
                         <template #suffix>
                             <iconpark-icon name="sousuo" size="12"></iconpark-icon>

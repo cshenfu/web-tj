@@ -9,6 +9,7 @@
                 :listType="listType"
                 :multiple="multiple"
                 :maxCount="maxCount"
+                :disabled="props.disabled"
                 class="avatar-uploader"
                 :customRequest="customRequest"
                 :before-upload="beforeUpload"
@@ -115,6 +116,10 @@
         showUploadList: {
             type: Boolean,
             default: true,
+        },
+        disabled: {
+            type: Boolean,
+            default: false,
         },
         isImmediatelyUpload: {
             type: Boolean,
@@ -225,12 +230,24 @@
     };
     // 删除文件
     const deleteItem = (index) => {
-        fileList.value.splice(index, 1);
+        if (index == null) {
+            fileList.value = [];
+        } else {
+            fileList.value.splice(index, 1);   
+        }
     };
+    defineExpose({
+        deleteItem
+    })
 </script>
 <style scoped lang="scss">
     .upload-content {
         margin-top: 20px;
+        :deep(.ant-upload-disabled) {
+            .up-load-file {
+                cursor: not-allowed !important;
+            }
+        }
     }
     .upload-item {
         display: flex;

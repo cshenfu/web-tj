@@ -5,31 +5,30 @@
     </div>
 </template>
 <script setup>
-import ObsClient from 'esdk-obs-browserjs/src/obs.js';
-import { getToken } from '@/api/modules/huaweicloud';
-import {ref, onMounted, reactive} from 'vue';
-import axios from 'axios';
-import {useObsUpLoadFile} from './obsUpload'
+    import ObsClient from 'esdk-obs-browserjs/src/obs.js';
+    import { getToken } from '@/api/modules/huaweicloud';
+    import { ref, onMounted, reactive } from 'vue';
+    import axios from 'axios';
+    // import {useObsUpLoadFile} from './obsUpload'
 
-const tokenData = reactive({
-    "auth": {
-        "identity": {
-            "methods": [
-                "password"
-            ],
-            "password": {
-                "user": {
-                    "domain": {
-                        "name": "hid_ri_1f1n3l1494_c"        //IAM用户所属帐号名
+    const tokenData = reactive({
+        auth: {
+            identity: {
+                methods: ['password'],
+                password: {
+                    user: {
+                        domain: {
+                            name: 'hid_ri_1f1n3l1494_c', //IAM用户所属帐号名
+                        },
+                    },
+                },
+                scope: {
+                    project: {
+                        name: 'cn-east-3', //项目名称
                     },
                 },
             },
-            scope: {
-                project: {
-                    name: 'cn-east-3', //项目名称
-                },
-            },
-        }}
+        },
     });
     const url = ref('https://iam.cn-east-3.myhuaweicloud.com/v3/auth/tokens');
 
@@ -44,16 +43,18 @@ const tokenData = reactive({
         data: tokenData,
     };
     onMounted(() => {
-        // axios(config)
-        //     .then((res) => {
-        //         console.log(res);
-        //     })
-        //     .catch((error) => {
-        //         console.log(error);
-        //     });
-        // getToken(tokenData, {'Access-Control-Allow-Origin':'https://iam.myhuaweicloud.com'}).then(res => {
-        //     console.log(res);
-        // })
+        axios(config)
+            .then((res) => {
+                console.log(res);
+            })
+            .catch((error) => {
+                console.log(error);
+            });
+        getToken(tokenData, {
+            'Access-Control-Allow-Origin': 'https://iam.myhuaweicloud.com',
+        }).then((res) => {
+            console.log(res);
+        });
     });
 
     let imgUrl = ref('');
@@ -96,36 +97,39 @@ const tokenData = reactive({
         };
         fileName = file.name;
         // 获取对象属性
-        // obsClient.getObject(
-        //     {
-        //         Bucket: 'henry-test1',
-        //         SaveByType: 'file',
-        //         Key: 'one-step/point-file/9.jpeg',
-        //     },
-        //     function (err, result) {
-        //         if (err) {
-        //             console.error('Error-->' + err);
-        //         } else {
-        //             console.log('Status-->' + result.CommonMsg.Status);
-        //             console.log(result);
-        //             if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
-        //                 console.log(result.InterfaceResult.Content.SignedUrl);
-        //             }
-        //         }
-        //     },
-        // );
+        obsClient.getObject(
+            {
+                Bucket: 'henry-test1',
+                SaveByType: 'file',
+                Key: 'one-step/point-file/9.jpeg',
+            },
+            function (err, result) {
+                if (err) {
+                    console.error('Error-->' + err);
+                } else {
+                    console.log('Status-->' + result.CommonMsg.Status);
+                    console.log(result);
+                    if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
+                        console.log(result.InterfaceResult.Content.SignedUrl);
+                    }
+                }
+            },
+        );
         // 复制对象
-        obsClient.copyObject({
-            Bucket: 'henry-test1',
-            Key: 'one-step/point-file/custom2/9.jpeg',
-            CopySource: 'henry-test1/one-step/point-file/9.jpeg'
-        }, function (err, result) {
-            if (err) {
-                console.log(err)
-            } else {
-                console.log('Status-->' + result.CommonMsg.Status);
-            }
-        })
+        obsClient.copyObject(
+            {
+                Bucket: 'henry-test1',
+                Key: 'one-step/point-file/custom2/9.jpeg',
+                CopySource: 'henry-test1/one-step/point-file/9.jpeg',
+            },
+            function (err, result) {
+                if (err) {
+                    console.log(err);
+                } else {
+                    console.log('Status-->' + result.CommonMsg.Status);
+                }
+            },
+        );
         // 上传
         // obsClient.putObject({
         //     Bucket: 'henry-test1',
@@ -364,6 +368,8 @@ const tokenData = reactive({
         // }
         // axios.request(url, tokenData).then((res) => {
         //     console.log(res);
+        // }).catch((err) => {
+        //     console.log(err);
         // });
     };
 

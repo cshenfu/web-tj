@@ -61,8 +61,8 @@
     const handleBeforeUnload = (event) => {
     console.log('浏览器窗口即将关闭');  
       // 阻止默认行为，以防止页面刷新或跳转  
-      event.preventDefault();  
-      event.returnValue = '是否需要取消';  
+    //   event.preventDefault();  
+    //   event.returnValue = '是否需要取消';  
   }
   onMounted(() => {
     window.addEventListener('beforeunload', handleBeforeUnload);  

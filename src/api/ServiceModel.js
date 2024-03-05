@@ -52,7 +52,6 @@ export class ServiceModule {
 
     post(url, data, config) {
         let headers = {};
-
         return this.#_Service.request({
             url,
             data,

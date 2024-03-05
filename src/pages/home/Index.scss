@@ -110,3 +110,36 @@ $primary-color: #036B64;
         }
     }
 }
+.model-title-info{
+    display: flex;
+    align-items: center;
+    font-size: 16px;
+    font-weight: 500;
+    color: #070D2f;
+    iconpark-icon{
+        margin-right: 8px;
+        &.warning{
+            color: #FE830F;
+        }
+        &.success{
+            color:#036B64;
+        }
+        
+    }
+}
+.model-content{
+    margin-top: 16px;
+    margin:16px 30px 0 30px;
+    color: #363B4D;
+    line-height: 26px;
+    font-size: 14px;
+    // margin: 16px 0 32px 8px;
+}
+.model-content-desc{
+    margin-top: 8px;
+    font-size: 12px;
+    i{
+        font-style: normal;
+        color: #7C8294;
+    }
+}
