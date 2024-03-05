@@ -1,39 +1,41 @@
 import { message } from 'ant-design-vue';
 import { requestConfig } from './base';
-import {refreshToken,isRefreshRequest}from './modules/refreshToken'
+import { refreshToken, isRefreshRequest } from './modules/refreshToken';
 // import { logger } from '@/utils/logger/logger';
 // import { userStore } from '@/utils/store/module/userStore';
 
 export async function requestInterceptor(config) {
     console.log(config);
-    config.headers = (config.headers || {}) ;
+    config.headers = config.headers || {};
     config.headers['Authorization'] = localStorage.getItem('accessToken') || '';
+    config.headers['Content-Type'] = config.__isModifyHeader
+                    ? 'multipart/form-data'
+                    : 'application/json';
 
     return config;
 }
-export async function  responseInterceptor(response,val) {
-    console.log(response,'aaaaa',response.config.__isRefreshToken);
-    
+export async function responseInterceptor(response, val) {
     const url = response.config.baseURL + response.config.url;
-        if (response.status === 200) {
-            // && isRefreshRequest(response.config) 适配刷新token
-            if(response.data.code === 9002){
-               const isSuccess = await refreshToken();
-               if(isSuccess){
-                 response.config.headers['Authorization'] = localStorage.getItem('accessToken') || '';
-                 const resp = val.request(response.config);
-                 return resp;
-                }else{
-                    // 确实是没有登录
-                    router.push({
-                        path: '/login',
-                    });
-                }
-                return false;
+    if (response.status === 200) {
+        if (response.data.code === 401 && !isRefreshRequest(response.config)) {
+            const isSuccess = await refreshToken();
+            if (isSuccess) {
+                
+                response.config.headers['Authorization'] =
+                    localStorage.getItem('accessToken') || '';
+                const resp = val.request(response.config);
+                return resp;
+            } else {
+                // 确实是没有登录
+                router.push({
+                    path: '/login',
+                });
             }
-            if (!(response.data.code === 200 || response.data.code === 1)) {
-                message.error(response.data.message).then((r) => r);
-            }
+            return false;
+        }
+        if (!(response.data.code === 200 || response.data.code === 1)) {
+            message.error(response.data.message || response.data.msg).then((r) => r);
+        }
         if (response.data.code == 401) {
             message.error('登录过期，请重新登录');
             setTimeout(() => {
@@ -54,6 +56,6 @@ export async function  responseInterceptor(response,val) {
 }
 
 export function responseInterceptorRejected(err) {
-    console.log('请求错误',err.config.__isRefreshToken);
+    console.log('请求错误', err.config.__isRefreshToken);
     return Promise.reject(err);
 }

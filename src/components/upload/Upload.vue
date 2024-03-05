@@ -201,7 +201,7 @@
             let obsUpload = useObsUpload();
             let uploadResult = await obsUpload.uploadFile(file.file);
             console.log('上传成功',uploadResult);
-            emit('upFileList',{path:uploadResult.obsPath,fileName:fileName.value,fileType:fileType.value});
+            emit('upFileList',{filePath:uploadResult.obsPath,fileName:fileName.value,suffix:fileType.value});
         }else {
             emit('upFileList', file.file);
         }

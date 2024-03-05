@@ -10,6 +10,8 @@ export  async function refreshToken (){
         const resp =  await publicService.get('/web/user/refresh-token', {
             refreshToken:localStorage.getItem('refreshToken'),
         },{__isRefreshToken:true});
+        console.log('刷新token',resp);
+        
         localStorage.setItem('accessToken',resp.data.accessToken)
         localStorage.setItem('refreshToken',resp.data.refreshToken)
         resolve(resp)

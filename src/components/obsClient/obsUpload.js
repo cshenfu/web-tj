@@ -29,94 +29,107 @@ export function useObsUpload() {
                             console.log(err);
                         }
                         resolve(result);
-                        console.log(url,'结果', result);
+                        console.log(url, '结果', result);
                     },
                 );
-            }).then(async(res) => {
+            }).then(async (res) => {
                 console.log('res', res);
-                return new Promise(async (resolve, reject) => {  
+                return new Promise(async (resolve, reject) => {
                     await getFileUrl();
                     let file = res;
-                    file.obsPath = urlPath.value; 
-                    resolve(file)
-                  });
-            })
+                    file.obsPath = urlPath.value;
+                    resolve(file);
+                });
+            });
         } else {
-            await uploadToObs(file);
+            return await uploadToObs(file);
         }
     };
     // 断点续传
-
     const uploadToObs = async (file) => {
         let cp;
         let hook;
         // 断点续传
-        return obsClient.uploadFile(
-            {
-                Bucket: bucketname,
-                Key: 'one-step2/point-file/custom/' + file.name, // 路径+文件名
-                SourceFile: file,
-                PartSize: 9 * 1024 * 1024,
-                ProgressCallback: function (transferredAmount, totalAmount, totalSeconds) {
-                    console.log((transferredAmount * 1.0) / totalSeconds / 1024);
-                    console.log((transferredAmount * 100.0) / totalAmount);
-                    if (hook && transferredAmount / totalAmount > 0.5) {
-                        // 暂停断点续传任务
-                        hook.cancel();
-                    }
+        return new Promise((resolve, reject) => {
+            obsClient.uploadFile(
+                {
+                    Bucket: bucketname,
+                    Key: 'one-step2/point-file/custom/' + file.name, // 路径+文件名
+                    SourceFile: file,
+                    PartSize: 9 * 1024 * 1024,
+                    ProgressCallback: function (transferredAmount, totalAmount, totalSeconds) {
+                        console.log((transferredAmount * 1.0) / totalSeconds / 1024);
+                        console.log((transferredAmount * 100.0) / totalAmount);
+                        if (hook && transferredAmount / totalAmount > 0.5) {
+                            // 暂停断点续传任务
+                            // hook.cancel();
+                        }
+                    },
+                    EventCallback: function (eventType, eventParam, eventResult) {
+                        // 处理事件响应
+                    },
+                    ResumeCallback: function (resumeHook, uploadCheckpoint) {
+                        // 获取取消断点续传上传任务控制参数
+                        hook = resumeHook;
+                        // 记录断点
+                        cp = uploadCheckpoint;
+                    },
                 },
-                EventCallback: function (eventType, eventParam, eventResult) {
-                    // 处理事件响应
-                },
-                ResumeCallback: function (resumeHook, uploadCheckpoint) {
-                    // 获取取消断点续传上传任务控制参数
-                    hook = resumeHook;
-                    // 记录断点
-                    cp = uploadCheckpoint;
-                },
-            },
-            function (err, result) {
-                console.log('Error---->' + err);
-                if (err) {
-                    obsClient.uploadFile(
-                        {
-                            UploadCheckpoint: cp,
-                            ProgressCallback: function (
-                                transferredAmount,
-                                totalAmount,
-                                totalSeconds,
-                            ) {
-                                console.log((transferredAmount * 1.0) / totalSeconds / 1024);
-                                console.log((transferredAmount * 100.0) / totalAmount);
+                function (err, result) {
+                    console.log('Error---->' + err);
+                    if (err) {
+                        obsClient.uploadFile(
+                            {
+                                UploadCheckpoint: cp,
+                                ProgressCallback: function (
+                                    transferredAmount,
+                                    totalAmount,
+                                    totalSeconds,
+                                ) {
+                                    console.log((transferredAmount * 1.0) / totalSeconds / 1024);
+                                    console.log((transferredAmount * 100.0) / totalAmount);
+                                },
+                                EventCallback: function (eventType, eventParam, eventResult) {
+                                    // 处理事件响应
+                                },
                             },
-                            EventCallback: function (eventType, eventParam, eventResult) {
-                                // 处理事件响应
-                            },
-                        },
-                        function (err, result) {
-                            if (err) {
-                                console.error('Error-->' + err);
-                            } else {
-                                if (result.CommonMsg.Status < 300) {
-                                    console.log('RequestId-->' + result.InterfaceResult.RequestId);
-                                    console.log('Bucket-->' + result.InterfaceResult.Bucket);
-                                    console.log('Key-->' + result.InterfaceResult.Key);
-                                    console.log('Location-->' + result.InterfaceResult.Location);
+                            function (err, result) {
+                                if (err) {
+                                    console.error('Error-->' + err);
                                 } else {
-                                    console.log('Code-->' + result.CommonMsg.Code);
-                                    console.log('Message-->' + result.CommonMsg.Message);
+                                    if (result.CommonMsg.Status < 300) {
+                                        resolve(result);
+                                        console.log(
+                                            'RequestId-->' + result.InterfaceResult.RequestId,
+                                        );
+                                        console.log('Bucket-->' + result.InterfaceResult.Bucket);
+                                        console.log('Key-->' + result.InterfaceResult.Key);
+                                        console.log(
+                                            'Location-->' + result.InterfaceResult.Location,
+                                        );
+                                    } else {
+                                        console.log('Code-->' + result.CommonMsg.Code);
+                                        console.log('Message-->' + result.CommonMsg.Message);
+                                    }
                                 }
-                            }
-                        },
-                    );
-                } else {
-                    console.log('Status-->' + result.CommonMsg.Status);
-                    if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
-                        console.log('RequestId-->' + result.InterfaceResult.RequestId);
+                            },
+                        );
+                    } else {
+                        if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
+                            console.log('RequestId-->' + result.InterfaceResult.RequestId);
+                            resolve(result);
+                        }
                     }
-                }
-            },
-        );
+                },
+            );
+        }).then((res) => {
+            return new Promise(async (resolve, reject) => {
+                await getFileUrl();
+                let file = res;
+                file.obsPath = urlPath.value;
+                resolve(file);
+            });
+        });
     };
     // 获取文件的url
     const getFileUrl = async () => {

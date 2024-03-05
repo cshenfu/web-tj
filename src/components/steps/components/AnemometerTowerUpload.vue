@@ -4,10 +4,10 @@
             <li class="up-load-list" v-for="(item,index) in filesLists" :key="item.name" @mouseover.stop="showDelteBtn(index)" @mouseleave.stop="hideDelteBtn()">
                 <iconpark-icon v-show="showDelteBtnIndex === index"  name="guanbi" size="14" class="upload-shanchu" @click="deleteFileItem(index)"></iconpark-icon>
                 <div class="upload-name" >
-                    <iconpark-icon :name="getFileIcon(item.fileName)" size="18" class="file-icon"></iconpark-icon>{{ item.fileName }}  
+                    <iconpark-icon :name="getFileIcon(item.name)" size="18" class="file-icon"></iconpark-icon>{{ item.name }}  
                 </div>
-                <div class="upload-error" v-if="!item.path"><iconpark-icon name="jinggao" size="14px" class="upload-error-icon"></iconpark-icon>系统检测该塔数据与xxxx.xlsx文件一致，请删除</div>
-                <div class="upload-success" v-if="item.path">
+                <div class="upload-error" v-if="!item.filePath"><iconpark-icon name="jinggao" size="14px" class="upload-error-icon"></iconpark-icon>{{ item.msg }}</div>
+                <div class="upload-success" v-if="item.filePath">
                     <div class="upload-success-tip"> 如有该测风塔照片可上传上限2个(照片格式为jpg、png)，单文件最大5M</div>
                     <a-form-item-rest >  
                         <div class="upload-img-content">
@@ -18,7 +18,7 @@
                                 :fileTypes="fileType" 
                                 :fileSize="fileSize"
                                 :dataObj="dataObj"
-                                :maxCount="maxCount"
+                                :maxCount="2"
                                 :fileTypeMessage="'照片格式为jpg、png（仅能选择该格式）'"
                                 fileSizeMessage="照片大小不能超过5M"
                                 @upFileList ="(e)=>upImgList(e,index)"
@@ -26,7 +26,7 @@
                             </Upload>
                             <ul class="img-list">
                                 <li v-for="(item,childrenIndex) in item.children" :key="index" @mouseover="showImgDelteBtn(item)" @mouseleave="hideImgDelteBtn()">
-                                    <img :src="item" alt="" >
+                                    <img :src="item.filePath" alt="" >
                                     <iconpark-icon v-show="imgShowBtnIndex === item"  name="guanbi" size="14" class="upload-img-shanchu" @click="deleteTowerImgItem(index,childrenIndex)"></iconpark-icon>
                                 </li>
                             </ul>
@@ -68,7 +68,9 @@ const getFileIcon  = (fileName) => {
 }
 watch(() => props.filesList, (val) => { 
     filesLists.value= val
-})
+    console.log('filesLists',filesLists.value);
+    
+},{deep:true,immediate:true})
 
 const showDelteBtnIndex = ref(null)
 // 显示隐藏文件删除按钮
@@ -90,8 +92,6 @@ const deleteTowerImgItem = (index,childrenIndex) => {
 const upImgList = (val,index) => {
     // todo 需要调上传接口，把文件路径返回来的结果进行赋值
     emit('upImgList',{index:index,result:val})
-    console.log(index,'获取上传图片',val);
-    
 }
 </script>
 <style scoped lang='scss'>

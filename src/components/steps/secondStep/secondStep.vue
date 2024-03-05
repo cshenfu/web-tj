@@ -17,16 +17,17 @@
             </a-radio-group>
         </a-form-item>
         <a-form-item label="测风塔数据" name="isAnemometerTowerData"  class="form-item-margin">
-            <a-radio-group v-model:value="formState.isAnemometerTowerData" :class="formState.isAnemometerTowerData==1?'position-margin':''" @change="changeTower('value4')">
+            <a-radio-group v-model:value="formState.isAnemometerTowerData" :class="formState.isAnemometerTowerData==1?'position-margin':''" @change="changeTower('anemometerTowerFile')">
                 <a-radio :value=1>有</a-radio>
                 <a-radio :value=0>暂无</a-radio>
             </a-radio-group>
             <!-- ToDo 需要更改变量 -->
-            <a-form-item label="" name="value4" v-if="formState.isAnemometerTowerData ==1" class="input-margin">
+            <a-form-item label="" name="anemometerTowerFile" v-if="formState.isAnemometerTowerData ==1" class="input-margin">
                 <div class="upload-tower-content">
                         <Upload
+                            :isImmediatelyUpload="false"
                             :showUploadList ="false"
-                            :defaultFiles= "formState.value4"
+                            :defaultFiles= "formState.anemometerTowerFile"
                             :fileTypes="'txt'" 
                             :fileSize="100"
                             :dataObj="dataObj"
@@ -42,7 +43,7 @@
                             </template>
                     </Upload>
                     <anemometer-tower-upload
-                        :filesList="formState.value4"
+                        :filesList="formState.anemometerTowerFile"
                         @upImgList="uploadTowerImgList"
                         @deleteTowerUploadFileItem="deleteTowerUploadFileItem"
                         @deleteTowerImgItem="deleteTowerImgItem"
@@ -282,12 +283,12 @@ import ClimateTip from '../components/ClimateTip.vue';
 import AnemometerTowerUpload from '../components/AnemometerTowerUpload.vue';
 import { message  } from 'ant-design-vue';
 import {checkWindTowerFileData} from '@/api/modules/secondStep'
-
 const {imgShowBtnIndex,showImgDelteBtn,hideImgDelteBtn}  = useShowBtn()
+import {useObsUpload} from '../../obsClient/obsUpload';
 
 const route = useRoute()
 const router = useRouter()
-console.log('==route==',route);
+// console.log('==route==',route);
 
 const maxCount = 2
 const dataObj = ref({
@@ -313,10 +314,10 @@ const changeAdvanced = ()=> {
   showContent.value = !showContent.value
 }
 //form表单字段
-const formState = reactive({
+const formState = ref({
     substationRatedVoltage: '110kV',
     isAnemometerTowerData: 0,
-    value4: [],
+    anemometerTowerFile: [],
     isGeologicalSurveyReport:0,
     geologicalReportType: 1,
     value7: [],
@@ -350,7 +351,7 @@ const rules = {
             trigger: 'change',
         },
     ],
-    value4: [
+    anemometerTowerFile: [
         {
             required: true,
             trigger: ['blur'],
@@ -451,104 +452,81 @@ const rules = {
     ]
 };
 // 获取测风塔数据文件
-const getTowerUploadFileList = (val)=> {
-    // const formData = new FormData();
-    // formData.append('file', val);
-    // checkWindTowerFileData(formData).then(res => {
-    //     console.log('获取测风塔数据文件',res);
-    //     formState.value4 = res.data
-    // }).catch(err => {
-    //     console.log('获取测风塔数据文件',err);
-    // })
-    formState.value4.push(val)
-    // 修改文件之后，需要重置一下图片
-    //   formState.value4 =  [
-    //     {
-    //         name: val[0].name,
-    //         path: 'https://wwww.baidu.com',
-    //         message:''
-    //     },
-    //     {
-    //         name: '222222' +val[0].name,
-    //         path: 'https://wwww.qq.com',
-    //     }
-    // ];
-    formRef.value.validateFields(['value4'])
-    console.log( formState.value4,'获取上传文件数据', val);
-
+const getTowerUploadFileList = async(val)=> {
+    let arr = []
+    const formData = new FormData();
+    formData.append('file', val);
+    let obj
+    await checkWindTowerFileData(formData).then(async(res) => {
+        obj = Object.assign(val,{msg:res.msg})
+        if(res.data) {
+            let obsUpload = useObsUpload();
+            let uploadResult = await obsUpload.uploadFile(val);
+            obj = Object.assign(val,{msg:res.msg,filePath:uploadResult.obsPath})
+        }else {
+            obj = Object.assign(val,{msg:res.msg})
+        }
+        formState.value.anemometerTowerFile.push(obj)
+    })
+    formRef.value.validateFields(['anemometerTowerFile'])
 }
 // 删除测风塔数据文件
 const deleteTowerUploadFileItem = (index)=> {
-    formState.value4.splice(index, 1);
+    formState.value.anemometerTowerFile.splice(index, 1);
 }
 
 // 获取测风塔图片数据
 const uploadTowerImgList = (val) => {
-    // {
-    //         name: '222.txt',
-    //         status: 'sucess',
-    //         path: 'https://wwww.baidu.com',
-    //         message:'',
-    //         children:['https://gimg2.baidu.com/image_search/src=http%3A%2F%2Fsafe-img.xhscdn.com%2Fbw1%2F72ce0dcb-c2a3-49fd-933d-85c7e5c4533d%3FimageView2%2F2%2Fw%2F1080%2Fformat%2Fjpg&refer=http%3A%2F%2Fsafe-img.xhscdn.com&app=2002&size=f9999,10000&q=a80&n=0&g=0n&fmt=auto?sec=1704247365&t=2d9ac186bcc7238a474130a0137e9af0','https://img2.baidu.com/it/u=3853878988,4291081217&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=722']
-    //     },
-    //     {
-    //         name: '3333.txt',
-    //         status: 'sucess',
-    //         path: 'https://wwww.qq.com',
-    //     }
     // 需要拼接数据 
-    // formState.value4[val.index]['children']= val.result 
-    if(val.index === 0) {
-        formState.value4[val.index]['children']= ['https://img1.baidu.com/it/u=673970852,2464579181&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=750'] 
-    }else {
-        formState.value4[val.index]['children']= ['https://gimg2.baidu.com/image_search/src=http%3A%2F%2Fsafe-img.xhscdn.com%2Fbw1%2F72ce0dcb-c2a3-49fd-933d-85c7e5c4533d%3FimageView2%2F2%2Fw%2F1080%2Fformat%2Fjpg&refer=http%3A%2F%2Fsafe-img.xhscdn.com&app=2002&size=f9999,10000&q=a80&n=0&g=0n&fmt=auto?sec=1704247365&t=2d9ac186bcc7238a474130a0137e9af0','https://img2.baidu.com/it/u=3853878988,4291081217&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=722']
+    if(!formState.value.anemometerTowerFile[val.index]['children']) {
+        formState.value.anemometerTowerFile[val.index]['children'] = []
     }
-   
-    console.log(formState.value4,'顶层获取图片地址', val);
+    formState.value.anemometerTowerFile[val.index]['children'].push(val.result) 
+    console.log(formState.value.anemometerTowerFile,'顶层获取图片地址');
 };
 // 删除测风塔图片数据
 const deleteTowerImgItem = (index,childrenIndex)=> {
     console.log(index,'删除图片',childrenIndex);
-    formState.value4[index]['children'].splice(childrenIndex,1);
+    formState.value.anemometerTowerFile[index]['children'].splice(childrenIndex,1);
 }
 // 单选按钮更改时，需要变更数据
 const changeTower = (e)=>{
     console.log('更改数据',e);
-    formState[e]= []
+    formState.value[e]= []
 }
 // 获取地质勘查报告
 const getGeoReport = (val)=> {
-    formState.value7 = val
+    formState.value.value7 = val
     formRef.value.validateFields(['value7'])
 }
 // 获取地形图文件
 const getTerrainMap = (val)=> {
-    formState.value9 = val
+    formState.value.value9 = val
     formRef.value.validateFields(['value9'])
 }
 // 获取接入系统报告文件
 const getSystemReport = (val)=> {
-    formState.value14 = val
+    formState.value.value14 = val
     formRef.value.validateFields(['value14'])
 }
 // 获取气候图片
 const getWeatherImg = (val)=> {
-    formState.value20 = val
-    formState.value20 = ['https://gimg2.baidu.com/image_search/src=http%3A%2F%2Fsafe-img.xhscdn.com%2Fbw1%2F72ce0dcb-c2a3-49fd-933d-85c7e5c4533d%3FimageView2%2F2%2Fw%2F1080%2Fformat%2Fjpg&refer=http%3A%2F%2Fsafe-img.xhscdn.com&app=2002&size=f9999,10000&q=a80&n=0&g=0n&fmt=auto?sec=1704247365&t=2d9ac186bcc7238a474130a0137e9af0','https://img2.baidu.com/it/u=3853878988,4291081217&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=722']
+    formState.value.value20 = val
+    formState.value.value20 = ['https://gimg2.baidu.com/image_search/src=http%3A%2F%2Fsafe-img.xhscdn.com%2Fbw1%2F72ce0dcb-c2a3-49fd-933d-85c7e5c4533d%3FimageView2%2F2%2Fw%2F1080%2Fformat%2Fjpg&refer=http%3A%2F%2Fsafe-img.xhscdn.com&app=2002&size=f9999,10000&q=a80&n=0&g=0n&fmt=auto?sec=1704247365&t=2d9ac186bcc7238a474130a0137e9af0','https://img2.baidu.com/it/u=3853878988,4291081217&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=722']
     console.log('获取气候',val);
 }
 // 删除气候图片
 const deleteWeatherImgItem = (index)=>{
-    formState.value20.splice(index,1);
+    formState.value.value20.splice(index,1);
 }
 // 获取环评报告
 const getEIA = (val)=> {
-    formState.value19 = val
+    formState.value.value19 = val
     formRef.value.validateFields(['value19'])
 }
 // 获取水保报告
 const getWaterReport = (val)=> {
-    formState.value17 = val
+    formState.value.value17 = val
     formRef.value.validateFields(['value17'])
 }
 // 校验表单数据
@@ -556,7 +534,7 @@ const validateForm= async()=> {
     let flag = false
     return formRef.value.validate().then(() => {
             flag = true
-            console.log('values', formState, toRaw(formState));
+            console.log('values', formState);
             return flag
         }).catch(error => {
             flag = false
@@ -574,7 +552,7 @@ const onSubmit = async() => {
     router.push({
         name: 'threeStep',
         params: {
-            formState: formState,
+            formState: formState.value,
             formRef: formRef
         }
     })

@@ -121,14 +121,14 @@
     });
     watchEffect(() => {});
     const customLogin = () => {
-        getSerialNumber().then(res => {
-            console.log('res', res); 
-            if(res.data.msg === "Success"){
-                console.log('data', data);
-            }else{
-                message.error(errorCode[`${res.data.code}`]);
-            }
-        })
+        // getSerialNumber().then(res => {
+        //     console.log('res', res); 
+        //     if(res.data.msg === "Success"){
+        //         console.log('data', data);
+        //     }else{
+        //         message.error(errorCode[`${res.data.code}`]);
+        //     }
+        // })
         let data = {
             isUserSide: true,
             password: '123456',
@@ -136,8 +136,8 @@
         }
         login(data).then((res) => {
             console.log('打印', res);
-            localStorage.setItem('accessToken', res.accessToken);
-            localStorage.setItem('refreshToken', res.refreshToken);
+            localStorage.setItem('accessToken', res.data.accessToken);
+            localStorage.setItem('refreshToken', res.data.refreshToken);
         });
         loginFormRef.value.validateFields().then(() => {
             router.push({
