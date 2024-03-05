@@ -2,11 +2,12 @@
     <div class="my-project-list">
         <SearchBar :searchKey="searchKey" @handleSearch="handleSearch" @resetSearch="resetSearch">
             <a-flex :vertical="false" wrap="wrap" class="my-project-list-search">
-                <a-select
+                <a-cascader
                     @dropdownVisibleChange="(e) => openDropDown(e, 'first')"
-                    v-model:value="searchKey.value1"
+                    v-model:value="searchKey.areaCode"
                     style="width: 140px; margin-right: 10px; margin-bottom: 12px"
                     placeholder="所属区域"
+                    :options="options"
                 >
                     <template #suffixIcon>
                         <iconpark-icon name="xiala" v-if="!isSelectOpen.first"></iconpark-icon>
@@ -16,14 +17,10 @@
                             :class="isSelectOpen.first ? 'green' : ''"
                         ></iconpark-icon>
                     </template>
-                    <a-select-option value="jack">Jack</a-select-option>
-                    <a-select-option value="lucy">Lucy</a-select-option>
-                    <a-select-option value="disabled" disabled>Disabled</a-select-option>
-                    <a-select-option value="Yiminghe">yiminghe</a-select-option>
-                </a-select>
+                </a-cascader>
                 <a-select
                     @dropdownVisibleChange="(e) => openDropDown(e, 'second')"
-                    v-model:value="searchKey.value2"
+                    v-model:value="searchKey.projectStatus"
                     style="width: 140px; margin-right: 10px"
                     placeholder="全部状态"
                 >
@@ -56,7 +53,7 @@
                                 :controls="false"
                                 placeholder="最小值"
                                 :min="0"
-                                v-model:value="formState.min"
+                                v-model:value="searchKey.minCurrentProjectCapacity"
                             ></a-input-number>
                         </div>
                         <span class="custom-icon">~</span>
@@ -69,7 +66,7 @@
                                 @blur="blur"
                                 :controls="false"
                                 placeholder="最大值"
-                                v-model:value="formState.max"
+                                v-model:value="searchKey.maxCurrentProjectCapacity"
                             ></a-input-number>
                         </div>
                     </div>
@@ -80,7 +77,7 @@
                     <a-range-picker
                         inputReadOnly
                         class="custom-time-picker"
-                        v-model:value="searchKey.value24"
+                        v-model:value="searchKey.dataTime"
                         :format="dateFormat"
                         :valueFormat="dateFormat"
                         show-time
@@ -92,8 +89,8 @@
                 </div>
                 <div class="search-item">
                     <a-input
-                        v-model:value="searchKey.value4"
-                        placeholder="最大容量"
+                        v-model:value="searchKey.projectName"
+                        placeholder="项目名称"
                         style="width: 220px; text-align: center"
                     >
                         <template #suffix>
@@ -226,11 +223,47 @@
     import { useRouter } from 'vue-router';
     import print from 'print-js';
     const router = useRouter();
-
+    const options = [
+        {
+            value: 'zhejiang',
+            label: 'Zhejiang',
+            children: [
+                {
+                    value: 'hangzhou',
+                    label: 'Hangzhou',
+                    children: [
+                        {
+                            value: 'xihu',
+                            label: 'West Lake',
+                        },
+                    ],
+                },
+            ],
+        },
+        {
+            value: 'jiangsu',
+            label: 'Jiangsu',
+            children: [
+                {
+                    value: 'nanjing',
+                    label: 'Nanjing',
+                    children: [
+                        {
+                            value: 'zhonghuamen',
+                            label: 'Zhong Hua Men',
+                        },
+                    ],
+                },
+            ],
+        },
+    ];
     const searchKey = reactive({
-        value1: null,
-        value2: null,
-        value24: [],
+        areaCode: [],
+        projectStatus: null,
+        minCurrentProjectCapacity:'',
+        maxCurrentProjectCapacity:'',
+        dataTime: [],
+        projectName:''
     });
     const chooseListDetil = ref({});
 
@@ -396,6 +429,17 @@
     // 搜索
     const handleSearch = (searchKey) => {
         console.log(searchKey, page.value);
+        let data = {
+            provinceCode:searchKey.areaCode.length > 0? searchKey.areaCode[0]:'',
+            cityCode:searchKey.areaCode.length > 0? searchKey.areaCode[1]:'',
+            countyCode:searchKey.areaCode[2],
+            projectStatus:searchKey.projectStatus,
+            minCurrentProjectCapacity:searchKey.minCurrentProjectCapacity,
+            maxCurrentProjectCapacity:searchKey.maxCurrentProjectCapacity,
+            startTime:  searchKey.dataTime.length > 0 ? searchKey.dataTime[0]: '',
+            endTime:  searchKey.dataTime.length > 0 ? searchKey.dataTime[1]: '',
+        };
+        console.log('搜索', data);
     };
     // 重置
     const resetSearch = () => {
@@ -406,6 +450,8 @@
                 searchKey[key] = null;
             }
         }
+        searchKey.areaCode = [];
+        searchKey.dataTime = [];
         handleSearch(searchKey);
     };
     // 预览文件

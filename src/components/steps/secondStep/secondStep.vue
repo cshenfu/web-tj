@@ -281,6 +281,7 @@ import Upload from '../../upload/Upload.vue';
 import ClimateTip from '../components/ClimateTip.vue';
 import AnemometerTowerUpload from '../components/AnemometerTowerUpload.vue';
 import { message  } from 'ant-design-vue';
+import {checkWindTowerFileData} from '@/api/modules/secondStep'
 
 const {imgShowBtnIndex,showImgDelteBtn,hideImgDelteBtn}  = useShowBtn()
 
@@ -451,23 +452,29 @@ const rules = {
 };
 // 获取测风塔数据文件
 const getTowerUploadFileList = (val)=> {
-    formState.value4 = val
+    // const formData = new FormData();
+    // formData.append('file', val);
+    // checkWindTowerFileData(formData).then(res => {
+    //     console.log('获取测风塔数据文件',res);
+    //     formState.value4 = res.data
+    // }).catch(err => {
+    //     console.log('获取测风塔数据文件',err);
+    // })
+    formState.value4.push(val)
     // 修改文件之后，需要重置一下图片
     //   formState.value4 =  [
     //     {
     //         name: val[0].name,
-    //         status: 'sucess',
     //         path: 'https://wwww.baidu.com',
     //         message:''
     //     },
     //     {
     //         name: '222222' +val[0].name,
-    //         status: 'sucess',
     //         path: 'https://wwww.qq.com',
     //     }
     // ];
     formRef.value.validateFields(['value4'])
-    console.log('获取上传文件数据', val);
+    console.log( formState.value4,'获取上传文件数据', val);
 
 }
 // 删除测风塔数据文件

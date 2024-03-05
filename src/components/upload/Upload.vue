@@ -75,6 +75,7 @@
     } from 'vue';
     import { message, Upload } from 'ant-design-vue';
     import { fileIconList } from '@/assets/js/static.js';
+    import {useObsUpload} from '../obsClient/obsUpload';
     const props = defineProps({
         multiple: {
             type: Boolean,
@@ -112,6 +113,10 @@
             default: false,
         },
         showUploadList: {
+            type: Boolean,
+            default: true,
+        },
+        isImmediatelyUpload: {
             type: Boolean,
             default: true,
         },
@@ -180,19 +185,26 @@
         return flag || Upload.LIST_IGNORE;
     };
     // 上传文件
-    const customRequest = (file) => {
-        const formData = new FormData();
-        formData.append('file', file.file);
-        for (const key in props.dataObj) {
-            if (props.dataObj.hasOwnProperty(key)) {
-                formData.append(key, props.dataObj[key]);
-            }
+    const customRequest = async (file) => {
+        console.log('file-customRequest', file);
+        // const formData = new FormData();
+        // formData.append('file', file.file);
+        // for (const key in props.dataObj) {
+        //     if (props.dataObj.hasOwnProperty(key)) {
+        //         formData.append(key, props.dataObj[key]);
+        //     }
+        // }
+        // for (var pair of formData.entries()) {
+        //     console.log(pair[0] + ', ' + pair[1]);
+        // }
+        if(props.isImmediatelyUpload){
+            let obsUpload = useObsUpload();
+            let uploadResult = await obsUpload.uploadFile(file.file);
+            console.log('上传成功',uploadResult);
+            emit('upFileList',{path:uploadResult.obsPath,fileName:fileName.value,fileType:fileType.value});
+        }else {
+            emit('upFileList', file.file);
         }
-        for (var pair of formData.entries()) {
-            console.log(pair[0] + ', ' + pair[1]);
-        }
-        // 调上传接口，然后将返回回来的结果更新到方法里面
-        emit('upFileList', fileList.value);
     };
     const handleChange = (info) => {
         if (info.file.status !== 'uploading') {
