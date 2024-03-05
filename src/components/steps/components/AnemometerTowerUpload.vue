@@ -4,7 +4,7 @@
             <li class="up-load-list" v-for="(item,index) in filesLists" :key="item.name" @mouseover.stop="showDelteBtn(index)" @mouseleave.stop="hideDelteBtn()">
                 <iconpark-icon v-show="showDelteBtnIndex === index"  name="guanbi" size="14" class="upload-shanchu" @click="deleteFileItem(index)"></iconpark-icon>
                 <div class="upload-name" >
-                    <iconpark-icon :name="getFileIcon(item.name)" size="18" class="file-icon"></iconpark-icon>{{ item.name }}  
+                    <iconpark-icon :name="getFileIcon(item.fileName)" size="18" class="file-icon"></iconpark-icon>{{ item.fileName }}  
                 </div>
                 <div class="upload-error" v-if="!item.path"><iconpark-icon name="jinggao" size="14px" class="upload-error-icon"></iconpark-icon>系统检测该塔数据与xxxx.xlsx文件一致，请删除</div>
                 <div class="upload-success" v-if="item.path">
@@ -134,6 +134,7 @@ const upImgList = (val,index) => {
                 display: flex;
                 .upload-error-icon {
                     margin-right: 6px;
+                    color: #FE830F;
                 }
             }
             .upload-success {

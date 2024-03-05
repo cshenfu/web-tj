@@ -10,18 +10,19 @@
       :wrapper-col="wrapperCol"
       :scrollToFirstError="true"
     >
-        <a-form-item label="拟接入变电站额定电压" name="value1" class="form-item-margin">
-            <a-radio-group v-model:value="formState.value1">
+        <a-form-item label="拟接入变电站额定电压" name="substationRatedVoltage" class="form-item-margin">
+            <a-radio-group v-model:value="formState.substationRatedVoltage">
                 <a-radio value="110kV">110kV</a-radio>
                 <a-radio value="220kV">220kV</a-radio>
             </a-radio-group>
         </a-form-item>
-        <a-form-item label="测风塔数据" name="value2"  class="form-item-margin">
-            <a-radio-group v-model:value="formState.value2" :class="formState.value2==1?'position-margin':''" @change="changeTower('value4')">
-                <a-radio value="1">有</a-radio>
-                <a-radio value="0">暂无</a-radio>
+        <a-form-item label="测风塔数据" name="isAnemometerTowerData"  class="form-item-margin">
+            <a-radio-group v-model:value="formState.isAnemometerTowerData" :class="formState.isAnemometerTowerData==1?'position-margin':''" @change="changeTower('value4')">
+                <a-radio :value=1>有</a-radio>
+                <a-radio :value=0>暂无</a-radio>
             </a-radio-group>
-            <a-form-item label="" name="value4" v-if="formState.value2 ==1" class="input-margin">
+            <!-- ToDo 需要更改变量 -->
+            <a-form-item label="" name="value4" v-if="formState.isAnemometerTowerData ==1" class="input-margin">
                 <div class="upload-tower-content">
                         <Upload
                             :showUploadList ="false"
@@ -29,7 +30,7 @@
                             :fileTypes="'txt'" 
                             :fileSize="100"
                             :dataObj="dataObj"
-                            :maxCount="maxCount"
+                            :maxCount="20"
                             :fileTypeMessage="'请选择正确的文件类型'"
                             fileSizeMessage="请选择大小限制的"
                             @upFileList ="getTowerUploadFileList"
@@ -50,18 +51,19 @@
                
             </a-form-item>
         </a-form-item>
-        <a-form-item label="地质勘查报告" name="value5"  class="form-item-margin">
-            <a-radio-group v-model:value="formState.value5" :class="formState.value5==1?'position-margin form-item-margin':''">
-                <a-radio value="1">有</a-radio>
-                <a-radio value="0">暂无</a-radio>
+        <a-form-item label="地质勘查报告" name="isGeologicalSurveyReport"  class="form-item-margin">
+            <a-radio-group v-model:value="formState.isGeologicalSurveyReport" :class="formState.isGeologicalSurveyReport==1?'position-margin form-item-margin':''">
+                <a-radio :value=1>有</a-radio>
+                <a-radio :value=0>暂无</a-radio>
             </a-radio-group>
-            <template v-if="formState.value5 ==1">
-                <a-form-item label="是否本场区" name="value6" class="input-margin">
-                    <a-radio-group v-model:value="formState.value6">
-                        <a-radio value="1">有</a-radio>
-                        <a-radio value="0">暂无</a-radio>
+            <template v-if="formState.isGeologicalSurveyReport ==1">
+                <a-form-item label="是否本场区" name="geologicalReportType" class="input-margin">
+                    <a-radio-group v-model:value="formState.geologicalReportType">
+                        <a-radio :value=1>是本场区</a-radio>
+                        <a-radio :value=2>临近场区</a-radio>
                     </a-radio-group>
                 </a-form-item>
+                <!-- ToDo 需要更改变量 -->
                 <a-form-item label="" name="value7" class="input-margin">
                     <Upload 
                     :fileTypes="FILE_TYPES" 
@@ -81,12 +83,12 @@
                 </a-form-item>
             </template>
         </a-form-item>
-        <a-form-item label="地形图" name="value8"  class="form-item-margin">
-            <a-radio-group v-model:value="formState.value8" :class="formState.value8==1?'position-margin':''">
-                <a-radio value="1">有</a-radio>
-                <a-radio value="0">暂无</a-radio>
+        <a-form-item label="地形图" name="isTopographicMap"  class="form-item-margin">
+            <a-radio-group v-model:value="formState.isTopographicMap" :class="formState.isTopographicMap==1?'position-margin':''">
+                <a-radio :value=1>有</a-radio>
+                <a-radio :value=0>暂无</a-radio>
             </a-radio-group>
-            <a-form-item label="" name="value9" v-if="formState.value8 == 1" class="input-margin">
+            <a-form-item label="" name="value9" v-if="formState.isTopographicMap == 1" class="input-margin">
                 <Upload
                     :fileTypes="'tif,shp'" 
                     :fileSize="500"
@@ -103,21 +105,21 @@
                 </Upload>
             </a-form-item>
         </a-form-item>
-        <a-form-item label="接入系统报告" name="value10" class="form-item-margin">
-            <a-radio-group v-model:value="formState.value10" class="position-margin position-margin-bottom">
-                <a-radio value="1">有</a-radio>
-                <a-radio value="0">暂无</a-radio>
+        <a-form-item label="接入系统报告" name="isSystemReport" class="form-item-margin">
+            <a-radio-group v-model:value="formState.isSystemReport" class="position-margin position-margin-bottom">
+                <a-radio :value=1>有</a-radio>
+                <a-radio :value=0>暂无</a-radio>
             </a-radio-group>
-            <a-form-item label="拟接入变电站名称" name="value11">
-                <a-input v-model:value="formState.value11" placeholder="请输入拟接入变电站名称" class="public-input-large " />
+            <a-form-item label="拟接入变电站名称" name="accessSubstationName">
+                <a-input v-model:value="formState.accessSubstationName" placeholder="请输入拟接入变电站名称" class="public-input-large " />
             </a-form-item>
             <a-form-item label="拟接入变电站位置" class="form-item-margin-zero">
                 <a-input-group compact>
-                    <a-input-number placeholder="请输入经度坐标" max="135.05" min="73.33"  :controls="false" v-model:value="formState.value12" style="width: 138px" />
-                    <a-input-number placeholder="请输入纬度坐标" max="53.33" min="3.51" :controls="false" v-model:value="formState.value13" style="width: 138px" />
+                    <a-input-number placeholder="请输入经度坐标" max="135.05" min="73.33"  :controls="false" v-model:value="formState.accessSubstationLat" style="width: 138px" />
+                    <a-input-number placeholder="请输入纬度坐标" max="53.33" min="3.51" :controls="false" v-model:value="formState.accessSubstationLng" style="width: 138px" />
                 </a-input-group>
             </a-form-item>
-            <template v-if="formState.value10 == 1">
+            <template v-if="formState.isSystemReport == 1">
                 <a-form-item label="" name="value14" >
                     <Upload 
                         :fileTypes="FILE_TYPES" 
@@ -137,23 +139,23 @@
                 </a-form-item>
             </template>
         </a-form-item>
-        <a-form-item ref="name"  name="value15">
+        <a-form-item ref="name"  name="isWeatherStationData">
             <template v-slot:label>
-            <div class="custom-bable">
-                <span>气象站相关数据 </span>
-                <a-popover  trigger="hover" style="width: 400px;">
-                    <template #content>
-                    <ClimateTip></ClimateTip>
-                    </template>
-                    <iconpark-icon name="bangzhu" size="14" class="tip-data"></iconpark-icon>
-                </a-popover>
-            </div>
+                <div class="custom-bable">
+                    <span>气象站相关数据 </span>
+                    <a-popover  trigger="hover" style="width: 400px;">
+                        <template #content>
+                        <ClimateTip></ClimateTip>
+                        </template>
+                        <iconpark-icon name="bangzhu" size="14" class="tip-data"></iconpark-icon>
+                    </a-popover>
+                </div>
             </template>
-            <a-radio-group v-model:value="formState.value15" :class="formState.value15==1?'position-margin':''">
-            <a-radio value="1">有</a-radio>
-            <a-radio value="0">暂无</a-radio>
+            <a-radio-group v-model:value="formState.isWeatherStationData" :class="formState.isWeatherStationData==1?'position-margin':''">
+                <a-radio :value=1>有</a-radio>
+                <a-radio :value=0>暂无</a-radio>
             </a-radio-group>
-            <a-form-item label="" name="resource2" v-if="formState.value15 ==1">
+            <a-form-item label="" name="resource2" v-if="formState.isWeatherStationData ==1">
                 <div class="custom-content">
                     <div class="custom-btn">
                         <a>点击这里先</a><span>下载导入模版.xlsx</span>
@@ -175,7 +177,7 @@
                     </Upload>
                 </div>
             </a-form-item>
-            <a-form-item label="气象图片" v-if="formState.value15 ==1" class="form-item-margin-zero">
+            <a-form-item label="气象图片" v-if="formState.isWeatherStationData ==1" class="form-item-margin-zero">
                 <div class="weather-content">
                     <Upload
                         name="pic"
@@ -184,7 +186,7 @@
                         fileTypes="jpg,jpeg,png" 
                         :fileSize="5"
                         :dataObj="dataObj"
-                        :maxCount="2"
+                        :maxCount="1"
                         fileTypeMessage="文件类型只支持jpg,jpeg,png"
                         fileSizeMessage="文件最大5M"
                         @upFileList="getWeatherImg"
@@ -197,7 +199,7 @@
                         </li>
                     </ul>
                 </div>
-                <div class="tip weather-tip">目前支持jpg、jpeg、png 格式，最多上传2个文件，文件最大5M</div>
+                <div class="tip weather-tip">目前支持jpg、jpeg、png 格式，最多上传1个文件，文件最大5M</div>
             </a-form-item>
         </a-form-item>
         <a-divider  />
@@ -212,12 +214,12 @@
             </div>
         </a-flex>
       <template v-if="showContent">
-        <a-form-item label="环评报告" name="value16"  class="form-item-margin">
-            <a-radio-group v-model:value="formState.value16" :class="formState.value16==1?'position-margin':''">
-                <a-radio value="1">有</a-radio>
-                <a-radio value="0">暂无</a-radio>
+        <a-form-item label="环评报告" name="isEiaReport"  class="form-item-margin">
+            <a-radio-group v-model:value="formState.isEiaReport" :class="formState.isEiaReport==1?'position-margin':''">
+                <a-radio :value=1>有</a-radio>
+                <a-radio :value=0>暂无</a-radio>
             </a-radio-group>
-            <a-form-item label="" name="value17" v-if="formState.value16 ==1">
+            <a-form-item label="" name="value17" v-if="formState.isEiaReport ==1">
                 <Upload 
                     :fileTypes="FILE_TYPES" 
                     :fileSize="200"
@@ -235,12 +237,12 @@
                 </Upload>
             </a-form-item>
         </a-form-item>
-        <a-form-item label="水保报告" name="value18" >
-            <a-radio-group v-model:value="formState.value18" :class="formState.value18==1?'position-margin':''">
-                <a-radio value="1">有</a-radio>
-                <a-radio value="0">暂无</a-radio>
+        <a-form-item label="水保报告" name="isWaterConservationReport" >
+            <a-radio-group v-model:value="formState.isWaterConservationReport" :class="formState.isWaterConservationReport==1?'position-margin':''">
+                <a-radio :value=1>有</a-radio>
+                <a-radio :value=0>暂无</a-radio>
             </a-radio-group>
-            <a-form-item label="" name="value19" v-if="formState.value18 ==1">
+            <a-form-item label="" name="value19" v-if="formState.isWaterConservationReport ==1">
                 <Upload 
                 :fileTypes="FILE_TYPES" 
                 :fileSize="200"
@@ -279,6 +281,7 @@ import Upload from '../../upload/Upload.vue';
 import ClimateTip from '../components/ClimateTip.vue';
 import AnemometerTowerUpload from '../components/AnemometerTowerUpload.vue';
 import { message  } from 'ant-design-vue';
+import {checkWindTowerFileData} from '@/api/modules/secondStep'
 
 const {imgShowBtnIndex,showImgDelteBtn,hideImgDelteBtn}  = useShowBtn()
 
@@ -311,36 +314,36 @@ const changeAdvanced = ()=> {
 }
 //form表单字段
 const formState = reactive({
-    value1: '110kV',
-    value2: '0',
+    substationRatedVoltage: '110kV',
+    isAnemometerTowerData: 0,
     value4: [],
-    value5:'0',
-    value6: '0',
+    isGeologicalSurveyReport:0,
+    geologicalReportType: 1,
     value7: [],
-    value8:'0',
+    isTopographicMap:0,
     value9: [],
-    value10: '0',
-    value11: '',
-    value12: '',
-    value13: '',
+    isSystemReport: 0,
+    accessSubstationName: '',
+    accessSubstationLat: '',
+    accessSubstationLng: '',
     value14: [],
-    value15: '0',
-    value16: '0',
+    isWeatherStationData: 0,
+    isEiaReport: 0,
     value17: [],
-    value18: '0',
+    isWaterConservationReport: 0,
     value19: [],
     value20:[]
 });
 // 表单校验规则
 const rules = {
-    value1: [
+    substationRatedVoltage: [
         {
             required: true,
             message: '请选择拟接入变电站额定电压',
             trigger: 'change',
         },
     ],
-    value2: [
+    isAnemometerTowerData: [
         {
             required: true,
             message: '请选择测风塔数据',
@@ -354,14 +357,14 @@ const rules = {
             message: '请上传测风塔文件',
         }
     ],
-    value5: [
+    isGeologicalSurveyReport: [
         {
             required: true,
             trigger: ['change'],
             message: '请选择地质勘查报告',
         }
     ],
-    value6: [
+    geologicalReportType: [
         {
             required: true,
             trigger: ['change'],
@@ -375,7 +378,7 @@ const rules = {
             message: '请上传地址勘察报告',
         }
     ],
-    value8: [
+    isTopographicMap: [
         {
             required: true,
             trigger: ['change'],
@@ -389,21 +392,21 @@ const rules = {
             message: '请上传地形图',
         }
     ],
-    value10: [
+    isSystemReport: [
         {
             required: true,
             trigger: ['change'],
             message: '请选择接入系统报告',
         }
     ],
-    value11: [
+    accessSubstationName: [
         {
             trigger: ['change'],
             message: '请选择拟接入变电站名称',
         }
     ],
-    value12: [],
-    value13: [],
+    accessSubstationLat: [],
+    accessSubstationLng: [],
     value14: [
         {
             required: true,
@@ -411,14 +414,14 @@ const rules = {
             message: '请上传接入系统报告',
         }
     ],
-    value15: [
+    isWeatherStationData: [
         {
             required: true,
             trigger: ['change'],
             message: '请选择气象站相关数据',
         }
     ],
-    value16: [
+    isEiaReport: [
         {
             required: true,
             trigger: ['change'],
@@ -432,7 +435,7 @@ const rules = {
             message: '请上传环评报告',
         }
     ],
-    value18: [
+    isWaterConservationReport: [
         {
             required: true,
             trigger: ['change'],
@@ -449,22 +452,29 @@ const rules = {
 };
 // 获取测风塔数据文件
 const getTowerUploadFileList = (val)=> {
+    // const formData = new FormData();
+    // formData.append('file', val);
+    // checkWindTowerFileData(formData).then(res => {
+    //     console.log('获取测风塔数据文件',res);
+    //     formState.value4 = res.data
+    // }).catch(err => {
+    //     console.log('获取测风塔数据文件',err);
+    // })
+    formState.value4.push(val)
     // 修改文件之后，需要重置一下图片
-      formState.value4 =  [
-        {
-            name: val[0].name,
-            status: 'sucess',
-            path: 'https://wwww.baidu.com',
-            message:''
-        },
-        {
-            name: '222222' +val[0].name,
-            status: 'sucess',
-            path: 'https://wwww.qq.com',
-        }
-    ];
+    //   formState.value4 =  [
+    //     {
+    //         name: val[0].name,
+    //         path: 'https://wwww.baidu.com',
+    //         message:''
+    //     },
+    //     {
+    //         name: '222222' +val[0].name,
+    //         path: 'https://wwww.qq.com',
+    //     }
+    // ];
     formRef.value.validateFields(['value4'])
-    console.log('获取上传文件数据', val);
+    console.log( formState.value4,'获取上传文件数据', val);
 
 }
 // 删除测风塔数据文件

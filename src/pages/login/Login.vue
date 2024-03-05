@@ -70,7 +70,7 @@
     import { verifyPhone, verifyPwd } from '@/utils/verify';
     import CopyRight from '../../components/copyRight/CopyRight.vue';
     import { message } from 'ant-design-vue';
-    import { getSerialNumber, errorCode } from '@/api/modules/deviceAuthentication';
+    import {getSerialNumber,errorCode,getECCSignData} from '@/api/modules/deviceAuthentication';
     /**
      * 登录信息
      */
@@ -121,13 +121,30 @@
     });
     watchEffect(() => {});
     const customLogin = () => {
-        getSerialNumber().then((res) => {
-            console.log('res', res);
-            if (res.data.msg === 'success') {
+        getSerialNumber().then(res => {
+            console.log('res', res); 
+            if(res.data.msg === "Success"){
                 console.log('data', data);
             } else {
                 message.error(errorCode[`${res.data.code}`]);
             }
+        })
+        let data = {
+            isUserSide: true,
+            password: '123456',
+            username:'liushengpeng'
+        }
+        login(data).then((res) => {
+            console.log('打印', res);
+            localStorage.setItem('accessToken', res.accessToken);
+            localStorage.setItem('refreshToken', res.refreshToken);
+        });
+        loginFormRef.value.validateFields().then(() => {
+            router.push({
+                path: '/index',
+            });
+        }).catch(error => {
+            // message.error('用户名或密码错误，请重新输入');
         });
         loginFormRef.value
             .validateFields()

@@ -1,46 +1,57 @@
-import {ref} from 'vue';
+import { ref } from 'vue';
 import ObsClient from 'esdk-obs-browserjs/src/obs.js';
-export function useOBSs () {
-  const bucketname = 'test-dt';
-  let obsClient;
-  const uploadFile = (event) => {
-    const file = event.target.files[0] || event.dataTransfer.files[0];
-    obsClient = new ObsClient({
-        access_key_id: 'TIMPO1DXC0N8Z0OUSVKP', // ak
-        secret_access_key: 'YM69aFcpXYtp0XGXPmvRZqXxtqT9aVZ3Eq9NkSvK', // sk
-        // security_token: 'gQpjbi1ub3J0aC00iHh4CCj8D4gctn2zV6AJ3VNJSQ4gsRKP63Oumdzcnkr-yfXOHoTXAzdrUwtp42E06C5IWbW6SHmhj4_0nzElHIurHq4SIgonVt4vASF8GwV28-c0OQ0KX3si8vR-JoGNl3g84qmIXX9mxOPgPepMBWtas0FMiB557y4c9WMSUyKKpcrUVRNYd3iYeMqDWGZPjumcf3c7u0LIe25eGexoIL1NImq3wWExIQL-xMnkhzmozfKBuddtT1MGZcFnZ2KIe5Eavn41jDCLJcbfNem1jsnYLoc4E7NHPZ0nma9Zl-3k6E3PaZlijSKHAfY8Ynvk1yNtoTxl0MQDJfzrDHTO9kfir1Y3RNrtIgedbjM-pOWiK3tYdDu6M559sZ5pcs_AWagwW-m8tzabVncUCTD27AzxyQ82ZsiLdUJIUL52xuI381vQbrQTOMzU2xFI3mz4lw09HXCzgRU69tzdgWivbM1NVc7VVnCWBNZLIGW50TxvL3dNGO5kE-iMC5tb9gjxU6fpyu8IqBjC2xb7oYlArnnXJG5R6qzs97f4ebNvXsGr7yYKDSdxPDBQu2XKeB8YV928cpR01qabNL042HujJMDbQwf7pZpfkNl6fx0gJve3RkQhwn_0pzEY7UJNoNrjd22aBB9ZFnCznXWY5v1jV49uLyITjblYjJVok1D2rbRWrkIChxxvxVTHrrJki_m811neJH4GaRs0h4CElH6HTRzkM7dFC2BPDtCW1o9JSQl55UJ6llts8_S7xPpD5fe4uRMbucXdupc4Kom61NyoDpNmWrqw2_qSC76bQzmy9Nk0HPw8EUUr-jbExZV19diqhBz3i-SQVCRIZFhJ9b3QPco=',
-        server: 'https://obs.cn-east-3.myhuaweicloud.com', // endPoint
-    });
-    // 判断文件的大小选择合适的上传方式
-    if (file.size < 1024 * 1024 * 5) {
-        // 小于5MB，使用简单上传
-        obsClient.putObject(
-            {
-                Bucket: bucketname,
-                Key: 'one-step2/point-file/custom/' + file.name, // 路径+文件名
-                SourceFile: file,
-            },
-            (err, result) => {
-                if (err) {
-                    console.log(err);
-                }
-                console.log(result);
-            }
-        );
-    }
-    else {
-      uploadToObs(file)
-    }
-    const files = file.name;
-    console.log(files.name);
-  }
-  // 断点续传
+export function useObsUpload() {
+    const bucketname = 'test-dt';
+    const objectname = ref('');
+    const urlPath = ref('');
+    let obsClient;
+    const uploadFile = async (files) => {
+        const file = files;
+        objectname.value = 'one-step2/point-file/custom/' + file.name;
+        obsClient = new ObsClient({
+            access_key_id: 'TIMPO1DXC0N8Z0OUSVKP', // ak
+            secret_access_key: 'YM69aFcpXYtp0XGXPmvRZqXxtqT9aVZ3Eq9NkSvK', // sk
+            // security_token: 'gQpjbi1ub3J0aC00iHh4CCj8D4gctn2zV6AJ3VNJSQ4gsRKP63Oumdzcnkr-yfXOHoTXAzdrUwtp42E06C5IWbW6SHmhj4_0nzElHIurHq4SIgonVt4vASF8GwV28-c0OQ0KX3si8vR-JoGNl3g84qmIXX9mxOPgPepMBWtas0FMiB557y4c9WMSUyKKpcrUVRNYd3iYeMqDWGZPjumcf3c7u0LIe25eGexoIL1NImq3wWExIQL-xMnkhzmozfKBuddtT1MGZcFnZ2KIe5Eavn41jDCLJcbfNem1jsnYLoc4E7NHPZ0nma9Zl-3k6E3PaZlijSKHAfY8Ynvk1yNtoTxl0MQDJfzrDHTO9kfir1Y3RNrtIgedbjM-pOWiK3tYdDu6M559sZ5pcs_AWagwW-m8tzabVncUCTD27AzxyQ82ZsiLdUJIUL52xuI381vQbrQTOMzU2xFI3mz4lw09HXCzgRU69tzdgWivbM1NVc7VVnCWBNZLIGW50TxvL3dNGO5kE-iMC5tb9gjxU6fpyu8IqBjC2xb7oYlArnnXJG5R6qzs97f4ebNvXsGr7yYKDSdxPDBQu2XKeB8YV928cpR01qabNL042HujJMDbQwf7pZpfkNl6fx0gJve3RkQhwn_0pzEY7UJNoNrjd22aBB9ZFnCznXWY5v1jV49uLyITjblYjJVok1D2rbRWrkIChxxvxVTHrrJki_m811neJH4GaRs0h4CElH6HTRzkM7dFC2BPDtCW1o9JSQl55UJ6llts8_S7xPpD5fe4uRMbucXdupc4Kom61NyoDpNmWrqw2_qSC76bQzmy9Nk0HPw8EUUr-jbExZV19diqhBz3i-SQVCRIZFhJ9b3QPco=',
+            server: 'https://obs.cn-east-3.myhuaweicloud.com', // endPoint
+        });
+        // 判断文件的大小选择合适的上传方式
+        if (file.size < 1024 * 1024 * 5) {
+            return new Promise((resolve, reject) => {
+                // 小于5MB，使用简单上传
+                return obsClient.putObject(
+                    {
+                        Bucket: bucketname,
+                        Key: 'one-step2/point-file/custom/' + file.name, // 路径+文件名
+                        SourceFile: file,
+                    },
+                    (err, result) => {
+                        if (err) {
+                            console.log(err);
+                        }
+                        resolve(result);
+                        console.log(url,'结果', result);
+                    },
+                );
+            }).then(async(res) => {
+                console.log('res', res);
+                return new Promise(async (resolve, reject) => {  
+                    await getFileUrl();
+                    let file = res;
+                    file.obsPath = urlPath.value; 
+                    resolve(file)
+                  });
+            })
+        } else {
+            await uploadToObs(file);
+        }
+    };
+    // 断点续传
 
-  const uploadToObs =(file)=> {
+    const uploadToObs = async (file) => {
         let cp;
         let hook;
         // 断点续传
-        obsClient.uploadFile(
+        return obsClient.uploadFile(
             {
                 Bucket: bucketname,
                 Key: 'one-step2/point-file/custom/' + file.name, // 路径+文件名
@@ -106,9 +117,32 @@ export function useOBSs () {
                 }
             },
         );
-  }
-  return {
-    uploadFile,
-
-  }
+    };
+    // 获取文件的url
+    const getFileUrl = async () => {
+        return obsClient.getObject(
+            {
+                Bucket: bucketname,
+                Key: objectname.value, // 路径+文件名
+                SaveByType: 'file',
+            },
+            function (err, result) {
+                if (err) {
+                    console.error('Error-->' + err);
+                } else {
+                    console.log('Status-->', result.InterfaceResult);
+                    if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
+                        // 获取下载对象的路径
+                        console.log(result.InterfaceResult.Content.SignedUrl);
+                        urlPath.value = result.InterfaceResult.Content.SignedUrl;
+                    } else {
+                        urlPath.value = '';
+                    }
+                }
+            },
+        );
+    };
+    return {
+        uploadFile,
+    };
 }

@@ -76,6 +76,7 @@
     } from 'vue';
     import { message, Upload } from 'ant-design-vue';
     import { fileIconList } from '@/assets/js/static.js';
+    import {useObsUpload} from '../obsClient/obsUpload';
     const props = defineProps({
         multiple: {
             type: Boolean,
@@ -108,6 +109,10 @@
         fileSize: Number,
         fileTypeMessage: String,
         fileSizeMessage: String,
+        isNeedCheckFileNames: {
+            type: Boolean,
+            default: false,
+        },
         showUploadList: {
             type: Boolean,
             default: true,
@@ -115,7 +120,11 @@
         disabled: {
             type: Boolean,
             default: false,
-        }
+        },
+        isImmediatelyUpload: {
+            type: Boolean,
+            default: true,
+        },
     });
     const emit = defineEmits(['upFileList']);
 
@@ -125,6 +134,7 @@
         }
     });
     const fileList = ref([]);
+    const uploadedFiles = new Set(); // 已上传文件集合  
     const loading = ref(false);
     // 文件名称
     const fileName = ref('');
@@ -149,6 +159,7 @@
     });
     // 文件校验
     const beforeUpload = (file, fileList) => {
+        const isFileUploaded = uploadedFiles.has(file.name);  
         let flag = true;
         console.log('--111--', file);
         fileName.value = file.name;
@@ -157,6 +168,11 @@
         const isFileType = fileTypeResult.includes(type);
         console.log(type, '文件类型', fileTypeResult);
 
+        if (isFileUploaded &&props.isNeedCheckFileNames) {
+            flag = false;
+            message.error('文件已上传');
+            return flag || Upload.LIST_IGNORE;
+        }
         if (!isFileType) {
             flag = false;
             message.error(props.fileTypeMessage);
@@ -170,23 +186,30 @@
                 message.error(props.fileSizeMessage);
             }
         }
+        uploadedFiles.add(file.name);
         return flag || Upload.LIST_IGNORE;
     };
     // 上传文件
-    const customRequest = (file) => {
-        const formData = new FormData();
-        formData.append('file', file.file);
-        for (const key in props.dataObj) {
-            if (props.dataObj.hasOwnProperty(key)) {
-                formData.append(key, props.dataObj[key]);
-            }
+    const customRequest = async (file) => {
+        console.log('file-customRequest', file);
+        // const formData = new FormData();
+        // formData.append('file', file.file);
+        // for (const key in props.dataObj) {
+        //     if (props.dataObj.hasOwnProperty(key)) {
+        //         formData.append(key, props.dataObj[key]);
+        //     }
+        // }
+        // for (var pair of formData.entries()) {
+        //     console.log(pair[0] + ', ' + pair[1]);
+        // }
+        if(props.isImmediatelyUpload){
+            let obsUpload = useObsUpload();
+            let uploadResult = await obsUpload.uploadFile(file.file);
+            console.log('上传成功',uploadResult);
+            emit('upFileList',{path:uploadResult.obsPath,fileName:fileName.value,fileType:fileType.value});
+        }else {
+            emit('upFileList', file.file);
         }
-        for (var pair of formData.entries()) {
-            console.log(pair[0] + ', ' + pair[1]);
-        }
-        // 调上传接口，然后将返回回来的结果更新到方法里面
-        // emit('upFileList', fileList.value);
-        emit('upFileList', file.file);
     };
     const handleChange = (info) => {
         if (info.file.status !== 'uploading') {

@@ -1,8 +1,8 @@
 // 引入公共服务
 import axios from 'axios';
+import {publicService} from '@/api/base';
 // 错误码对应列表
 export const errorCode = {
-    '0': '成功',
     '9001': 'ukey 设备未认证',
     '9002': 'ukey 设备未插入',
     '9003': '参数长度有误，超出范围',    
@@ -16,7 +16,20 @@ export const errorCode = {
     '9085': '初始化失败',
     '9086': '多次初始化，空间不足',
  }
+ const baseUrl = 'http://127.0.0.1:1300'
+// 获取随机数
+export function getRandData() {
+    return publicService.get('/api/GetRandData');
+}
 // 获取序列号
 export function getSerialNumber() {
-    return  axios.get('http://127.0.0.1:1300/api/GetSerialNumber');
+    return  publicService.get(baseUrl +'/api/GetSerialNumber');
+}
+// ECC私钥签名
+export function getECCSignData(data) {
+    return axios.post(baseUrl +'/api/GetECCSignData',data);
+}
+// ECC公钥验签-提交后台验证
+export function getECCVerifyData(data) {
+    return  publicService.post('/api/GetRandData',data);
 }
