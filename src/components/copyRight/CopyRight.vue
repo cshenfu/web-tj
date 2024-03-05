@@ -5,48 +5,50 @@
         <span class="special" @click="goJump">ICP备案号：京ICP备2023040731号-1</span>
         <i></i>
         <span>
-            <img class="police-icon" src="../../assets/img/police.png" alt="">
-            公安备案号：4403050200XXXX</span>
+            <img class="police-icon" src="../../assets/img/police.png" alt="" />
+            公安备案号：4403050200XXXX
+        </span>
     </div>
 </template>
 <style scoped lang="scss">
-.copyRight{
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background: #F2F2F2;
-    height: 44px;
-    color: #7C8294;
-    font-size: 12px;
-    i{
-        display: inline-block;
-        height: 12px;
-        width: 1px;
-        margin: 0 10px;
-        background-color: #7C8294;
-    }
-    span{
+    .copyRight {
         display: flex;
-        align-items: center;
-        flex: none;
-        margin: 0px 5px;
         justify-content: center;
-        &.special{
-            cursor: pointer;
-            &:hover{
-                color: #036B64;
-                font-weight: bold;
+        align-items: center;
+        background: #f2f2f2;
+        height: 44px;
+        color: #7c8294;
+        font-size: 12px;
+        i {
+            display: inline-block;
+            height: 12px;
+            width: 1px;
+            margin: 0 10px;
+            background-color: #7c8294;
+        }
+        span {
+            display: flex;
+            align-items: center;
+            flex: none;
+            margin: 0px 5px;
+            justify-content: center;
+            &.special {
+                cursor: pointer;
+                &:hover {
+                    color: #036b64;
+                    font-weight: bold;
+                }
             }
         }
+        .police-icon {
+            margin-right: 5px;
+        }
     }
-    .police-icon{
-        margin-right: 5px;
-    }
-}
 </style>
 <script setup>
-// 新窗口打开备案链接
-const goJump = () => {
-    window.open('https://beian.miit.gov.cn/#/Integrated/recordQuery')
-}
+    // 新窗口打开备案链接
+    const goJump = () => {
+        window.open('https://beian.miit.gov.cn/#/Integrated/recordQuery');
+    };
+    const arr = [1, 2, 3];
 </script>

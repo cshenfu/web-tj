@@ -38,7 +38,7 @@
                     >
                         <template #suffix>
                             <iconpark-icon
-                                style="cursor: pointer;"
+                                style="cursor: pointer"
                                 @click="isPassword = !isPassword"
                                 :name="isPassword ? 'yincang' : 'xianshi'"
                             ></iconpark-icon>
@@ -70,7 +70,7 @@
     import { verifyPhone, verifyPwd } from '@/utils/verify';
     import CopyRight from '../../components/copyRight/CopyRight.vue';
     import { message } from 'ant-design-vue';
-    import {getSerialNumber,errorCode} from '@/api/modules/deviceAuthentication';
+    import { getSerialNumber, errorCode } from '@/api/modules/deviceAuthentication';
     /**
      * 登录信息
      */
@@ -121,21 +121,37 @@
     });
     watchEffect(() => {});
     const customLogin = () => {
-        getSerialNumber().then(res => {
-            console.log('res', res); 
-            if(res.data.msg === 'success'){
+        getSerialNumber().then((res) => {
+            console.log('res', res);
+            if (res.data.msg === 'success') {
                 console.log('data', data);
-            }else{
+            } else {
                 message.error(errorCode[`${res.data.code}`]);
             }
-        })
-        loginFormRef.value.validateFields().then(() => {
-            router.push({
-                path: '/index',
-            });
-        }).catch(error => {
-            // message.error('用户名或密码错误，请重新输入');
         });
+        loginFormRef.value
+            .validateFields()
+            .then(() => {
+                const params = {
+                    captchaVerification:
+                        'PfcH6mgr8tpXuMWFjvW6YVaqrswIuwmWI5dsVZSg7sGpWtDCUbHuDEXl3cFB1+VvCC/rAkSwK8Fad52FSuncVg==',
+                    isUserSide: true,
+                    password: '123456',
+                    socialCode: 1024,
+                    socialState: '9b2ffbc1-7425-4155-9894-9d5c08541d62',
+                    socialType: 10,
+                    username: 'liushengpeng',
+                };
+                login(params).then((res) => {
+                    console.log(res);
+                });
+                router.push({
+                    path: '/index',
+                });
+            })
+            .catch((error) => {
+                // message.error('用户名或密码错误，请重新输入');
+            });
     };
 </script>
 <style scoped lang="scss">

@@ -23,7 +23,7 @@
 </template>
 
 <script  setup>
-    import { ref, watchEffect } from 'vue';
+    import { ref, watchEffect, onMounted } from 'vue';
     const props = withDefaults(defineProps(), {
         visible: false,
         title: '提示',

@@ -44,6 +44,7 @@ $illustrate-color: #7C8294;
         margin-bottom: 20px;
         margin-top: -10px;
         overflow: hidden;
+
         label {
             white-space: nowrap;
             margin-right: 16px;
@@ -192,7 +193,8 @@ $illustrate-color: #7C8294;
         position: relative;
         cursor: pointer;
         transition: all linear 0.2s;
-        &:hover{
+
+        &:hover {
             background: #E5F0EF;
         }
 
@@ -234,42 +236,96 @@ $illustrate-color: #7C8294;
             }
         }
     }
-    .booster-list{ 
-        .booster-list-item{
+
+    .booster-list {
+        .booster-list-item {
             width: 50%;
             flex: 1;
+
             // margin-right: 20px;
-            :deep(.ant-input-number-affix-wrapper){
-                width: 100%!important;
+            :deep(.ant-input-number-affix-wrapper) {
+                width: 100% !important;
             }
-            :deep(.ant-form-item-control-input){
-                width: 100%!important;
+
+            :deep(.ant-form-item-control-input) {
+                width: 100% !important;
             }
-            &:last-child{
+
+            &:last-child {
                 margin-left: 20px;
             }
         }
     }
-    .handle-point-content{
+
+    .handle-point-content {
         margin-bottom: 20px;
     }
+
     .position-margin {
         margin-top: 5px;
     }
-    .error-info-title{
+
+    .error-info-title {
         font-size: 12px;
         color: #7C8294;
         padding: 16px 0 12px 0;
     }
-    .error-info-list{
-        li{
+
+    .error-info-list {
+        li {
             font-size: 12px;
             color: #363B4D;
             border: 1px solid #E4E6EE;
             border-bottom: none;
             padding: 10px 12px;
-            &:last-child{
+
+            &:last-child {
                 border-bottom: 1px solid #E4E6EE;
+            }
+        }
+    }
+}
+
+.handle-point-control-other {
+    background-color: #e5f0ef;
+    border-radius: 20px;
+    margin-right: 5px;
+
+    i {
+        cursor: pointer;
+        display: inline-block;
+        text-align: center;
+        font-style: normal;
+        line-height: 20px;
+        font-size: 12px;
+        width: 20px;
+        height: 20px;
+        margin-right: 5px;
+        border-radius: 100%;
+
+        &.active {
+            background: #036b64;
+            color: #ffffff;
+        }
+
+        &:last-child {
+            margin-right: 0;
+        }
+    }
+}
+
+.handle-point-component {
+    margin-top: 12px;
+
+    :deep(.ant-form-item) {
+        .ant-input-number-affix-wrapper {
+            border-radius: 4px 0 0 4px;
+        }
+
+        &:nth-child(2n) {
+            .ant-input-number-affix-wrapper {
+                border-radius: 0 4px 4px 0;
+                border-left: none;
             }
         }
     }

@@ -9,6 +9,7 @@
                 :listType="listType"
                 :multiple="multiple"
                 :maxCount="maxCount"
+                :disabled="props.disabled"
                 class="avatar-uploader"
                 :customRequest="customRequest"
                 :before-upload="beforeUpload"
@@ -111,6 +112,10 @@
             type: Boolean,
             default: true,
         },
+        disabled: {
+            type: Boolean,
+            default: false,
+        }
     });
     const emit = defineEmits(['upFileList']);
 
@@ -180,7 +185,8 @@
             console.log(pair[0] + ', ' + pair[1]);
         }
         // 调上传接口，然后将返回回来的结果更新到方法里面
-        emit('upFileList', fileList.value);
+        // emit('upFileList', fileList.value);
+        emit('upFileList', file.file);
     };
     const handleChange = (info) => {
         if (info.file.status !== 'uploading') {
@@ -201,12 +207,24 @@
     };
     // 删除文件
     const deleteItem = (index) => {
-        fileList.value.splice(index, 1);
+        if (index == null) {
+            fileList.value = [];
+        } else {
+            fileList.value.splice(index, 1);   
+        }
     };
+    defineExpose({
+        deleteItem
+    })
 </script>
 <style scoped lang="scss">
     .upload-content {
         margin-top: 20px;
+        :deep(.ant-upload-disabled) {
+            .up-load-file {
+                cursor: not-allowed !important;
+            }
+        }
     }
     .upload-item {
         display: flex;

@@ -3,7 +3,9 @@ import piniaPersistConfig from "@/utils/persist"
 const useUserStore = defineStore('user', {
     state: () => ({
         firstName: 'Liu',
-        lastName: 'Dehua'
+        lastName: 'Dehua',
+        accessToken: '',
+        refreshToken: ''
     }),
     getters: {
         fullName() {

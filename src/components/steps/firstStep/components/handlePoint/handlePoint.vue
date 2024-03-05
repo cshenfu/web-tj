@@ -11,8 +11,26 @@
         <ul>
             <li v-for="(item, itemIndex) in handlePointData">
                 <span>{{ itemIndex + 1 }}</span>
-                <a-input-number :step="0.000001" :min="73.33" :max="135.05" :controls="false" placeholder="请输入经度坐标" @blur="checkLngLat(item.lng, itemIndex)" v-model:value="item.lng" autocomplete="off" />
-                <a-input-number :step="0.000001" :min="3.51" :max="53.33" :controls="false" placeholder="请输入纬度坐标" @blur="checkLngLat(item.lat, itemIndex)" v-model:value="item.lat" autocomplete="off" />
+                <a-input-number
+                    :step="0.000001"
+                    :min="73.33"
+                    :max="135.05"
+                    :controls="false"
+                    placeholder="请输入经度坐标"
+                    @blur="checkLngLat(item.lng, itemIndex)"
+                    v-model:value="item.lng"
+                    autocomplete="off"
+                />
+                <a-input-number
+                    :step="0.000001"
+                    :min="3.51"
+                    :max="53.33"
+                    :controls="false"
+                    placeholder="请输入纬度坐标"
+                    @blur="checkLngLat(item.lat, itemIndex)"
+                    v-model:value="item.lat"
+                    autocomplete="off"
+                />
             </li>
         </ul>
         <div class="errorMsg" v-show="errorKey">
@@ -26,19 +44,20 @@
     @import './handlePoint.scss';
 </style>
 <script setup>
-    import { reactive, ref, onMounted } from 'vue';
+    import { reactive, ref, onMounted, defineEmits } from 'vue';
     const props = defineProps({
         // 手动录入坐标回显（用于编辑）
         pointData: {
             type: Array,
             default: () => {
-                return []
-            }
-        }
-    })
+                return [];
+            },
+        },
+    });
+    const emit = defineEmits(['updatePointData']);
     onMounted(() => {
         // 初始化判断是新增还是调整
-    })
+    });
     // 错误提示变量
     let errorKey = ref(false);
     let errorMsg = ref('');
@@ -55,8 +74,8 @@
     };
     // 验证输入格式是否正确
     const checkLngLat = (value, index) => {
-
-    }
+        emit('updatePointData', getData());
+    };
     // 获取有效拐点坐标信息
     const getData = () => {
         let result = true;

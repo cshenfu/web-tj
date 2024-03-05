@@ -3,7 +3,7 @@ import { ServiceModule } from './ServiceModel';
 import { assign } from 'lodash';
 
 export let requestConfig = {
-    token: '',
+    token: '9f99fce76266462183012e2a0b685891',
     role: '',
     taskId: '',
 };
