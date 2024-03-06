@@ -14,30 +14,27 @@
     </div>
 </template>
 <script setup>
-    import { reactive } from 'vue';
+    import { reactive, onMounted } from 'vue';
+    import { useRoute } from 'vue-router';
     import EditTable from '../../editTable/EditTable.vue';
+    import {
+        getThreeStepParam, // 获取第三步骤默认值
+        submitThreeStepParam, // 提交表单参数
+    } from '@/api/modules/threeStep';
+    import { message } from 'ant-design-vue';
+    const route = useRoute();
     const searchKey = reactive({
         a: 'CHN',
         b: 'US',
     });
-    // 搜索
-    const handleSearch = (searchKey) => {
-        console.log(searchKey);
-    };
-    // 重置
-    const resetSearch = () => {
-        for (const key in searchKey) {
-            if (Object.hasOwnProperty.call(searchKey, key)) {
-                searchKey[key] = '';
-            }
-        }
-        handleSearch({});
-    };
+    const uniqueIdentification = sessionStorage.getItem('uniqueIdentification');
+    const projectID = sessionStorage.getItem('projectID');
+    console.log(projectID);
     // 数据源常量
     const dataSource = reactive([
         {
             name: '项目资金比例',
-            dataIndex: 'basicContingencyRate',
+            dataIndex: 'fundingRatio',
             unit: '%',
             default: 20,
             price: null,
@@ -170,15 +167,15 @@
             min: 100,
             max: 10000,
         },
-        {
-            name: '土地经济补偿费',
-            dataIndex: 'landCompensation',
-            unit: '元/亩',
-            default: 1000,
-            price: null,
-            min: 0,
-            max: 10000,
-        },
+        // {
+        //     name: '土地经济补偿费',
+        //     dataIndex: 'landCompensation',
+        //     unit: '元/亩',
+        //     default: 1000,
+        //     price: null,
+        //     min: 0,
+        //     max: 10000,
+        // },
     ]);
     // 表头常量
     const columns = reactive([
@@ -209,11 +206,50 @@
             type: 1,
         },
     ]);
+    onMounted(() => {
+        onInitParam();
+    });
+    const onInitParam = async () => {
+        const data = await getThreeStepParam({
+            id: sessionStorage.getItem('projectID')
+        });
+        console.log(data);
+        if (data && data.code == 200) {
+            const requiredData = data.data;
+            dataSource.map((ele) => {
+                ele.default = requiredData[ele.dataIndex];
+            });
+        }
+    };
     // 提交数据操作
-    const onSubmitForm = (type) => {
+    const onSubmitForm = async (type) => {
         console.log(type);
         if (type == 2) {
             // 直接生成报告
+            console.log(dataSource);
+            const formateResult = {
+                projectId: projectID,
+            };
+            dataSource.map((ele) => {
+                formateResult[ele.dataIndex] =
+                    ele.price !== null && ele.price !== '' ? ele.price : ele.default;
+            });
+            const params = {
+                id: projectID,
+                step: 3,
+                uniqueIdentification: uniqueIdentification,
+                projectAdjustOneStepFlag: false,
+                projectAdjustFlag: !!route.query.type,
+                projectDetail: formateResult,
+            };
+            console.log(params);
+            debugger;
+            const data = await submitThreeStepParam(params);
+            if (data && data.code == 200) {
+                message.success('操作成功！');
+            } else {
+                message.error('操作失败！');
+            }
         }
     };
 </script>
