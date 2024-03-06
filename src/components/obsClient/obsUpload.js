@@ -4,6 +4,7 @@ export function useObsUpload() {
     const bucketname = 'test-dt';
     const objectname = ref('');
     const urlPath = ref('');
+    const processSize = ref(0);
     let obsClient;
     const uploadFile = async (files) => {
         const file = files;
@@ -58,8 +59,9 @@ export function useObsUpload() {
                     SourceFile: file,
                     PartSize: 9 * 1024 * 1024,
                     ProgressCallback: function (transferredAmount, totalAmount, totalSeconds) {
-                        console.log((transferredAmount * 1.0) / totalSeconds / 1024);
-                        console.log((transferredAmount * 100.0) / totalAmount);
+                        processSize.value = (transferredAmount * 100.0) / totalAmount;
+                        // console.log((transferredAmount * 1.0) / totalSeconds / 1024);
+                        // console.log((transferredAmount * 100.0) / totalAmount);
                         if (hook && transferredAmount / totalAmount > 0.5) {
                             // 暂停断点续传任务
                             // hook.cancel();
@@ -86,8 +88,7 @@ export function useObsUpload() {
                                     totalAmount,
                                     totalSeconds,
                                 ) {
-                                    console.log((transferredAmount * 1.0) / totalSeconds / 1024);
-                                    console.log((transferredAmount * 100.0) / totalAmount);
+                                    processSize.value = (transferredAmount * 100.0) / totalAmount;
                                 },
                                 EventCallback: function (eventType, eventParam, eventResult) {
                                     // 处理事件响应
@@ -157,5 +158,6 @@ export function useObsUpload() {
     };
     return {
         uploadFile,
+        processSize
     };
 }

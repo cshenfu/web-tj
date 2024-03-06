@@ -1,6 +1,7 @@
 import { message } from 'ant-design-vue';
 import { requestConfig } from './base';
 import { refreshToken, isRefreshRequest } from './modules/refreshToken';
+import router from '@/router/router.js';
 // import { logger } from '@/utils/logger/logger';
 // import { userStore } from '@/utils/store/module/userStore';
 
@@ -26,10 +27,9 @@ export async function responseInterceptor(response, val) {
                 const resp = val.request(response.config);
                 return resp;
             } else {
+                console.log('没有登录，跳转到登录页');
                 // 确实是没有登录
-                router.push({
-                    path: '/login',
-                });
+                router.push('/login');
             }
             return false;
         }
