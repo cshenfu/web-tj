@@ -1,14 +1,16 @@
 <template>
     <div class="upload-content">
         <div class="upload-item">
+           <!-- 进度： {{ process }} -->
             <a-upload
                 :accept="accept"
                 :showUploadList="false"
-                v-model:file-list="fileList"
+                :file-list="fileList"
+                :percent="90"
                 :name="name"
                 :listType="listType"
                 :multiple="multiple"
-                :maxCount="maxCount"
+                :max-count="maxCount"
                 :disabled="props.disabled"
                 class="avatar-uploader"
                 :customRequest="customRequest"
@@ -48,7 +50,7 @@
                         @mouseleave="hideDelteBtn()"
                         class="up-load-file-title"
                     >
-                        {{ item.name }}
+                        {{ item.fileName }}
                         <iconpark-icon
                             v-show="showDelteBtnIndex == index"
                             name="shanchu"
@@ -73,6 +75,7 @@
         watch,
         watchEffect,
         computed,
+        nextTick
     } from 'vue';
     import { message, Upload } from 'ant-design-vue';
     import { fileIconList } from '@/assets/js/static.js';
@@ -126,13 +129,13 @@
             default: true,
         },
     });
-    const emit = defineEmits(['upFileList']);
+    const emit = defineEmits(['upFileList','update:defaultFiles']);
 
-    onMounted(() => {
-        if (props.defaultFiles.length > 0) {
-            fileList.value = props.defaultFiles;
-        }
-    });
+    // onMounted(() => {
+    //     if (props.defaultFiles.length > 0) {
+    //         fileList.value = props.defaultFiles;
+    //     }
+    // });
     const fileList = ref([]);
     const uploadedFiles = new Set(); // 已上传文件集合  
     const loading = ref(false);
@@ -141,12 +144,14 @@
     // 文件类型
     const fileType = ref('');
     const showDelteBtnIndex = ref(null);
+    const process = ref(0);
 
     watch(
         () => props.defaultFiles,
-        () => {
-            fileList.value = props.defaultFiles;
+        (nl) => {
+        fileList.value = nl;
         },
+        {deep: true,immediate: true}
     );
     const accept = computed(() => {
         let arr = props.fileTypes.split(',');
@@ -161,13 +166,10 @@
     const beforeUpload = (file, fileList) => {
         const isFileUploaded = uploadedFiles.has(file.name);  
         let flag = true;
-        console.log('--111--', file);
         fileName.value = file.name;
         const type = file.name.substring(file.name.lastIndexOf('.') + 1).toLowerCase();
         const fileTypeResult = props.fileTypes.split(',');
         const isFileType = fileTypeResult.includes(type);
-        console.log(type, '文件类型', fileTypeResult);
-
         if (isFileUploaded &&props.isNeedCheckFileNames) {
             flag = false;
             message.error('文件已上传');
@@ -186,6 +188,7 @@
                 message.error(props.fileSizeMessage);
             }
         }
+        fileList.value = fileList ;
         uploadedFiles.add(file.name);
         return flag || Upload.LIST_IGNORE;
     };
@@ -204,8 +207,10 @@
         // }
         if(props.isImmediatelyUpload){
             let obsUpload = useObsUpload();
+            process.value = obsUpload.processSize;
             let uploadResult = await obsUpload.uploadFile(file.file);
             console.log('上传成功',uploadResult);
+            process.value = obsUpload.progress;
             emit('upFileList',{filePath:uploadResult.obsPath,fileName:fileName.value,suffix:fileType.value});
         }else {
             emit('upFileList', file.file);
@@ -213,7 +218,7 @@
     };
     const handleChange = (info) => {
         if (info.file.status !== 'uploading') {
-            console.log(info.file, info.fileList);
+            console.log(info.file, '上唇',info.fileList);
         }
         if (info.file.status === 'done') {
             message.success(`${info.file.name} file uploaded successfully`);
@@ -235,6 +240,7 @@
         } else {
             fileList.value.splice(index, 1);   
         }
+        emit("update:defaultFiles",fileList.value);
     };
     defineExpose({
         deleteItem

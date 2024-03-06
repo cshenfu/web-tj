@@ -12,9 +12,9 @@ export  async function refreshToken (){
         },{__isRefreshToken:true});
         console.log('刷新token',resp);
         
-        localStorage.setItem('accessToken',resp.data.accessToken)
-        localStorage.setItem('refreshToken',resp.data.refreshToken)
-        resolve(resp)
+        localStorage.setItem('accessToken',resp.data?.accessToken)
+        localStorage.setItem('refreshToken',resp.data?.refreshToken)
+        resolve(resp.code==200)
     })
     promise.finally(()=>promise = null)
     return promise

@@ -12,12 +12,12 @@
                     <a-form-item-rest >  
                         <div class="upload-img-content">
                             <Upload
+                                ref="anemometerTowerImg"
                                 name="pic"
                                 class="input-margin-top"
                                 :showUploadList ="false"
                                 :fileTypes="fileType" 
                                 :fileSize="fileSize"
-                                :dataObj="dataObj"
                                 :maxCount="2"
                                 :fileTypeMessage="'照片格式为jpg、png（仅能选择该格式）'"
                                 fileSizeMessage="照片大小不能超过5M"
@@ -25,8 +25,8 @@
                                 >
                             </Upload>
                             <ul class="img-list">
-                                <li v-for="(item,childrenIndex) in item.children" :key="index" @mouseover="showImgDelteBtn(item)" @mouseleave="hideImgDelteBtn()">
-                                    <img :src="item.filePath" alt="" >
+                                <li v-for="(item,childrenIndex) in item.children" :key="childrenIndex" @mouseover="showImgDelteBtn(item)" @mouseleave="hideImgDelteBtn()">
+                                    <img :src="item" alt="" >
                                     <iconpark-icon v-show="imgShowBtnIndex === item"  name="guanbi" size="14" class="upload-img-shanchu" @click="deleteTowerImgItem(index,childrenIndex)"></iconpark-icon>
                                 </li>
                             </ul>
@@ -50,25 +50,21 @@ const props = defineProps({
         default: ()=>[]
     },
 })
-const emit = defineEmits(['upImgList','deleteTowerUploadFileItem','deleteTowerImgItem'])
+const emit = defineEmits(['upImgLists','deleteTowerUploadFileItem','deleteTowerImgItem'])
 
 const {imgShowBtnIndex,showImgDelteBtn,hideImgDelteBtn}  = useShowBtn()
 const filesLists = ref(props.filesList)
 const fileSize = 5
 const fileType = "jpeg,png,jpg"
 const maxCount = 2
-const dataObj = ref({
-  id:1,
-  val:2
-})
 // 根据文件类型显示图标
 const getFileIcon  = (fileName) => {
     let fileIcon = fileName.substring(fileName.lastIndexOf('.') + 1).toLowerCase();
     return fileIconList[fileIcon] || 'txt'
 }
 watch(() => props.filesList, (val) => { 
-    filesLists.value= val
-    console.log('filesLists',filesLists.value);
+    filesLists.value = val
+    console.log('filesLists新的数据',filesLists);
     
 },{deep:true,immediate:true})
 
@@ -91,7 +87,7 @@ const deleteTowerImgItem = (index,childrenIndex) => {
 // 更新图片列表
 const upImgList = (val,index) => {
     // todo 需要调上传接口，把文件路径返回来的结果进行赋值
-    emit('upImgList',{index:index,result:val})
+    emit('upImgLists',{index:index,result:val})
 }
 </script>
 <style scoped lang='scss'>
