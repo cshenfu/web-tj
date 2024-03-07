@@ -93,7 +93,13 @@
             return null;
         }
     };
+    // 手动录入坐标回显（用于编辑）
+    const updatePointData = (data) => {
+        handlePointCount.value = data ? data.length : 1;
+        handlePointData = data ? data : [];
+    }
     defineExpose({
         getData,
+        updatePointData
     });
 </script>

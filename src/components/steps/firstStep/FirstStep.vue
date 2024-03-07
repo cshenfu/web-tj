@@ -327,7 +327,7 @@
     const useForm = Form.useForm;
     const labelCol = { style: { width: '270px', marginRight: '16px' } };
     // 表单数据变量
-    const formState = reactive({
+    let formState = reactive({
         step: 1, // step第一步
         projectName: '',
         totalProjectCapacity: '', // 总装机容量
@@ -347,7 +347,7 @@
         if (!!route.query.type) {
             // 编辑情况下，视情况生成
             // 项目回显
-            getProjectInfoByID('10')
+            getProjectInfoByID(sessionStorage.getItem('projectID'));
         } else {
             sessionStorage.removeItem('uniqueIdentification');
             sessionStorage.removeItem('projectID');
@@ -824,13 +824,14 @@
             // 手动录入情况
             const pointData = handlePointRef.value.getData();
             const resultPointData = [];
-            pointData && pointData.map((ele) => {
-                resultPointData.push({
-                    regionCode: 1,
-                    longitude: ele.lng,
-                    latitude: ele.lat,
+            pointData &&
+                pointData.map((ele) => {
+                    resultPointData.push({
+                        regionCode: 1,
+                        longitude: ele.lng,
+                        latitude: ele.lat,
+                    });
                 });
-            });
             params.coordinate = JSON.stringify(resultPointData);
         }
         // 倾向使用的风机类型数据格式处理
@@ -910,33 +911,188 @@
         }
     };
     // 根据项目ID进行回显
-    const getProjectInfoByID = async(projectID) => {
-        const data = await selectProjectInfoById({id: projectID});
-        console.log(data);
-        const infos = data.data;
-        // step: 1, // step第一步
-        // projectName: '',
-        // totalProjectCapacity: '', // 总装机容量
-        // currentProjectCapacity: '', // 本期装机容量
-        // energyStorage: 3, // 储能系统
-        // storageRatio: null, // 配置容量占本期比例 **
-        // rentalUnitPrice: '', // 配置容量租借单价
-        // pointType: 0, // 场区坐标类型 0批量导入 1手动录入 **
-        // pointData: null, // 手动录入场区坐标数据集 **
-        // fanLocation: 0, // 风机点位
-        // boosterLocation: 0, // 升压站点位
-        // boosterStationLocations: [{}],
-        formState = Object.assign(formState, {
-            projectName: infos.projectName,
-            totalProjectCapacity: infos.totalProjectCapacity, // 总装机容量
-            currentProjectCapacity: infos.currentProjectCapacity, // 本期装机容量
-            energyStorage: infos.energyStorage,
-            rentalUnitPrice: infos.rentalUnitPrice ? infos.rentalUnitPrice : '', // 配置容量����单价
+    const getProjectInfoByID = async (projectID) => {
+        // const data = await selectProjectInfoById({ id: projectID });
+        // console.log(data);
+        const data = {
+            code: 200,
+            data: {
+                id: 12,
+                projectName: 'TEXT工程工程',
+                projectCode: 'FD-KY20240006',
+                parentId: 0,
+                userId: 3,
+                projectStatus: 1,
+                sunNum: 0,
+                projectSort: 0,
+                coordinate:
+                    '[{"regionCode":1,"longitude":73.33,"latitude":3.51},{"regionCode":1,"longitude":86,"latitude":32},{"regionCode":1,"longitude":98,"latitude":36}]',
+                devicePoints: '[]',
+                totalProjectCapacity: 300,
+                currentProjectCapacity: 200,
+                energyStorage: 2,
+                capacityProportion: 1,
+                storageHours: 2,
+                collocationMethod: null,
+                rentalUnitPrice: 12,
+                terrainType: null,
+                otherTerranName: null,
+                isTerrainImage: 1,
+                isAnemometerImage: null,
+                isWeatherStationImage: null,
+                preferDeviceCodes: '金风,6.34;和美,6.22',
+                boosterStationLocations: '[{"lng":99,"lat":3.51,"isBest":1}]',
+                substationRatedVoltage: null,
+                isAnemometerTowerData: null,
+                anemometerTowerNum: null,
+                isGeologicalSurveyReport: null,
+                geologicalReportType: null,
+                isTopographicMap: null,
+                isSystemReport: null,
+                isWeatherStationData: null,
+                isEiaReport: null,
+                isWaterConservationReport: null,
+                accessSubstationName: null,
+                accessSubstationPoints: null,
+                deleted: null,
+                creator: null,
+                updater: null,
+                projectDevice: null,
+                projectReport: null,
+                projectDetailDTO: null,
+                projectFileList: [
+                    {
+                        id: 4,
+                        projectId: 12,
+                        filePath:
+                            'https://test-dt.obs.cn-east-3.myhuaweicloud.com:443/one-step2/point-file/custom/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20240306135614.jpg?AccessKeyId=TIMPO1DXC0N8Z0OUSVKP&Expires=1709718937&Signature=TALnSYGIgO3fUnWwDZuL7D4lTGI%3D',
+                        fileType: 1,
+                        fileSuffix: '.jpg',
+                        deleted: null,
+                        createTime: null,
+                        updateTime: null,
+                    },
+                ],
+            },
+        };
+        if (data && data.code == 200) {
+            const infos = data.data;
+            // step: 1, // step第一步
+            // projectName: '',
+            // totalProjectCapacity: '', // 总装机容量
+            // currentProjectCapacity: '', // 本期装机容量
+            // energyStorage: 3, // 储能系统
+            // storageRatio: null, // 配置容量占本期比例 **
+            // rentalUnitPrice: '', // 配置容量租借单价
+            // pointType: 0, // 场区坐标类型 0批量导入 1手动录入 **
+            // pointData: null, // 手动录入场区坐标数据集 **
+            // fanLocation: 0, // 风机点位
+            // boosterLocation: 0, // 升压站点位
+            // boosterStationLocations: [{}],
+            formState = Object.assign(
+                formState,
+                {
+                    projectName: infos.projectName,
+                    totalProjectCapacity: infos.totalProjectCapacity, // 总装机容量
+                    currentProjectCapacity: infos.currentProjectCapacity, // 本期装机容量
+                    energyStorage: infos.energyStorage,
+                    rentalUnitPrice: infos.rentalUnitPrice ? infos.rentalUnitPrice : '', // 配置容量����单价
+                    capacityProportion: infos.capacityProportion,
+                    storageHours: infos.storageHours,
+                    isTerrainImage: infos.isTerrainImage, // 是否存在地形现场图片 0不存在 1存在
+                    fanLocation: JSON.parse(infos.devicePoints).length ? 1 : 0, // 风机点位单选
+                    boosterLocation: JSON.parse(infos.boosterStationLocations).length ? 1 : 0, // 升压站点位单选
+                    boosterStationLocations: JSON.parse(infos.boosterStationLocations), // 升压站点位数据
+                },
+                {},
+            );
+            console.log(formState);
+            // 配置容量占本期比例下拉框回显
+            if (infos.storageHours && infos.capacityProportion) {
+                const energyStorageValue = infos.storageHours + ',' + infos.capacityProportion;
+                console.log(energyStorageValue);
+                switch (energyStorageValue) {
+                    case '1,1':
+                        formState.select = 0;
+                        break;
+                    case '2,1':
+                        formState.select = 1;
+                        break;
+                    case '1,2':
+                        formState.select = 2;
+                        break;
+                    case '2,2':
+                        formState.select = 3;
+                        break;
+                    default:
+                        break;
+                }
+            } else {
+                formState.select = null;
+            }
+            // 场区坐标回显(目前有问题，新增时候木有给后端文件路径信息)
+            pointFileData.value = infos.coordinate ? JSON.parse(infos.coordinate) : [];
+            pointFileList.value = infos.coordinate
+                ? [
+                      {
+                          filePath: '',
+                          suffix: '',
+                          fileName: '',
+                      },
+                  ]
+                : [];
+            // 腾讯地图场区数据回显
+                if (infos.coordinate && JSON.parse(infos.coordinate).length > 4) {
+                    formState.pointType = 0;
+                    const pointDataObj = {};
+                    const pointFileOriginData = JSON.parse(infos.coordinate);
+                    pointFileOriginData.map((ele) => {
+                        if (!pointDataObj[ele.regionCode]) {
+                            pointDataObj[ele.regionCode] = [];
+                        }
+                        pointDataObj[ele.regionCode].push([ele.latitude, ele.longitude]);
+                    });
+                    console.log(pointDataObj);
+                    txMapPointData.value = Object.values(pointDataObj);
+                } else if (infos.coordinate && JSON.parse(infos.coordinate).length < 5) {
+                    formState.pointType = 1;
+                    console.log(JSON.parse(infos.coordinate));
+                    const formateResult = [];
+                    JSON.parse(infos.coordinate).map((ele) => {
+                        formateResult.push({
+                            lng: ele.longitude,
+                            lat: ele.latitude,
+                        });
+                    });
+                    handlePointRef.value.updatePointData(formateResult)
+                }
 
+            // 推荐使用的风机类型数据回显
+            formState.preferDeviceCodes = infos.preferDeviceCodes;
+            if (infos.preferDeviceCodes) {
+                const data = infos.preferDeviceCodes.split(';');
+                const result = [];
+                data.map((ele, eleIndex) => {
+                    result.push({
+                        classify: ele.split(',')[0],
+                        power: ele.split(',')[1],
+                    });
+                });
+                fanClassifyRef.value.updatePointData(result);
+            }
 
+            // 风机点位数据回显
 
-        });
-    }
+            // 升压站数据回显
+            if (JSON.parse(infos.boosterStationLocations).length > 0) {
+                handlePointCount.value = JSON.parse(infos.boosterStationLocations).length;
+            }
+            // 地形现场照片回显
+            if (infos.projectFileList && infos.projectFileList.length) {
+            }
+        } else {
+        }
+    };
 </script>
 <style scoped lang="scss">
     @import './FirstStep.scss';

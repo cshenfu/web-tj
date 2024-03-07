@@ -49,7 +49,7 @@ const emits = defineEmits(['checkValue'])
     // 控制手动填写模块显隐
     let handleComponentKey = ref(false);
     // 不存在的风机类型数据
-    const absentData = reactive([{
+    let absentData = reactive([{
         classify: '',
         power: ''
     }]);
@@ -106,8 +106,15 @@ const emits = defineEmits(['checkValue'])
         console.log(absentData.filter(ele => ele.classify !== '' && ele.power !== ''));
         return absentData.filter(ele => ele.classify !== '' && ele.power !== '')
     }
+    // 表单调整时候风机数据结果回显
+    const updatePointData = (data) => {
+        console.log(data);
+        existType.value = data ? '1' : '0';
+        absentData = data;
+    }
     defineExpose({
         getData,
-        existType
+        existType,
+        updatePointData
     })
 </script>

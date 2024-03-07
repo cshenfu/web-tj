@@ -27,9 +27,6 @@
         a: 'CHN',
         b: 'US',
     });
-    const uniqueIdentification = sessionStorage.getItem('uniqueIdentification');
-    const projectID = sessionStorage.getItem('projectID');
-    console.log(projectID);
     // 数据源常量
     const dataSource = reactive([
         {
@@ -228,22 +225,22 @@
             // 直接生成报告
             console.log(dataSource);
             const formateResult = {
-                projectId: projectID,
+                projectId: sessionStorage.getItem('projectID'),
             };
             dataSource.map((ele) => {
                 formateResult[ele.dataIndex] =
                     ele.price !== null && ele.price !== '' ? ele.price : ele.default;
             });
             const params = {
-                id: projectID,
+                id: sessionStorage.getItem('projectID'),
                 step: 3,
-                uniqueIdentification: uniqueIdentification,
+                uniqueIdentification: sessionStorage.getItem('uniqueIdentification'),
                 projectAdjustOneStepFlag: false,
                 projectAdjustFlag: !!route.query.type,
                 projectDetail: formateResult,
             };
             console.log(params);
-            debugger;
+            // debugger;
             const data = await submitThreeStepParam(params);
             if (data && data.code == 200) {
                 message.success('操作成功！');
