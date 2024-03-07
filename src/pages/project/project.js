@@ -166,19 +166,18 @@ const PROJECT_STATUS = [
         value:7
     }
 ]
-
 // 获取省市区数据
 const getAreaData = async () => {
-    let  AREA_DATA =[]
+    let  areaData =[] 
    await getProvince().then(res => {
         if(res.code === 200){
-            AREA_DATA = res.data
+            areaData = res.data
         }else{
-            AREA_DATA = []
+            areaData = []
         }
    });
     
-    return AREA_DATA;
+    return areaData;
 };
 // 去掉对象中值为空的属性
 const removeEmpty = (obj) => {
@@ -199,4 +198,26 @@ const getProjectState = (val) => {
     });
     return result;
 };
-export { MY_TABLE_LIST_CLOUMN, DRAFT_TABLE_LIST_CLOUMN, HISTORY_TABLE_LIST_CLOUMN,getAreaData,removeEmpty,getProjectState,PROJECT_STATUS };
+// 根据省市区code数组递归查出相对应的省市区名称
+const getAreaName =  (codes, regions)=> { 
+    
+    if (codes.length === 0 || !codes[0]) {  
+      return '--';  
+    }
+    const firstCode = codes[0];  
+    const foundRegion = regions.find((region) => region.regionCode === firstCode);  
+    
+    if (!foundRegion) {  
+     return '' 
+    }  
+    
+    if (codes.length === 1) {  
+      return foundRegion.regionName;  
+    } else {  
+      const childCodes = codes.slice(1);
+      const childNames = getAreaName(childCodes, foundRegion.subList);
+     return foundRegion.regionName + '/' + childNames;
+    }
+  }  
+
+export { MY_TABLE_LIST_CLOUMN, DRAFT_TABLE_LIST_CLOUMN, HISTORY_TABLE_LIST_CLOUMN,getAreaData,removeEmpty,getProjectState,getAreaName,PROJECT_STATUS };

@@ -130,7 +130,7 @@
                 <div class="status-tag finish-icon" v-if="record.value4 == 2">已生成</div>
             </template>
             <template #areaCode="record">
-                <div>{{ record.provinceCode }}/{{ record.cityCode }}/{{ record.districtCode }}</div>
+                <div>{{record.areaName}}</div>
             </template>
             <template #projectStatus="record">
                 <div class="status-tag finish-icon">{{
@@ -154,7 +154,7 @@
             </template>
             <template #createTime="record">
                 <div>{{
-                    record.createTime ? dayjs(record.createTime).format('YYYY-MM-DD HH_mm_ss') : ''
+                    record.createTime ? dayjs(record.createTime).format('YYYY-MM-DD HH:mm:ss') : ''
                 }}</div>
             </template>
             <template #operation="record">
@@ -229,6 +229,7 @@
         removeEmpty,
         getProjectState,
         PROJECT_STATUS,
+        getAreaName,
     } from './project';
     import { message } from 'ant-design-vue';
     import { useRouter, useRoute } from 'vue-router';
@@ -315,7 +316,10 @@
         };
         let data = removeEmpty(searchData);
         getHistoryList(data).then((res) => {
-            dataList.value = res.data.list;
+            dataList.value = res.data.list.map((item) => {
+                item.areaName = getAreaName([item.provinceCode,item.cityCode,item.districtCode],areaCodeOptions.value);
+                return item;
+            })
             page.value.totalNum = res.data.total;
             loading.value = false;
         });
@@ -426,6 +430,7 @@
         let { pageNo, pageSize } = val;
         page.value.pageNo = pageNo;
         page.value.pageSize = pageSize;
+        handleSearch();
     };
     const openDeleteModal = ref(false);
     const handleDeleteFileModal = (val) => {
@@ -450,8 +455,8 @@
     onBeforeMount(() => {
         getAreaData().then((res) => {
             areaCodeOptions.value = res.subList;
+            initData();
         });
-        initData();
     });
     onMounted(() => {
         //console.log('3.-组件挂载到页面之后执行-------onMounted')

@@ -392,7 +392,7 @@
     </div>
 </template>
 <script setup>
-    import { reactive, ref, toRaw } from 'vue';
+    import { reactive, ref, toRaw,onBeforeMount } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import eventBus from '../../../utils/eventBus';
     import { FILE_TYPES } from './secondStep';
@@ -405,6 +405,7 @@
     import {saveFormData} from '@/api/modules/firstStep';
     const { imgShowBtnIndex, showImgDelteBtn, hideImgDelteBtn } = useShowBtn();
     import { useObsUpload } from '../../obsClient/obsUpload';
+    import { selectProjectInfoById } from '@/api/modules/firstStep';
 
     const route = useRoute();
     const router = useRouter();
@@ -427,7 +428,12 @@
             width: '534px',
         },
     };
-    const isEditOrAdd = ref(route.query.id ? false : true);
+    const isEditOrAdd = ref(route.query.type == 'edit' ? false : true);
+    onBeforeMount(() => {
+        if (route.query.type == 'edit') {
+            getProjectInfo();
+        }
+    });
     // 展开收起
     const showContent = ref(false);
     const changeAdvanced = () => {
@@ -598,7 +604,7 @@
         });
         formState.value.anemometerTowerFile.push(obj);
         formState.value.anemometerTowerFile.forEach((item, index) => {
-            item.children = [];
+            item.children =  item.children ? item.children : [];
         });
         formRef.value.validateFields(['anemometerTowerFile']);
     };
@@ -629,47 +635,8 @@
     // 获取上传文件
     const getUploadFile = (val,type) => {
         console.log(val,'获取文件',type);
-        
         formState.value[type] = [val];
         formRef.value.validateFields([type]);
-    };
-    // 获取地质勘查报告
-    const getGeoReport = (val) => {
-        formState.value.geologicalReportFile = [val];
-        formRef.value.validateFields(['geologicalReportFile']);
-    };
-    // 获取地形图文件
-    const getTerrainMap = (val) => {
-        formState.value.topographicMapFile = [val];
-        formRef.value.validateFields(['topographicMapFile']);
-    };
-    // 获取接入系统报告文件
-    const getSystemReport = (val) => {
-        formState.value.systemReportFile = [val];
-        formRef.value.validateFields(['systemReportFile']);
-    };
-    // 获取气象站文件
-    const getWeatherFile = (val) => {
-        formState.value.weatherStationFile = [val];
-        formRef.value.validateFields(['weatherStationFile']);
-    };
-    // 获取气候图片
-    const getWeatherImg = (val) => {
-        formState.value.weatherStationImageFile = [val];
-    };
-    // 删除气候图片
-    const deleteWeatherImgItem = (index) => {
-        formState.value.weatherStationImageFile.splice(index, 1);
-    };
-    // 获取环评报告
-    const getEIA = (val) => {
-        formState.value.eiaReportFile = [val];
-        formRef.value.validateFields(['eiaReportFile']);
-    };
-    // 获取水保报告
-    const getWaterReport = (val) => {
-        formState.value.waterConservationReportFile = [val];
-        formRef.value.validateFields(['waterConservationReportFile']);
     };
     // 校验表单数据
     const validateForm = async () => {
@@ -721,6 +688,15 @@
             }
         }
         return newObj;
+    };
+    // 获取项目详情
+    const getProjectInfo = async () => {
+        let id = sessionStorage.getItem('projectId');
+        let result = await selectProjectInfoById({id} );
+        console.log('---result---', result);
+        if (result.code === 200) {
+            // formState.value = result.data;
+        }
     };
     // 进入第三步
     const nexThreetStep = async () => {
