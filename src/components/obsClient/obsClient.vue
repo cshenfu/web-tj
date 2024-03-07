@@ -43,18 +43,18 @@
         data: tokenData,
     };
     onMounted(() => {
-        axios(config)
-            .then((res) => {
-                console.log(res);
-            })
-            .catch((error) => {
-                console.log(error);
-            });
-        getToken(tokenData, {
-            'Access-Control-Allow-Origin': 'https://iam.myhuaweicloud.com',
-        }).then((res) => {
-            console.log(res);
-        });
+        // axios(config)
+        //     .then((res) => {
+        //         console.log(res);
+        //     })
+        //     .catch((error) => {
+        //         console.log(error);
+        //     });
+        // getToken(tokenData, {
+        //     'Access-Control-Allow-Origin': 'https://iam.myhuaweicloud.com',
+        // }).then((res) => {
+        //     console.log(res);
+        // });
     });
 
     let imgUrl = ref('');

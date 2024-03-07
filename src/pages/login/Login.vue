@@ -138,6 +138,13 @@
             console.log('打印', res);
             localStorage.setItem('accessToken', res.data.accessToken);
             localStorage.setItem('refreshToken', res.data.refreshToken);
+            if(res.code === 200){
+                router.push({
+                    path: '/index',
+                });
+            }else{
+                message.error(res.msg);
+            }
         });
         loginFormRef.value.validateFields().then(() => {
             router.push({

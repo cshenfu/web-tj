@@ -1,59 +1,60 @@
+import {getProvince} from '@/api/modules/base';
 const MY_TABLE_LIST_CLOUMN = [
     {
         title: '项目编号',
-        dataIndex: 'value1',
+        dataIndex: 'projectCode',
         width: 100,
         selfHeader: 'selfName',
     },
     {
         title: '项目名称',
         width: 200,
-        scopedSlots: 'value2',
+        scopedSlots: 'projectName',
     },
     {
         title: '项目区域',
         width: 200,
-        dataIndex: 'value3',
+        scopedSlots: 'areaCode',
     },
     {
         title: '状态',
         width: 150,
-        scopedSlots: 'value4',
+        scopedSlots: 'projectStatus',
     },
     {
         title: '总容量/本期容量',
         width: 200,
-        scopedSlots: 'value5',
+        scopedSlots: 'capacity',
     },
     {
         title: '总投资金额',
         width: 150,
-        dataIndex: 'value6',
+        scopedSlots: 'totalInvestmentAmount',
     },
     {
         title: '项目资金比例',
-        width: 100,
-        scopedSlots: 'value7',
+        width: 140,
+        scopedSlots: 'fundingRatio',
     },
     {
         title: '收益率',
         width: 150,
-        scopedSlots: 'value8',
+        scopedSlots: 'yieldRate',
     },
     {
         title: '历史版本',
         width: 150,
-        scopedSlots: 'value9',
+        scopedSlots: 'historyCount',
     },
     {
         title: '计算完成',
         width: 170,
-        dataIndex: 'value10',
+        scopedSlots: 'finishTime',
     },
     {
         title: '创建时间',
         width: 170,
-        dataIndex: 'value11',
+        scopedSlots: 'createTime',
     },
     {
         title: '操作',
@@ -94,40 +95,39 @@ const DRAFT_TABLE_LIST_CLOUMN = [
 const HISTORY_TABLE_LIST_CLOUMN = [
     {
         title: '项目编号',
-        dataIndex: 'value1',
-        selfHeader: 'selfName',
+        dataIndex: 'projectCode',
     },
     {
         title: '项目名称',
-        dataIndex: 'value2',
+        dataIndex: 'projectName',
     },
     {
         title: '项目区域',
-        dataIndex: 'value3',
+        scopedSlots: 'areaCode',
     },
     {
         title: '状态',
-        scopedSlots: 'value4',
+        scopedSlots: 'projectStatus',
     },
     {
         title: '总容量/本期容量',
-        scopedSlots: 'value5',
+        scopedSlots: 'capacity',
     },
     {
         title: '总投资金额',
-        dataIndex: 'value6',
+        scopedSlots: 'totalInvestmentAmount',
     },
     {
         title: '项目资金比例',
-        scopedSlots: 'value7',
+        scopedSlots: 'fundingRatio',
     },
     {
         title: '收益率',
-        scopedSlots: 'value8',
+        scopedSlots: 'yieldRate',
     },
     {
         title: '创建时间',
-        dataIndex: 'value11',
+        scopedSlots: 'createTime',
     },
     {
         title: '操作',
@@ -136,4 +136,67 @@ const HISTORY_TABLE_LIST_CLOUMN = [
         fixed: 'right',
     },
 ];
-export { MY_TABLE_LIST_CLOUMN, DRAFT_TABLE_LIST_CLOUMN, HISTORY_TABLE_LIST_CLOUMN };
+const PROJECT_STATUS = [
+    // {
+    //     label:'草稿',
+    //     value:1
+    // },
+    {
+        label:'开始计算',
+        value:2
+    },
+    {
+        label:'计算中',
+        value:3
+    },
+    {
+        label:'排队中',
+        value:4
+    },
+    {
+        label:'异常暂停',
+        value:5
+    },
+    {
+        label:'计算终止',
+        value:6
+    },
+    {
+        label:'计算完成',
+        value:7
+    }
+]
+
+// 获取省市区数据
+const getAreaData = async () => {
+    let  AREA_DATA =[]
+   await getProvince().then(res => {
+        if(res.code === 200){
+            AREA_DATA = res.data
+        }else{
+            AREA_DATA = []
+        }
+   });
+    
+    return AREA_DATA;
+};
+// 去掉对象中值为空的属性
+const removeEmpty = (obj) => {
+    for (var i in obj) {
+        if (obj[i] === null || obj[i] === undefined || obj[i] === '') {
+            delete obj[i];
+        }
+    }
+    return obj;
+};
+// 获取项目状态
+const getProjectState = (val) => {
+    let result = '';
+    PROJECT_STATUS.forEach((item) => {
+        if (item.value === val) {
+            result = item.label;
+        }
+    });
+    return result;
+};
+export { MY_TABLE_LIST_CLOUMN, DRAFT_TABLE_LIST_CLOUMN, HISTORY_TABLE_LIST_CLOUMN,getAreaData,removeEmpty,getProjectState,PROJECT_STATUS };

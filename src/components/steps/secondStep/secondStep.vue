@@ -167,6 +167,7 @@
                             placeholder="请输入经度坐标"
                             max="135.05"
                             min="73.33"
+                            :step="0.000001"
                             :controls="false"
                             v-model:value="formState.accessSubstationLat"
                             style="width: 138px"
@@ -175,6 +176,7 @@
                             placeholder="请输入纬度坐标"
                             max="53.33"
                             min="3.51"
+                            :step="0.000001"
                             :controls="false"
                             v-model:value="formState.accessSubstationLng"
                             style="width: 138px"
@@ -572,7 +574,7 @@
         waterConservationReportFile: [
             {
                 required: true,
-                trigger: ['change', 'blur'],
+                trigger: ['blur'],
                 message: '请上传水保报告',
             },
         ],
