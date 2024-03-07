@@ -84,7 +84,7 @@
     import { useRouter } from 'vue-router';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     // import ObsClient from '../../components/obsClient/obsClient.vue';
-    const route = useRouter();
+    const router = useRouter();
     const messageType = ref(4);
     const messageInfoData = {
         1: {
@@ -119,19 +119,27 @@
     const reporting = async (type) => {
         // 进入前验证用户套餐是否失效，失效给出相应提示
         const params = {
-            companyId: 0,
+            companyId: sessionStorage.getItem('userId'),
             functionType: type, // 字符串类型 1风电可研 2光伏可研
             packageStatus: 0, // 套餐状态 1已经生效 2待生效 3已失效
             packageType: 0, // 套餐类型 1按年付费 2半年付费 3季度付费 4按次付费 5试用一个月
         };
         const data = await checkPackageEffective(params);
         if (data && data.code == 200) {
+            sessionStorage.setItem('isInitiate', data.data.isInitiate);
+            if (data.data.isInitiate) {
+                // 可以去创建模板
+                router.push({
+                    path: '/home',
+                });
+            } else {
+                if (data.data.notInitiateType) {
+                    messageType.value = data.data.notInitiateType;
+                    TipsDialogVisible.value = true;
+                }
+            }
         } else {
-            TipsDialogVisible.value = true;
         }
         // 验证套餐有效情况
-        route.push({
-            path: '/home',
-        });
     };
 </script>

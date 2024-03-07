@@ -138,6 +138,7 @@
             console.log('打印', res);
             localStorage.setItem('accessToken', res.data.accessToken);
             localStorage.setItem('refreshToken', res.data.refreshToken);
+            sessionStorage.setItem('userId', res.data.userId);
             if(res.code === 200){
                 router.push({
                     path: '/index',

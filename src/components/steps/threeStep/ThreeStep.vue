@@ -15,7 +15,7 @@
 </template>
 <script setup>
     import { reactive, onMounted } from 'vue';
-    import { useRoute } from 'vue-router';
+    import { useRoute, useRouter } from 'vue-router';
     import EditTable from '../../editTable/EditTable.vue';
     import {
         getThreeStepParam, // 获取第三步骤默认值
@@ -23,6 +23,7 @@
     } from '@/api/modules/threeStep';
     import { message } from 'ant-design-vue';
     const route = useRoute();
+    const router = useRouter();
     const searchKey = reactive({
         a: 'CHN',
         b: 'US',
@@ -240,10 +241,11 @@
                 projectDetail: formateResult,
             };
             console.log(params);
-            // debugger;
+            debugger;
             const data = await submitThreeStepParam(params);
             if (data && data.code == 200) {
                 message.success('操作成功！');
+                router.push({ path: '/reportResult' });
             } else {
                 message.error('操作失败！');
             }
