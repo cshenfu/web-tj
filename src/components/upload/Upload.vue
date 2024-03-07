@@ -149,6 +149,7 @@
     watch(
         () => props.defaultFiles,
         (nl) => {
+            console.log(nl);
         fileList.value = nl;
         },
         {deep: true,immediate: true}
@@ -189,6 +190,7 @@
             }
         }
         fileList.value = fileList ;
+        console.log(fileList.value);
         uploadedFiles.add(file.name);
         return flag || Upload.LIST_IGNORE;
     };

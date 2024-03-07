@@ -13,10 +13,8 @@ export function useObsUpLoadFile(){
     const urlPath = ref('');
     let count = 0;
     let obsClient = new ObsClient({
-        // access_key_id: "TIMPO1DXC0N8Z0OUSVKP",
-        // secret_access_key:"YM69aFcpXYtp0XGXPmvRZqXxtqT9aVZ3Eq9NkSvK",
-        access_key_id: "YGSPIDOSBOOSQOT8HKBV",
-        secret_access_key:"SjF5OLvO3SyMuuenrTCGyK7jYLLNmdnPJPR2nuQx",
+        access_key_id: "TIMPO1DXC0N8Z0OUSVKP",
+        secret_access_key:"YM69aFcpXYtp0XGXPmvRZqXxtqT9aVZ3Eq9NkSvK",
         server: 'https://obs.cn-east-3.myhuaweicloud.com' // endPoint
         // access_key_id: '5D8YNCXL8DBDMZKS0W3T', // ak
         // secret_access_key: 'qMOxr7oYR0KcczDT4qHLEbgTQlOj3pgvehKaDEF2', // sk

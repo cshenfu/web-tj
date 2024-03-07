@@ -138,6 +138,7 @@
             console.log('打印', res);
             localStorage.setItem('accessToken', res.data.accessToken);
             localStorage.setItem('refreshToken', res.data.refreshToken);
+            sessionStorage.setItem('userId', res.data.userId);
         });
         loginFormRef.value.validateFields().then(() => {
             router.push({

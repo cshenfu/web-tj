@@ -198,4 +198,11 @@ $primary-color:#036B64;
 .name-popover-self {
   width: 400px;
 }
+// 模态框层级修改
+.ant-modal-mask{
+  z-index: 1001 !important;
+}
+.ant-modal-wrap {
+  z-index: 1002!important;
+}
 
