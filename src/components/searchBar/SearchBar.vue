@@ -14,7 +14,7 @@
                 ></iconpark-icon>
             </span>
             <a-button type="primary" @click="emits('handleSearch', props.searchKey)">搜索</a-button>
-            <a-button class="rest-btn"  @click="emits('handleSearch', {}), emits('resetSearch')">重置</a-button>
+            <a-button class="rest-btn"  @click="emits('resetSearch')">重置</a-button>
             <!-- <p @click="emits('resetSearch', {})">重置</p> -->
         </div>
     </div>

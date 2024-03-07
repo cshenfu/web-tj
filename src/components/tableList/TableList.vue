@@ -73,7 +73,7 @@ const props = defineProps({
 const emit = defineEmits(['changePage'])
 //改变页码
 const changePage = (page, pageSize) =>{
-  emit('changePage',{ page, pageSize})
+  emit('changePage',{ pageNo:page, pageSize})
 }
 </script>
 <style scoped lang='scss'>
