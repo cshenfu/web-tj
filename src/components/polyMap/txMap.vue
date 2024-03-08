@@ -84,8 +84,14 @@
     // });
 
     const init = () => {
+        let centerLat = 40.038515;
+        let centerLng = 116.261744;
+        if (props.sourceData.length) {
+            centerLat = props.sourceData[0][0][0];
+            centerLng = props.sourceData[0][0][1];
+        }
         map = new TMap.Map(document.getElementById('container'), {
-            center: new TMap.LatLng(40.038515, 116.272185),
+            center: new TMap.LatLng(centerLat, centerLng),
             // zoom: 4.2,
             baseMap: [
                 {
