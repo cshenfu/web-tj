@@ -240,7 +240,6 @@
     import print from 'print-js';
     import {getProjectList,optimize,detaleProject} from '@/api/modules/project';
     import dayjs from 'dayjs';
-    import {useProjectHandle} from '../useProject'
     const router = useRouter();
     let validateCheckAdjusting = async (_rule, value) => {
         if (!value && value !== 0) {
@@ -410,7 +409,6 @@
     const handleDeleteFile = (file) => {
         chooseListDetil.value = file;
         openDeleteModal.value = !openDeleteModal.value;
-        console.log('删除', file);
     };
     // 获取页面分页
     const changePage = (val) => {
@@ -449,8 +447,6 @@
     };
 
     onBeforeMount(async() => {
-        let {areaDataOptions} = useProjectHandle()
-        console.log('---看一下结果-',areaDataOptions);
         await getAreaData().then(res => {
             areaCodeOptions.value = res.subList
             initData();

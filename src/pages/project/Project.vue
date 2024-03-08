@@ -7,8 +7,8 @@
         </ul>
     </div>
     <div class="project-content">
-        <my-project-list v-if="activeKey ==1"></my-project-list>
-        <draft-project-list  v-if="activeKey ==2"></draft-project-list>  
+        <my-project-list v-show="activeKey ==1"></my-project-list>
+        <draft-project-list  v-show="activeKey ==2"></draft-project-list>  
     </div>
   </div>
 </template>
