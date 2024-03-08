@@ -16,6 +16,10 @@ export async function checkPointInArea(data) {
 export async function saveFormData(data) {
     return await publicService.post('/web/project/saveOrUpdateProject', data);
 }
+// 项目调整保存或更新
+export async function updateFormData(data) {
+    return await publicService.post('/web/project/projectAdjustSaveOrUpdate', data);
+}
 // 根据项目ID进行项目回显
  export async function selectProjectInfoById(data) {
     return await publicService.post('/web/project/selectProjectInfoById', data);

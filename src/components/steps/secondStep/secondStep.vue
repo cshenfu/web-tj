@@ -698,7 +698,7 @@
         let  data = {
             ...transformObjToString(formState.value),
             step:2,
-            id: sessionStorage.getItem('id') || 5
+            id: sessionStorage.getItem('projectID') || 5
         }
         saveFormData(data).then(res => {
             if(res.code === 200) {

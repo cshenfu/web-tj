@@ -14,14 +14,16 @@
     </div>
 </template>
 <script setup>
-    import { reactive, onMounted } from 'vue';
+    import { reactive, onMounted, onUnmounted } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import EditTable from '../../editTable/EditTable.vue';
     import {
         getThreeStepParam, // 获取第三步骤默认值
         submitThreeStepParam, // 提交表单参数
     } from '@/api/modules/threeStep';
+    import { saveFormData, updateFormData, selectProjectInfoById } from '@/api/modules/firstStep' 
     import { message } from 'ant-design-vue';
+    import eventBus from '../../../utils/eventBus';
     const route = useRoute();
     const router = useRouter();
     const searchKey = reactive({
@@ -205,8 +207,21 @@
         },
     ]);
     onMounted(() => {
-        onInitParam();
+        eventBus.on('validateStep', onValidateStep);
     });
+    onUnmounted(() => {
+        eventBus.off('validateStep');
+    });
+    const onValidateStep = async (step) => {
+        console.log(step);
+        if (step == 3) {
+            onInitParam();
+            // 调整回显
+            if (route.query.type == 'edit') {
+
+            }
+        }
+    }
     const onInitParam = async () => {
         const data = await getThreeStepParam({
             id: sessionStorage.getItem('projectID')
@@ -241,8 +256,11 @@
                 projectDetail: formateResult,
             };
             console.log(params);
+            if (route.query.type == 'edit') {
+
+            }
             debugger;
-            const data = await submitThreeStepParam(params);
+            const data = route.query.type == 'edit' ? await updateFormData(params) : await saveFormData(params);
             if (data && data.code == 200) {
                 message.success('操作成功！');
                 router.push({ path: '/reportResult' });
