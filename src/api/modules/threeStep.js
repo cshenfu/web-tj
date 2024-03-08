@@ -3,7 +3,7 @@ import { publicService } from '@/api/base';
 export async function getThreeStepParam(data) {
     return await publicService.post('/web/project/getThreeStepParam', data);
 }
-// 提交第三步参数表单数据
-export async function submitThreeStepParam(data) {
-    return await publicService.post('/web/project/saveOrUpdateProject', data);
-}
+// // 提交第三步参数表单数据
+// export async function submitThreeStepParam(data) {
+//     return await publicService.post('/web/project/saveOrUpdateProject', data);
+// }

@@ -288,7 +288,9 @@
                 ></iconpark-icon>
             </div>
             <div class="handle-submit-group">
-                <a-button @click.prevent="onSubmitForm(1)">保存草稿</a-button>
+                <a-button v-if="route.query.type !== 'draft'" @click.prevent="onSubmitForm(1)"
+                    >保存草稿</a-button
+                >
                 <a-button class="step-next" @click.prevent="onSubmitForm(2)">下一步</a-button>
             </div>
         </a-form>
@@ -309,7 +311,8 @@
         uniqueIdentification, // 生成唯一标识
         checkPointInArea, // 检测风机点位文件
         checkAreaPointData, // 检测场区坐标文件上传
-        saveFormData, // 保存更新提交表单
+        saveFormData, // 保存更新提交表单（新增）
+        updateFormData, // 调整保存或者更新表单（调整）
         selectProjectInfoById, //根据项目ID进行信息回显
     } from '@/api/modules/firstStep';
     import { useObsUpload } from '../../obsClient/obsUpload';
@@ -348,6 +351,7 @@
             // 编辑情况下，视情况生成
             // 项目回显
             getProjectInfoByID(sessionStorage.getItem('projectID'));
+            // getProjectInfoByID('46');
         } else {
             // 新增情况下，直接生成一个新的唯一标识
             uniqueIdentificationUUID.value = uniqueIdentification();
@@ -630,7 +634,6 @@
     const fanPointFileInfo = ref([]);
     // 更改场区坐标导入方式
     const onChangePointType = () => {
-        console.log(fanPointFileList.value);
         if (fanPointFileList.value.length > 0) {
             Modal.confirm({
                 title: '操作提示',
@@ -686,20 +689,6 @@
                 });
                 txMapPointData.value = Object.values(pointDataObj);
             }
-            // txMapPointData.value = [
-            //     [
-            //         [40.037488682198514, 116.26165866851807],
-            //         [40.03791582192258, 116.26208782196045],
-            //         [40.038178675807515, 116.26140117645264],
-            //         [40.03847438521698, 116.26140117645264],
-            //     ],
-            //     [
-            //         [40.041117253378246, 116.2722415837743],
-            //         [40.03942536171407, 116.2726277820093],
-            //         [40.03970460886076, 116.27483769345417],
-            //         [40.041404706498625, 116.27443003983899],
-            //     ],
-            // ];
         } else {
             // 接口失败情况下
             pointLocationRef.value.deleteItem();
@@ -768,18 +757,34 @@
     // 自定义验证逻辑
     const customValidate = () => {
         // 手动触发自己封装组件的验证情况，不通过会显示报错信息
-        handlePointRef.value.getData();
         fanClassifyRef.value.getData();
         uploadImgLandformRef.value.getData();
+        if (formState.pointType == 1) {
+            if (handlePointRef.value.getData().length == 0) {
+                message.error('请先上传场区坐标文件');
+                return false;
+            }
+        } else {
+            if (pointFileList.value.length == 0) {
+                message.error('请先上传场区坐标文件');
+                return false;
+            }
+        }
+        return true;
+        // handlePointRef.value.getData();
+        
     };
     // 手动提交表单
     const onSubmitForm = (type) => {
-        customValidate();
+        
         formRef.value
             .validate()
             .then(() => {
                 // 表单验证通过,对入参数据进行处理
                 console.log(formState);
+                if (!customValidate()) {
+                    return false;
+                };
                 formateSubmitFormData();
             })
             .catch((err) => {
@@ -792,11 +797,12 @@
     const formateSubmitFormData = async () => {
         // 项目名称格式处理，结尾没有工程、项目两个字要拼接“工程”
         const checkProjectName = (name) => {
-            if (name.slice(-2) == '项目' || name.slice(-2) == '工程') {
-                return name;
-            } else {
-                return name + '工程';
-            }
+            // if (name.slice(-2) == '项目' || name.slice(-2) == '工程') {
+            //     return name;
+            // } else {
+            //     return name + '工程';
+            // }
+            return name;
         };
         // 基础没有高级参数设置情况下
         const params = {
@@ -821,10 +827,6 @@
                 : JSON.stringify([]), // 升压站点位数据
             preferDeviceCodes: '',
         };
-        // 如果是调整的话，需要传项目ID
-        if (route.query.type) {
-            params['id'] = sessionStorage.getItem('projectID');
-        }
         // 场区坐标数据格式处理
         if (formState.pointType == 0) {
             // 批量导入情况
@@ -857,10 +859,18 @@
             });
             params.preferDeviceCodes = str;
         }
+        // 如果是调整的话，需要传项目ID
+        if (route.query.type == 'edit') {
+            params['id'] = sessionStorage.getItem('projectID');
+            params['projectAdjustId'] = sessionStorage.getItem('projectID');
+            // 把旧的项目ID存到临时缓存里面
+            sessionStorage.setItem('originProjectID', sessionStorage.getItem('projectID'));
+        }
         // 将整理好的入参，通过接口传给后台
         console.log(params);
         // debugger;
-        const data = await saveFormData(params);
+        const data =
+            route.query.type == 'edit' ? await updateFormData(params) : await saveFormData(params);
         if (data && data.code == 200) {
             // 临时存储唯一标识和项目id
             sessionStorage.setItem('uniqueIdentification', uniqueIdentificationUUID.value);
@@ -924,68 +934,6 @@
     // 根据项目ID进行回显
     const getProjectInfoByID = async (projectID) => {
         const data = await selectProjectInfoById({ id: projectID });
-        // console.log(data);
-        // const data = {
-        //     code: 200,
-        //     data: {
-        //         id: 12,
-        //         projectName: 'TEXT工程工程',
-        //         projectCode: 'FD-KY20240006',
-        //         parentId: 0,
-        //         userId: 3,
-        //         projectStatus: 1,
-        //         sunNum: 0,
-        //         projectSort: 0,
-        //         coordinate:
-        //             '[{"regionCode":1,"longitude":73.33,"latitude":3.51},{"regionCode":1,"longitude":86,"latitude":32},{"regionCode":1,"longitude":98,"latitude":36}]',
-        //         devicePoints: '[]',
-        //         totalProjectCapacity: 300,
-        //         currentProjectCapacity: 200,
-        //         energyStorage: 2,
-        //         capacityProportion: 1,
-        //         storageHours: 2,
-        //         collocationMethod: null,
-        //         rentalUnitPrice: 12,
-        //         terrainType: null,
-        //         otherTerranName: null,
-        //         isTerrainImage: 1,
-        //         isAnemometerImage: null,
-        //         isWeatherStationImage: null,
-        //         preferDeviceCodes: '金风,6.34;和美,6.22',
-        //         boosterStationLocations: '[{"lng":99,"lat":3.51,"isBest":1}]',
-        //         substationRatedVoltage: null,
-        //         isAnemometerTowerData: null,
-        //         anemometerTowerNum: null,
-        //         isGeologicalSurveyReport: null,
-        //         geologicalReportType: null,
-        //         isTopographicMap: null,
-        //         isSystemReport: null,
-        //         isWeatherStationData: null,
-        //         isEiaReport: null,
-        //         isWaterConservationReport: null,
-        //         accessSubstationName: null,
-        //         accessSubstationPoints: null,
-        //         deleted: null,
-        //         creator: null,
-        //         updater: null,
-        //         projectDevice: null,
-        //         projectReport: null,
-        //         projectDetailDTO: null,
-        //         projectFileList: [
-        //             {
-        //                 id: 4,
-        //                 projectId: 12,
-        //                 filePath:
-        //                     'https://henry-test1.obs.cn-east-3.myhuaweicloud.com:443/one-step2/point-file/custom/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20240306135614.jpg?AccessKeyId=YGSPIDOSBOOSQOT8HKBV&Expires=1709785221&Signature=Ie4CcLGLw8LnkbiwYoGtv7V71Ts%3D',
-        //                 fileType: 1,
-        //                 fileSuffix: '.jpg',
-        //                 deleted: null,
-        //                 createTime: null,
-        //                 updateTime: null,
-        //             },
-        //         ],
-        //     },
-        // };
         if (data && data.code == 200) {
             const infos = data.data;
             formState = Object.assign(
@@ -1080,20 +1028,38 @@
                 fanClassifyRef.value.updatePointData(result);
             }
 
-            // 风机点位数据回显
-
             // 升压站数据回显
             if (JSON.parse(infos.boosterStationLocations).length > 0) {
                 handlePointCount.value = JSON.parse(infos.boosterStationLocations).length;
             }
-            // 地形现场照片回显
+
             if (infos.projectFileList && infos.projectFileList.length) {
+                // 地形现场照片回显
                 const imageData = infos.projectFileList.filter((ele) => {
                     return ele.fileType == 1;
                 });
-                if (imageData && imageData.length > 0) {
+                if (imageData.length > 0) {
                     uploadImgLandformRef.value.updateFileData(imageData);
                 }
+                // 场区文件回显
+                const pointFile = infos.projectFileList.filter((ele) => {
+                    return ele.fileType == 10;
+                });
+                if (pointFile.length > 0) {
+                    pointLocationRef.value.updateFileData(pointFile);
+                }
+                // 风机文件回显
+                const fanFile = infos.projectFileList.filter((ele) => {
+                    return ele.fileType == 11;
+                });
+                formState.fanLocation = fanFile.length > 0 ? 1: 0;
+                setTimeout(() => {
+                    if (fanFile.length > 0) {
+                        console.log(fanFile);
+                        fanLocationRef.value.updateFileData(fanFile);
+                    }
+                }, 2000);
+                
             }
         } else {
         }

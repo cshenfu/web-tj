@@ -42,7 +42,7 @@
 <script setup>
     import { message } from 'ant-design-vue';
 // import { emit } from 'process';
-import { reactive, ref, computed, defineEmits } from 'vue';
+import { reactive, ref, computed } from 'vue';
 const emits = defineEmits(['checkValue'])
     // 是否有风机类型
     const existType = ref('0')

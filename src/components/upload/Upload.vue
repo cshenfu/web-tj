@@ -1,7 +1,7 @@
 <template>
     <div class="upload-content">
         <div class="upload-item">
-           <!-- 进度： {{ process }} -->
+            <!-- 进度： {{ process }} -->
             <a-upload
                 :accept="accept"
                 :showUploadList="false"
@@ -50,7 +50,7 @@
                         @mouseleave="hideDelteBtn()"
                         class="up-load-file-title"
                     >
-                        {{ item.fileName }}---
+                        {{ item.fileName || item.name }}
                         <iconpark-icon
                             v-show="showDelteBtnIndex == index"
                             name="shanchu"
@@ -75,11 +75,11 @@
         watch,
         watchEffect,
         computed,
-        nextTick
+        nextTick,
     } from 'vue';
     import { message, Upload } from 'ant-design-vue';
     import { fileIconList } from '@/assets/js/static.js';
-    import {useObsUpload} from '../obsClient/obsUpload';
+    import { useObsUpload } from '../obsClient/obsUpload';
     const props = defineProps({
         multiple: {
             type: Boolean,
@@ -129,7 +129,7 @@
             default: true,
         },
     });
-    const emit = defineEmits(['upFileList','update:defaultFiles']);
+    const emit = defineEmits(['upFileList', 'update:defaultFiles']);
 
     // onMounted(() => {
     //     if (props.defaultFiles.length > 0) {
@@ -137,7 +137,7 @@
     //     }
     // });
     const fileList = ref([]);
-    const uploadedFiles = new Set(); // 已上传文件集合  
+    const uploadedFiles = new Set(); // 已上传文件集合
     const loading = ref(false);
     // 文件名称
     const fileName = ref('');
@@ -151,7 +151,7 @@
         (nl) => {
         fileList.value = nl;
         },
-        {deep: true,immediate: true}
+        { deep: true, immediate: true },
     );
     const accept = computed(() => {
         let arr = props.fileTypes.split(',');
@@ -164,13 +164,15 @@
     });
     // 文件校验
     const beforeUpload = (file, fileList) => {
-        const isFileUploaded = uploadedFiles.has(file.name);  
+        console.log(11111);
+        console.log(fileList);
+        const isFileUploaded = uploadedFiles.has(file.name);
         let flag = true;
         fileName.value = file.name;
         const type = file.name.substring(file.name.lastIndexOf('.') + 1).toLowerCase();
         const fileTypeResult = props.fileTypes.split(',');
         const isFileType = fileTypeResult.includes(type);
-        if (isFileUploaded &&props.isNeedCheckFileNames) {
+        if (isFileUploaded && props.isNeedCheckFileNames) {
             flag = false;
             message.error('文件已上传');
             return flag || Upload.LIST_IGNORE;
@@ -188,8 +190,7 @@
                 message.error(props.fileSizeMessage);
             }
         }
-        // fileList.value = fileList ;
-        console.log(fileList.value);
+        fileList.value = fileList;
         uploadedFiles.add(file.name);
         return flag || Upload.LIST_IGNORE;
     };
@@ -207,20 +208,25 @@
         // for (var pair of formData.entries()) {
         //     console.log(pair[0] + ', ' + pair[1]);
         // }
-        if(props.isImmediatelyUpload){
+        if (props.isImmediatelyUpload) {
             let obsUpload = useObsUpload();
             process.value = obsUpload.processSize;
             let uploadResult = await obsUpload.uploadFile(file.file);
-            console.log('上传成功',uploadResult);
+            console.log('上传成功', uploadResult);
             process.value = obsUpload.progress;
-            emit('upFileList',{filePath:uploadResult.obsPath,fileName:fileName.value,suffix:fileType.value});
-        }else {
+            emit('upFileList', {
+                filePath: uploadResult.obsPath,
+                fileName: fileName.value,
+                suffix: fileType.value,
+            });
+        } else {
+            console.log(fileList.value);
             emit('upFileList', file.file);
         }
     };
     const handleChange = (info) => {
         if (info.file.status !== 'uploading') {
-            console.log(info.file, '上唇',info.fileList);
+            console.log(info.file, '上唇', info.fileList);
         }
         if (info.file.status === 'done') {
             message.success(`${info.file.name} file uploaded successfully`);
@@ -240,13 +246,27 @@
         if (index == null) {
             fileList.value = [];
         } else {
-            fileList.value.splice(index, 1);   
+            fileList.value.splice(index, 1);
         }
-        emit("update:defaultFiles",fileList.value);
+        emit('update:defaultFiles', fileList.value);
+    };
+    // 回显文件
+    const updateFileData = (data) => {
+        fileList.value = [];
+        console.log(data);
+        data && data.length && data.map(ele => {
+            fileList.value.push({
+                name: ele.fileName,
+            })
+            fileName.value = ele.fileName;
+            fileType.value = ele.fileSuffix.split('.')[1];
+        })
+        console.log(fileList.value);
     };
     defineExpose({
-        deleteItem
-    })
+        deleteItem,
+        updateFileData,
+    });
 </script>
 <style scoped lang="scss">
     .upload-content {

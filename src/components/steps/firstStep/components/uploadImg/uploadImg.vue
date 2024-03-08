@@ -101,7 +101,6 @@
                         file: null,
                         url: obsUpload.urlPath.value,
                     });
-                    console.log(files.value);
                     if (eleIndex === data.length - 1) {
                         fileList.value = files.value;
                         fileListInfo.value = infos.value;
