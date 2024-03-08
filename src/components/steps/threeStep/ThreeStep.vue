@@ -263,6 +263,7 @@
             projectDetail: formateResult,
         };
         if (route.query.type == 'edit') {
+            params.projectId = sessionStorage.getItem('projectID');
             params.projectDetail.id = projectDetailID.value;
             params.projectAdjustId = sessionStorage.getItem('originProjectID');
         }
