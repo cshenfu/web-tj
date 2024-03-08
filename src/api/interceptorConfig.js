@@ -29,7 +29,7 @@ export async function responseInterceptor(response, val) {
             } else {
                 console.log('没有登录，跳转到登录页');
                 // 确实是没有登录
-                router.push('/login');
+                router.push('/wh/login');
             }
             return false;
         }

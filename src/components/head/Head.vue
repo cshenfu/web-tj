@@ -78,7 +78,7 @@
         if (key === 'logout') {
             // 退出操作
             router.push({
-                path: '/login'
+                path: '/wh/login'
             })
         }
     }
