@@ -1,0 +1,94 @@
+<template>
+    <div class="head-component">
+        <div class="head-logo">
+            <img src="@/assets/img/login/login-logo.png" alt="" />
+            <span>新能源投资智能评估平台</span>
+        </div>
+        <div class="head-menu">
+            <span
+                @click="goJump(item, itemIndex)"
+                v-for="(item, itemIndex) in menu"
+                :key="item.route"
+                :class="item.disabled ? 'disabled' : activeIndex == itemIndex ? 'active' : ''"
+            >
+                {{ item['title'] }}
+                <img
+                    class="ment-icon"
+                    v-if="item.isBeta"
+                    src="../../assets/img/index/beta.png"
+                    alt=""
+                />
+            </span>
+        </div>
+        <div class="head-user">
+            <a-dropdown :trigger="['click']" placement="bottomRight" @openChange="visibleChange">
+                <div class="ant-dropdown-link" @click.prevent>
+                    <span class="name">中国大唐集团有限公司</span>
+                    <iconpark-icon :name="isShow ? 'sanjiaoshouqi' :'sanjiaoxiala'"></iconpark-icon>
+                </div>
+                <template #overlay>
+                    <a-menu class="account-management system-wrap"  @click="onClick">
+                        <a-menu-item key="logout">
+                            <div class="item">退出系统</div>
+                        </a-menu-item>
+                    </a-menu>
+                </template>
+            </a-dropdown>
+        </div>
+    </div>
+</template>
+<style scoped lang="scss">
+    @import './Head.scss';
+</style>
+<script setup>
+    import { reactive, ref,onMounted } from 'vue';
+    import { useRouter } from 'vue-router';
+    const router = useRouter();
+    let activeIndex = ref(1);
+    const isShow = ref(false);
+    const menu = reactive([
+        {
+            title: '资源图谱',
+            route: '/aaa',
+            disabled: true,
+        },
+        {
+            title: '一键生成报告',
+            route: '/index',
+            isBeta: true,
+        },
+        {
+            title: '我的项目',
+            route: '/project',
+        },
+    ]);
+    const goJump = (menu, index) => {
+        if (!menu['disabled']) {
+            activeIndex.value = index;
+            router.push({
+                path: menu['route'],
+            });
+        }
+    };
+    const visibleChange = (value) => {
+        isShow.value = value;
+    }
+    const onClick = ({key}) => {
+        console.log(key);
+        if (key === 'logout') {
+            // 退出操作
+            router.push({
+                path: '/wh/login'
+            })
+        }
+    }
+    onMounted(() => {
+        // 获取当前路由
+        const currentRoute = router.currentRoute.value.path;
+        menu.forEach((item, index) => {
+            if (item.route === currentRoute) {
+                activeIndex.value = index;
+            }
+        });
+    })
+</script>
