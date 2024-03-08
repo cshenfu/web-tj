@@ -209,12 +209,12 @@
     onUnmounted(() => {
         eventBus.off('validateStep');
     });
+    // 监听当前是第几步骤
     const onValidateStep = async (step) => {
-        console.log(step);
         if (step == 3) {
             onInitParam();
             // 调整回显
-            if (route.query.type == 'edit') {
+            if (route.query.type) {
                 echoData();
             }
         }
