@@ -133,7 +133,7 @@
                 </a-popover>
             </template>
             <template #areaCode="record">
-                <div>{{ record.provinceCode }}/{{ record.cityCode }}/{{ record.districtCode}}</div>
+                <div>{{record.areaName}}</div>
             </template>
             <template #capacity="record">
                 <div>{{ record.totalProjectCapacity }} /{{ record.currentProjectCapacity }}</div>
@@ -151,10 +151,10 @@
                 <span v-if="!record.yieldRate">--</span>
             </template>
             <template #finishTime="record">
-                <div>{{ record.finishTime?dayjs(record.finishTime).format('YYYY-MM-DD HH_mm_ss'):'' }}</div>
+                <div>{{ record.finishTime?dayjs(record.finishTime).format('YYYY-MM-DD HH:mm:ss'):'' }}</div>
             </template>
             <template #createTime="record">
-                <div>{{ record.createTime?dayjs(record.createTime).format('YYYY-MM-DD HH_mm_ss'):'' }}</div>
+                <div>{{ record.createTime?dayjs(record.createTime).format('YYYY-MM-DD HH:mm:ss'):'' }}</div>
             </template>
             <template #historyCount="record">
                 <div @click="goToHistory(record)" class="history-num">
@@ -234,7 +234,7 @@
     import TableList from '../../../components/tableList/TableList.vue';
     import DropDownList from '../../../components/tableList/components/DropDownList.vue';
     import TipsModal from './TipsModal.vue';
-    import { MY_TABLE_LIST_CLOUMN,getAreaData,removeEmpty,getProjectState,PROJECT_STATUS} from '../project';
+    import { MY_TABLE_LIST_CLOUMN,getAreaData,removeEmpty,getAreaName,getProjectState,PROJECT_STATUS} from '../project';
     import { message } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import print from 'print-js';
@@ -258,7 +258,7 @@
             { required: true,max:30,trigger:['blur'], validator: validateCheckAdjusting}
         ],
     }
-    let  areaCodeOptions = ref([]);
+    const  areaCodeOptions = ref([]);
     const searchKey = reactive({
         areaCode: [],
         projectStatus: null,
@@ -317,7 +317,10 @@
         };
         let data = removeEmpty(searchData);
         getProjectList(data).then((res) => {
-            dataList.value = res.data.list;
+            dataList.value = res.data.list.map((item) => {
+                item.areaName = getAreaName([item.provinceCode,item.cityCode,item.districtCode],areaCodeOptions.value);
+                return item;
+            })
             page.value.totalNum = res.data.total;
             loading.value = false;
         });
@@ -359,6 +362,9 @@
         sessionStorage.setItem('projectId',file.id);
         router.push({
             path: '/home',
+            query: {
+                type: 'edit', 
+            },
         });
     };
     // 一键优化--打开弹窗
@@ -410,6 +416,7 @@
         let { pageNo, pageSize } = val;
         page.value.pageNo = pageNo;
         page.value.pageSize = pageSize;
+        handleSearch();
     };
     const openDeleteModal = ref(false);
     const handleDeleteFileModal = (val) => {
@@ -441,12 +448,12 @@
     };
 
     onBeforeMount(async() => {
-        getAreaData().then(res => {
+        await getAreaData().then(res => {
             areaCodeOptions.value = res.subList
+            initData();
         })
-        initData();
-    });
-    onMounted(() => {
+        console.log('sssss222',areaCodeOptions.value);
+        
     });
 </script>
 <style scoped lang="scss">
