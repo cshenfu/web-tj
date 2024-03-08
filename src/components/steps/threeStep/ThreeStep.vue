@@ -19,17 +19,12 @@
     import EditTable from '../../editTable/EditTable.vue';
     import {
         getThreeStepParam, // 获取第三步骤默认值
-        submitThreeStepParam, // 提交表单参数
     } from '@/api/modules/threeStep';
     import { saveFormData, updateFormData, selectProjectInfoById } from '@/api/modules/firstStep' 
     import { message } from 'ant-design-vue';
     import eventBus from '../../../utils/eventBus';
     const route = useRoute();
     const router = useRouter();
-    const searchKey = reactive({
-        a: 'CHN',
-        b: 'US',
-    });
     // 数据源常量
     const dataSource = reactive([
         {
@@ -218,10 +213,11 @@
             onInitParam();
             // 调整回显
             if (route.query.type == 'edit') {
-
+                echoData()
             }
         }
     }
+    // 第三步参数默认值显示
     const onInitParam = async () => {
         const data = await getThreeStepParam({
             id: sessionStorage.getItem('projectID')
@@ -234,6 +230,13 @@
             });
         }
     };
+    // 调整报错数据回显
+    const echoData = async() => {
+        const data = await selectProjectInfoById({'id': sessionStorage.getItem('projectID')})
+        if (data && data.code == 200) {
+            const projectDetail = data.data.projectDetail || {}
+        }
+    }
     // 提交数据操作
     const onSubmitForm = async (type) => {
         console.log(type);
@@ -259,7 +262,7 @@
             if (route.query.type == 'edit') {
 
             }
-            debugger;
+            // debugger;
             const data = route.query.type == 'edit' ? await updateFormData(params) : await saveFormData(params);
             if (data && data.code == 200) {
                 message.success('操作成功！');

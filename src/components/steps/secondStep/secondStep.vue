@@ -403,9 +403,10 @@
     import { message } from 'ant-design-vue';
     import { checkWindTowerFileData } from '@/api/modules/secondStep';
     import {saveFormData} from '@/api/modules/firstStep';
-    const { imgShowBtnIndex, showImgDelteBtn, hideImgDelteBtn } = useShowBtn();
     import { useObsUpload } from '../../obsClient/obsUpload';
     import { selectProjectInfoById } from '@/api/modules/firstStep';
+    const { imgShowBtnIndex, showImgDelteBtn, hideImgDelteBtn } = useShowBtn();
+
 
     const route = useRoute();
     const router = useRouter();

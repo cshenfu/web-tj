@@ -350,8 +350,8 @@
         if (!!route.query.type) {
             // 编辑情况下，视情况生成
             // 项目回显
-            // getProjectInfoByID(sessionStorage.getItem('projectID'));
-            getProjectInfoByID('46');
+            getProjectInfoByID(sessionStorage.getItem('projectID'));
+            // getProjectInfoByID('46');
         } else {
             // 新增情况下，直接生成一个新的唯一标识
             uniqueIdentificationUUID.value = uniqueIdentification();
@@ -757,18 +757,34 @@
     // 自定义验证逻辑
     const customValidate = () => {
         // 手动触发自己封装组件的验证情况，不通过会显示报错信息
-        handlePointRef.value.getData();
         fanClassifyRef.value.getData();
         uploadImgLandformRef.value.getData();
+        if (formState.pointType == 1) {
+            if (handlePointRef.value.getData().length == 0) {
+                message.error('请先上传场区坐标文件');
+                return false;
+            }
+        } else {
+            if (pointFileList.value.length == 0) {
+                message.error('请先上传场区坐标文件');
+                return false;
+            }
+        }
+        return true;
+        // handlePointRef.value.getData();
+        
     };
     // 手动提交表单
     const onSubmitForm = (type) => {
-        customValidate();
+        
         formRef.value
             .validate()
             .then(() => {
                 // 表单验证通过,对入参数据进行处理
                 console.log(formState);
+                if (!customValidate()) {
+                    return false;
+                };
                 formateSubmitFormData();
             })
             .catch((err) => {
@@ -852,7 +868,7 @@
         }
         // 将整理好的入参，通过接口传给后台
         console.log(params);
-        debugger;
+        // debugger;
         const data =
             route.query.type == 'edit' ? await updateFormData(params) : await saveFormData(params);
         if (data && data.code == 200) {
