@@ -5,7 +5,7 @@
             <a-upload
                 :accept="accept"
                 :showUploadList="false"
-                :file-list="fileList"
+                v-model:file-list="fileList"
                 :percent="90"
                 :name="name"
                 :listType="listType"
@@ -50,7 +50,7 @@
                         @mouseleave="hideDelteBtn()"
                         class="up-load-file-title"
                     >
-                        {{ item.fileName }}
+                        {{ item.fileName }}---
                         <iconpark-icon
                             v-show="showDelteBtnIndex == index"
                             name="shanchu"
@@ -149,7 +149,6 @@
     watch(
         () => props.defaultFiles,
         (nl) => {
-            console.log(nl);
         fileList.value = nl;
         },
         {deep: true,immediate: true}
@@ -189,13 +188,14 @@
                 message.error(props.fileSizeMessage);
             }
         }
-        fileList.value = fileList ;
+        // fileList.value = fileList ;
         console.log(fileList.value);
         uploadedFiles.add(file.name);
         return flag || Upload.LIST_IGNORE;
     };
     // 上传文件
-    const customRequest = async (file) => {
+    const customRequest = async (file,fileList) => {
+        // fileList.value = fileList ;
         console.log('file-customRequest', file);
         // const formData = new FormData();
         // formData.append('file', file.file);

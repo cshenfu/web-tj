@@ -14,7 +14,7 @@
                     v-model:value="formState.projectName"
                     placeholder="请输入您的项目名称"
                     autocomplete="off"
-                    maxlength="100"
+                    :maxlength="100"
                 />
             </a-form-item>
             <a-form-item label="项目总规装机容量" name="totalProjectCapacity">
@@ -859,7 +859,7 @@
         }
         // 将整理好的入参，通过接口传给后台
         console.log(params);
-        debugger;
+        // debugger;
         const data = await saveFormData(params);
         if (data && data.code == 200) {
             // 临时存储唯一标识和项目id

@@ -359,7 +359,7 @@
     };
     // 调整
     const handleChangeFile = (file) => {
-        sessionStorage.setItem('projectId',file.id);
+        sessionStorage.setItem('projectID',file.id);
         router.push({
             path: '/home',
             query: {
@@ -452,8 +452,6 @@
             areaCodeOptions.value = res.subList
             initData();
         })
-        console.log('sssss222',areaCodeOptions.value);
-        
     });
 </script>
 <style scoped lang="scss">
