@@ -14,13 +14,13 @@
     </div>
 </template>
 <script setup>
-    import { reactive, onMounted, onUnmounted } from 'vue';
+    import { ref, reactive, onMounted, onUnmounted } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import EditTable from '../../editTable/EditTable.vue';
     import {
         getThreeStepParam, // 获取第三步骤默认值
     } from '@/api/modules/threeStep';
-    import { saveFormData, updateFormData, selectProjectInfoById } from '@/api/modules/firstStep' 
+    import { saveFormData, updateFormData, selectProjectInfoById } from '@/api/modules/firstStep';
     import { message } from 'ant-design-vue';
     import eventBus from '../../../utils/eventBus';
     const route = useRoute();
@@ -172,6 +172,8 @@
         //     max: 10000,
         // },
     ]);
+    // 详情唯一标识id
+    const projectDetailID = ref('');
     // 表头常量
     const columns = reactive([
         {
@@ -213,14 +215,14 @@
             onInitParam();
             // 调整回显
             if (route.query.type == 'edit') {
-                echoData()
+                echoData();
             }
         }
-    }
+    };
     // 第三步参数默认值显示
     const onInitParam = async () => {
         const data = await getThreeStepParam({
-            id: sessionStorage.getItem('projectID')
+            id: sessionStorage.getItem('projectID'),
         });
         console.log(data);
         if (data && data.code == 200) {
@@ -231,45 +233,50 @@
         }
     };
     // 调整报错数据回显
-    const echoData = async() => {
-        const data = await selectProjectInfoById({'id': sessionStorage.getItem('projectID')})
+    const echoData = async () => {
+        const data = await selectProjectInfoById({ id: sessionStorage.getItem('projectID') });
         if (data && data.code == 200) {
-            const projectDetail = data.data.projectDetail || {}
+            const projectDetail = data.data.projectDetailDTO || {};
+            dataSource.map((ele) => {
+                if (projectDetail[ele.dataIndex] !== ele.default) {
+                    ele.price = projectDetail[ele.dataIndex];
+                }
+            });
+            projectDetailID.value = projectDetail.id || '';
         }
-    }
+    };
     // 提交数据操作
     const onSubmitForm = async (type) => {
-        console.log(type);
-        if (type == 2) {
-            // 直接生成报告
-            console.log(dataSource);
-            const formateResult = {
-                projectId: sessionStorage.getItem('projectID'),
-            };
-            dataSource.map((ele) => {
-                formateResult[ele.dataIndex] =
-                    ele.price !== null && ele.price !== '' ? ele.price : ele.default;
-            });
-            const params = {
-                id: sessionStorage.getItem('projectID'),
-                step: 3,
-                uniqueIdentification: sessionStorage.getItem('uniqueIdentification'),
-                projectAdjustOneStepFlag: false,
-                projectAdjustFlag: !!route.query.type,
-                projectDetail: formateResult,
-            };
-            console.log(params);
-            if (route.query.type == 'edit') {
-
-            }
-            // debugger;
-            const data = route.query.type == 'edit' ? await updateFormData(params) : await saveFormData(params);
-            if (data && data.code == 200) {
-                message.success('操作成功！');
+        const formateResult = {
+            projectId: sessionStorage.getItem('projectID'),
+        };
+        dataSource.map((ele) => {
+            formateResult[ele.dataIndex] =
+                ele.price !== null && ele.price !== '' ? ele.price : ele.default;
+        });
+        const params = {
+            id: sessionStorage.getItem('projectID'),
+            step: 3,
+            uniqueIdentification: sessionStorage.getItem('uniqueIdentification'),
+            projectAdjustOneStepFlag: false,
+            projectAdjustFlag: !!route.query.type == 'edit',
+            projectDetail: formateResult,
+        };
+        if (route.query.type == 'edit') {
+            params.projectDetail.id = projectDetailID.value;
+            params.projectAdjustId = sessionStorage.getItem('originProjectID');
+        }
+        console.log(params);
+        debugger;
+        const data =
+            route.query.type == 'edit' ? await updateFormData(params) : await saveFormData(params);
+        if (data && data.code == 200) {
+            message.success('操作成功！');
+            if (route.query.type !== 'draft') {
                 router.push({ path: '/reportResult' });
-            } else {
-                message.error('操作失败！');
             }
+        } else {
+            message.error('操作失败！');
         }
     };
 </script>

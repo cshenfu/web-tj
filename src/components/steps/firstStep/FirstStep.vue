@@ -861,7 +861,6 @@
         }
         // 如果是调整的话，需要传项目ID
         if (route.query.type == 'edit') {
-            params['id'] = sessionStorage.getItem('projectID');
             params['projectAdjustId'] = sessionStorage.getItem('projectID');
             // 把旧的项目ID存到临时缓存里面
             sessionStorage.setItem('originProjectID', sessionStorage.getItem('projectID'));
