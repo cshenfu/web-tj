@@ -298,7 +298,7 @@
 </template>
 <script setup>
     import { reactive, ref, toRaw, onMounted } from 'vue';
-    import { useRoute } from 'vue-router';
+    import { useRoute, useRouter } from 'vue-router';
     import txMap from '../../polyMap/txMap.vue';
     import handlePoint from './components/handlePoint/handlePoint.vue';
     import fanClassify from './components/fanClassify/fanClassify.vue';
@@ -318,6 +318,7 @@
     import { useObsUpload } from '../../obsClient/obsUpload';
     const obsUpload = useObsUpload();
     const route = useRoute();
+    const router = useRouter();
     // 唯一标识，用于绑定风机点位和风场数据之间关系
     const uniqueIdentificationUUID = ref('');
     // 表单REF
@@ -776,7 +777,6 @@
     };
     // 手动提交表单
     const onSubmitForm = (type) => {
-        
         formRef.value
             .validate()
             .then(() => {
@@ -785,7 +785,7 @@
                 if (!customValidate()) {
                     return false;
                 };
-                formateSubmitFormData();
+                formateSubmitFormData(type);
             })
             .catch((err) => {
                 // 表单验证没通过
@@ -794,7 +794,7 @@
             });
     };
     // 提交时，表单数据格式整理
-    const formateSubmitFormData = async () => {
+    const formateSubmitFormData = async (type) => {
         // 项目名称格式处理，结尾没有工程、项目两个字要拼接“工程”
         const checkProjectName = (name) => {
             // if (name.slice(-2) == '项目' || name.slice(-2) == '工程') {
@@ -861,7 +861,6 @@
         }
         // 如果是调整的话，需要传项目ID
         if (route.query.type == 'edit') {
-            params['id'] = sessionStorage.getItem('projectID');
             params['projectAdjustId'] = sessionStorage.getItem('projectID');
             // 把旧的项目ID存到临时缓存里面
             sessionStorage.setItem('originProjectID', sessionStorage.getItem('projectID'));
@@ -872,11 +871,25 @@
         const data =
             route.query.type == 'edit' ? await updateFormData(params) : await saveFormData(params);
         if (data && data.code == 200) {
+            message.success('保存成功');
             // 临时存储唯一标识和项目id
             sessionStorage.setItem('uniqueIdentification', uniqueIdentificationUUID.value);
             sessionStorage.setItem('projectID', data.data);
             // 接口保存成功
-            eventBus.emit('validateStep', 2);
+            // if (route.query.type == 'draft') {
+            //     // 保存成草稿，停留在当前页面，点击下一步才会往下走
+            //     // sessionStorage.setItem('draft', 1);
+            //     // router.push({
+            //     //     path: '/project'
+            //     // })
+            // } else {
+            // }
+            if (type == 1) {
+                // 保存成草稿，停留在当前页面
+            } else {
+                // 点击下一步才会往下走
+                eventBus.emit('validateStep', 2);
+            }
         } else {
         }
     };

@@ -4,8 +4,8 @@
             <h5>平台客服电话</h5>
             <h3>400-8067-888</h3>
             <h6>( 工作日 9:00~18:00 )</h6>
-            <h5>专属客户经理</h5>
-            <h3>400-8067-888</h3>
+            <!-- <h5>专属客户经理</h5>
+            <h3>400-8067-888</h3> -->
             <h5>官方企业微信客服支持</h5>
             <img src="../../assets/img/index/wxcode.png" alt="">
         </div>
@@ -15,6 +15,12 @@
         </div>
     </div>
 </template>
+<script setup>
+import {ref, onMounted} from 'vue';
+onMounted(() => {
+    console.log(88888);
+})
+</script>
 <style scoped lang="scss">
 $primary-color: #036B64;
 $font-color:#363B4D;
