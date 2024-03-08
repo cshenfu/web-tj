@@ -195,8 +195,7 @@
         return flag || Upload.LIST_IGNORE;
     };
     // 上传文件
-    const customRequest = async (file,fileList) => {
-        // fileList.value = fileList ;
+    const customRequest = async (file) => {
         console.log('file-customRequest', file);
         // const formData = new FormData();
         // formData.append('file', file.file);

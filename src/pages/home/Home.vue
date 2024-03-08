@@ -3,7 +3,7 @@
     <steps>
         <template #header="slotProps">
             <FirstStep v-show="slotProps.stepCount == 0"></FirstStep>
-            <second-step v-show="slotProps.stepCount == 1"></second-step>
+            <second-step v-show="slotProps.stepCount == 1" :stepProps ='slotProps.stepCount'></second-step>
             <ThreeStep v-show="slotProps.stepCount == 2"></ThreeStep>
         </template>
     </steps>

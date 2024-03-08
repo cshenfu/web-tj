@@ -11,7 +11,7 @@
             <a-form-item label="测风塔数据" name="isAnemometerTowerData" class="form-item-margin">
                 <a-radio-group v-model:value="formState.isAnemometerTowerData"
                     :class="formState.isAnemometerTowerData == 1 ? 'position-margin' : ''"
-                    @change="changeTower('anemometerTowerFile')">
+                    @change="changeEmptyData('anemometerTowerFile')">
                     <a-radio :value="1">有</a-radio>
                     <a-radio :value="0">暂无</a-radio>
                 </a-radio-group>
@@ -35,7 +35,7 @@
                 </a-form-item>
             </a-form-item>
             <a-form-item label="地质勘查报告" name="isGeologicalSurveyReport" class="form-item-margin">
-                <a-radio-group v-model:value="formState.isGeologicalSurveyReport" :class="formState.isGeologicalSurveyReport == 1
+                <a-radio-group v-model:value="formState.isGeologicalSurveyReport"   @change="changeEmptyData('geologicalReportFile')"  :class="formState.isGeologicalSurveyReport == 1
                 ? 'position-margin form-item-margin'
                 : ''
             ">
@@ -66,6 +66,7 @@
             </a-form-item>
             <a-form-item label="地形图" name="isTopographicMap" class="form-item-margin">
                 <a-radio-group v-model:value="formState.isTopographicMap"
+                @change="changeEmptyData('topographicMapFile')"
                     :class="formState.isTopographicMap == 1 ? 'position-margin' : ''">
                     <a-radio :value="1">有</a-radio>
                     <a-radio :value="0">暂无</a-radio>
@@ -84,7 +85,7 @@
                 </a-form-item>
             </a-form-item>
             <a-form-item label="接入系统报告" name="isSystemReport" class="form-item-margin">
-                <a-radio-group v-model:value="formState.isSystemReport" class="position-margin position-margin-bottom">
+                <a-radio-group v-model:value="formState.isSystemReport" class="position-margin position-margin-bottom"  @change="changeEmptyData('systemReportFile')">
                     <a-radio :value="1">有</a-radio>
                     <a-radio :value="0">暂无</a-radio>
                 </a-radio-group>
@@ -129,6 +130,7 @@
                     </div>
                 </template>
                 <a-radio-group v-model:value="formState.isWeatherStationData"
+                    @change="changeEmptyData('weatherStationFile')"
                     :class="formState.isWeatherStationData == 1 ? 'position-margin' : ''">
                     <a-radio :value="1">有</a-radio>
                     <a-radio :value="0">暂无</a-radio>
@@ -186,6 +188,7 @@
             <template v-if="showContent">
                 <a-form-item label="环评报告" name="isEiaReport" class="form-item-margin">
                     <a-radio-group v-model:value="formState.isEiaReport"
+                        @change="changeEmptyData('eiaReportFile')"
                         :class="formState.isEiaReport == 1 ? 'position-margin' : ''">
                         <a-radio :value="1">有</a-radio>
                         <a-radio :value="0">暂无</a-radio>
@@ -204,6 +207,7 @@
                 </a-form-item>
                 <a-form-item label="水保报告" name="isWaterConservationReport">
                     <a-radio-group v-model:value="formState.isWaterConservationReport"
+                    @change="changeEmptyData('waterConservationReportFile')"
                         :class="formState.isWaterConservationReport == 1 ? 'position-margin' : ''">
                         <a-radio :value="1">有</a-radio>
                         <a-radio :value="0">暂无</a-radio>
@@ -239,7 +243,7 @@
 </template>
 
 <script setup>
-import { reactive, ref, toRaw, onBeforeMount, onMounted } from 'vue';
+import { reactive, ref, toRaw, onBeforeMount, onMounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import eventBus from '../../../utils/eventBus';
 import { FILE_TYPES } from './secondStep';
@@ -249,13 +253,17 @@ import ClimateTip from '../components/ClimateTip.vue';
 import AnemometerTowerUpload from '../components/AnemometerTowerUpload.vue';
 import { message } from 'ant-design-vue';
 import { checkWindTowerFileData } from '@/api/modules/secondStep';
-import { saveFormData } from '@/api/modules/firstStep';
-const { imgShowBtnIndex, showImgDelteBtn, hideImgDelteBtn } = useShowBtn();
+import { saveFormData,updateFormData } from '@/api/modules/firstStep';
 import { useObsUpload } from '../../obsClient/obsUpload';
 import { selectProjectInfoById } from '@/api/modules/firstStep';
-
+const { imgShowBtnIndex, showImgDelteBtn, hideImgDelteBtn } = useShowBtn();
 const route = useRoute();
 const router = useRouter();
+const props = defineProps({
+    stepProps: {
+        type: Number,
+    }
+})
 const dataObj = ref({
     id: 1,
     val: 2,
@@ -302,6 +310,7 @@ const formState = ref({
     accessSubstationName: '',
     accessSubstationLat: '',
     accessSubstationLng: '',
+    accessSubstationPoints:[],
     systemReportFile: [],
     isWeatherStationData: 0,
     weatherStationFile: [],
@@ -434,6 +443,7 @@ const rules = {
         },
     ],
 };
+
 // 获取测风塔数据文件
 const getTowerUploadFileList = async (val) => {
     console.log('--mingzi--',val);
@@ -479,13 +489,15 @@ const deleteTowerImgItem = (index, childrenIndex) => {
     formState.value.anemometerTowerFile[index]['children'].splice(childrenIndex, 1);
 };
 // 单选按钮更改时，需要变更数据
-const changeTower = (e) => {
+const changeEmptyData = (e) => {
     console.log('更改数据', e);
     formState.value[e] = [];
+    if(e === 'weatherStationFile') {
+        formState.value.weatherStationImageFile = []
+    }
 };
 // 获取上传文件
 const getUploadFile = (val, type) => {
-    console.log(val, '获取文件', type);
     formState.value[type] = [val];
     formRef.value.validateFields([type]);
 };
@@ -510,14 +522,9 @@ const validateForm = async () => {
 const onSubmit = async () => {
     let result = await validateForm();
     if (!result) return;
-    submitFormData('draft');
+    submitFormData(data,'draft');
 };
-const submitFormData = (type) => {
-    let data = {
-        ...transformObjToString(formState.value),
-        step: 2,
-        id: sessionStorage.getItem('projectID')
-    }
+const submitFormData = (data,type) => {
     saveFormData(data).then(res => {
         if (res.code === 200) {
             message.success('保存成功');
@@ -527,8 +534,18 @@ const submitFormData = (type) => {
         }
     })
 }
+// 更新接口
+const updateFormDataSubmit = (data) => {
+    updateFormData(data).then(res => {
+        if (res.code === 200) {
+            message.success('更新成功');
+            eventBus.emit('validateStep', 3);
+        }
+    })
+}
+
 const transformObjToString = (obj) => {
-    let waitHandle = ['anemometerTowerFile', 'geologicalReportFile',
+    let waitHandle = ['anemometerTowerFile', 'geologicalReportFile','accessSubstationPoints',
         'topographicMapFile', 'systemReportFile', 'weatherStationFile', 'weatherStationImageFile', 'eiaReportFile', 'waterConservationReportFile']
     let newObj = {};
     for (let key in obj) {
@@ -553,8 +570,6 @@ const getProjectInfo = async () => {
             isTopographicMap,
             isSystemReport,
             accessSubstationName,
-            accessSubstationLat,
-            accessSubstationLng,
             isWeatherStationData,
             isEiaReport,
             isWaterConservationReport,
@@ -568,8 +583,6 @@ const getProjectInfo = async () => {
             isTopographicMap,
             isSystemReport,
             accessSubstationName,
-            accessSubstationLat,
-            accessSubstationLng,
             isWeatherStationData,
             isEiaReport,
             isWaterConservationReport,
@@ -579,6 +592,9 @@ const getProjectInfo = async () => {
             let dataKey = result.data.projectFileList?.filter(item => item.fileType == key);
             formState.value[detailObj[key]] = dataKey ? dataKey : [];
         }
+        let points = JSON.parse(result.data.accessSubstationPoints);
+        formState.value.accessSubstationLat = points?.length > 0 ? points[0] :'';
+        formState.value.accessSubstationLng = points?.length > 1 ? points[1] :'';
         formState.value.anemometerTowerFile = formState.value.anemometerTowerFile.length > 0 ? JSON.parse(formState.value.anemometerTowerFile[0]['filePath']):[]
         formState.value.weatherStationImageFile = formState.value.weatherStationFile.length> 0 ? [ formState.value.weatherStationFile[1]]:[]
         formState.value.weatherStationFile = formState.value.weatherStationFile.length > 0 ? [formState.value.weatherStationFile[0]]:[]
@@ -586,18 +602,30 @@ const getProjectInfo = async () => {
 };
 // 进入第三步
 const nexThreetStep = async () => {
+    let isEdit = route.query.type == 'edit';
     let result = await validateForm();
-    console.log('---22222--', result);
     if (!result) return;
-    submitFormData('next')
-    // eventBus.emit('validateStep', 3);
+    let data = {
+        ...transformObjToString(formState.value),
+        accessSubstationPoints: JSON.stringify([formState.value.accessSubstationLat, formState.value.accessSubstationLng]),
+        step: 2,
+        id: Number(sessionStorage.getItem('projectID')),
+    }
+    if(isEdit) {
+       data.projectId = Number(sessionStorage.getItem('projectID'))
+       delete data.id
+    }
+    delete data.accessSubstationLat;
+    delete data.accessSubstationLng;
+    isEdit? updateFormDataSubmit(data) : submitFormData(data,'next');
 };
-onMounted(() => {
-    if (route.query.type == 'edit') {
+watch(() => props.stepProps, (val) => {
+    console.log('val----', val);
+    if (route.query.type == 'edit'&& val===1) {
         getProjectInfo();
     }
-    console.log('数据', formState.value);
-
+}, { immediate: true })
+onMounted(() => {
 });
 </script>
 

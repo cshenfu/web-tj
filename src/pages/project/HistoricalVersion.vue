@@ -357,10 +357,10 @@
     };
     // 调整
     const handleChangeFile = (file) => {
+        sessionStorage.setItem('projectID',file.id);
         router.push({
             path: '/home',
             query: {
-                id: file.id || 12212,
                 type: 'edit',
             },
         });
