@@ -267,13 +267,17 @@
             params.projectAdjustId = sessionStorage.getItem('originProjectID');
         }
         console.log(params);
-        debugger;
+        // debugger;
         const data =
             route.query.type == 'edit' ? await updateFormData(params) : await saveFormData(params);
         if (data && data.code == 200) {
             message.success('操作成功！');
-            if (route.query.type !== 'draft') {
-                router.push({ path: '/reportResult' });
+            if (type == 1) {
+                // 保存成草稿停留在当前页面
+            } else {
+                if (route.query.type !== 'draft') {
+                    router.push({ path: '/reportResult' });
+                }
             }
         } else {
             message.error('操作失败！');

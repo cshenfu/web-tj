@@ -220,7 +220,6 @@
                 suffix: fileType.value,
             });
         } else {
-            console.log(fileList.value);
             emit('upFileList', file.file);
         }
     };
