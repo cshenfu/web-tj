@@ -240,6 +240,7 @@
     import print from 'print-js';
     import {getProjectList,optimize,detaleProject} from '@/api/modules/project';
     import dayjs from 'dayjs';
+    import {useProjectHandle} from '../useProject'
     const router = useRouter();
     let validateCheckAdjusting = async (_rule, value) => {
         if (!value && value !== 0) {
@@ -448,6 +449,8 @@
     };
 
     onBeforeMount(async() => {
+        let {areaDataOptions} = useProjectHandle()
+        console.log('---看一下结果-',areaDataOptions);
         await getAreaData().then(res => {
             areaCodeOptions.value = res.subList
             initData();

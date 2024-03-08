@@ -66,25 +66,28 @@ const MY_TABLE_LIST_CLOUMN = [
 const DRAFT_TABLE_LIST_CLOUMN = [
     {
         title: '项目编号',
-        dataIndex: 'value1',
+        dataIndex: 'projectCode',
         selfHeader: 'selfName',
     },
     {
         title: '项目名称',
-        scopedSlots: 'value2',
+        width: 200,
+        scopedSlots: 'projectName',
     },
     {
         title: '项目区域',
-        dataIndex: 'value3',
+        width: 200,
+        scopedSlots: 'areaCode',
     },
     {
         title: '总容量/本期容量',
-        scopedSlots: 'value5',
+        width: 200,
+        scopedSlots: 'capacity',
     },
 
     {
         title: '创建时间',
-        dataIndex: 'value11',
+        scopedSlots: 'createTime',
     },
     {
         title: '操作',

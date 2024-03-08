@@ -6,7 +6,7 @@ import viteCompression from 'vite-plugin-compression';
 import visualizer from 'rollup-plugin-visualizer';
 import * as path from 'path';
 import requireTransform from 'vite-plugin-require-transform';
-
+import commonjs from '@rollup/plugin-commonjs';//引入commojs
 
 // https://vitejs.dev/config/
 const env = process.env.NODE_ENV;
@@ -47,6 +47,7 @@ module.exports = defineConfig({
         }],
     },
     plugins: [
+        commonjs(),
         vue({
             template: {
                 compilerOptions: {
@@ -67,7 +68,6 @@ module.exports = defineConfig({
         requireTransform({
             fileRegex: /.js$|.vue$/
          }),
-      
     ],
     build: {
         chunkSizeWarningLimit: 3000,

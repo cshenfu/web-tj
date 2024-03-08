@@ -3,7 +3,7 @@ export const routes = [
         path: '/',
         name: 'layout',
         component: () => import('@/layout/Layout.vue'),
-        redirect: '/index',
+        redirect: '/wh/login',
         children:[
             {
                 path: '/home',
@@ -72,7 +72,7 @@ export const routes = [
     //     },
     // },
     {
-        path: '/login',
+        path: '/wh/login',
         name: 'login',
         component: () => import('@/pages/login/Login.vue'),
     }

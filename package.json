@@ -16,6 +16,7 @@
   "dependencies": {
     "@amap/amap-jsapi-loader": "^1.0.1",
     "@icon-park/vue-next": "^1.4.2",
+    "@rollup/plugin-commonjs": "^25.0.7",
     "ant-design-vue": "^4.0.7",
     "axios": "^1.6.1",
     "dayjs": "^1.11.10",
@@ -62,6 +63,7 @@
     "rollup-plugin-visualizer": "^5.9.2",
     "sass": "^1.69.5",
     "sass-loader": "^13.3.2",
+    "terser": "^5.29.1",
     "vite": "^4.4.5",
     "vite-plugin-compression": "^0.5.1",
     "vite-plugin-require-transform": "^1.0.21"

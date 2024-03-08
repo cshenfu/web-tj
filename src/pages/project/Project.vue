@@ -2,8 +2,8 @@
   <div  class="project-list">
     <div class="project-tabs">
         <ul class="project-tabs-ul">
-            <li class="project-tabs-li" @click="chooseTabs(1)" :class="activeKey==1?'active':''">我的项目({{ arr.length  }})</li>
-            <li class="project-tabs-li" @click="chooseTabs(2)" :class="activeKey==2?'active':''">项目草稿({{ arr.length  }})</li>
+            <li class="project-tabs-li" @click="chooseTabs(1)" :class="activeKey==1?'active':''">我的项目({{ projectListTotal.length  }})</li>
+            <li class="project-tabs-li" @click="chooseTabs(2)" :class="activeKey==2?'active':''">项目草稿({{ draftListTotal.length  }})</li>
         </ul>
     </div>
     <div class="project-content">
@@ -17,16 +17,14 @@
 import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
 import MyProjectList from './components/MyProjectList.vue'
 import DraftProjectList from  './components/DraftProjectList.vue'
-
-
-
 import { useRoute, useRouter } from 'vue-router';
 const activeKey = ref('1')
 const arr = ref([1,2,3,4,5,6,7,8,9,10])
 const chooseTabs = (index) => {
     activeKey.value = index
 }
-
+const projectListTotal = ref(0)
+const draftListTotal = ref(0)
 /**
 * 路由对象
 */
