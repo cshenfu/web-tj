@@ -1,0 +1,481 @@
+<template>
+    <div class="my-project-list">
+        <SearchBar :searchKey="searchKey" @handleSearch="handleSearch" @resetSearch="resetSearch">
+            <a-flex :vertical="false" wrap="wrap" class="my-project-list-search">
+                <a-cascader
+                    @dropdownVisibleChange="(e) => openDropDown(e, 'first')"
+                    v-model:value="searchKey.areaCode"
+                    style="width: 140px; margin-right: 10px; margin-bottom: 12px"
+                    placeholder="所属区域"
+                    allowClear
+                    :fieldNames="{
+                        label: 'regionName',
+                        value: 'regionCode',
+                        children: 'subList',
+                    }"
+                    :options="areaCodeOptions"
+                >
+                    <template #suffixIcon>
+                        <iconpark-icon name="xiala" v-if="!isSelectOpen.first"></iconpark-icon>
+                        <iconpark-icon
+                            name="shouqi"
+                            v-if="isSelectOpen.first"
+                            :class="isSelectOpen.first ? 'green' : ''"
+                        ></iconpark-icon>
+                    </template>
+                </a-cascader>
+                <a-select
+                    @dropdownVisibleChange="(e) => openDropDown(e, 'second')"
+                    v-model:value="searchKey.projectStatus"
+                    style="width: 140px; margin-right: 10px"
+                    placeholder="全部状态"
+                    allowClear
+                >
+                    <template #suffixIcon>
+                        <iconpark-icon name="xiala" v-if="!isSelectOpen.second"></iconpark-icon>
+                        <iconpark-icon
+                            name="shouqi"
+                            v-if="isSelectOpen.second"
+                            :class="isSelectOpen.second ? 'green' : ''"
+                        ></iconpark-icon>
+                    </template>
+                    <a-select-option v-for="(item,index) in PROJECT_STATUS" :value="item.value" :key="item.value">{{ item.label }}</a-select-option>
+                </a-select>
+                <div class="search-item">
+                    <span class="search-label-self">本期容量</span>
+                    <div
+                        class="range-number-cont"
+                        :class="isError ? 'error' : isActive ? 'active' : 'unActive'"
+                    >
+                        <div class="range-number-input">
+                            <a-input-number
+                                style="width: 100%; height: 34px"
+                                @mouseover="mouseover"
+                                @mouseout="mouseout"
+                                @focus="(isActive = true), (isFocus = true)"
+                                @blur="blur"
+                                :controls="false"
+                                placeholder="最小值"
+                                :min="0"
+                                v-model:value="searchKey.minCurrentProjectCapacity"
+                            ></a-input-number>
+                        </div>
+                        <span class="custom-icon">~</span>
+                        <div class="range-number-input">
+                            <a-input-number
+                                style="width: 100%; height: 34px"
+                                @mouseover="mouseover"
+                                @mouseout="mouseout"
+                                @focus="(isActive = true), (isFocus = true)"
+                                @blur="blur"
+                                :controls="false"
+                                placeholder="最大值"
+                                v-model:value="searchKey.maxCurrentProjectCapacity"
+                            ></a-input-number>
+                        </div>
+                    </div>
+                </div>
+                <div class="search-item">
+                    <span class="search-label-self">创建时间</span>
+                    <a-range-picker
+                        inputReadOnly
+                        class="custom-time-picker"
+                        v-model:value="searchKey.dataTime"
+                        :format="dateFormat"
+                        :valueFormat="dateFormat"
+                        show-time
+                        allowClear
+                    >
+                        <template #suffixIcon>
+                            <iconpark-icon name="riqi"></iconpark-icon>
+                        </template>
+                    </a-range-picker>
+                </div>
+                <div class="search-item">
+                    <a-input
+                        v-model:value="searchKey.projectName"
+                        placeholder="项目名称"
+                        style="width: 220px; text-align: center"
+                        allowClear
+                    >
+                        <template #suffix>
+                            <iconpark-icon name="sousuo" size="12"></iconpark-icon>
+                        </template>
+                    </a-input>
+                </div>
+            </a-flex>
+        </SearchBar>
+        <table-list
+            class="project-table"
+            id="projectTable"
+            :loading="loading"
+            :tableData="dataList"
+            :tableColumn="MY_TABLE_LIST_CLOUMN"
+            :page="page"
+            @changePage="changePage"
+        >
+            <template #projectStatus="record">
+                <div v-if="record.projectStatus == 3" class="status-content" @click="goToResult">
+                    <!-- <div class="status-tag pending-icon">生成中</div> -->
+                    <div class="status-tag pending-icon">计算中</div>
+                    <div class="long-time">(预计还剩{{ record.projectStatus }}小时)</div>
+                </div>
+                <!-- Todo 需要增加字段 -->
+                <!-- <div class="status-tag finish-icon" v-if="record.projectStatus == 7">已生成</div> -->
+                <span class="status-tag finish-icon" v-else>{{getProjectState(record.projectStatus)}}</span>
+            </template>
+            <template #projectName="record">
+                <a-popover overlay-class-name="name-popover-self">
+                    <template #content>
+                        {{ record.projectName }}
+                    </template>
+                    <div class="ellipsis-text-name">{{ record.projectName }}</div>
+                </a-popover>
+            </template>
+            <template #areaCode="record">
+                <div>{{record.areaName}}</div>
+            </template>
+            <template #capacity="record">
+                <div>{{ record.totalProjectCapacity }} /{{ record.currentProjectCapacity }}</div>
+            </template>
+            <template #totalInvestmentAmount="record">
+                <div>{{ record.totalInvestmentAmount }}</div>
+                <span v-if="!record.totalInvestmentAmount">--</span>
+            </template>
+            <template #fundingRatio="record">
+                <div>{{ record.fundingRatio }}</div>
+                <span v-if="!record.fundingRatio">--</span>
+            </template>
+            <template #yieldRate="record">
+                <div>{{ record.yieldRate }}</div>
+                <span v-if="!record.yieldRate">--</span>
+            </template>
+            <template #finishTime="record">
+                <div>{{ record.finishTime?dayjs(record.finishTime).format('YYYY-MM-DD HH:mm:ss'):'' }}</div>
+            </template>
+            <template #createTime="record">
+                <div>{{ record.createTime?dayjs(record.createTime).format('YYYY-MM-DD HH:mm:ss'):'' }}</div>
+            </template>
+            <template #historyCount="record">
+                <div @click="goToHistory(record)" class="history-num">
+                    {{ record.historyCount }}
+                    <iconpark-icon
+                        name="chakan"
+                        size="12"
+                        v-if="record.historyCount > 0"
+                        class="num-icon"
+                    ></iconpark-icon
+                ></div>
+            </template>
+            <template #operation="record">
+                <!-- v-if="record.projectStatus ===7" -->
+                <div class="operation-btn" >
+                    <span class="operation-btn-item" @click="checkFile(record)" >预览</span>
+                    <span class="operation-btn-item" @click="printFile(record)">打印</span>
+                    <span class="operation-btn-item" @click="handleChangeFile(record)">调整</span>
+                    <DropDownList class="operation-btn-item">
+                        <template #dropDownContent>
+                            <ul class="operation-btn-more">
+                                <li
+                                    class="operation-btn-more-li"
+                                    @click="handleChangeAllFile(record)"
+                                    >一键优化</li
+                                >
+                                <li class="operation-btn-more-li" @click="handleDeleteFile(record)"
+                                    >删除</li
+                                >
+                            </ul>
+                        </template>
+                    </DropDownList>
+                </div>
+            </template>
+        </table-list>
+        <tips-modal
+            title="删除提示"
+            okText="确认删除"
+            :openTipsModal.sync="openDeleteModal"
+            @handleChangeFileModal="handleDeleteFileModal"
+        >
+            <span class="modalTip"> 确定删除此项目及所有历史版本么？删除后不可恢复</span>
+        </tips-modal>
+        <tips-modal
+            tipType="success"
+            class="tip-content-modal"
+            okText="确认"
+            :openTipsModal.sync="openTuningModal"
+            @handleChangeFileModal="handleTuningFileModal"
+            :width="'490px'"
+        >
+            <template #customTitle>一键调优</template>
+            <div class="tuning-tip">
+                <iconpark-icon name="jinggao" size="22" class="success"></iconpark-icon>
+                <span class="tuning-tip-title">当前报告计算项目收益为{{ 7 }}%</span>
+            </div>
+            <a-form class="tuning-form" ref="tuningFormRef" :model="formState" :rules="rules">
+                <a-form-item
+                    label="调整收益"
+                    name="yieldRate"
+                >
+                    <a-input
+                        autocomplete="off"
+                        placeholder="请输入项目收益"
+                        suffix="%"
+                        v-model:value="formState.yieldRate"
+                    />
+                </a-form-item>
+            </a-form>
+        </tips-modal>
+    </div>
+</template>
+
+<script setup>
+    import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
+    import SearchBar from '@/components/searchBar/SearchBar.vue';
+    import TableList from '../../../components/tableList/TableList.vue';
+    import DropDownList from '../../../components/tableList/components/DropDownList.vue';
+    import TipsModal from './TipsModal.vue';
+    import { MY_TABLE_LIST_CLOUMN,getAreaData,removeEmpty,getAreaName,getProjectState,PROJECT_STATUS} from '../project';
+    import { message } from 'ant-design-vue';
+    import { useRouter } from 'vue-router';
+    import print from 'print-js';
+    import {getProjectList,optimize,detaleProject} from '@/api/modules/project';
+    import dayjs from 'dayjs';
+    import {useProjectHandle} from '../useProject'
+    const router = useRouter();
+    let validateCheckAdjusting = async (_rule, value) => {
+        if (!value && value !== 0) {
+            return Promise.reject('请输入项目收益');
+        } else {
+            // 检查
+            if (Number(value) > 30 ) {
+                return Promise.reject('项目收益率值需在30%以内，请重新合理调整～');
+            } else {
+                return Promise.resolve();
+            }
+        }
+    };
+    const rules = {
+        yieldRate:[
+            { required: true,max:30,trigger:['blur'], validator: validateCheckAdjusting}
+        ],
+    }
+    const  areaCodeOptions = ref([]);
+    const searchKey = reactive({
+        areaCode: [],
+        projectStatus: null,
+        minCurrentProjectCapacity:'',
+        maxCurrentProjectCapacity:'',
+        dataTime: [],
+        projectName:''
+    });
+    const chooseListDetil = ref({});
+    const isSelectOpen = ref({
+        first: false,
+        second: false,
+    });
+    const openDropDown = (open, type) => {
+        isSelectOpen.value[type] = open;
+    };
+    const isActive = ref(false);
+    const isError = ref(false);
+    const isFocus = ref(false);
+    const mouseover = () => {
+        isActive.value = true;
+    };
+    const mouseout = () => {
+        isActive.value = isFocus.value;
+    };
+    const blur = () => {
+        isActive.value = false;
+        isFocus.value = false;
+    };
+    const dataList = ref([]);
+    const page = ref({
+        pageNo: 1,
+        pageSize: 10,
+        totalNum: 0,
+    });
+    const dateFormat = 'YYYY-MM-DD HH:mm:ss';
+    const loading = ref(false);
+    // 搜索
+    const handleSearch = () => {
+        initData();
+    };
+    // 初始化数据
+    const initData = () => {
+        loading.value = true;
+        let searchData = {
+            provinceCode:searchKey.areaCode?.length > 0? searchKey.areaCode[0]:'',
+            cityCode:searchKey.areaCode?.length > 0? searchKey.areaCode[1]:'',
+            countyCode:searchKey.areaCode?.length > 0? searchKey.areaCode[2]:'',
+            projectStatus:searchKey.projectStatus,
+            minCurrentProjectCapacity:searchKey.minCurrentProjectCapacity,
+            maxCurrentProjectCapacity:searchKey.maxCurrentProjectCapacity,
+            startTime:  searchKey.dataTime?.length > 0 ? searchKey.dataTime[0]: '',
+            endTime:  searchKey.dataTime?.length > 0 ? searchKey.dataTime[1]: '',
+            pageNo: page.value.pageNo,
+            pageSize: page.value.pageSize,
+        };
+        let data = removeEmpty(searchData);
+        getProjectList(data).then((res) => {
+            dataList.value = res.data.list.map((item) => {
+                item.areaName = getAreaName([item.provinceCode,item.cityCode,item.districtCode],areaCodeOptions.value);
+                return item;
+            })
+            page.value.totalNum = res.data.total;
+            loading.value = false;
+        });
+    };
+    // 重置
+    const resetSearch = () => {
+        page.value.pageNo = 1;
+        page.value.pageSize = 10;
+        for (const key in searchKey) {
+            if (Object.hasOwnProperty.call(searchKey, key)) {
+                searchKey[key] = null;
+            }
+        }
+        searchKey.areaCode = [];
+        searchKey.dataTime = [];
+        handleSearch();
+    };
+    // 预览文件
+    const checkFile = (file) => {
+        chooseListDetil.value = file;
+        console.log('预览', file);
+        window.open(location.origin + '/pdfPreview');
+    };
+    // 打印
+    const printFile = (file) => {
+        chooseListDetil.value = file;
+        console.log('预览', file);
+        printJS({
+            printable:
+                'https://test-dt.obs.cn-east-3.myhuaweicloud.com/c1/Final-%E5%8D%97%E5%B1%B1%E5%BE%AE%E8%AF%BE%E9%A1%B9%E7%9B%AE%E6%96%B0%E9%97%BB%E7%A8%BF-1211.pdf',
+            type: 'pdf',
+            header: null,
+            targetStyles: ['*'],
+            style: '@page {margin:0 10mm}',
+        });
+    };
+    // 调整
+    const handleChangeFile = (file) => {
+        sessionStorage.setItem('projectID',file.id);
+        router.push({
+            path: '/home',
+            query: {
+                type: 'edit', 
+            },
+        });
+    };
+    // 一键优化--打开弹窗
+    const openTuningModal = ref(false);
+    const handleChangeAllFile = (file) => {
+        chooseListDetil.value = file;
+        openTuningModal.value = !openTuningModal.value;
+    };
+    const tuningFormRef = ref(null);
+    const formState = reactive({
+        yieldRate: '',
+    });
+    // 校验数据并关闭
+    const handleTuningFileModal = (val) => {
+        if (val) {
+            tuningFormRef.value
+            .validate()
+            .then(async() => {
+                let data = {
+                    projectId: chooseListDetil.value.id,
+                    yieldRate: formState.yieldRate
+                }
+                await optimize(data).then((res)=> {
+                    if(res.code === 200) {
+                        tuningFormRef.value.resetFields();
+                        openTuningModal.value = !openTuningModal.value;
+                        handleSearch();
+                    }
+                            
+                }) 
+            })
+            .catch((error) => {
+            });
+            return false
+        }
+        if (!val) {
+            tuningFormRef.value.resetFields();
+            openTuningModal.value = !openTuningModal.value;
+        }
+    };
+    // 删除
+    const handleDeleteFile = (file) => {
+        chooseListDetil.value = file;
+        openDeleteModal.value = !openDeleteModal.value;
+        console.log('删除', file);
+    };
+    // 获取页面分页
+    const changePage = (val) => {
+        let { pageNo, pageSize } = val;
+        page.value.pageNo = pageNo;
+        page.value.pageSize = pageSize;
+        handleSearch();
+    };
+    const openDeleteModal = ref(false);
+    const handleDeleteFileModal = (val) => {
+        if (val) {
+            detaleProject(chooseListDetil.value.id).then((res) => {
+                if(res.code === 200) {
+                    initData();
+                    message.success('删除成功');
+                    openDeleteModal.value = !openDeleteModal.value;
+                }
+            })
+        } else {
+            openDeleteModal.value = !openDeleteModal.value;
+        }
+    };
+    // 查看报告结果生成页
+    const goToResult = () => {
+        router.push({ path: '/reportResult' });
+    };
+    // 查看历史版本
+    const goToHistory = (record) => {
+        router.push({
+            path: '/historical',
+            query: {
+                id: record.id,
+                projectTitle: record.value1,
+            },
+        });
+    };
+
+    onBeforeMount(async() => {
+        let {areaDataOptions} = useProjectHandle()
+        console.log('---看一下结果-',areaDataOptions);
+        await getAreaData().then(res => {
+            areaCodeOptions.value = res.subList
+            initData();
+        })
+    });
+</script>
+<style scoped lang="scss">
+    @import '../project.scss';
+    .my-project-list {
+        .my-project-list-search {
+            display: flex;
+            align-items: flex-start;
+        }
+        .history-num {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            color: #036b64;
+
+            .num-icon {
+                margin-left: 5px;
+            }
+        }
+        .green {
+            color: #036b64;
+        }
+    }
+</style>

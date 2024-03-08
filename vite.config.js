@@ -1,0 +1,110 @@
+import {
+    defineConfig
+} from 'vite';
+import vue from '@vitejs/plugin-vue';
+import viteCompression from 'vite-plugin-compression';
+import visualizer from 'rollup-plugin-visualizer';
+import * as path from 'path';
+import requireTransform from 'vite-plugin-require-transform';
+import commonjs from '@rollup/plugin-commonjs';//引入commojs
+
+// https://vitejs.dev/config/
+const env = process.env.NODE_ENV;
+
+module.exports = defineConfig({
+    base: './',
+    server: {
+        // open: 'http://localhost:3200',
+        port: 3200,
+        host: true,
+        // https: true,
+        proxy: {
+            '/api': {  
+                target: 'http://172.16.13.68:10002/',
+                changeOrigin: true,
+                // secure: true, // 是否是https接口
+                pathRewrite: {  
+                    '^/api': '' // 将路径中的'/api'重写为空字符串  
+                }  
+            }
+        }
+    },
+    css: {
+        preprocessorOptions: {
+            less: {
+                javascriptEnabled: true,
+                // additionalData: '@root-entry-name: default;',
+
+            },
+            sass: {},
+        },
+    },
+    resolve: {
+        extensions: ['.ts', '.js', '.vue', '.json'],
+        alias: [{
+            find: '@',
+            replacement: path.resolve(__dirname, './src')
+        }],
+    },
+    plugins: [
+        commonjs(),
+        vue({
+            template: {
+                compilerOptions: {
+                    isCustomElement: tag => tag.startsWith('iconpark-')
+                }
+            }
+        }),
+        visualizer({
+            open: false,
+            gzipSize: true,
+            brotliSize: true,
+            filename: 'stats.html',
+        }),
+        viteCompression({
+            threshold: 50e3,
+            deleteOriginFile: false,
+        }),
+        requireTransform({
+            fileRegex: /.js$|.vue$/
+         }),
+    ],
+    build: {
+        chunkSizeWarningLimit: 3000,
+        sourcemap: env !== 'production',
+        minify: 'terser',
+        manifest: false,
+        terserOptions: {
+            compress: {
+                drop_console: env === 'production',
+                drop_debugger: env === 'production',
+            },
+        },
+        rollupOptions: {
+            onwarn(warning, warn) {
+                if (
+                    warning.code == 'EVAL' &&
+                    /[\\/]node_modules[\\/]firebase[\\/]/.test(warning.id)
+                )
+                    return;
+                warn(warning);
+            },
+            output: {
+                manualChunks(id) {
+                    if (id.includes('node_modules')) {
+                        return id.toString().split('node_modules/')[1].split('/')[0].toString();
+                    }
+                },
+                chunkFileNames: (chunkInfo) => {
+                    const facadeModuleId = chunkInfo.facadeModuleId ?
+                        chunkInfo.facadeModuleId.split('/') :
+                        [];
+                    const fileName1 = facadeModuleId[facadeModuleId.length - 2] || '[name]';
+                    return `js/${fileName1}/[name].[hash].js`;
+                },
+                entryFileNames: 'js/[name].[hash].js',
+                assetFileNames: '[ext]/[name].[hash:4].[ext]',
+            },
+        },
+    },
+});
