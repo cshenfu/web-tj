@@ -3,7 +3,7 @@ const MY_TABLE_LIST_CLOUMN = [
     {
         title: '项目编号',
         dataIndex: 'projectCode',
-        width: 100,
+        width: 200,
         selfHeader: 'selfName',
     },
     {
@@ -66,6 +66,7 @@ const MY_TABLE_LIST_CLOUMN = [
 const DRAFT_TABLE_LIST_CLOUMN = [
     {
         title: '项目编号',
+        width: 200,
         dataIndex: 'projectCode',
         selfHeader: 'selfName',
     },

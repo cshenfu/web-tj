@@ -166,7 +166,7 @@
                                 <img :src="item.filePath" alt="" />
                                 <iconpark-icon v-show="imgShowBtnIndex === item.filePath" name="guanbi" size="14"
                                     class="upload-img-shanchu"
-                                    @click="deleteWeatherImgItem(childrenIndex)"></iconpark-icon>
+                                    @click="changeEmptyData('weatherStationImageFile')"></iconpark-icon>
                             </li>
                         </ul>
                     </div>

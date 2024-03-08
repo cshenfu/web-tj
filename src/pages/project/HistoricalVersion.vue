@@ -311,12 +311,13 @@
             maxCurrentProjectCapacity: searchKey.maxCurrentProjectCapacity,
             startTime: searchKey.dataTime?.length > 0 ? searchKey.dataTime[0] : '',
             endTime: searchKey.dataTime?.length > 0 ? searchKey.dataTime[1] : '',
+            projectName: searchKey.projectName,
             pageNo: page.value.pageNo,
             pageSize: page.value.pageSize,
         };
         let data = removeEmpty(searchData);
         getHistoryList(data).then((res) => {
-            dataList.value = res.data.list.map((item) => {
+            dataList.value = res.data?.list?.map((item) => {
                 item.areaName = getAreaName([item.provinceCode,item.cityCode,item.districtCode],areaCodeOptions.value);
                 return item;
             })

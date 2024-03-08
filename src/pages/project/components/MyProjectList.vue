@@ -240,6 +240,15 @@
     import print from 'print-js';
     import {getProjectList,optimize,detaleProject} from '@/api/modules/project';
     import dayjs from 'dayjs';
+    import {useProjectHandle} from '../useProject.js';
+
+    const props = defineProps({
+        projectListTotal: {
+            type: Number,
+            default: 0,
+        },
+    });
+    const emits= defineEmits(['update:projectListTotal']);
     const router = useRouter();
     let validateCheckAdjusting = async (_rule, value) => {
         if (!value && value !== 0) {
@@ -298,32 +307,18 @@
     const loading = ref(false);
     // 搜索
     const handleSearch = () => {
-        initData();
+        initData('search');
     };
     // 初始化数据
-    const initData = () => {
-        loading.value = true;
-        let searchData = {
-            provinceCode:searchKey.areaCode?.length > 0? searchKey.areaCode[0]:'',
-            cityCode:searchKey.areaCode?.length > 0? searchKey.areaCode[1]:'',
-            countyCode:searchKey.areaCode?.length > 0? searchKey.areaCode[2]:'',
-            projectStatus:searchKey.projectStatus,
-            minCurrentProjectCapacity:searchKey.minCurrentProjectCapacity,
-            maxCurrentProjectCapacity:searchKey.maxCurrentProjectCapacity,
-            startTime:  searchKey.dataTime?.length > 0 ? searchKey.dataTime[0]: '',
-            endTime:  searchKey.dataTime?.length > 0 ? searchKey.dataTime[1]: '',
-            pageNo: page.value.pageNo,
-            pageSize: page.value.pageSize,
-        };
-        let data = removeEmpty(searchData);
-        getProjectList(data).then((res) => {
-            dataList.value = res.data.list.map((item) => {
-                item.areaName = getAreaName([item.provinceCode,item.cityCode,item.districtCode],areaCodeOptions.value);
-                return item;
-            })
-            page.value.totalNum = res.data.total;
-            loading.value = false;
-        });
+    const initData = async(type) => {
+        let {getAllAreaData} = await useProjectHandle(searchKey,page);
+        await getAllAreaData(type).then((res)=> {
+            areaCodeOptions.value = res.areaCodeOptions.value;
+            dataList.value = res.dataLists.value;
+            page.value.totalNum = res.total.value;
+            loading.value = res.loading.value;
+            emits('update:projectListTotal',res.total.value);
+         })
     };
     // 重置
     const resetSearch = () => {
@@ -422,7 +417,7 @@
         if (val) {
             detaleProject(chooseListDetil.value.id).then((res) => {
                 if(res.code === 200) {
-                    initData();
+                    initData('search');
                     message.success('删除成功');
                     openDeleteModal.value = !openDeleteModal.value;
                 }
@@ -446,11 +441,11 @@
         });
     };
 
-    onBeforeMount(async() => {
-        await getAreaData().then(res => {
-            areaCodeOptions.value = res.subList
-            initData();
-        })
+    onBeforeMount(() => {
+        // await getAreaData().then(res => {
+        //     areaCodeOptions.value = res.subList
+            initData('init');
+        // })
     });
 </script>
 <style scoped lang="scss">
