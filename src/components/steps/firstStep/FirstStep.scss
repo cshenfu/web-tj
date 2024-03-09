@@ -12,6 +12,13 @@ $illustrate-color: #7C8294;
     :deep(.ant-form-item .ant-form-item-control-input) {
         width: 340px;
     }
+    :deep(.ant-input-number-input) {
+        font-size: 12px;
+    }
+    :deep(.ant-select-selection-item) {
+        font-size: 12px;
+    }
+    
 
     .flex-horizontal {
         display: flex;

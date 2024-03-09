@@ -31,7 +31,7 @@
                         :allowClear="true"
                         autocomplete="off"
                         v-model:value="loginForm.mobile"
-                        :maxlength="11"
+                        :maxlength="20"
                         placeholder="请输入用户名"
                         size="large"
                     />
