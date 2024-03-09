@@ -401,7 +401,6 @@
                     yieldRate: formState.yieldRate
                 }
                 await optimize(data).then((res)=> {
-                    console.log('--调整--',res);
                     if(res.code === 200) {
                         tuningFormRef.value.resetFields();
                         openTuningModal.value = !openTuningModal.value;
@@ -418,7 +417,6 @@
             tuningFormRef.value.resetFields();
             openTuningModal.value = !openTuningModal.value;
         }
-        console.log(formState.yieldRate,'一键调优', val);
     };
     // 删除
     const handleDeleteFile = (file) => {

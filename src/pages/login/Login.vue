@@ -18,11 +18,11 @@
             </div>
             <h2></h2>
             <a-form ref="loginFormRef" :model="loginForm" :rules="rules">
-                <a-form-item label="" name="mobile" class="input-mobile">
+                <a-form-item label="" name="username" class="input-mobile">
                     <!-- <a-input
                         :allowClear="true"
                         autocomplete="off"
-                        v-model:value="loginForm.mobile"
+                        v-model:value="loginForm.username"
                         :maxlength="11"
                         placeholder="请输入手机号"
                         size="large"
@@ -30,7 +30,7 @@
                     <a-input
                         :allowClear="true"
                         autocomplete="off"
-                        v-model:value="loginForm.mobile"
+                        v-model:value="loginForm.username"
                         :maxlength="11"
                         placeholder="请输入用户名"
                         size="large"
@@ -84,14 +84,14 @@
      */
     const loginFormRef = ref(null);
     const loginForm = reactive({
-        mobile: '',
+        username: '',
         password: '',
     });
     /**
      * 验证规则
      */
     const rules = reactive({
-        mobile: [
+        username: [
             { required: true, message: '用户名不能为空', trigger: 'change' },
             // { required: true, message: '手机号不能为空', trigger: 'change' },
             // { pattern: verifyPhone(), message: '手机号格式错误', trigger: 'change' },
@@ -140,20 +140,17 @@
         // })
         let data = {
             isUserSide: true,
-            password: '123456',
-            username:'liushengpeng'
+            password: loginForm.password,
+            username: loginForm.username,
         }
         login(data).then((res) => {
-            console.log('打印', res);
-            localStorage.setItem('accessToken', res.data.accessToken);
-            localStorage.setItem('refreshToken', res.data.refreshToken);
-            sessionStorage.setItem('userId', res.data.userId);
+            localStorage.setItem('accessToken', res.data?.accessToken);
+            localStorage.setItem('refreshToken', res.data?.refreshToken);
+            sessionStorage.setItem('userId', res.data?.userId);
             if(res.code === 200){
                 router.push({
                     path: '/index',
                 });
-            }else{
-                message.error(res.msg);
             }
         });
         loginFormRef.value.validateFields().then(() => {

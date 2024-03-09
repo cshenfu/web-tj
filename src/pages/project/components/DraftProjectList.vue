@@ -145,7 +145,7 @@
     import TableList from '../../../components/tableList/TableList.vue';
     import TipsModal from './TipsModal.vue';
     import { DRAFT_TABLE_LIST_CLOUMN,getAreaData,removeEmpty,getAreaName,getProjectState } from '../project';
-    import {getProjectList,optimize,detaleProject} from '@/api/modules/project';
+    import {optimize,detaleProject} from '@/api/modules/project';
     import dayjs from 'dayjs';
     import { message } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
@@ -237,7 +237,6 @@
     const handleDeleteFile = (file) => {
         chooseListDetil.value = file;
         openDeleteModal.value = !openDeleteModal.value;
-        console.log('删除',openDeleteModal.value);
     };
     // 获取页面分页
     const changePage = (val) => {
@@ -260,10 +259,9 @@
         }
     };
     onBeforeMount(async() => {
-        initData('init');
+        initData('search');
     });
     onMounted(() => {
-        //console.log('3.-组件挂载到页面之后执行-------onMounted')
     });
 </script>
 <style scoped lang="scss">
