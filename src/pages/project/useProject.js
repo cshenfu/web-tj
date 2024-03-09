@@ -7,6 +7,7 @@ export async  function  useProjectHandle(searchKey,page) {
     const areaCodeOptions = ref([]);
     const total = ref(0);
     const initData = async(searchKey,page)=>{
+        console.log('打印一下地区',areaCodeOptions.value);
         loading.value = true;
         let searchData = {
             provinceCode:searchKey.areaCode?.length > 0? searchKey.areaCode[0]:'',

@@ -447,9 +447,9 @@ const rules = {
 // 获取测风塔数据文件
 const getTowerUploadFileList = async (val) => {
     console.log('--mingzi--',val);
-    
     const formData = new FormData();
     formData.append('file', val);
+    formState.value.anemometerTowerFile.push(val);
     let obj;
     await checkWindTowerFileData(formData).then(async (res) => {
         let obsUpload = useObsUpload();
@@ -462,8 +462,15 @@ const getTowerUploadFileList = async (val) => {
         // }else {
         //     obj = Object.assign(val,{msg:res.msg})
         // }
-    });    
-    formState.value.anemometerTowerFile.push(obj);
+    }).catch(err => {
+        obj = { msg: '上传失败', filePath: '',fileName:val.name}
+    });
+    // formState.value.anemometerTowerFile.push(obj);
+    formState.value.anemometerTowerFile.forEach((item,index)=>{
+        if(item.name === val.name) {
+            formState.value.anemometerTowerFile.splice(index,1,obj)
+        }
+    })
     formState.value.anemometerTowerFile.forEach((item, index) => {
         item.children = item.children ? item.children : [];
     });

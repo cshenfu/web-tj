@@ -60,6 +60,11 @@
         {
             title: '我的项目',
             route: '/project',
+            children: [
+                {
+                    route: '/historical',
+                },
+            ],
         },
     ]);
     const goJump = (menu, index) => {
@@ -88,6 +93,13 @@
         menu.forEach((item, index) => {
             if (item.route === currentRoute) {
                 activeIndex.value = index;
+            }
+            if(item.children){
+                item.children.forEach((child, childIndex) => {
+                    if (child.route === currentRoute) {
+                        activeIndex.value = index;
+                    }
+                })
             }
         });
     })

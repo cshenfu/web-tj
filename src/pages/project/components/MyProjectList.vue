@@ -238,7 +238,7 @@
     import { message } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import print from 'print-js';
-    import {getProjectList,optimize,detaleProject} from '@/api/modules/project';
+    import {optimize,detaleProject} from '@/api/modules/project';
     import dayjs from 'dayjs';
     import {useProjectHandle} from '../useProject.js';
 
@@ -436,7 +436,7 @@
             path: '/historical',
             query: {
                 id: record.id,
-                projectTitle: record.value1,
+                projectTitle: record.projectName,
             },
         });
     };

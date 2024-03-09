@@ -4,7 +4,7 @@
             <li class="up-load-list" v-for="(item,index) in filesLists" :key="item.name" @mouseover.stop="showDelteBtn(index)" @mouseleave.stop="hideDelteBtn()">
                 <iconpark-icon v-show="showDelteBtnIndex === index"  name="guanbi" size="14" class="upload-shanchu" @click="deleteFileItem(index)"></iconpark-icon>
                 <div class="upload-name" >
-                    <iconpark-icon :name="getFileIcon(item.name)" size="18" class="file-icon"></iconpark-icon>{{ item.fileName }}  
+                    <iconpark-icon :name="getFileIcon(item.name)" size="18" class="file-icon"></iconpark-icon>{{ item.fileName||item.name }}  
                 </div>
                 <div class="upload-error" v-if="!item.filePath"><iconpark-icon name="jinggao" size="14px" class="upload-error-icon"></iconpark-icon>{{ item.msg }}</div>
                 <div class="upload-success" v-if="item.filePath">
