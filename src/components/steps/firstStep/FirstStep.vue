@@ -1,5 +1,5 @@
 <template>
-    <div class="first-step-components">
+    <div class="first-step-component">
         <a-form
             ref="formRef"
             name="custom-validation"
@@ -81,17 +81,17 @@
                     <a href="javascript:;">下载导入模板.xlsx</a>
                 </p>
                 <Upload
-                    ref="pointLocationRef"
-                    :fileTypes="'xlsx'"
-                    :fileSizeMessage="'每个文件最大限制为5M'"
-                    :fileTypeMessage="'请上传.xlsx格式模板数据文件'"
-                    :isImmediatelyUpload="false"
-                    @upFileList="upPointFileList"
-                >
-                    <template v-slot:tip>
-                        <span class="illustrate">上传已填写的模板数据</span>
-                    </template>
-                </Upload>
+                        ref="pointLocationRef"
+                        :fileTypes="'xlsx'"
+                        :fileSizeMessage="'每个文件最大限制为5M'"
+                        :fileTypeMessage="'请上传.xlsx格式模板数据文件'"
+                        :isImmediatelyUpload="false"
+                        @upFileList="upPointFileList"
+                    >
+                        <template v-slot:tip>
+                            <span class="illustrate">上传已填写的模板数据</span>
+                        </template>
+                    </Upload>
                 <template v-if="pointErrorInfos.length">
                     <p class="error-info-title">
                         <InfoCircleOutlined style="color: #fe830f" />
@@ -297,6 +297,7 @@
     </div>
 </template>
 <script setup>
+    import { useDebounceFn } from '@vueuse/core';
     import { reactive, ref, toRaw, onMounted } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import txMap from '../../polyMap/txMap.vue';
@@ -322,12 +323,12 @@
     // 唯一标识，用于绑定风机点位和风场数据之间关系
     const uniqueIdentificationUUID = ref('');
     // 表单REF
-    const formRef = ref();
-    const handlePointRef = ref(null);
-    const fanClassifyRef = ref(null);
-    const uploadImgLandformRef = ref(null);
-    const fanLocationRef = ref(null);
-    const pointLocationRef = ref(null);
+    const formRef = ref(); // 整体表单
+    const handlePointRef = ref(null); // 手动填写场区坐标点组件
+    const fanClassifyRef = ref(null); // 风机类型填写组件
+    const uploadImgLandformRef = ref(null); // 上传地形图组件
+    const fanLocationRef = ref(null); // 风机文件上传组件
+    const pointLocationRef = ref(null); // 场区文件上传组件
     const useForm = Form.useForm;
     const labelCol = { style: { width: '270px', marginRight: '16px' } };
     // 表单数据变量
@@ -773,18 +774,19 @@
         }
         return true;
         // handlePointRef.value.getData();
-        
     };
     // 手动提交表单
-    const onSubmitForm = (type) => {
+    const onSubmitForm = useDebounceFn((type) => {
+        console.log(type);
         formRef.value
             .validate()
             .then(() => {
                 // 表单验证通过,对入参数据进行处理
                 console.log(formState);
+                // 如果没有通过组件自定义验证，直接拦截掉
                 if (!customValidate()) {
                     return false;
-                };
+                }
                 formateSubmitFormData(type);
             })
             .catch((err) => {
@@ -792,7 +794,7 @@
                 formRef.value.scrollToField(err.errorFields[0].name);
                 console.log('错误', err);
             });
-    };
+    }, 1000);
     // 提交时，表单数据格式整理
     const formateSubmitFormData = async (type) => {
         // 项目名称格式处理，结尾没有工程、项目两个字要拼接“工程”
@@ -1066,14 +1068,13 @@
                 const fanFile = infos.projectFileList.filter((ele) => {
                     return ele.fileType == 11;
                 });
-                formState.fanLocation = fanFile.length > 0 ? 1: 0;
+                formState.fanLocation = fanFile.length > 0 ? 1 : 0;
                 setTimeout(() => {
                     if (fanFile.length > 0) {
                         console.log(fanFile);
                         fanLocationRef.value.updateFileData(fanFile);
                     }
                 }, 2000);
-                
             }
         } else {
         }

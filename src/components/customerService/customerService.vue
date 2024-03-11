@@ -7,7 +7,12 @@
         @mouseenter="checkMouseEnter"
         @mouseleave="checkMouseLeave"
     >
-        <div :class="isLeft ? 'service serviceLeft' : 'service'" ref="serviceRef" v-show="showService" :style="{left: serviceEleStyle.left}">
+        <div
+            :class="isLeft ? 'service serviceLeft' : 'service'"
+            ref="serviceRef"
+            v-show="showService"
+            :style="{ left: serviceEleStyle.left }"
+        >
             <h5>平台客服电话</h5>
             <h3>400-8067-888</h3>
             <h6>( 工作日 9:00~18:00 )</h6>
@@ -32,7 +37,7 @@
     // 是否是拖拽状态
     const isDragging = ref(false);
     // 元素是否在左半边屏幕
-    const isLeft = ref(false)
+    const isLeft = ref(false);
     // 父级元素样式变量
     const customEleStyle = ref({
         top: 0,
@@ -40,8 +45,8 @@
     });
     // 客服信息元素样式变量
     const serviceEleStyle = ref({
-        left: -180
-    })
+        left: -180,
+    });
     onMounted(() => {
         resizeStyle();
         window.addEventListener('resize', () => {
@@ -118,7 +123,19 @@
         });
         // 鼠标抬起事件
         document.addEventListener('mouseup', (e) => {
+
             isDragging.value = false;
+            let left = e.clientX - offsetX;
+            if (left < window.innerWidth / 2) {
+                left = 20;
+            } else {
+                left = window.innerWidth - customerServiceRef.value.clientWidth - 20;
+            }
+            customerServiceRef.value.style.transition = 'left ease-in-out 0.3s';
+            customEleStyle.value.left = left + 'px';
+            setTimeout(() => {
+                customerServiceRef.value.style.transition = 'none';
+            }, 300);
         });
     };
 </script>
@@ -181,7 +198,7 @@
                 width: 72px;
             }
         }
-        .serviceLeft{
+        .serviceLeft {
             &::after {
                 content: '';
                 position: absolute;

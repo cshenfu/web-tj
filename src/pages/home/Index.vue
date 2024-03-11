@@ -13,7 +13,7 @@
             <span>便捷</span>
         </h4>
         <div class="flex-horizontal">
-            <div>
+            <div v-loading="[isShowLoading, false]">
                 <h4>风电场</h4>
                 <h6>可行性研究报告</h6>
                 <p>陆上</p>
@@ -41,7 +41,7 @@
             </div>
         </div>
     </div>
-    <a-modal :width="418" v-model:visible="TipsDialogVisible" :footer="null">
+    <a-modal :width="418" v-model:open="TipsDialogVisible" :footer="null">
         <slot name="title">
             <span class="model-title-info">
                 <iconpark-icon
@@ -80,7 +80,7 @@
 </style>
 <script setup>
     // 生成报告
-    import { ref } from 'vue';
+    import { ref, onMounted } from 'vue';
     import { useRouter } from 'vue-router';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     // import ObsClient from '../../components/obsClient/obsClient.vue';
@@ -115,6 +115,15 @@
             describe: '您的试用期会员服务已到期，请联系您的客户经理或平台客服进行套餐购买',
         },
     };
+    const isShowLoading = ref(false);
+    onMounted(() => {
+        setTimeout(() => {
+            isShowLoading.value = true;
+        }, 2000)
+        setTimeout(() => {
+            isShowLoading.value = false;
+        }, 4000)
+    })
     const TipsDialogVisible = ref(false);
     const reporting = async (type) => {
         // 进入前验证用户套餐是否失效，失效给出相应提示
