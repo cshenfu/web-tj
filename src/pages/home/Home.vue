@@ -40,8 +40,6 @@
         val: 2,
     });
     const userStore = useUserStore();
-    console.log('---userStore--', userStore.firstName);
-
     const fileList = ref([]);
     const headers = {
         authorization: 'authorization-text',

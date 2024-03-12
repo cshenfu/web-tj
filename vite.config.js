@@ -20,7 +20,7 @@ module.exports = defineConfig({
         // https: true,
         proxy: {
             '/api': {  
-                target: 'http://172.16.13.68:10002/',
+                target: 'https://api.enableai-website/',
                 changeOrigin: true,
                 // secure: true, // 是否是https接口
                 pathRewrite: {  
