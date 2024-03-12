@@ -1,5 +1,5 @@
 <template>
-    <div class="second-step">
+    <div class="second-step" v-loading="[formLoading, true]">
         <a-form class="second-step-form" ref="formRef" :colon="false" :model="formState" :rules="rules"
             :label-col="labelCol" :wrapper-col="wrapperCol" :scrollToFirstError="true">
             <a-form-item label="拟接入变电站额定电压" name="substationRatedVoltage" class="form-item-margin">
@@ -264,6 +264,7 @@ const props = defineProps({
         type: Number,
     }
 })
+const formLoading = ref(false)
 const dataObj = ref({
     id: 1,
     val: 2,
@@ -532,7 +533,9 @@ const onSubmit = async () => {
     submitFormData(data,'draft');
 };
 const submitFormData = (data,type) => {
+    formLoading.value = true;
     saveFormData(data).then(res => {
+        formLoading.value = false;
         if (res.code === 200) {
             message.success('保存成功');
             if (type === 'next') {
@@ -543,8 +546,10 @@ const submitFormData = (data,type) => {
 }
 // 更新接口
 const updateFormDataSubmit = (data) => {
+    formLoading.value = true;
     updateFormData(data).then(res => {
         if (res.code === 200) {
+            formLoading.value = false;
             message.success('更新成功');
             eventBus.emit('validateStep', 3);
         }

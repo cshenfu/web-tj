@@ -80,6 +80,7 @@
 </style>
 <script setup>
     // 生成报告
+    import { useDebounceFn } from '@vueuse/core';
     import { ref, onMounted } from 'vue';
     import { useRouter } from 'vue-router';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
@@ -117,15 +118,16 @@
     };
     const isShowLoading = ref(false);
     onMounted(() => {
-        setTimeout(() => {
-            isShowLoading.value = true;
-        }, 2000)
-        setTimeout(() => {
-            isShowLoading.value = false;
-        }, 4000)
+        // setTimeout(() => {
+        //     isShowLoading.value = true;
+        // }, 2000)
+        // setTimeout(() => {
+        //     isShowLoading.value = false;
+        // }, 4000)
     })
     const TipsDialogVisible = ref(false);
-    const reporting = async (type) => {
+    const reporting = useDebounceFn(async (type) => {
+        isShowLoading.value = true;
         // 进入前验证用户套餐是否失效，失效给出相应提示
         const params = {
             companyId: sessionStorage.getItem('userId'),
@@ -135,6 +137,7 @@
         };
         const data = await checkPackageEffective(params);
         if (data && data.code == 200) {
+            isShowLoading.value = false;
             sessionStorage.setItem('isInitiate', data.data.isInitiate);
             if (data.data.isInitiate) {
                 // 可以去创建模板
@@ -148,7 +151,8 @@
                 }
             }
         } else {
+            isShowLoading.value = false;
         }
         // 验证套餐有效情况
-    };
+    }, 500);
 </script>

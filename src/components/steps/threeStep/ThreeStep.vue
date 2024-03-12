@@ -1,5 +1,5 @@
 <template>
-    <div class="three-component">
+    <div class="three-component" v-loading="[formLoading, true]">
         <div class="illustrate">
             <iconpark-icon class="illustrate-icon" :size="16" name="jinggao"></iconpark-icon>
             <span
@@ -23,6 +23,8 @@
     import { saveFormData, updateFormData, selectProjectInfoById } from '@/api/modules/firstStep';
     import { message } from 'ant-design-vue';
     import eventBus from '../../../utils/eventBus';
+    // 提交loading
+    const formLoading = ref(false);
     const route = useRoute();
     const router = useRouter();
     // 数据源常量
@@ -247,6 +249,7 @@
     };
     // 提交数据操作
     const onSubmitForm = async (type) => {
+        formLoading.value = true;
         const formateResult = {
             projectId: sessionStorage.getItem('projectID'),
         };
@@ -272,6 +275,7 @@
         const data =
             route.query.type == 'edit' ? await updateFormData(params) : await saveFormData(params);
         if (data && data.code == 200) {
+            formLoading.value = false;
             message.success('操作成功！');
             if (type == 1) {
                 // 保存成草稿停留在当前页面
@@ -281,6 +285,7 @@
                 }
             }
         } else {
+            formLoading.value = false;
             message.error('操作失败！');
         }
     };

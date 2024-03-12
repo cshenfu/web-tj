@@ -67,13 +67,14 @@ const unmount = (el, value) => {
     })
     const loading = document.querySelector('#__LOADING_PARENT__')
     if (!loading) return
-    if (value[1]) {
-        // 整屏loading
-        const app = document.querySelector('#app')
-        app.removeChild(loading)
-    } else {
-        el.removeChild(loading)
-    }
+    loading.remove();
+    // if (value[1]) {
+    //     // 整屏loading
+    //     const app = document.querySelector('#app')
+    //     app.removeChild(loading)
+    // } else {
+    //     el.removeChild(loading)
+    // }
 }
 export default {
     // 在绑定元素的父组件 及他自己的所有子节点都挂载完成后调用

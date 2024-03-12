@@ -1,5 +1,5 @@
 <template>
-    <div class="first-step-component">
+    <div class="first-step-component" v-loading="[checkFormLoading, true]">
         <a-form
             ref="formRef"
             name="custom-validation"
@@ -75,7 +75,7 @@
                 />
             </a-form-item>
             <!-- 批量导入逻辑 -->
-            <div class="left-indent" v-show="formState.pointType == 0">
+            <div class="left-indent" v-show="formState.pointType == 0" v-loading="[pointAreaLoading, false]">
                 <p class="line-download">
                     <span>点击这里先</span>
                     <a href="javascript:;">下载导入模板.xlsx</a>
@@ -138,7 +138,7 @@
                     />
                 </a-form-item>
                 <!-- 批量导入逻辑 -->
-                <div class="left-indent" v-if="formState.fanLocation">
+                <div class="left-indent" v-if="formState.fanLocation" v-loading="[fanPointLoading, false]">
                     <p class="line-download">
                         <span>点击这里先</span>
                         <a href="javascript:;">下载导入模板.xlsx</a>
@@ -346,6 +346,12 @@
         boosterLocation: 0, // 升压站点位
         boosterStationLocations: [{}],
     });
+    // 验证表单的loading
+    const checkFormLoading = ref(false);
+    // 场区文件的loading
+    const pointAreaLoading = ref(false);
+    // 风机文件的loading
+    const fanPointLoading = ref(false);
     // const isEdit = ref(false)
     onMounted(() => {
         // isEdit.value = !!route.query.type;
@@ -655,6 +661,7 @@
     };
     // 场区坐标文件上传
     const upPointFileList = async (file) => {
+        pointAreaLoading.value = true;
         // 腾讯地图数据重置
         txMapPointData.value = [];
         // 场区坐标文件重置
@@ -677,6 +684,7 @@
         console.log(pointFileInfo.value);
         const data = await checkAreaPointData(formData);
         if (data && data.code === 200) {
+            pointAreaLoading.value = false;
             pointFileList.value = [file];
             pointErrorInfos.value = [];
             // 腾讯地图经纬度数据格式处理
@@ -692,6 +700,7 @@
                 txMapPointData.value = Object.values(pointDataObj);
             }
         } else {
+            pointAreaLoading.value = false;
             // 接口失败情况下
             pointLocationRef.value.deleteItem();
             // 存在校验信息情况下
@@ -727,6 +736,7 @@
             message.error('请先上传场区坐标文件');
             return false;
         }
+        fanPointLoading.value = true;
         const formData = new FormData();
         formData.append('file', file);
         formData.append('coordinates', JSON.stringify(pointAreaData));
@@ -743,11 +753,13 @@
         fanPointFileData.value = '[]';
         fanLocationErrorInfos.value = [];
         if (data && data.code === 200) {
+            fanPointLoading.value = false;
             // 校验成功！
             if (data.data) {
                 fanPointFileData.value = data.data;
             }
         } else {
+            fanPointLoading.value = false;
             // 接口失败情况，存在校验信息情况下
             fanPointFileList.value = [];
             fanLocationRef.value.deleteItem();
@@ -781,12 +793,11 @@
         formRef.value
             .validate()
             .then(() => {
-                // 表单验证通过,对入参数据进行处理
-                console.log(formState);
                 // 如果没有通过组件自定义验证，直接拦截掉
                 if (!customValidate()) {
                     return false;
                 }
+                // 表单验证通过,对入参数据进行处理
                 formateSubmitFormData(type);
             })
             .catch((err) => {
@@ -794,7 +805,7 @@
                 formRef.value.scrollToField(err.errorFields[0].name);
                 console.log('错误', err);
             });
-    }, 1000);
+    }, 500);
     // 提交时，表单数据格式整理
     const formateSubmitFormData = async (type) => {
         // 项目名称格式处理，结尾没有工程、项目两个字要拼接“工程”
@@ -871,22 +882,16 @@
         // 将整理好的入参，通过接口传给后台
         console.log(params);
         // debugger;
+        checkFormLoading.value = true;
         const data =
             route.query.type == 'edit' ? await updateFormData(params) : await saveFormData(params);
         if (data && data.code == 200) {
+            checkFormLoading.value = false;
             message.success('保存成功');
             // 临时存储唯一标识和项目id
             sessionStorage.setItem('uniqueIdentification', uniqueIdentificationUUID.value);
             sessionStorage.setItem('projectID', data.data);
             // 接口保存成功
-            // if (route.query.type == 'draft') {
-            //     // 保存成草稿，停留在当前页面，点击下一步才会往下走
-            //     // sessionStorage.setItem('draft', 1);
-            //     // router.push({
-            //     //     path: '/project'
-            //     // })
-            // } else {
-            // }
             if (type == 1) {
                 // 保存成草稿，停留在当前页面
             } else {
@@ -894,6 +899,7 @@
                 eventBus.emit('validateStep', 2);
             }
         } else {
+            checkFormLoading.value = false;
         }
     };
     // 升压站站点

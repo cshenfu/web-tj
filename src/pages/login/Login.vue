@@ -31,7 +31,7 @@
                         :allowClear="true"
                         autocomplete="off"
                         v-model:value="loginForm.username"
-                        :maxlength="11"
+                        :maxlength="20"
                         placeholder="请输入用户名"
                         size="large"
                     />
@@ -71,6 +71,7 @@
 </template>
 
 <script setup>
+    import { useDebounceFn } from '@vueuse/core';
     import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
     import { login } from '@/api/modules/login';
 
@@ -78,7 +79,7 @@
     import { verifyPhone, verifyPwd } from '@/utils/verify';
     import CopyRight from '../../components/copyRight/CopyRight.vue';
     import { message } from 'ant-design-vue';
-    import {getSerialNumber,errorCode,getECCSignData} from '@/api/modules/deviceAuthentication';
+    import { getSerialNumber, errorCode, getECCSignData } from '@/api/modules/deviceAuthentication';
     /**
      * 登录信息
      */
@@ -129,9 +130,9 @@
         //console.log('3.-组件挂载到页面之后执行-------onMounted')
     });
     watchEffect(() => {});
-    const customLogin = () => {
+    const customLogin = useDebounceFn(() => {
         // getSerialNumber().then(res => {
-        //     console.log('res', res); 
+        //     console.log('res', res);
         //     if(res.data.msg === "Success"){
         //         console.log('data', data);
         //     }else{
@@ -142,24 +143,27 @@
             isUserSide: true,
             password: loginForm.password,
             username: loginForm.username,
-        }
+        };
         login(data).then((res) => {
             localStorage.setItem('accessToken', res.data?.accessToken);
             localStorage.setItem('refreshToken', res.data?.refreshToken);
             sessionStorage.setItem('userId', res.data?.userId);
-            if(res.code === 200){
+            if (res.code === 200) {
                 router.push({
                     path: '/index',
                 });
             }
         });
-        loginFormRef.value.validateFields().then(() => {
-            router.push({
-                path: '/index',
+        loginFormRef.value
+            .validateFields()
+            .then(() => {
+                router.push({
+                    path: '/index',
+                });
+            })
+            .catch((error) => {
+                // message.error('用户名或密码错误，请重新输入');
             });
-        }).catch(error => {
-            // message.error('用户名或密码错误，请重新输入');
-        });
         loginFormRef.value
             .validateFields()
             .then(() => {
@@ -183,7 +187,7 @@
             .catch((error) => {
                 // message.error('用户名或密码错误，请重新输入');
             });
-    };
+    }, 500);
 </script>
 <style scoped lang="scss">
     @import './Login.scss';
