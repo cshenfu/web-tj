@@ -75,23 +75,27 @@
                 />
             </a-form-item>
             <!-- 批量导入逻辑 -->
-            <div class="left-indent" v-show="formState.pointType == 0" v-loading="[pointAreaLoading, false]">
+            <div
+                class="left-indent"
+                v-show="formState.pointType == 0"
+                v-loading="[pointAreaLoading, false]"
+            >
                 <p class="line-download">
                     <span>点击这里先</span>
                     <a href="javascript:;">下载导入模板.xlsx</a>
                 </p>
                 <Upload
-                        ref="pointLocationRef"
-                        :fileTypes="'xlsx'"
-                        :fileSizeMessage="'每个文件最大限制为5M'"
-                        :fileTypeMessage="'请上传.xlsx格式模板数据文件'"
-                        :isImmediatelyUpload="false"
-                        @upFileList="upPointFileList"
-                    >
-                        <template v-slot:tip>
-                            <span class="illustrate">上传已填写的模板数据</span>
-                        </template>
-                    </Upload>
+                    ref="pointLocationRef"
+                    :fileTypes="'xlsx'"
+                    :fileSizeMessage="'每个文件最大限制为5M'"
+                    :fileTypeMessage="'请上传.xlsx格式模板数据文件'"
+                    :isImmediatelyUpload="false"
+                    @upFileList="upPointFileList"
+                >
+                    <template v-slot:tip>
+                        <span class="illustrate">上传已填写的模板数据</span>
+                    </template>
+                </Upload>
                 <template v-if="pointErrorInfos.length">
                     <p class="error-info-title">
                         <InfoCircleOutlined style="color: #fe830f" />
@@ -138,7 +142,11 @@
                     />
                 </a-form-item>
                 <!-- 批量导入逻辑 -->
-                <div class="left-indent" v-if="formState.fanLocation" v-loading="[fanPointLoading, false]">
+                <div
+                    class="left-indent"
+                    v-if="formState.fanLocation"
+                    v-loading="[fanPointLoading, false]"
+                >
                     <p class="line-download">
                         <span>点击这里先</span>
                         <a href="javascript:;">下载导入模板.xlsx</a>
@@ -682,31 +690,35 @@
             suffix: '.' + file.name.split('.')[file.name.split('.').length - 1],
         });
         console.log(pointFileInfo.value);
-        const data = await checkAreaPointData(formData);
-        if (data && data.code === 200) {
-            pointAreaLoading.value = false;
-            pointFileList.value = [file];
-            pointErrorInfos.value = [];
-            // 腾讯地图经纬度数据格式处理
-            if (data.data && data.data.length) {
-                pointFileData.value = data.data;
-                const pointDataObj = {};
-                data.data.map((ele) => {
-                    if (!pointDataObj[ele.regionCode]) {
-                        pointDataObj[ele.regionCode] = [];
-                    }
-                    pointDataObj[ele.regionCode].push([ele.latitude, ele.longitude]);
-                });
-                txMapPointData.value = Object.values(pointDataObj);
+        try {
+            const data = await checkAreaPointData(formData);
+            if (data && data.code === 200) {
+                pointAreaLoading.value = false;
+                pointFileList.value = [file];
+                pointErrorInfos.value = [];
+                // 腾讯地图经纬度数据格式处理
+                if (data.data && data.data.length) {
+                    pointFileData.value = data.data;
+                    const pointDataObj = {};
+                    data.data.map((ele) => {
+                        if (!pointDataObj[ele.regionCode]) {
+                            pointDataObj[ele.regionCode] = [];
+                        }
+                        pointDataObj[ele.regionCode].push([ele.latitude, ele.longitude]);
+                    });
+                    txMapPointData.value = Object.values(pointDataObj);
+                }
+            } else {
+                pointAreaLoading.value = false;
+                // 接口失败情况下
+                pointLocationRef.value.deleteItem();
+                // 存在校验信息情况下
+                if (data.data) {
+                    pointErrorInfos.value = data.data.split('/n');
+                }
             }
-        } else {
+        } catch (error) {
             pointAreaLoading.value = false;
-            // 接口失败情况下
-            pointLocationRef.value.deleteItem();
-            // 存在校验信息情况下
-            if (data.data) {
-                pointErrorInfos.value = data.data.split('/n');
-            }
         }
     };
     // 风机点位文件上传
@@ -749,23 +761,27 @@
             suffix: '.' + file.name.split('.')[file.name.split('.').length - 1],
         });
 
-        const data = await checkPointInArea(formData);
-        fanPointFileData.value = '[]';
-        fanLocationErrorInfos.value = [];
-        if (data && data.code === 200) {
-            fanPointLoading.value = false;
-            // 校验成功！
-            if (data.data) {
-                fanPointFileData.value = data.data;
+        try {
+            const data = await checkPointInArea(formData);
+            fanPointFileData.value = '[]';
+            fanLocationErrorInfos.value = [];
+            if (data && data.code === 200) {
+                fanPointLoading.value = false;
+                // 校验成功！
+                if (data.data) {
+                    fanPointFileData.value = data.data;
+                }
+            } else {
+                fanPointLoading.value = false;
+                // 接口失败情况，存在校验信息情况下
+                fanPointFileList.value = [];
+                fanLocationRef.value.deleteItem();
+                if (data.data) {
+                    fanLocationErrorInfos.value = data.data.split('/n');
+                }
             }
-        } else {
+        } catch (error) {
             fanPointLoading.value = false;
-            // 接口失败情况，存在校验信息情况下
-            fanPointFileList.value = [];
-            fanLocationRef.value.deleteItem();
-            if (data.data) {
-                fanLocationErrorInfos.value = data.data.split('/n');
-            }
         }
     };
     // 自定义验证逻辑
@@ -883,22 +899,28 @@
         console.log(params);
         // debugger;
         checkFormLoading.value = true;
-        const data =
-            route.query.type == 'edit' ? await updateFormData(params) : await saveFormData(params);
-        if (data && data.code == 200) {
-            checkFormLoading.value = false;
-            message.success('保存成功');
-            // 临时存储唯一标识和项目id
-            sessionStorage.setItem('uniqueIdentification', uniqueIdentificationUUID.value);
-            sessionStorage.setItem('projectID', data.data);
-            // 接口保存成功
-            if (type == 1) {
-                // 保存成草稿，停留在当前页面
+        try {
+            const data =
+                route.query.type == 'edit'
+                    ? await updateFormData(params)
+                    : await saveFormData(params);
+            if (data && data.code == 200) {
+                checkFormLoading.value = false;
+                message.success('保存成功');
+                // 临时存储唯一标识和项目id
+                sessionStorage.setItem('uniqueIdentification', uniqueIdentificationUUID.value);
+                sessionStorage.setItem('projectID', data.data);
+                // 接口保存成功
+                if (type == 1) {
+                    // 保存成草稿，停留在当前页面
+                } else {
+                    // 点击下一步才会往下走
+                    eventBus.emit('validateStep', 2);
+                }
             } else {
-                // 点击下一步才会往下走
-                eventBus.emit('validateStep', 2);
+                checkFormLoading.value = false;
             }
-        } else {
+        } catch (error) {
             checkFormLoading.value = false;
         }
     };

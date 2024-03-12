@@ -542,6 +542,8 @@ const submitFormData = (data,type) => {
                 eventBus.emit('validateStep', 3);
             }
         }
+    }).catch(err => {
+        formLoading.value = false;
     })
 }
 // 更新接口

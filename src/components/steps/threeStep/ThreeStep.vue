@@ -272,21 +272,27 @@
         }
         console.log(params);
         // debugger;
-        const data =
-            route.query.type == 'edit' ? await updateFormData(params) : await saveFormData(params);
-        if (data && data.code == 200) {
-            formLoading.value = false;
-            message.success('操作成功！');
-            if (type == 1) {
-                // 保存成草稿停留在当前页面
-            } else {
-                if (route.query.type !== 'draft') {
-                    router.push({ path: '/reportResult' });
+        try {
+            const data =
+                route.query.type == 'edit'
+                    ? await updateFormData(params)
+                    : await saveFormData(params);
+            if (data && data.code == 200) {
+                formLoading.value = false;
+                message.success('操作成功！');
+                if (type == 1) {
+                    // 保存成草稿停留在当前页面
+                } else {
+                    if (route.query.type !== 'draft') {
+                        router.push({ path: '/reportResult' });
+                    }
                 }
+            } else {
+                formLoading.value = false;
+                message.error('操作失败！');
             }
-        } else {
+        } catch (error) {
             formLoading.value = false;
-            message.error('操作失败！');
         }
     };
 </script>

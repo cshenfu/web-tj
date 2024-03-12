@@ -124,7 +124,7 @@
         // setTimeout(() => {
         //     isShowLoading.value = false;
         // }, 4000)
-    })
+    });
     const TipsDialogVisible = ref(false);
     const reporting = useDebounceFn(async (type) => {
         isShowLoading.value = true;
@@ -135,22 +135,26 @@
             packageStatus: 0, // 套餐状态 1已经生效 2待生效 3已失效
             packageType: 0, // 套餐类型 1按年付费 2半年付费 3季度付费 4按次付费 5试用一个月
         };
-        const data = await checkPackageEffective(params);
-        if (data && data.code == 200) {
-            isShowLoading.value = false;
-            sessionStorage.setItem('isInitiate', data.data.isInitiate);
-            if (data.data.isInitiate) {
-                // 可以去创建模板
-                router.push({
-                    path: '/home',
-                });
-            } else {
-                if (data.data.notInitiateType) {
-                    messageType.value = data.data.notInitiateType;
-                    TipsDialogVisible.value = true;
+        try {
+            const data = await checkPackageEffective(params);
+            if (data && data.code == 200) {
+                isShowLoading.value = false;
+                sessionStorage.setItem('isInitiate', data.data.isInitiate);
+                if (data.data.isInitiate) {
+                    // 可以去创建模板
+                    router.push({
+                        path: '/home',
+                    });
+                } else {
+                    if (data.data.notInitiateType) {
+                        messageType.value = data.data.notInitiateType;
+                        TipsDialogVisible.value = true;
+                    }
                 }
+            } else {
+                isShowLoading.value = false;
             }
-        } else {
+        } catch (error) {
             isShowLoading.value = false;
         }
         // 验证套餐有效情况
