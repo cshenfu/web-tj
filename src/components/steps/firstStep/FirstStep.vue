@@ -1,5 +1,5 @@
 <template>
-    <div class="first-step-components">
+    <div class="first-step-component" v-loading="[checkFormLoading, true]">
         <a-form
             ref="formRef"
             name="custom-validation"
@@ -75,7 +75,11 @@
                 />
             </a-form-item>
             <!-- 批量导入逻辑 -->
-            <div class="left-indent" v-show="formState.pointType == 0">
+            <div
+                class="left-indent"
+                v-show="formState.pointType == 0"
+                v-loading="[pointAreaLoading, false]"
+            >
                 <p class="line-download">
                     <span>点击这里先</span>
                     <a href="javascript:;">下载导入模板.xlsx</a>
@@ -138,7 +142,11 @@
                     />
                 </a-form-item>
                 <!-- 批量导入逻辑 -->
-                <div class="left-indent" v-if="formState.fanLocation">
+                <div
+                    class="left-indent"
+                    v-if="formState.fanLocation"
+                    v-loading="[fanPointLoading, false]"
+                >
                     <p class="line-download">
                         <span>点击这里先</span>
                         <a href="javascript:;">下载导入模板.xlsx</a>
@@ -297,6 +305,7 @@
     </div>
 </template>
 <script setup>
+    import { useDebounceFn } from '@vueuse/core';
     import { reactive, ref, toRaw, onMounted } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import txMap from '../../polyMap/txMap.vue';
@@ -322,12 +331,12 @@
     // 唯一标识，用于绑定风机点位和风场数据之间关系
     const uniqueIdentificationUUID = ref('');
     // 表单REF
-    const formRef = ref();
-    const handlePointRef = ref(null);
-    const fanClassifyRef = ref(null);
-    const uploadImgLandformRef = ref(null);
-    const fanLocationRef = ref(null);
-    const pointLocationRef = ref(null);
+    const formRef = ref(); // 整体表单
+    const handlePointRef = ref(null); // 手动填写场区坐标点组件
+    const fanClassifyRef = ref(null); // 风机类型填写组件
+    const uploadImgLandformRef = ref(null); // 上传地形图组件
+    const fanLocationRef = ref(null); // 风机文件上传组件
+    const pointLocationRef = ref(null); // 场区文件上传组件
     const useForm = Form.useForm;
     const labelCol = { style: { width: '270px', marginRight: '16px' } };
     // 表单数据变量
@@ -345,6 +354,12 @@
         boosterLocation: 0, // 升压站点位
         boosterStationLocations: [{}],
     });
+    // 验证表单的loading
+    const checkFormLoading = ref(false);
+    // 场区文件的loading
+    const pointAreaLoading = ref(false);
+    // 风机文件的loading
+    const fanPointLoading = ref(false);
     // const isEdit = ref(false)
     onMounted(() => {
         // isEdit.value = !!route.query.type;
@@ -654,6 +669,7 @@
     };
     // 场区坐标文件上传
     const upPointFileList = async (file) => {
+        pointAreaLoading.value = true;
         // 腾讯地图数据重置
         txMapPointData.value = [];
         // 场区坐标文件重置
@@ -674,29 +690,35 @@
             suffix: '.' + file.name.split('.')[file.name.split('.').length - 1],
         });
         console.log(pointFileInfo.value);
-        const data = await checkAreaPointData(formData);
-        if (data && data.code === 200) {
-            pointFileList.value = [file];
-            pointErrorInfos.value = [];
-            // 腾讯地图经纬度数据格式处理
-            if (data.data && data.data.length) {
-                pointFileData.value = data.data;
-                const pointDataObj = {};
-                data.data.map((ele) => {
-                    if (!pointDataObj[ele.regionCode]) {
-                        pointDataObj[ele.regionCode] = [];
-                    }
-                    pointDataObj[ele.regionCode].push([ele.latitude, ele.longitude]);
-                });
-                txMapPointData.value = Object.values(pointDataObj);
+        try {
+            const data = await checkAreaPointData(formData);
+            if (data && data.code === 200) {
+                pointAreaLoading.value = false;
+                pointFileList.value = [file];
+                pointErrorInfos.value = [];
+                // 腾讯地图经纬度数据格式处理
+                if (data.data && data.data.length) {
+                    pointFileData.value = data.data;
+                    const pointDataObj = {};
+                    data.data.map((ele) => {
+                        if (!pointDataObj[ele.regionCode]) {
+                            pointDataObj[ele.regionCode] = [];
+                        }
+                        pointDataObj[ele.regionCode].push([ele.latitude, ele.longitude]);
+                    });
+                    txMapPointData.value = Object.values(pointDataObj);
+                }
+            } else {
+                pointAreaLoading.value = false;
+                // 接口失败情况下
+                pointLocationRef.value.deleteItem();
+                // 存在校验信息情况下
+                if (data.data) {
+                    pointErrorInfos.value = data.data.split('/n');
+                }
             }
-        } else {
-            // 接口失败情况下
-            pointLocationRef.value.deleteItem();
-            // 存在校验信息情况下
-            if (data.data) {
-                pointErrorInfos.value = data.data.split('/n');
-            }
+        } catch (error) {
+            pointAreaLoading.value = false;
         }
     };
     // 风机点位文件上传
@@ -726,6 +748,7 @@
             message.error('请先上传场区坐标文件');
             return false;
         }
+        fanPointLoading.value = true;
         const formData = new FormData();
         formData.append('file', file);
         formData.append('coordinates', JSON.stringify(pointAreaData));
@@ -738,21 +761,27 @@
             suffix: '.' + file.name.split('.')[file.name.split('.').length - 1],
         });
 
-        const data = await checkPointInArea(formData);
-        fanPointFileData.value = '[]';
-        fanLocationErrorInfos.value = [];
-        if (data && data.code === 200) {
-            // 校验成功！
-            if (data.data) {
-                fanPointFileData.value = data.data;
+        try {
+            const data = await checkPointInArea(formData);
+            fanPointFileData.value = '[]';
+            fanLocationErrorInfos.value = [];
+            if (data && data.code === 200) {
+                fanPointLoading.value = false;
+                // 校验成功！
+                if (data.data) {
+                    fanPointFileData.value = data.data;
+                }
+            } else {
+                fanPointLoading.value = false;
+                // 接口失败情况，存在校验信息情况下
+                fanPointFileList.value = [];
+                fanLocationRef.value.deleteItem();
+                if (data.data) {
+                    fanLocationErrorInfos.value = data.data.split('/n');
+                }
             }
-        } else {
-            // 接口失败情况，存在校验信息情况下
-            fanPointFileList.value = [];
-            fanLocationRef.value.deleteItem();
-            if (data.data) {
-                fanLocationErrorInfos.value = data.data.split('/n');
-            }
+        } catch (error) {
+            fanPointLoading.value = false;
         }
     };
     // 自定义验证逻辑
@@ -773,18 +802,18 @@
         }
         return true;
         // handlePointRef.value.getData();
-        
     };
     // 手动提交表单
-    const onSubmitForm = (type) => {
+    const onSubmitForm = useDebounceFn((type) => {
+        console.log(type);
         formRef.value
             .validate()
             .then(() => {
-                // 表单验证通过,对入参数据进行处理
-                console.log(formState);
+                // 如果没有通过组件自定义验证，直接拦截掉
                 if (!customValidate()) {
                     return false;
-                };
+                }
+                // 表单验证通过,对入参数据进行处理
                 formateSubmitFormData(type);
             })
             .catch((err) => {
@@ -792,7 +821,7 @@
                 formRef.value.scrollToField(err.errorFields[0].name);
                 console.log('错误', err);
             });
-    };
+    }, 500);
     // 提交时，表单数据格式整理
     const formateSubmitFormData = async (type) => {
         // 项目名称格式处理，结尾没有工程、项目两个字要拼接“工程”
@@ -869,29 +898,30 @@
         // 将整理好的入参，通过接口传给后台
         console.log(params);
         // debugger;
-        const data =
-            route.query.type == 'edit' ? await updateFormData(params) : await saveFormData(params);
-        if (data && data.code == 200) {
-            message.success('保存成功');
-            // 临时存储唯一标识和项目id
-            sessionStorage.setItem('uniqueIdentification', uniqueIdentificationUUID.value);
-            sessionStorage.setItem('projectID', data.data);
-            // 接口保存成功
-            // if (route.query.type == 'draft') {
-            //     // 保存成草稿，停留在当前页面，点击下一步才会往下走
-            //     // sessionStorage.setItem('draft', 1);
-            //     // router.push({
-            //     //     path: '/project'
-            //     // })
-            // } else {
-            // }
-            if (type == 1) {
-                // 保存成草稿，停留在当前页面
+        checkFormLoading.value = true;
+        try {
+            const data =
+                route.query.type == 'edit'
+                    ? await updateFormData(params)
+                    : await saveFormData(params);
+            if (data && data.code == 200) {
+                checkFormLoading.value = false;
+                message.success('保存成功');
+                // 临时存储唯一标识和项目id
+                sessionStorage.setItem('uniqueIdentification', uniqueIdentificationUUID.value);
+                sessionStorage.setItem('projectID', data.data);
+                // 接口保存成功
+                if (type == 1) {
+                    // 保存成草稿，停留在当前页面
+                } else {
+                    // 点击下一步才会往下走
+                    eventBus.emit('validateStep', 2);
+                }
             } else {
-                // 点击下一步才会往下走
-                eventBus.emit('validateStep', 2);
+                checkFormLoading.value = false;
             }
-        } else {
+        } catch (error) {
+            checkFormLoading.value = false;
         }
     };
     // 升压站站点
@@ -1066,14 +1096,13 @@
                 const fanFile = infos.projectFileList.filter((ele) => {
                     return ele.fileType == 11;
                 });
-                formState.fanLocation = fanFile.length > 0 ? 1: 0;
+                formState.fanLocation = fanFile.length > 0 ? 1 : 0;
                 setTimeout(() => {
                     if (fanFile.length > 0) {
                         console.log(fanFile);
                         fanLocationRef.value.updateFileData(fanFile);
                     }
                 }, 2000);
-                
             }
         } else {
         }

@@ -13,7 +13,7 @@
             <span>便捷</span>
         </h4>
         <div class="flex-horizontal">
-            <div>
+            <div v-loading="[isShowLoading, false]">
                 <h4>风电场</h4>
                 <h6>可行性研究报告</h6>
                 <p>陆上</p>
@@ -41,7 +41,7 @@
             </div>
         </div>
     </div>
-    <a-modal :width="418" v-model:visible="TipsDialogVisible" :footer="null">
+    <a-modal :width="418" v-model:open="TipsDialogVisible" :footer="null">
         <slot name="title">
             <span class="model-title-info">
                 <iconpark-icon
@@ -80,7 +80,8 @@
 </style>
 <script setup>
     // 生成报告
-    import { ref } from 'vue';
+    import { useDebounceFn } from '@vueuse/core';
+    import { ref, onMounted } from 'vue';
     import { useRouter } from 'vue-router';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     // import ObsClient from '../../components/obsClient/obsClient.vue';
@@ -115,8 +116,18 @@
             describe: '您的试用期会员服务已到期，请联系您的客户经理或平台客服进行套餐购买',
         },
     };
+    const isShowLoading = ref(false);
+    onMounted(() => {
+        // setTimeout(() => {
+        //     isShowLoading.value = true;
+        // }, 2000)
+        // setTimeout(() => {
+        //     isShowLoading.value = false;
+        // }, 4000)
+    });
     const TipsDialogVisible = ref(false);
-    const reporting = async (type) => {
+    const reporting = useDebounceFn(async (type) => {
+        isShowLoading.value = true;
         // 进入前验证用户套餐是否失效，失效给出相应提示
         const params = {
             companyId: sessionStorage.getItem('userId'),
@@ -124,22 +135,28 @@
             packageStatus: 0, // 套餐状态 1已经生效 2待生效 3已失效
             packageType: 0, // 套餐类型 1按年付费 2半年付费 3季度付费 4按次付费 5试用一个月
         };
-        const data = await checkPackageEffective(params);
-        if (data && data.code == 200) {
-            sessionStorage.setItem('isInitiate', data.data.isInitiate);
-            if (data.data.isInitiate) {
-                // 可以去创建模板
-                router.push({
-                    path: '/home',
-                });
-            } else {
-                if (data.data.notInitiateType) {
-                    messageType.value = data.data.notInitiateType;
-                    TipsDialogVisible.value = true;
+        try {
+            const data = await checkPackageEffective(params);
+            if (data && data.code == 200) {
+                isShowLoading.value = false;
+                sessionStorage.setItem('isInitiate', data.data.isInitiate);
+                if (data.data.isInitiate) {
+                    // 可以去创建模板
+                    router.push({
+                        path: '/home',
+                    });
+                } else {
+                    if (data.data.notInitiateType) {
+                        messageType.value = data.data.notInitiateType;
+                        TipsDialogVisible.value = true;
+                    }
                 }
+            } else {
+                isShowLoading.value = false;
             }
-        } else {
+        } catch (error) {
+            isShowLoading.value = false;
         }
         // 验证套餐有效情况
-    };
+    }, 500);
 </script>

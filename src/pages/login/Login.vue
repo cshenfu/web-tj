@@ -70,6 +70,7 @@
 </template>
 
 <script setup>
+    import { useDebounceFn } from '@vueuse/core';
     import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
     import { login } from '@/api/modules/login';
 
@@ -77,7 +78,7 @@
     import { verifyPhone, verifyPwd } from '@/utils/verify';
     import CopyRight from '../../components/copyRight/CopyRight.vue';
     import { message } from 'ant-design-vue';
-    import {getSerialNumber,errorCode,getECCSignData} from '@/api/modules/deviceAuthentication';
+    import { getSerialNumber, errorCode, getECCSignData } from '@/api/modules/deviceAuthentication';
     /**
      * 登录信息
      */
@@ -128,9 +129,9 @@
         //console.log('3.-组件挂载到页面之后执行-------onMounted')
     });
     watchEffect(() => {});
-    const customLogin = () => {
+    const customLogin = useDebounceFn(() => {
         // getSerialNumber().then(res => {
-        //     console.log('res', res); 
+        //     console.log('res', res);
         //     if(res.data.msg === "Success"){
         //         console.log('data', data);
         //     }else{
@@ -144,8 +145,8 @@
         }
         loginFormRef.value.validateFields().then(() => {
             login(data).then((res) => {
-                localStorage.setItem('accessToken', res.data?.accessToken);
-                localStorage.setItem('refreshToken', res.data?.refreshToken);
+                sessionStorage.setItem('accessToken', res.data?.accessToken);
+                sessionStorage.setItem('refreshToken', res.data?.refreshToken);
                 sessionStorage.setItem('userId', res.data?.userId);
                 if(res.code === 200){
                     router.push({
@@ -179,7 +180,7 @@
         //     .catch((error) => {
         //         // message.error('用户名或密码错误，请重新输入');
         //     });
-    };
+    });
 </script>
 <style scoped lang="scss">
     @import './Login.scss';
