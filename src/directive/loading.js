@@ -84,7 +84,6 @@ export default {
     },
     // 在绑定元素的父组件 及他自己的所有子节点都更新后调用
     updated: (el, binding) => {
-        console.log(binding.value);
         if (binding.value) {
             binding.value[0] ? mount(el, binding.value) : unmount(el, binding.value)
         }

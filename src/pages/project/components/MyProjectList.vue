@@ -136,7 +136,7 @@
                 <div>{{record.areaName}}</div>
             </template>
             <template #capacity="record">
-                <div>{{ record.totalProjectCapacity }} /{{ record.currentProjectCapacity }}</div>
+                <div>{{ record.totalProjectCapacity }} / {{ record.currentProjectCapacity }}</div>
             </template>
             <template #totalInvestmentAmount="record">
                 <div>{{ record.totalInvestmentAmount }}</div>

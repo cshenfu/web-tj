@@ -23,7 +23,7 @@ export async function responseInterceptor(response, val) {
             if (isSuccess) {
                 
                 response.config.headers['Authorization'] =
-                    localStorage.getItem('accessToken') || '';
+                    sessionStorage.getItem('accessToken') || '';
                 const resp = val.request(response.config);
                 return resp;
             } else {
