@@ -8,12 +8,12 @@ export  async function refreshToken (){
     promise = new Promise(async(resolve)=> {
         console.log('刷新token')
         const resp =  await publicService.get('/web/user/refresh-token', {
-            refreshToken:localStorage.getItem('refreshToken'),
+            refreshToken: sessionStorage.getItem('refreshToken'),
         },{__isRefreshToken:true});
         console.log('刷新token',resp);
         
-        localStorage.setItem('accessToken',resp.data?.accessToken)
-        localStorage.setItem('refreshToken',resp.data?.refreshToken)
+        sessionStorage.setItem('accessToken',resp.data?.accessToken)
+        sessionStorage.setItem('refreshToken',resp.data?.refreshToken)
         resolve(resp.code==200)
     })
     promise.finally(()=>promise = null)

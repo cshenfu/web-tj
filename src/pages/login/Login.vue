@@ -30,8 +30,7 @@
                     <a-input
                         :allowClear="true"
                         autocomplete="off"
-                        v-model:value="loginForm.username"
-                        :maxlength="20"
+                        v-model:value.trim="loginForm.username"
                         placeholder="请输入用户名"
                         size="large"
                     />
@@ -41,7 +40,7 @@
                         autocomplete="off"
                         :type="isPassword ? 'password' : 'text'"
                         size="large"
-                        v-model:value="loginForm.password"
+                        v-model:value.trim="loginForm.password"
                         placeholder="请输入密码"
                     >
                         <template #suffix>
@@ -143,51 +142,45 @@
             isUserSide: true,
             password: loginForm.password,
             username: loginForm.username,
-        };
-        login(data).then((res) => {
-            localStorage.setItem('accessToken', res.data?.accessToken);
-            localStorage.setItem('refreshToken', res.data?.refreshToken);
-            sessionStorage.setItem('userId', res.data?.userId);
-            if (res.code === 200) {
-                router.push({
-                    path: '/index',
-                });
-            }
+        }
+        loginFormRef.value.validateFields().then(() => {
+            login(data).then((res) => {
+                sessionStorage.setItem('accessToken', res.data?.accessToken);
+                sessionStorage.setItem('refreshToken', res.data?.refreshToken);
+                sessionStorage.setItem('userId', res.data?.userId);
+                if(res.code === 200){
+                    router.push({
+                        path: '/index',
+                    });
+                }
+            });
+        }).catch(error => {
+            // message.error('用户名或密码错误，请重新输入');
         });
-        loginFormRef.value
-            .validateFields()
-            .then(() => {
-                router.push({
-                    path: '/index',
-                });
-            })
-            .catch((error) => {
-                // message.error('用户名或密码错误，请重新输入');
-            });
-        loginFormRef.value
-            .validateFields()
-            .then(() => {
-                const params = {
-                    captchaVerification:
-                        'PfcH6mgr8tpXuMWFjvW6YVaqrswIuwmWI5dsVZSg7sGpWtDCUbHuDEXl3cFB1+VvCC/rAkSwK8Fad52FSuncVg==',
-                    isUserSide: true,
-                    password: '123456',
-                    socialCode: 1024,
-                    socialState: '9b2ffbc1-7425-4155-9894-9d5c08541d62',
-                    socialType: 10,
-                    username: 'liushengpeng',
-                };
-                login(params).then((res) => {
-                    console.log(res);
-                });
-                router.push({
-                    path: '/index',
-                });
-            })
-            .catch((error) => {
-                // message.error('用户名或密码错误，请重新输入');
-            });
-    }, 500);
+        // loginFormRef.value
+        //     .validateFields()
+        //     .then(() => {
+        //         const params = {
+        //             captchaVerification:
+        //                 'PfcH6mgr8tpXuMWFjvW6YVaqrswIuwmWI5dsVZSg7sGpWtDCUbHuDEXl3cFB1+VvCC/rAkSwK8Fad52FSuncVg==',
+        //             isUserSide: true,
+        //             password: '123456',
+        //             socialCode: 1024,
+        //             socialState: '9b2ffbc1-7425-4155-9894-9d5c08541d62',
+        //             socialType: 10,
+        //             username: 'liushengpeng',
+        //         };
+        //         login(params).then((res) => {
+        //             console.log(res);
+        //         });
+        //         router.push({
+        //             path: '/index',
+        //         });
+        //     })
+        //     .catch((error) => {
+        //         // message.error('用户名或密码错误，请重新输入');
+        //     });
+    });
 </script>
 <style scoped lang="scss">
     @import './Login.scss';

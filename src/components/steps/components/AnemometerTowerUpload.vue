@@ -4,9 +4,12 @@
             <li class="up-load-list" v-for="(item,index) in filesLists" :key="item.name" @mouseover.stop="showDelteBtn(index)" @mouseleave.stop="hideDelteBtn()">
                 <iconpark-icon v-show="showDelteBtnIndex === index"  name="guanbi" size="14" class="upload-shanchu" @click="deleteFileItem(index)"></iconpark-icon>
                 <div class="upload-name" >
-                    <iconpark-icon :name="getFileIcon(item.name)" size="18" class="file-icon"></iconpark-icon>{{ item.fileName||item.name }}  
+                    <iconpark-icon :name="getFileIcon(item.name)" size="18" class="file-icon"></iconpark-icon>
+                    <span class="file-name" :class="item.msg?'err-msg':''">{{ item.fileName||item.name }}</span>
+                    <div class="loading-mark"  v-if="item.processSelf">{{  item.processSelf?Math.floor(item.processSelf):0 }}</div>
                 </div>
-                <div class="upload-error" v-if="!item.filePath"><iconpark-icon name="jinggao" size="14px" class="upload-error-icon"></iconpark-icon>{{ item.msg }}</div>
+                <div v-if="item.isCheckData" class="loader-check"><div class="loader"></div> <span class="is-check-data">{{item.processSelf?'文件上传中…':'系统校验中…'}}</span></div>
+                <div class="upload-error" v-if="item.msg"><iconpark-icon name="jinggao" size="14px" class="upload-error-icon"></iconpark-icon>{{ item.msg }}</div>
                 <div class="upload-success" v-if="item.filePath">
                     <div class="upload-success-tip"> 如有该测风塔照片可上传上限2个(照片格式为jpg、png)，单文件最大5M</div>
                     <a-form-item-rest >  
@@ -115,11 +118,31 @@ const upImgList = (val,index) => {
                 display: flex;
                 align-items: center;
                 margin-bottom: 13px;
+                position: relative;
                 .file-icon {
                     margin-right: 8px;
                     
                 }
+                .file-name {
+                    font-size: 12px;
+                    color: #363B4D;
+                    line-height: 12px;
+                }
+                .err-msg {
+                    color: #FF3E3E;
+                }
+                .loading-mark {
+                    width: 18px;
+                    height:18px;
+                    background-color: rgba(#000,0.2);
+                    position: absolute;
+                    text-align: center;
+                    line-height: 18px;
+                    color: #fff;
+                }
             }
+            
+            
             .upload-shanchu {
                 position: absolute;
                 top:-10px;
