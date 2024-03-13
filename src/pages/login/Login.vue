@@ -73,6 +73,7 @@
     import { useDebounceFn } from '@vueuse/core';
     import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
     import { login } from '@/api/modules/login';
+    import { getProvince } from '@/api/modules/base';
 
     import { useRoute, useRouter } from 'vue-router';
     import { verifyPhone, verifyPwd } from '@/utils/verify';
@@ -121,7 +122,8 @@
             loginBgLeft.value = window.innerWidth - 1400;
         }
     };
-    onMounted(() => {
+    onMounted(async() => {
+        const data = await getProvince()
         window.addEventListener('resize', handleResize);
         // login().then((res) => {
         //     console.log('打印', res);
