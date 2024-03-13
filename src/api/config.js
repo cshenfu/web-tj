@@ -6,10 +6,10 @@ const requestConfig = {
         // publicServiceUrl: 'http://120.46.205.206:10001/'
     },
     test: {
-        publicServiceUrl: 'http://testapi.wh-ge.com/',
+        publicServiceUrl: 'https://testapi.wh-ge.com/',
     },
     production: {
-        publicServiceUrl: 'http://testapi.wh-ge.com/',
+        publicServiceUrl: 'https://testapi.wh-ge.com/',
     },
     'k8s-test': {
         publicServiceUrl: 'https://devk8sapi.enableai.cn',
