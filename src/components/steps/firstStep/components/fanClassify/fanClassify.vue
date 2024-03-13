@@ -18,12 +18,12 @@
                         {{ absent.classify }}
                     </span>
                     </template>
-                    <a-input placeholder="如：金风" style="width: 120px;" v-model:value="absent.classify" />
+                    <a-input autocomplete="off" placeholder="如：金风" style="width: 120px;" v-model:value="absent.classify" />
                 </a-tooltip>
             </span>
             <span class="float-left">
                 <label>额定功率</label>
-                <a-input-number style="width: 120px;" :controls="false" placeholder="如：6.25" v-model:value="absent.power" />
+                <a-input-number autocomplete="off" style="width: 120px;" :controls="false" placeholder="如：6.25" v-model:value="absent.power" />
             </span>
             <div class="cursor-point-components">
                 <span class="cursor-point" v-show="absentData.length > 1">

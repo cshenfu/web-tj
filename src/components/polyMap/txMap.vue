@@ -22,6 +22,7 @@
         infoWindow: null,
         value: 1,
     });
+    const LatLngData = reactive([])
     onMounted(() => {
         nextTick(() => {
             init();
@@ -41,6 +42,7 @@
                     return new TMap.LatLng(p[0], p[1]);
                 }),
             });
+            LatLngData.push(new TMap.LatLng(p[0], p[1]));
         });
         console.log(result);
         return result;
@@ -187,6 +189,12 @@
         //     infoWindow.setPosition(evt.geometry.position);
         // });
         var bounds = new TMap.LatLngBounds();
+        if (LatLngData.length) {
+            LatLngData.forEach((item) => {
+                bounds.extend(item);
+            });
+        }
+        map.fitBounds(bounds);
         
     };
 

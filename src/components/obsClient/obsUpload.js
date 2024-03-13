@@ -22,12 +22,22 @@ export function useObsUpload() {
 
         // 判断文件的大小选择合适的上传方式
         if (file.size < 1024 * 1024 * 5) {
+            console.log('小于5MB，使用简单上传');
+            
             return new Promise((resolve, reject) => {
                 // 小于5MB，使用简单上传
                 return obsClient.putObject({
                         Bucket: bucketname,
                         Key: 'one-step2/point-file/custom/' + file.name, // 路径+文件名
                         SourceFile: file,
+                        ProgressCallback: function (transferredAmount, totalAmount, totalSeconds) {
+                            // processSize.value =Math.floor((transferredAmount * 100.0) / totalAmount);
+                            processSize.value =(transferredAmount * 100.0) / totalAmount;
+                            console.log('transferredAmount', processSize.value);
+                            
+                            // console.log((transferredAmount * 1.0) / totalSeconds / 1024);
+                            // console.log((transferredAmount * 100.0) / totalAmount);
+                        },
                     },
                     (err, result) => {
                         if (err) {
@@ -62,7 +72,8 @@ export function useObsUpload() {
                     SourceFile: file,
                     PartSize: 9 * 1024 * 1024,
                     ProgressCallback: function (transferredAmount, totalAmount, totalSeconds) {
-                        processSize.value = (transferredAmount * 100.0) / totalAmount;
+                        // processSize.value =Math.floor((transferredAmount * 100.0) / totalAmount);
+                        processSize.value =(transferredAmount * 100.0) / totalAmount;
                         // console.log((transferredAmount * 1.0) / totalSeconds / 1024);
                         // console.log((transferredAmount * 100.0) / totalAmount);
                         if (hook && transferredAmount / totalAmount > 0.5) {
@@ -90,7 +101,9 @@ export function useObsUpload() {
                                     totalAmount,
                                     totalSeconds,
                                 ) {
+                                    // console.log((transferredAmount * 100.0) / totalAmount);
                                     processSize.value = (transferredAmount * 100.0) / totalAmount;
+                                    // processSize.value = Math.floor((transferredAmount * 100.0) / totalAmount);
                                 },
                                 EventCallback: function (eventType, eventParam, eventResult) {
                                     // 处理事件响应

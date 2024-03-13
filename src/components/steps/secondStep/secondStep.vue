@@ -1,5 +1,5 @@
 <template>
-    <div class="second-step">
+    <div class="second-step" v-loading="[formLoading, true]">
         <a-form class="second-step-form" ref="formRef" :colon="false" :model="formState" :rules="rules"
             :label-col="labelCol" :wrapper-col="wrapperCol" :scrollToFirstError="true">
             <a-form-item label="拟接入变电站额定电压" name="substationRatedVoltage" class="form-item-margin">
@@ -166,7 +166,7 @@
                                 <img :src="item.filePath" alt="" />
                                 <iconpark-icon v-show="imgShowBtnIndex === item.filePath" name="guanbi" size="14"
                                     class="upload-img-shanchu"
-                                    @click="deleteWeatherImgItem(childrenIndex)"></iconpark-icon>
+                                    @click="changeEmptyData('weatherStationImageFile')"></iconpark-icon>
                             </li>
                         </ul>
                     </div>
@@ -264,6 +264,7 @@ const props = defineProps({
         type: Number,
     }
 })
+const formLoading = ref(false)
 const dataObj = ref({
     id: 1,
     val: 2,
@@ -320,6 +321,32 @@ const formState = ref({
     isWaterConservationReport: 0,
     waterConservationReportFile: [],
 });
+const waitHandle = [
+    'anemometerTowerFile', 
+    'geologicalReportFile',
+    'accessSubstationPoints',
+    'topographicMapFile', 
+    'systemReportFile', 
+    'weatherStationFile', 
+    'weatherStationImageFile', 
+    'eiaReportFile', 
+    'waterConservationReportFile'
+]
+const checkFilePathUpload = (rule, value,callback) => {
+    if (value.length > 0) {
+        return new Promise((resolve, reject) => {
+            value.forEach(item => {
+                if (!item.filePath) {
+                    reject('请等待文件上传成功后再提交')
+                }else {
+                    resolve()
+                }
+            });
+        });
+    } else {
+        return Promise.reject(`${rule.fieldMessage}`);
+    }
+};
 // 表单校验规则
 const rules = {
     substationRatedVoltage: [
@@ -340,7 +367,8 @@ const rules = {
         {
             required: true,
             trigger: ['blur'],
-            message: '请上传测风塔文件',
+            fieldMessage: '请上传测风塔文件',
+            validator: checkFilePathUpload
         },
     ],
     isGeologicalSurveyReport: [
@@ -361,7 +389,8 @@ const rules = {
         {
             required: true,
             trigger: ['blur'],
-            message: '请上传地址勘察报告',
+            fieldMessage: '请上传地址勘察报告',
+            validator: checkFilePathUpload
         },
     ],
     isTopographicMap: [
@@ -375,7 +404,8 @@ const rules = {
         {
             required: true,
             trigger: ['blur'],
-            message: '请上传地形图',
+            fieldMessage: '请上传地形图',
+            validator: checkFilePathUpload
         },
     ],
     isSystemReport: [
@@ -397,7 +427,8 @@ const rules = {
         {
             required: true,
             trigger: ['blur'],
-            message: '请上传接入系统报告',
+            fieldMessage: '请上传接入系统报告',
+            validator: checkFilePathUpload
         },
     ],
     isWeatherStationData: [
@@ -411,7 +442,8 @@ const rules = {
         {
             required: true,
             trigger: ['blur'],
-            message: '请上传气象站文件',
+            fieldMessage: '请上传气象站文件',
+            validator: checkFilePathUpload
         },
     ],
     isEiaReport: [
@@ -425,7 +457,8 @@ const rules = {
         {
             required: true,
             trigger: ['blur'],
-            message: '请上传环评报告',
+            fieldMessage: '请上传环评报告',
+            validator: checkFilePathUpload
         },
     ],
     isWaterConservationReport: [
@@ -439,34 +472,54 @@ const rules = {
         {
             required: true,
             trigger: ['blur'],
-            message: '请上传水保报告',
+            fieldMessage: '请上传水保报告',
+            validator: checkFilePathUpload
         },
     ],
 };
-
+const processSelf = ref(0)
 // 获取测风塔数据文件
 const getTowerUploadFileList = async (val) => {
     console.log('--mingzi--',val);
-    
+    let {name} = val;
     const formData = new FormData();
     formData.append('file', val);
-    let obj;
+    formState.value.anemometerTowerFile.push({fileName:name,processSelf:processSelf.value,isCheckData:true});
+    let obj= {};
     await checkWindTowerFileData(formData).then(async (res) => {
-        let obsUpload = useObsUpload();
-        let uploadResult = await obsUpload.uploadFile(val);
-        obj = { msg: res.msg, filePath: uploadResult.obsPath,fileName:val.name}
-        // if(res.data) {
-        //     let obsUpload = useObsUpload();
-        //     let uploadResult = await obsUpload.uploadFile(val);
-        //     obj = Object.assign(val,{msg:res.msg,filePath:uploadResult.obsPath})
+        // Todo 需要再次验证
+        if(res.data) {
+          let obsUpload = useObsUpload();
+            processSelf.value = Math.floor(obsUpload.processSize);
+            formState.value.anemometerTowerFile.forEach((item,index)=>{
+                if(item.fileName === val.name) {
+                    item.processSelf = obsUpload.processSize
+                }
+            })
+            let uploadResult = await obsUpload.uploadFile(val);
+            obj = Object.assign({},{name,msg:res.msg,filePath:uploadResult.obsPath,isCheckData:false})
         // }else {
-        //     obj = Object.assign(val,{msg:res.msg})
-        // }
-    });    
-    formState.value.anemometerTowerFile.push(obj);
-    formState.value.anemometerTowerFile.forEach((item, index) => {
-        item.children = item.children ? item.children : [];
+        //     obj = Object.assign({},{name,msg:res.msg,filePath:'',isCheckData:false})
+        }
+    }).catch(async(err) => {
+        obj = { msg: err.msg, filePath: '',fileName:val.name}
+        // let obsUpload = useObsUpload();
+        // processSelf.value = Math.floor(obsUpload.processSize);
+        // formState.value.anemometerTowerFile.forEach((item,index)=>{
+        //     if(item.fileName === val.name) {
+        //         item.processSelf = obsUpload.processSize
+        //     }
+        // })
+        // let uploadResult = await obsUpload.uploadFile(val);
+        // obj = Object.assign({},{name,msg:'',filePath:uploadResult.obsPath,isCheckData:false})
     });
+    console.log('obj',obj);
+    formState.value.anemometerTowerFile.forEach((item,index)=>{
+        obj.children = item.children ? item.children : [];
+        if(item.fileName === val.name) {
+            formState.value.anemometerTowerFile.splice(index,1,obj)
+        }
+    })
     formRef.value.validateFields(['anemometerTowerFile']);
 };
 // 删除测风塔数据文件
@@ -480,7 +533,7 @@ const uploadTowerImgList = (val) => {
     if (formState.value.anemometerTowerFile[val.index]['children'].length < 2) {
         formState.value.anemometerTowerFile[val.index]['children'].push(val.result.filePath);
     } else {
-        message.warning('最多上传两张图片');
+        message.warning('最多上传两张图片,请删除后再上传');
     }
     formState.value.anemometerTowerFile = formState.value.anemometerTowerFile.splice(0);
 };
@@ -525,19 +578,25 @@ const onSubmit = async () => {
     submitFormData(data,'draft');
 };
 const submitFormData = (data,type) => {
+    formLoading.value = true;
     saveFormData(data).then(res => {
+        formLoading.value = false;
         if (res.code === 200) {
             message.success('保存成功');
             if (type === 'next') {
                 eventBus.emit('validateStep', 3);
             }
         }
+    }).catch(err => {
+        formLoading.value = false;
     })
 }
 // 更新接口
 const updateFormDataSubmit = (data) => {
+    formLoading.value = true;
     updateFormData(data).then(res => {
         if (res.code === 200) {
+            formLoading.value = false;
             message.success('更新成功');
             eventBus.emit('validateStep', 3);
         }
@@ -545,8 +604,6 @@ const updateFormDataSubmit = (data) => {
 }
 
 const transformObjToString = (obj) => {
-    let waitHandle = ['anemometerTowerFile', 'geologicalReportFile','accessSubstationPoints',
-        'topographicMapFile', 'systemReportFile', 'weatherStationFile', 'weatherStationImageFile', 'eiaReportFile', 'waterConservationReportFile']
     let newObj = {};
     for (let key in obj) {
         if (waitHandle.includes(key)) {
@@ -620,7 +677,6 @@ const nexThreetStep = async () => {
     isEdit? updateFormDataSubmit(data) : submitFormData(data,'next');
 };
 watch(() => props.stepProps, (val) => {
-    console.log('val----', val);
     if (route.query.type == 'edit'&& val===1) {
         getProjectInfo();
     }

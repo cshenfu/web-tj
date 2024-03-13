@@ -40,11 +40,15 @@
         <div class="up-list" v-if="showUploadList">
             <ul>
                 <li v-for="(item, index) in fileList" :key="item.name">
-                    <iconpark-icon
+                    <div class="name-icon">
+                        <iconpark-icon
                         :name="fileIconList[fileType] || 'txt'"
                         size="18"
                         class="file-icon"
                     ></iconpark-icon>
+                    <template v-if="item.processSelf !=='100'">
+                        <div class="loading-mark" v-if="item.processSelf">{{item.processSelf?Math.floor(item.processSelf):0}}</div>
+                    </template>
                     <div
                         @mouseover="showDelteBtn(index)"
                         @mouseleave="hideDelteBtn()"
@@ -59,6 +63,9 @@
                             @click="deleteItem(index)"
                         ></iconpark-icon>
                     </div>
+                    </div>
+                    <div v-if="item.processSelf" class="loader-check"><div class="loader"></div> <span class="is-check-data">文件上传中…</span></div>
+                    
                 </li>
             </ul>
         </div>
@@ -144,7 +151,7 @@
     // 文件类型
     const fileType = ref('');
     const showDelteBtnIndex = ref(null);
-    const process = ref(0);
+    let processSelf = ref(0);
 
     watch(
         () => props.defaultFiles,
@@ -209,10 +216,15 @@
         // }
         if (props.isImmediatelyUpload) {
             let obsUpload = useObsUpload();
-            process.value = obsUpload.processSize;
+            processSelf.value = obsUpload.processSize;
+            let aaa = ref(111.2142142142124124)
+            console.log(Math.floor(aaa.value),'sssss',processSelf.value);
+            fileList.value.forEach((item) => {
+                if (item.name === file.file.name) {
+                    item.processSelf =  processSelf.value
+                }
+            });
             let uploadResult = await obsUpload.uploadFile(file.file);
-            console.log('上传成功', uploadResult);
-            process.value = obsUpload.progress;
             emit('upFileList', {
                 filePath: uploadResult.obsPath,
                 fileName: fileName.value,
@@ -224,7 +236,6 @@
     };
     const handleChange = (info) => {
         if (info.file.status !== 'uploading') {
-            console.log(info.file, '上唇', info.fileList);
         }
         if (info.file.status === 'done') {
             message.success(`${info.file.name} file uploaded successfully`);
@@ -302,15 +313,18 @@
             li {
                 height: 18px;
                 font-size: 12px;
-                font-family:
-                    PingFangSC,
-                    PingFang SC;
                 color: #363b4d;
                 line-height: 12px;
                 margin: 10px 0 0 0;
+                position: relative;
                 cursor: pointer;
-                display: flex;
-                align-items: center;
+                // display: flex;
+                // align-items: center;
+                .name-icon{
+                    display: flex;
+                    align-items: center;
+                    margin-bottom: 5px;
+                }
                 .upload-shanchu {
                     margin-left: 14px;
                     cursor: pointer;
@@ -321,6 +335,15 @@
                 }
                 .file-icon {
                     margin-right: 8px;
+                }
+                .loading-mark {
+                    width: 18px;
+                    height:18px;
+                    background-color: rgba(#000,0.2);
+                    position: absolute;
+                    text-align: center;
+                    line-height: 18px;
+                    color: #fff;
                 }
             }
         }

@@ -1,8 +1,8 @@
 const piniaPersistConfig = (key, paths) => {
 	const persist = {
 		key,
-		storage: window.localStorage,
-		// storage: window.sessionStorage,
+		// storage: window.localStorage,
+		storage: window.sessionStorage,
 		paths
 	}
 	return persist
