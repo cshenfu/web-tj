@@ -1,6 +1,4 @@
 export const checkLogIsOpen = () => {
-  console.log('checkLogIsOpen',process.env.NODE_ENV);
-  
   console.log(process.env.NODE_ENV);
   if (process.env.NODE_ENV == 'production') {
     (function noDebugger() {
@@ -8,7 +6,7 @@ export const checkLogIsOpen = () => {
         var d = new Date();
         debugger;
         if (new Date() - d > 10) {
-          document.body.innerHTML = '<div style="color:red;font-size:18px;margin: 20px">年轻人，不要太好奇</div>';
+          document.body.innerHTML = '<div style="color:red;font-size:18px;margin:20px">年轻人，不要太好奇</div>';
           return true;
         }
         return false;
