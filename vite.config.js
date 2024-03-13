@@ -79,7 +79,7 @@ module.exports = defineConfig({
         terserOptions: {
             compress: {
                 drop_console: env === 'production',
-                drop_debugger: env === 'production',
+                // drop_debugger: env === 'production',
             },
         },
         rollupOptions: {
