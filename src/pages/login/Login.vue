@@ -1,5 +1,5 @@
 <template>
-    <div class="login-component">
+    <div class="login-component" v-loading="[formLoading, true]">
         <img
             :style="{ left: loginBgLeft + 'px' }"
             src="../../assets/img/login/login-bg.png"
@@ -8,7 +8,7 @@
         />
         <div class="logo-box">
             <img src="@/assets/img/login/login-logo.png" alt="" />
-            <span> 中国大唐集团有限公司 </span>
+            <!-- <span> 中国大唐集团有限公司 </span> -->
         </div>
         <div class="login-content">
             <div class="title">
@@ -18,11 +18,11 @@
             </div>
             <h2></h2>
             <a-form ref="loginFormRef" :model="loginForm" :rules="rules">
-                <a-form-item label="" name="mobile" class="input-mobile">
+                <a-form-item label="" name="username" class="input-mobile">
                     <!-- <a-input
                         :allowClear="true"
                         autocomplete="off"
-                        v-model:value="loginForm.mobile"
+                        v-model:value="loginForm.username"
                         :maxlength="11"
                         placeholder="请输入手机号"
                         size="large"
@@ -30,8 +30,7 @@
                     <a-input
                         :allowClear="true"
                         autocomplete="off"
-                        v-model:value="loginForm.mobile"
-                        :maxlength="11"
+                        v-model:value.trim="loginForm.username"
                         placeholder="请输入用户名"
                         size="large"
                     />
@@ -41,7 +40,7 @@
                         autocomplete="off"
                         :type="isPassword ? 'password' : 'text'"
                         size="large"
-                        v-model:value="loginForm.password"
+                        v-model:value.trim="loginForm.password"
                         placeholder="请输入密码"
                     >
                         <template #suffix>
@@ -71,6 +70,7 @@
 </template>
 
 <script setup>
+    import { useDebounceFn } from '@vueuse/core';
     import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
     import { login } from '@/api/modules/login';
 
@@ -78,20 +78,21 @@
     import { verifyPhone, verifyPwd } from '@/utils/verify';
     import CopyRight from '../../components/copyRight/CopyRight.vue';
     import { message } from 'ant-design-vue';
-    import {getSerialNumber,errorCode,getECCSignData} from '@/api/modules/deviceAuthentication';
+    import { getSerialNumber, errorCode, getECCSignData } from '@/api/modules/deviceAuthentication';
+    const formLoading = ref(false);
     /**
      * 登录信息
      */
     const loginFormRef = ref(null);
     const loginForm = reactive({
-        mobile: '',
+        username: '',
         password: '',
     });
     /**
      * 验证规则
      */
     const rules = reactive({
-        mobile: [
+        username: [
             { required: true, message: '用户名不能为空', trigger: 'change' },
             // { required: true, message: '手机号不能为空', trigger: 'change' },
             // { pattern: verifyPhone(), message: '手机号格式错误', trigger: 'change' },
@@ -121,7 +122,7 @@
             loginBgLeft.value = window.innerWidth - 1400;
         }
     };
-    onMounted(() => {
+    onMounted(async() => {
         window.addEventListener('resize', handleResize);
         // login().then((res) => {
         //     console.log('打印', res);
@@ -129,9 +130,9 @@
         //console.log('3.-组件挂载到页面之后执行-------onMounted')
     });
     watchEffect(() => {});
-    const customLogin = () => {
+    const customLogin = useDebounceFn(() => {
         // getSerialNumber().then(res => {
-        //     console.log('res', res); 
+        //     console.log('res', res);
         //     if(res.data.msg === "Success"){
         //         console.log('data', data);
         //     }else{
@@ -140,53 +141,53 @@
         // })
         let data = {
             isUserSide: true,
-            password: '123456',
-            username:'liushengpeng'
+            password: loginForm.password,
+            username: loginForm.username,
         }
-        login(data).then((res) => {
-            console.log('打印', res);
-            localStorage.setItem('accessToken', res.data.accessToken);
-            localStorage.setItem('refreshToken', res.data.refreshToken);
-            sessionStorage.setItem('userId', res.data.userId);
-            if(res.code === 200){
-                router.push({
-                    path: '/index',
-                });
-            }else{
-                message.error(res.msg);
-            }
-        });
         loginFormRef.value.validateFields().then(() => {
-            router.push({
-                path: '/index',
+            formLoading.value = true;
+            login(data).then((res) => {
+                sessionStorage.setItem('accessToken', res.data?.accessToken);
+                sessionStorage.setItem('refreshToken', res.data?.refreshToken);
+                sessionStorage.setItem('userId', res.data?.userId);
+                sessionStorage.setItem('userName', loginForm.username);
+                formLoading.value = false;
+                if(res.code === 200){
+                    router.push({
+                        path: '/index',
+                    });
+                }
+            }).catch((err) => {
+                formLoading.value = false;
             });
         }).catch(error => {
+            formLoading.value = false;
             // message.error('用户名或密码错误，请重新输入');
         });
-        loginFormRef.value
-            .validateFields()
-            .then(() => {
-                const params = {
-                    captchaVerification:
-                        'PfcH6mgr8tpXuMWFjvW6YVaqrswIuwmWI5dsVZSg7sGpWtDCUbHuDEXl3cFB1+VvCC/rAkSwK8Fad52FSuncVg==',
-                    isUserSide: true,
-                    password: '123456',
-                    socialCode: 1024,
-                    socialState: '9b2ffbc1-7425-4155-9894-9d5c08541d62',
-                    socialType: 10,
-                    username: 'liushengpeng',
-                };
-                login(params).then((res) => {
-                    console.log(res);
-                });
-                router.push({
-                    path: '/index',
-                });
-            })
-            .catch((error) => {
-                // message.error('用户名或密码错误，请重新输入');
-            });
-    };
+        // loginFormRef.value
+        //     .validateFields()
+        //     .then(() => {
+        //         const params = {
+        //             captchaVerification:
+        //                 'PfcH6mgr8tpXuMWFjvW6YVaqrswIuwmWI5dsVZSg7sGpWtDCUbHuDEXl3cFB1+VvCC/rAkSwK8Fad52FSuncVg==',
+        //             isUserSide: true,
+        //             password: '123456',
+        //             socialCode: 1024,
+        //             socialState: '9b2ffbc1-7425-4155-9894-9d5c08541d62',
+        //             socialType: 10,
+        //             username: 'liushengpeng',
+        //         };
+        //         login(params).then((res) => {
+        //             console.log(res);
+        //         });
+        //         router.push({
+        //             path: '/index',
+        //         });
+        //     })
+        //     .catch((error) => {
+        //         // message.error('用户名或密码错误，请重新输入');
+        //     });
+    });
 </script>
 <style scoped lang="scss">
     @import './Login.scss';

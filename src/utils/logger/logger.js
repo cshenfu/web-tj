@@ -9,7 +9,6 @@ import { nanoid } from 'nanoid';
 
 const ua = new UAParser().getResult();
 
-
 let userData = {
     role: '',
     user: '',

@@ -295,7 +295,8 @@
     const dateFormat = 'YYYY-MM-DD HH:mm:ss';
     const loading = ref(false);
     // 搜索
-    const handleSearch = () => {
+    const handleSearch = (val) => {
+        page.value.pageNo = val;
         initData();
     };
     // 初始化数据
@@ -311,12 +312,13 @@
             maxCurrentProjectCapacity: searchKey.maxCurrentProjectCapacity,
             startTime: searchKey.dataTime?.length > 0 ? searchKey.dataTime[0] : '',
             endTime: searchKey.dataTime?.length > 0 ? searchKey.dataTime[1] : '',
+            projectName: searchKey.projectName,
             pageNo: page.value.pageNo,
             pageSize: page.value.pageSize,
         };
         let data = removeEmpty(searchData);
         getHistoryList(data).then((res) => {
-            dataList.value = res.data.list.map((item) => {
+            dataList.value = res.data?.list?.map((item) => {
                 item.areaName = getAreaName([item.provinceCode,item.cityCode,item.districtCode],areaCodeOptions.value);
                 return item;
             })
@@ -335,7 +337,7 @@
         }
         searchKey.areaCode = [];
         searchKey.dataTime = [];
-        handleSearch();
+        handleSearch(1);
     };
     // 预览文件
     const checkFile = (file) => {
@@ -400,11 +402,10 @@
                     yieldRate: formState.yieldRate
                 }
                 await optimize(data).then((res)=> {
-                    console.log('--调整--',res);
                     if(res.code === 200) {
                         tuningFormRef.value.resetFields();
                         openTuningModal.value = !openTuningModal.value;
-                        handleSearch()
+                        handleSearch(1)
                     }
                             
                 }) 
@@ -417,7 +418,6 @@
             tuningFormRef.value.resetFields();
             openTuningModal.value = !openTuningModal.value;
         }
-        console.log(formState.yieldRate,'一键调优', val);
     };
     // 删除
     const handleDeleteFile = (file) => {
@@ -430,7 +430,7 @@
         let { pageNo, pageSize } = val;
         page.value.pageNo = pageNo;
         page.value.pageSize = pageSize;
-        handleSearch();
+        handleSearch(pageNo);
     };
     const openDeleteModal = ref(false);
     const handleDeleteFileModal = (val) => {

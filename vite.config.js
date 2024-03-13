@@ -20,12 +20,14 @@ module.exports = defineConfig({
         // https: true,
         proxy: {
             '/api': {  
-                target: 'http://172.16.13.68:10002/',
+                target: 'https://testapi.wh-ge.com/',
+                // target: 'http://120.46.205.206:10001/',
                 changeOrigin: true,
+                rewrite: (path) => path.replace(/^\/api/,'')
                 // secure: true, // 是否是https接口
-                pathRewrite: {  
-                    '^/api': '' // 将路径中的'/api'重写为空字符串  
-                }  
+                // pathRewrite: {  
+                //     '^/api': '' // 将路径中的'/api'重写为空字符串  
+                // }  
             }
         }
     },

@@ -2,13 +2,13 @@
   <div  class="project-list">
     <div class="project-tabs">
         <ul class="project-tabs-ul">
-            <li class="project-tabs-li" @click="chooseTabs(1)" :class="activeKey==1?'active':''">我的项目({{ projectListTotal.length  }})</li>
-            <li class="project-tabs-li" @click="chooseTabs(2)" :class="activeKey==2?'active':''">项目草稿({{ draftListTotal.length  }})</li>
+            <li class="project-tabs-li" @click="chooseTabs(1)" :class="activeKey==1?'active':''">我的项目({{ projectListTotal  }})</li>
+            <li class="project-tabs-li" @click="chooseTabs(2)" :class="activeKey==2?'active':''">项目草稿({{ draftListTotal}})</li>
         </ul>
     </div>
     <div class="project-content">
-        <my-project-list v-if="activeKey ==1"></my-project-list>
-        <draft-project-list  v-if="activeKey ==2"></draft-project-list>  
+        <my-project-list v-show="activeKey ==1" v-model:projectListTotal="projectListTotal"></my-project-list>
+        <draft-project-list  v-show="activeKey ==2" v-model:draftListTotal="draftListTotal"></draft-project-list>  
     </div>
   </div>
 </template>

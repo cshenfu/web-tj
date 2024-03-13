@@ -145,11 +145,18 @@
     import TableList from '../../../components/tableList/TableList.vue';
     import TipsModal from './TipsModal.vue';
     import { DRAFT_TABLE_LIST_CLOUMN,getAreaData,removeEmpty,getAreaName,getProjectState } from '../project';
-    import {getProjectList,optimize,detaleProject} from '@/api/modules/project';
+    import {optimize,detaleProject} from '@/api/modules/project';
     import dayjs from 'dayjs';
     import { message } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
-
+    import {useProjectHandle} from '../useProject.js';
+    const props = defineProps({
+        draftListTotal: {
+            type: Number,
+            default: 0,
+        },
+    });
+    const emits= defineEmits(['update:draftListTotal']);
     const router = useRouter();
     const  areaCodeOptions = ref([]);
     const searchKey = reactive({
@@ -185,33 +192,21 @@
     const dateFormat = 'YYYY-MM-DD HH:mm:ss';
     const loading = ref(false);
   // 搜索
-  const handleSearch = () => {
-        initData();
+  const handleSearch = (val) => {
+    page.value.pageNo = val;
+        initData('search');
     };
     // 初始化数据
-    const initData = () => {
-        loading.value = true;
-        let searchData = {
-            provinceCode:searchKey.areaCode?.length > 0? searchKey.areaCode[0]:'',
-            cityCode:searchKey.areaCode?.length > 0? searchKey.areaCode[1]:'',
-            countyCode:searchKey.areaCode?.length > 0? searchKey.areaCode[2]:'',
-            minCurrentProjectCapacity:searchKey.minCurrentProjectCapacity,
-            maxCurrentProjectCapacity:searchKey.maxCurrentProjectCapacity,
-            startTime:  searchKey.dataTime?.length > 0 ? searchKey.dataTime[0]: '',
-            endTime:  searchKey.dataTime?.length > 0 ? searchKey.dataTime[1]: '',
-            pageNo: page.value.pageNo,
-            pageSize: page.value.pageSize,
-            projectStatus: 1,
-        };
-        let data = removeEmpty(searchData);
-        getProjectList(data).then((res) => {
-            dataList.value = res.data.list.map((item) => {
-                item.areaName = getAreaName([item.provinceCode,item.cityCode,item.districtCode],areaCodeOptions.value);
-                return item;
-            })
-            page.value.totalNum = res.data.total;
-            loading.value = false;
-        });
+    const initData = async(type) => {
+        searchKey.projectStatus = 1;
+        let {getAllAreaData} = await useProjectHandle(searchKey,page);
+        await getAllAreaData(type).then((res)=> {
+            areaCodeOptions.value = res.areaCodeOptions.value;
+            dataList.value = res.dataLists.value;
+            page.value.totalNum = res.total.value;
+            loading.value = res.loading.value;
+            emits('update:draftListTotal',res.total.value);
+         })
     };
     // 重置
     const resetSearch = () => {
@@ -224,7 +219,7 @@
         }
         searchKey.areaCode = [];
         searchKey.dataTime = [];
-        handleSearch();
+        handleSearch(1);
     };
 
     // 编辑
@@ -237,6 +232,8 @@
             },
         });
     };
+    const chooseListDetil = ref({});
+    const openDeleteModal = ref(false);
     // 删除
     const handleDeleteFile = (file) => {
         chooseListDetil.value = file;
@@ -247,14 +244,13 @@
         let { pageNo, pageSize } = val;
         page.value.pageNo = pageNo;
         page.value.pageSize = pageSize;
-        handleSearch();
+        handleSearch(pageNo);
     };
-    const openDeleteModal = ref(false);
     const handleDeleteFileModal = (val) => {
         if (val) {
             detaleProject(chooseListDetil.value.id).then((res) => {
                 if(res.code === 200) {
-                    initData();
+                    initData('search');
                     message.success('删除成功');
                     openDeleteModal.value = !openDeleteModal.value;
                 }
@@ -264,13 +260,9 @@
         }
     };
     onBeforeMount(async() => {
-        await getAreaData().then(res => {
-            areaCodeOptions.value = res.subList
-            initData();
-        })
+        initData('search');
     });
     onMounted(() => {
-        //console.log('3.-组件挂载到页面之后执行-------onMounted')
     });
 </script>
 <style scoped lang="scss">

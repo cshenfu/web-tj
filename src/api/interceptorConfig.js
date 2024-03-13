@@ -8,7 +8,7 @@ import router from '@/router/router.js';
 export async function requestInterceptor(config) {
     // console.log(config);
     config.headers = config.headers || {};
-    config.headers['Authorization'] = localStorage.getItem('accessToken') || '';
+    config.headers['Authorization'] = sessionStorage.getItem('accessToken') || '';
     config.headers['Content-Type'] = config.__isModifyHeader
                     ? 'multipart/form-data'
                     : 'application/json';
@@ -23,10 +23,11 @@ export async function responseInterceptor(response, val) {
             if (isSuccess) {
                 
                 response.config.headers['Authorization'] =
-                    localStorage.getItem('accessToken') || '';
+                    sessionStorage.getItem('accessToken') || '';
                 const resp = val.request(response.config);
                 return resp;
             } else {
+                removeLoading();
                 console.log('没有登录，跳转到登录页');
                 // 确实是没有登录
                 router.push('/wh/login');
@@ -34,9 +35,11 @@ export async function responseInterceptor(response, val) {
             return false;
         }
         if (!(response.data.code === 200 || response.data.code === 1)) {
+            removeLoading();
             message.error(response.data.message || response.data.msg).then((r) => r);
         }
         if (response.data.code == 401) {
+            removeLoading();
             message.error('登录过期，请重新登录');
             setTimeout(() => {
                 window.close();
@@ -44,6 +47,7 @@ export async function responseInterceptor(response, val) {
         }
         return response.data;
     } else {
+        removeLoading();
         if (response.status === 500) {
             message.error('服务异常');
         }
@@ -55,7 +59,15 @@ export async function responseInterceptor(response, val) {
     }
 }
 
+// 处理接口报错loading效果不消失情况
+const removeLoading = () => {
+    const loading = document.querySelector('#__LOADING_PARENT__');
+    if (!loading) return;
+    loading.remove()
+}
+
 export function responseInterceptorRejected(err) {
+    removeLoading();
     console.log('请求错误', err.config.__isRefreshToken);
     return Promise.reject(err);
 }

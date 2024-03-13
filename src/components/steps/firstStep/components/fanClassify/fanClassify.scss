@@ -3,6 +3,12 @@ $primary-color: #036B64;
 :deep(.ant-select-selector) {
     box-shadow: none !important;
 }
+:deep(.ant-input-number-input) {
+    font-size: 12px;
+}
+#custom-validation_fanClassify{
+    font-size: 12px;
+}
 
 .fan-classify-components {
     width: 400px;

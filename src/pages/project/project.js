@@ -3,7 +3,7 @@ const MY_TABLE_LIST_CLOUMN = [
     {
         title: '项目编号',
         dataIndex: 'projectCode',
-        width: 100,
+        width: 200,
         selfHeader: 'selfName',
     },
     {
@@ -66,6 +66,7 @@ const MY_TABLE_LIST_CLOUMN = [
 const DRAFT_TABLE_LIST_CLOUMN = [
     {
         title: '项目编号',
+        width: 200,
         dataIndex: 'projectCode',
         selfHeader: 'selfName',
     },
@@ -203,7 +204,6 @@ const getProjectState = (val) => {
 };
 // 根据省市区code数组递归查出相对应的省市区名称
 const getAreaName =  (codes, regions)=> { 
-    
     if (codes.length === 0 || !codes[0]) {  
       return '--';  
     }

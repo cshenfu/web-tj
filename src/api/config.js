@@ -2,14 +2,14 @@
 
 const requestConfig = {
     development: {
-        // publicServiceUrl: 'http://jsonplaceholder.typicode.com/',
-        publicServiceUrl: 'http://172.16.13.68:10002/',
+        publicServiceUrl: 'https://testapi.wh-ge.com/',
+        // publicServiceUrl: 'http://120.46.205.206:10001/'
     },
     test: {
-        publicServiceUrl: 'http://testapi.enableai-website:11002',
+        publicServiceUrl: 'http://testapi.wh-ge.com/',
     },
     production: {
-        publicServiceUrl: 'https://api.enableai-website',
+        publicServiceUrl: 'https://api.wh-ge.com/',
     },
     'k8s-test': {
         publicServiceUrl: 'https://devk8sapi.enableai.cn',
