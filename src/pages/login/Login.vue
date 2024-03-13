@@ -1,5 +1,5 @@
 <template>
-    <div class="login-component">
+    <div class="login-component" v-loading="[formLoading, true]">
         <img
             :style="{ left: loginBgLeft + 'px' }"
             src="../../assets/img/login/login-bg.png"
@@ -8,7 +8,7 @@
         />
         <div class="logo-box">
             <img src="@/assets/img/login/login-logo.png" alt="" />
-            <span> 中国大唐集团有限公司 </span>
+            <!-- <span> 中国大唐集团有限公司 </span> -->
         </div>
         <div class="login-content">
             <div class="title">
@@ -73,13 +73,13 @@
     import { useDebounceFn } from '@vueuse/core';
     import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
     import { login } from '@/api/modules/login';
-    import { getProvince } from '@/api/modules/base';
 
     import { useRoute, useRouter } from 'vue-router';
     import { verifyPhone, verifyPwd } from '@/utils/verify';
     import CopyRight from '../../components/copyRight/CopyRight.vue';
     import { message } from 'ant-design-vue';
     import { getSerialNumber, errorCode, getECCSignData } from '@/api/modules/deviceAuthentication';
+    const formLoading = ref(false);
     /**
      * 登录信息
      */
@@ -123,7 +123,6 @@
         }
     };
     onMounted(async() => {
-        const data = await getProvince()
         window.addEventListener('resize', handleResize);
         // login().then((res) => {
         //     console.log('打印', res);
@@ -146,17 +145,23 @@
             username: loginForm.username,
         }
         loginFormRef.value.validateFields().then(() => {
+            formLoading.value = true;
             login(data).then((res) => {
                 sessionStorage.setItem('accessToken', res.data?.accessToken);
                 sessionStorage.setItem('refreshToken', res.data?.refreshToken);
                 sessionStorage.setItem('userId', res.data?.userId);
+                sessionStorage.setItem('userName', loginForm.username);
+                formLoading.value = false;
                 if(res.code === 200){
                     router.push({
                         path: '/index',
                     });
                 }
+            }).catch((err) => {
+                formLoading.value = false;
             });
         }).catch(error => {
+            formLoading.value = false;
             // message.error('用户名或密码错误，请重新输入');
         });
         // loginFormRef.value

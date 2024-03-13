@@ -34,17 +34,16 @@
     });
     const formatPolygonData = (data) => {
         const result = [];
-        data.map((ele, eleIndex) => {
+        data && data.length && data.map((ele, eleIndex) => {
             result.push({
                 id: 'p' + (eleIndex + 1),
                 styleId: 'polygon',
                 paths: ele.map((p) => {
+                    LatLngData.push(new TMap.LatLng(p[0], p[1]));
                     return new TMap.LatLng(p[0], p[1]);
                 }),
             });
-            LatLngData.push(new TMap.LatLng(p[0], p[1]));
         });
-        console.log(result);
         return result;
     };
     watch(

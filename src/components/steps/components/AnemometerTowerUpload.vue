@@ -4,7 +4,7 @@
             <li class="up-load-list" v-for="(item,index) in filesLists" :key="item.name" @mouseover.stop="showDelteBtn(index)" @mouseleave.stop="hideDelteBtn()">
                 <iconpark-icon v-show="showDelteBtnIndex === index"  name="guanbi" size="14" class="upload-shanchu" @click="deleteFileItem(index)"></iconpark-icon>
                 <div class="upload-name" >
-                    <iconpark-icon :name="getFileIcon(item.name)" size="18" class="file-icon"></iconpark-icon>
+                    <iconpark-icon :name="getFileIcon(item)" size="18" class="file-icon"></iconpark-icon>
                     <span class="file-name" :class="item.msg?'err-msg':''">{{ item.fileName||item.name }}</span>
                     <div class="loading-mark"  v-if="item.processSelf">{{  item.processSelf?Math.floor(item.processSelf):0 }}</div>
                 </div>
@@ -61,13 +61,14 @@ const fileSize = 5
 const fileType = "jpeg,png,jpg"
 const maxCount = 2
 // 根据文件类型显示图标
-const getFileIcon  = (fileName) => {
-    let fileIcon = fileName?.substring(fileName?.lastIndexOf('.') + 1).toLowerCase();
+const getFileIcon  = (val) => {
+    let name = val.fileName||val.name
+    let fileIcon = name?.substring(name?.lastIndexOf('.') + 1).toLowerCase();
     return fileIconList[fileIcon] || 'txt'
 }
 watch(() => props.filesList, (val) => { 
     filesLists.value = val
-    console.log('filesLists新的数据',filesLists);
+    // console.log('filesLists新的数据',filesLists);
     
 },{deep:true,immediate:true})
 

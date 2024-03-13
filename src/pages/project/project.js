@@ -204,7 +204,6 @@ const getProjectState = (val) => {
 };
 // 根据省市区code数组递归查出相对应的省市区名称
 const getAreaName =  (codes, regions)=> { 
-    
     if (codes.length === 0 || !codes[0]) {  
       return '--';  
     }

@@ -136,7 +136,7 @@
                 <div>{{record.areaName}}</div>
             </template>
             <template #capacity="record">
-                <div>{{ record.totalProjectCapacity }} /{{ record.currentProjectCapacity }}</div>
+                <div>{{ record.totalProjectCapacity }} / {{ record.currentProjectCapacity }}</div>
             </template>
             <template #totalInvestmentAmount="record">
                 <div>{{ record.totalInvestmentAmount }}</div>
@@ -306,7 +306,8 @@
     const dateFormat = 'YYYY-MM-DD HH:mm:ss';
     const loading = ref(false);
     // 搜索
-    const handleSearch = () => {
+    const handleSearch = (val) => {
+        page.value.pageNo = val;
         initData('search');
     };
     // 初始化数据
@@ -331,7 +332,7 @@
         }
         searchKey.areaCode = [];
         searchKey.dataTime = [];
-        handleSearch();
+        handleSearch(1);
     };
     // 预览文件
     const checkFile = (file) => {
@@ -386,7 +387,7 @@
                     if(res.code === 200) {
                         tuningFormRef.value.resetFields();
                         openTuningModal.value = !openTuningModal.value;
-                        handleSearch();
+                        handleSearch(1);
                     }
                             
                 }) 
@@ -410,7 +411,7 @@
         let { pageNo, pageSize } = val;
         page.value.pageNo = pageNo;
         page.value.pageSize = pageSize;
-        handleSearch();
+        handleSearch(pageNo);
     };
     const openDeleteModal = ref(false);
     const handleDeleteFileModal = (val) => {

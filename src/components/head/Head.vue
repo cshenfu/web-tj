@@ -23,11 +23,13 @@
         <div class="head-user">
             <a-dropdown :trigger="['click']" placement="bottomRight" @openChange="visibleChange">
                 <div class="ant-dropdown-link" @click.prevent>
-                    <span class="name">中国大唐集团有限公司</span>
-                    <iconpark-icon :name="isShow ? 'sanjiaoshouqi' :'sanjiaoxiala'"></iconpark-icon>
+                    <span class="name">{{ userName }}</span>
+                    <iconpark-icon
+                        :name="isShow ? 'sanjiaoshouqi' : 'sanjiaoxiala'"
+                    ></iconpark-icon>
                 </div>
                 <template #overlay>
-                    <a-menu class="account-management system-wrap"  @click="onClick">
+                    <a-menu class="account-management system-wrap" @click="onClick">
                         <a-menu-item key="logout">
                             <div class="item">退出系统</div>
                         </a-menu-item>
@@ -41,7 +43,7 @@
     @import './Head.scss';
 </style>
 <script setup>
-    import { reactive, ref,onMounted } from 'vue';
+    import { reactive, ref, onMounted } from 'vue';
     import { useRouter } from 'vue-router';
     const router = useRouter();
     let activeIndex = ref(1);
@@ -67,6 +69,7 @@
             ],
         },
     ]);
+    const userName = ref('');
     const goJump = (menu, index) => {
         if (!menu['disabled']) {
             activeIndex.value = index;
@@ -77,30 +80,32 @@
     };
     const visibleChange = (value) => {
         isShow.value = value;
-    }
-    const onClick = ({key}) => {
+    };
+    const onClick = ({ key }) => {
         console.log(key);
         if (key === 'logout') {
             // 退出操作
             router.push({
-                path: '/wh/login'
-            })
+                path: '/wh/login',
+            });
         }
-    }
+    };
     onMounted(() => {
+        // 获取用户信息
+        userName.value = sessionStorage.getItem('userName') || '';
         // 获取当前路由
         const currentRoute = router.currentRoute.value.path;
         menu.forEach((item, index) => {
             if (item.route === currentRoute) {
                 activeIndex.value = index;
             }
-            if(item.children){
+            if (item.children) {
                 item.children.forEach((child, childIndex) => {
                     if (child.route === currentRoute) {
                         activeIndex.value = index;
                     }
-                })
+                });
             }
         });
-    })
+    });
 </script>
