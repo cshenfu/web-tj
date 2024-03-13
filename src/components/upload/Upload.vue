@@ -42,7 +42,7 @@
                 <li v-for="(item, index) in fileList" :key="item.name">
                     <div class="name-icon">
                         <iconpark-icon
-                        :name="fileIconList[fileType] || 'txt'"
+                        :name="fileIconList[fileType] ||fileIconList[item.fileSuffix] ||fileIconList[item.suffix]  ||'txt'"
                         size="18"
                         class="file-icon"
                     ></iconpark-icon>

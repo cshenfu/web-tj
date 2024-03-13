@@ -192,7 +192,8 @@
     const dateFormat = 'YYYY-MM-DD HH:mm:ss';
     const loading = ref(false);
   // 搜索
-  const handleSearch = () => {
+  const handleSearch = (val) => {
+    page.value.pageNo = val;
         initData('search');
     };
     // 初始化数据
@@ -218,7 +219,7 @@
         }
         searchKey.areaCode = [];
         searchKey.dataTime = [];
-        handleSearch();
+        handleSearch(1);
     };
 
     // 编辑
@@ -243,7 +244,7 @@
         let { pageNo, pageSize } = val;
         page.value.pageNo = pageNo;
         page.value.pageSize = pageSize;
-        handleSearch();
+        handleSearch(pageNo);
     };
     const handleDeleteFileModal = (val) => {
         if (val) {
