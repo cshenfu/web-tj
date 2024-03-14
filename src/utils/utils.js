@@ -5,8 +5,8 @@ export const checkLogIsOpen = () => {
       function testDebugger() {
         var d = new Date();
         debugger;
-        window.location.replace("about:blank");
         if (new Date() - d > 10) {
+          window.location.replace("about:blank");
           document.body.innerHTML = '<div style="color:red;font-size:18px;margin:20px">年轻人，不要太好奇</div>';
           window.location.replace("about:blank");
           return true;
