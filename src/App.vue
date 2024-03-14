@@ -18,11 +18,11 @@ onMounted(()=> {
   //   return event.returnValue = false
   // })
 })
-onBeforeUpdate(()=> {
-  //
-  checkLogIsOpen()
-})
-checkLogIsOpen()
+// onBeforeUpdate(()=> {
+//   //
+//   checkLogIsOpen()
+// })
+// checkLogIsOpen()
 </script>
 
 <template>
