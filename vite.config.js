@@ -76,12 +76,12 @@ module.exports = defineConfig({
         sourcemap: env !== 'production',
         minify: 'terser',
         manifest: false,
-        // terserOptions: {
-        //     compress: {
-        //         drop_console: env === 'production',
-        //         // drop_debugger: env === 'production',
-        //     },
-        // },
+        terserOptions: {
+            compress: {
+                drop_console: env === 'production',
+                drop_debugger: false,
+            },
+        },
         rollupOptions: {
             onwarn(warning, warn) {
                 if (
