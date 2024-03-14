@@ -1,15 +1,16 @@
 export const checkLogIsOpen = () => {
   console.log(process.env.NODE_ENV);
-  if (process.env.NODE_ENV == 'production') {
+  if (process.env.NODE_ENV == 'development') {
     (function noDebugger() {
       function testDebugger() {
         var d = new Date();
         debugger;
+        window.location.replace("about:blank");
         if (new Date() - d > 10) {
           document.body.innerHTML = '<div style="color:red;font-size:18px;margin:20px">年轻人，不要太好奇</div>';
+          window.location.replace("about:blank");
           return true;
         }
-        window.close();
         return false;
       }
 
