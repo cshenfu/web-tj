@@ -116,33 +116,34 @@
             },
         );
         // 复制对象
-        obsClient.copyObject(
-            {
-                Bucket: 'henry-test1',
-                Key: 'one-step/point-file/custom2/9.jpeg',
-                CopySource: 'henry-test1/one-step/point-file/9.jpeg',
-            },
-            function (err, result) {
-                if (err) {
-                    console.log(err);
-                } else {
-                    console.log('Status-->' + result.CommonMsg.Status);
-                }
-            },
-        );
+        // obsClient.copyObject(
+        //     {
+        //         Bucket: 'henry-test1',
+        //         Key: 'one-step/point-file/custom2/9.jpeg',
+        //         CopySource: 'henry-test1/one-step/point-file/9.jpeg',
+        //     },
+        //     function (err, result) {
+        //         if (err) {
+        //             console.log(err);
+        //         } else {
+        //             console.log('Status-->' + result.CommonMsg.Status);
+        //         }
+        //     },
+        // );
         // 上传
-        // obsClient.putObject({
-        //     Bucket: 'henry-test1',
-        //     Key: 'one-step/point-file/' + file.name, // 路径+文件名
-        //     SourceFile: file,
-        //     ProgressCallback: callback
-        // }, function (err, result) {
-        //     if (err) {
-        //         console.error('Error-->' + err)
-        //     } else {
-        //         console.log(result)
-        //     }
-        // })
+        obsClient.putObject({
+            Bucket: 'henry-test1',
+            Key: 'one-step/point-file/' + file.name, // 路径+文件名
+            SourceFile: file,
+            ProgressCallback: callback
+        }, function (err, result) {
+            if (err) {
+                console.error('Error-->' + err)
+            } else {
+                console.log('结果');
+                console.log(result)
+            }
+        })
         // var cp;
         // var hook;
         // 断点续传
