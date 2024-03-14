@@ -21,43 +21,64 @@ export function useObsUpload() {
         objectname.value = 'one-step2/point-file/custom/' + file.name;
         // 判断文件的大小选择合适的上传方式
         if (file.size < 1024 * 1024 * 5) {
-            console.log('小于5MB，使用简单上传');
+            console.log('小于5MB，使用简单上传',obsClient);
+            obsClient.putObject({
+                Bucket: bucketname,
+                Key: 'one-step2/point-file/custom/' + file.name, // 路径+文件名
+                SourceFile: file,
+                ProgressCallback: function (transferredAmount, totalAmount, totalSeconds) {
+                    // processSize.value =Math.floor((transferredAmount * 100.0) / totalAmount);
+                    processSize.value =(transferredAmount * 100.0) / totalAmount;
+                    console.log('transferredAmount', processSize.value);
+                    
+                    // console.log((transferredAmount * 1.0) / totalSeconds / 1024);
+                    // console.log((transferredAmount * 100.0) / totalAmount);
+                },
+            },
+            (err, result) => {
+                if (err) {
+                    console.log(err);
+                }
+                resolve(result);
+                console.log(url, '结果', result);
+            },
+        );
             
-            return new Promise((resolve, reject) => {
-                // 小于5MB，使用简单上传
-                 obsClient.putObject({
-                        Bucket: bucketname,
-                        Key: 'one-step2/point-file/custom/' + file.name, // 路径+文件名
-                        SourceFile: file,
-                        ProgressCallback: function (transferredAmount, totalAmount, totalSeconds) {
-                            // processSize.value =Math.floor((transferredAmount * 100.0) / totalAmount);
-                            processSize.value =(transferredAmount * 100.0) / totalAmount;
-                            console.log('transferredAmount', processSize.value);
+            // return new Promise((resolve, reject) => {
+            //     // 小于5MB，使用简单上传
+            //      obsClient.putObject({
+            //             Bucket: bucketname,
+            //             Key: 'one-step2/point-file/custom/' + file.name, // 路径+文件名
+            //             SourceFile: file,
+            //             ProgressCallback: function (transferredAmount, totalAmount, totalSeconds) {
+            //                 // processSize.value =Math.floor((transferredAmount * 100.0) / totalAmount);
+            //                 processSize.value =(transferredAmount * 100.0) / totalAmount;
+            //                 console.log('transferredAmount', processSize.value);
                             
-                            // console.log((transferredAmount * 1.0) / totalSeconds / 1024);
-                            // console.log((transferredAmount * 100.0) / totalAmount);
-                        },
-                    },
-                    (err, result) => {
-                        if (err) {
-                            console.log(err);
-                        }
-                        resolve(result);
-                        console.log(url, '结果', result);
-                    },
-                );
-            }).then(async (res) => {
-                console.log('res', res);
-                return new Promise(async (resolve, reject) => {
-                    await getFileUrl();
-                    let file = res;
-                    file.obsPath = urlPath.value;
-                    resolve(file);
-                });
-            }).catch((err) => {
-                console.log('err', err);
+            //                 // console.log((transferredAmount * 1.0) / totalSeconds / 1024);
+            //                 // console.log((transferredAmount * 100.0) / totalAmount);
+            //             },
+            //         },
+            //         (err, result) => {
+            //             if (err) {
+            //                 console.log(err);
+            //             }
+            //             resolve(result);
+            //             console.log(url, '结果', result);
+            //         },
+            //     );
+            // }).then(async (res) => {
+            //     console.log('res', res);
+            //     return new Promise(async (resolve, reject) => {
+            //         await getFileUrl();
+            //         let file = res;
+            //         file.obsPath = urlPath.value;
+            //         resolve(file);
+            //     });
+            // }).catch((err) => {
+            //     console.log('err', err);
                 
-            });
+            // });
         } else {
             return await uploadToObs(file);
         }
