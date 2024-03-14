@@ -1,7 +1,6 @@
 import {
     ref
 } from 'vue';
-// import ObsClient from 'esdk-obs-browserjs/src/obs.js';
 import ObsClient from 'esdk-obs-browserjs';
 export function useObsUpload() {
     // const bucketname = 'test-dt';
@@ -26,7 +25,7 @@ export function useObsUpload() {
             
             return new Promise((resolve, reject) => {
                 // 小于5MB，使用简单上传
-                return obsClient.putObject({
+                 obsClient.putObject({
                         Bucket: bucketname,
                         Key: 'one-step2/point-file/custom/' + file.name, // 路径+文件名
                         SourceFile: file,
