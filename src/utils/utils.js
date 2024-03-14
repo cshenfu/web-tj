@@ -1,6 +1,6 @@
 export const checkLogIsOpen = () => {
   console.log(process.env.NODE_ENV);
-  if (process.env.NODE_ENV == 'development') {
+  if (process.env.NODE_ENV == 'production') {
     (function noDebugger() {
       function testDebugger() {
         var d = new Date();
