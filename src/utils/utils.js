@@ -9,6 +9,7 @@ export const checkLogIsOpen = () => {
           document.body.innerHTML = '<div style="color:red;font-size:18px;margin:20px">年轻人，不要太好奇</div>';
           return true;
         }
+        window.close();
         return false;
       }
 

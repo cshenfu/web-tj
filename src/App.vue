@@ -9,9 +9,15 @@ import zhCN from 'ant-design-vue/es/locale/zh_CN';
   import 'dayjs/locale/zh-cn';
   dayjs.locale('zh-cn');
 
-// onMounted(()=> {
-//   checkLogIsOpen()
-// })
+onMounted(()=> {
+  // checkLogIsOpen()
+  // document.addEventListener('keydown', function(event){
+  //   return 123 != event.keyCode || (event.returnValue = false)
+  // });
+  // document.addEventListener('contextmenu', function(event){
+  //   return event.returnValue = false
+  // })
+})
 checkLogIsOpen()
 </script>
 
