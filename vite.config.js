@@ -49,7 +49,7 @@ module.exports = defineConfig({
         }],
     },
     plugins: [
-        // commonjs(),
+        commonjs(),
         vue({
             template: {
                 compilerOptions: {
