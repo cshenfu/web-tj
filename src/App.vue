@@ -2,7 +2,7 @@
 import {message} from 'ant-design-vue';
 import zhCN from 'ant-design-vue/es/locale/zh_CN';
   // import copyRight from './components/copyRight/CopyRight.vue';
-  import { onMounted } from 'vue';
+  import { onBeforeUpdate, onMounted } from 'vue';
   import customerService from './components/customerService/customerService.vue';
   import {checkLogIsOpen} from './utils/utils.js'
   import dayjs from 'dayjs';
@@ -10,8 +10,19 @@ import zhCN from 'ant-design-vue/es/locale/zh_CN';
   dayjs.locale('zh-cn');
 
 onMounted(()=> {
-  checkLogIsOpen()
+  // checkLogIsOpen()
+  // document.addEventListener('keydown', function(event){
+  //   return 123 != event.keyCode || (event.returnValue = false)
+  // });
+  // document.addEventListener('contextmenu', function(event){
+  //   return event.returnValue = false
+  // })
 })
+// onBeforeUpdate(()=> {
+//   //
+//   checkLogIsOpen()
+// })
+// checkLogIsOpen()
 </script>
 
 <template>

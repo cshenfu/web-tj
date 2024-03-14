@@ -55,8 +55,9 @@ export function useObsUpload() {
                     file.obsPath = urlPath.value;
                     resolve(file);
                 });
-            }).catch(err => {
-                console.log('error', err);
+            }).catch((err) => {
+                console.log('err', err);
+                
             });
         } else {
             return await uploadToObs(file);
@@ -147,7 +148,9 @@ export function useObsUpload() {
                 file.obsPath = urlPath.value;
                 resolve(file);
             });
-        });
+        }).catch((err) => {
+            console.log('err', err);
+        })
     };
     // 获取文件的url
     const getFileUrl = async (filePath) => {
