@@ -78,8 +78,8 @@ module.exports = defineConfig({
         manifest: false,
         terserOptions: {
             compress: {
-                // drop_console: env === 'production',
-                drop_console: env === false,
+                drop_console: env === 'production',
+                // drop_console: env === false,
                 // drop_debugger:env === 'production',
                 drop_debugger:env === false,
             },
@@ -97,6 +97,7 @@ module.exports = defineConfig({
                 manualChunks(id) {
                     if (id.includes('node_modules')) {
                         return id.toString().split('node_modules/')[1].split('/')[0].toString();
+                        // return 'vendor';
                     }
                 },
                 chunkFileNames: (chunkInfo) => {
