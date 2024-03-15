@@ -4,8 +4,10 @@
         <!-- <img :src="'imgUrl'" alt="" /> -->
     </div>
 </template>
+
 <script setup>
-    import ObsClient from 'esdk-obs-browserjs/src/obs';
+    // import ObsClient from '@/assets/js/esdk-obs-browserjs-3.19.5.min.js';
+    // import ObsClient from 'esdk-obs-browserjs/src/obs';
     import { getToken } from '@/api/modules/huaweicloud';
     import { ref, onMounted, reactive } from 'vue';
     import axios from 'axios';
@@ -97,24 +99,24 @@
         };
         fileName = file.name;
         // 获取对象属性
-        obsClient.getObject(
-            {
-                Bucket: 'henry-test1',
-                SaveByType: 'file',
-                Key: 'one-step/point-file/9.jpeg',
-            },
-            function (err, result) {
-                if (err) {
-                    console.error('Error-->' + err);
-                } else {
-                    console.log('Status-->' + result.CommonMsg.Status);
-                    console.log(result);
-                    if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
-                        console.log(result.InterfaceResult.Content.SignedUrl);
-                    }
-                }
-            },
-        );
+        // obsClient.getObject(
+        //     {
+        //         Bucket: 'henry-test1',
+        //         SaveByType: 'file',
+        //         Key: 'one-step/point-file/9.jpeg',
+        //     },
+        //     function (err, result) {
+        //         if (err) {
+        //             console.error('Error-->' + err);
+        //         } else {
+        //             console.log('Status-->' + result.CommonMsg.Status);
+        //             console.log(result);
+        //             if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
+        //                 console.log(result.InterfaceResult.Content.SignedUrl);
+        //             }
+        //         }
+        //     },
+        // );
         // 复制对象
         // obsClient.copyObject(
         //     {
@@ -135,7 +137,7 @@
             Bucket: 'henry-test1',
             Key: 'one-step/point-file/' + file.name, // 路径+文件名
             SourceFile: file,
-            ProgressCallback: callback
+            // ProgressCallback: callback
         }, function (err, result) {
             if (err) {
                 console.error('Error-->' + err)
