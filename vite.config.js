@@ -96,16 +96,16 @@ module.exports = defineConfig({
             output: {
                 manualChunks(id) {
                     if (id.includes('node_modules')) {
-                        // return id.toString().split('node_modules/')[1].split('/')[0].toString();
-                        return 'vendor';
+                        return id.toString().split('node_modules/')[1].split('/')[0].toString();
+                        // return 'vendor';
                     }
                 },
                 chunkFileNames: (chunkInfo) => {
-                    const facadeModuleId = chunkInfo.facadeModuleId ?
-                        chunkInfo.facadeModuleId.split('/') :
-                        [];
-                    const fileName1 = facadeModuleId[facadeModuleId.length - 2] || '[name]';
-                    return `js/${fileName1}/[name].[hash].js`;
+                    // const facadeModuleId = chunkInfo.facadeModuleId ?
+                    //     chunkInfo.facadeModuleId.split('/') :
+                    //     [];
+                    // const fileName1 = facadeModuleId[facadeModuleId.length - 2] || '[name]';
+                    // return `js/${fileName1}/[name].[hash].js`;
                 },
                 entryFileNames: 'js/[name].[hash].js',
                 assetFileNames: '[ext]/[name].[hash:4].[ext]',
