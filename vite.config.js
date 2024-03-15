@@ -80,7 +80,8 @@ module.exports = defineConfig({
             compress: {
                 // drop_console: env === 'production',
                 drop_console: env === false,
-                drop_debugger: false,
+                // drop_debugger:env === 'production',
+                drop_debugger:env === false,
             },
         },
         rollupOptions: {
