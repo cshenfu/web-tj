@@ -5,7 +5,7 @@
     </div>
 </template>
 <script setup>
-    import ObsClient from 'esdk-obs-browserjs/src/obs.js';
+    import ObsClient from 'esdk-obs-browserjs/src/obs';
     import { getToken } from '@/api/modules/huaweicloud';
     import { ref, onMounted, reactive } from 'vue';
     import axios from 'axios';
