@@ -16,7 +16,6 @@
   "dependencies": {
     "@amap/amap-jsapi-loader": "^1.0.1",
     "@icon-park/vue-next": "^1.4.2",
-    "@rollup/plugin-commonjs": "^25.0.7",
     "@vueuse/core": "^10.9.0",
     "ant-design-vue": "^4.0.7",
     "axios": "^1.6.1",
@@ -36,6 +35,7 @@
     "qs": "^6.11.2",
     "ua-parser-js": "^1.0.37",
     "urijs": "^1.19.11",
+    "vite-plugin-require": "^1.1.14",
     "vue": "^3.3.4",
     "vue-cropper": "^1.1.1",
     "vue-router": "^4.2.5",
@@ -67,7 +67,6 @@
     "sass-loader": "^13.3.2",
     "terser": "^5.29.1",
     "vite": "^4.4.5",
-    "vite-plugin-compression": "^0.5.1",
-    "vite-plugin-require-transform": "^1.0.21"
+    "vite-plugin-compression": "^0.5.1"
   }
 }
