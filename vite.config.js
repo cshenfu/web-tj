@@ -101,11 +101,11 @@ module.exports = defineConfig({
                     }
                 },
                 chunkFileNames: (chunkInfo) => {
-                    // const facadeModuleId = chunkInfo.facadeModuleId ?
-                    //     chunkInfo.facadeModuleId.split('/') :
-                    //     [];
-                    // const fileName1 = facadeModuleId[facadeModuleId.length - 2] || '[name]';
-                    // return `js/${fileName1}/[name].[hash].js`;
+                    const facadeModuleId = chunkInfo.facadeModuleId ?
+                        chunkInfo.facadeModuleId.split('/') :
+                        [];
+                    const fileName1 = facadeModuleId[facadeModuleId.length - 2] || '[name]';
+                    return `js/${fileName1}/[name].[hash].js`;
                 },
                 entryFileNames: 'js/[name].[hash].js',
                 assetFileNames: '[ext]/[name].[hash:4].[ext]',
