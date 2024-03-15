@@ -23,7 +23,7 @@
         <a-button @click="validate(1)" class="step-next" v-if="stepCount < 2" type="primary"  html-type="submit">下一步</a-button>
         <a-button class="step-next" v-else type="primary">一键生成报告</a-button>
     </div> -->
-    <ObsClient></ObsClient>
+    <!-- <ObsClient></ObsClient> -->
 </template>
 <style scoped lang="scss">
     @import './Steps.scss';
@@ -31,7 +31,7 @@
 <script setup>
     import eventBus from '../../utils/eventBus';
     import { reactive, ref, onMounted, onUnmounted } from 'vue';
-    import ObsClient from '@/components/obsClient/obsClient.vue'; 
+    // import ObsClient from '@/components/obsClient/obsClient.vue'; 
     let stepCount = ref(0);
     const props = defineProps({
         resultData: {
