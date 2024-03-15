@@ -1,7 +1,7 @@
 import {
     ref
 } from 'vue';
-// import ObsClient from 'esdk-obs-browserjs';
+import ObsClient from 'esdk-obs-browserjs';
 // import ObsClient from 'esdk-obs-browserjs/src/obs';
 export function useObsUpload() {
     // const bucketname = 'test-dt';

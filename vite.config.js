@@ -67,9 +67,9 @@ module.exports = defineConfig({
             threshold: 50e3,
             deleteOriginFile: false,
         }),
-        requireTransform({
-            fileRegex: /.js$|.vue$/
-         }),
+        // requireTransform({
+        //     fileRegex: /.js$|.vue$/
+        //  }),
     ],
     build: {
         chunkSizeWarningLimit: 3000,

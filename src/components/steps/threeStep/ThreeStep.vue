@@ -6,7 +6,7 @@
                 >说明：系统提供以下费用项的默认值，您可根据公司项目进行相关费用的单价调整，也可不进行调整</span
             >
         </div>
-        <EditTable :columns="columns" :dataSource="dataSource"></EditTable>
+        <EditTable :columns="columns" :dataSource="filterDataSource(dataSource)"></EditTable>
         <div class="handle-submit-group">
             <a-button @click.prevent="onSubmitForm(1)">保存草稿</a-button>
             <a-button class="step-next" @click.prevent="onSubmitForm(2)">一键生成报告</a-button>
@@ -38,6 +38,56 @@
             min: 20,
             max: 100,
         },
+        // {
+        //     name: '风电机组5MW',
+        //     dataIndex: 'fundingRatio',
+        //     unit: '元/台',
+        //     default: 20,
+        //     price: null,
+        //     min: 1300,
+        //     max: 1800,
+        //     isEdit: true,
+        // },
+        // {
+        //     name: '塔筒387.21t',
+        //     dataIndex: 'fundingRatio',
+        //     unit: '元/台',
+        //     default: 20,
+        //     price: null,
+        //     min: 9800,
+        //     max: 10800,
+        //     isEdit: true,
+        // },
+        // {
+        //     name: '主变压器SZ18-100000/110',
+        //     dataIndex: 'fundingRatio',
+        //     unit: '元/台',
+        //     default: 20,
+        //     price: null,
+        //     min: 20,
+        //     max: 100,
+        //     isEdit: true,
+        // },
+        // {
+        //     name: '110kV GIS组合电器',
+        //     dataIndex: 'fundingRatio',
+        //     unit: '元/套',
+        //     default: 20,
+        //     price: null,
+        //     min: 20,
+        //     max: 100,
+        //     isEdit: true,
+        // },
+        // {
+        //     name: `无功补偿装置SVG（±20Mvar，35kV）`,
+        //     dataIndex: 'fundingRatio',
+        //     unit: '元/套',
+        //     default: 20,
+        //     price: null,
+        //     min: 20,
+        //     max: 100,
+        //     isEdit: true,
+        // },
         {
             name: '定员人数',
             dataIndex: 'fixNumPerson',
@@ -234,6 +284,9 @@
             });
         }
     };
+    const filterDataSource = (data) => {
+        return route.query.type == 'edit' ? data : data.filter((ele) => !ele.isEdit);
+    }
     // 调整报错数据回显
     const echoData = async () => {
         const data = await selectProjectInfoById({ id: sessionStorage.getItem('projectID') });
