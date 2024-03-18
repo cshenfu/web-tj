@@ -17,6 +17,9 @@
                 <h4>风电场</h4>
                 <h6>可行性研究报告</h6>
                 <p>陆上</p>
+                <!-- <a-button v-softDog="{callback: reporting, params: 1}" type="primary" shape="round" size="large">
+                    一键生成报告
+                </a-button> -->
                 <a-button @click="reporting('1')" type="primary" shape="round" size="large">
                     一键生成报告
                 </a-button>
@@ -34,7 +37,7 @@
                 <h4>光伏电站</h4>
                 <h6>可行性研究报告</h6>
                 <p>陆上</p>
-                <a-button class="close-button" type="primary" shape="round" size="large">
+                <a-button v-softDog="{callback: reporting, params: 1}" class="close-button" type="primary" shape="round" size="large">
                     一键生成报告
                     <img src="../../assets/img/index/beta.png" alt="" />
                 </a-button>
