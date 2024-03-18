@@ -1,6 +1,7 @@
 <template>
     <div class="tips-modal-content">
-        <a-modal 
+        <a-modal
+            v-bind="$attrs"
             v-model:open="open"
             @ok="handleOk(true)"
             class="tips-modal" 
@@ -79,7 +80,7 @@ const handleOk = (val) => {
     emit('handleChangeFileModal',val)
 }
 const  getContainer = ()=> {
-    return document.querySelector(".tips-modal-content");
+    return document.querySelector('body');
   }
 </script>
 <style scoped lang='scss'>

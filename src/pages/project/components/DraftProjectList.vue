@@ -1,6 +1,6 @@
 <template>
-    <div class="my-project-list">
-        <SearchBar :searchKey="searchKey" @handleSearch="handleSearch" @resetSearch="resetSearch">
+    <div class="my-draft-list">
+        <SearchBar :searchKey="searchKey" @handleSearch="(e)=> handleSearch(e)" @resetSearch="resetSearch">
             <a-flex :vertical="false" wrap="wrap" class="my-project-list-search">
                 <a-cascader
                     @dropdownVisibleChange="(e) => openDropDown(e, 'first')"
@@ -131,7 +131,7 @@
         <tips-modal
             title="删除提示"
             okText="确认删除"
-            :openTipsModal.sync="openDeleteModal"
+            :openTipsModal.sync="openDraftDeleteModal"
             @handleChangeFileModal="handleDeleteFileModal"
         >
             <span class="modalTip"> 确定删除此草稿内容吗?</span>
@@ -192,9 +192,9 @@
     const dateFormat = 'YYYY-MM-DD HH:mm:ss';
     const loading = ref(false);
   // 搜索
-  const handleSearch = (val) => {
-    page.value.pageNo = val;
-        initData('search');
+  const handleSearch = (e,val) => {
+    page.value.pageNo = val || 1;
+        initData('init');
     };
     // 初始化数据
     const initData = async(type) => {
@@ -233,11 +233,11 @@
         });
     };
     const chooseListDetil = ref({});
-    const openDeleteModal = ref(false);
+    const openDraftDeleteModal = ref(false);
     // 删除
     const handleDeleteFile = (file) => {
         chooseListDetil.value = file;
-        openDeleteModal.value = !openDeleteModal.value;
+        openDraftDeleteModal.value = !openDraftDeleteModal.value;
     };
     // 获取页面分页
     const changePage = (val) => {
@@ -252,22 +252,22 @@
                 if(res.code === 200) {
                     initData('search');
                     message.success('删除成功');
-                    openDeleteModal.value = !openDeleteModal.value;
+                    openDraftDeleteModal.value = !openDraftDeleteModal.value;
                 }
             })
         } else {
-            openDeleteModal.value = !openDeleteModal.value;
+            openDraftDeleteModal.value = !openDraftDeleteModal.value;
         }
     };
     onBeforeMount(async() => {
-        initData('search');
+        initData('init');
     });
     onMounted(() => {
     });
 </script>
 <style scoped lang="scss">
     @import '../project.scss';
-    .my-project-list {
+    .my-draft-list {
         .my-project-list-search {
             display: flex;
             align-items: flex-start;
