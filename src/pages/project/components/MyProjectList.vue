@@ -241,6 +241,7 @@
     import {optimize,detaleProject} from '@/api/modules/project';
     import dayjs from 'dayjs';
     import {useProjectHandle} from '../useProject.js';
+    import useAreaDataStore from '@/pinia/modules/areaData'
 
     const props = defineProps({
         projectListTotal: {
@@ -267,7 +268,8 @@
             { required: true,max:30,trigger:['blur'], validator: validateCheckAdjusting}
         ],
     }
-    const  areaCodeOptions = ref([]);
+    let areaDataStore = useAreaDataStore();
+    const  areaCodeOptions = ref(areaDataStore.areaArr.value);
     const searchKey = reactive({
         areaCode: [],
         projectStatus: null,
@@ -308,13 +310,13 @@
     // 搜索
     const handleSearch = (e,val) => {
         page.value.pageNo = val || 1;
-        initData('init');
+        initData('search');
     };
     // 初始化数据
-    const initData = async(type) => {
+    const initData = async(type) => {        
         let {getAllAreaData} = await useProjectHandle(searchKey,page);
         await getAllAreaData(type).then((res)=> {
-            areaCodeOptions.value = res.areaCodeOptions.value;
+            areaCodeOptions.value =res.areaCodeOptions.value.length > 0? res.areaCodeOptions.value: areaDataStore.areaArr;
             dataList.value = res.dataLists.value;
             page.value.totalNum = res.total.value;
             loading.value = res.loading.value;
