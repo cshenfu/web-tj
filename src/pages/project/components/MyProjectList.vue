@@ -1,6 +1,6 @@
 <template>
     <div class="my-project-list">
-        <SearchBar :searchKey="searchKey" @handleSearch="handleSearch" @resetSearch="resetSearch">
+        <SearchBar :searchKey="searchKey" @handleSearch="(e)=>handleSearch(e)" @resetSearch="resetSearch">
             <a-flex :vertical="false" wrap="wrap" class="my-project-list-search">
                 <a-cascader
                     @dropdownVisibleChange="(e) => openDropDown(e, 'first')"
@@ -306,9 +306,9 @@
     const dateFormat = 'YYYY-MM-DD HH:mm:ss';
     const loading = ref(false);
     // 搜索
-    const handleSearch = (val) => {
-        page.value.pageNo = val;
-        initData('search');
+    const handleSearch = (e,val) => {
+        page.value.pageNo = val || 1;
+        initData('init');
     };
     // 初始化数据
     const initData = async(type) => {
@@ -332,7 +332,7 @@
         }
         searchKey.areaCode = [];
         searchKey.dataTime = [];
-        handleSearch(1);
+        handleSearch(searchKey.value,1);
     };
     // 预览文件
     const checkFile = (file) => {
@@ -387,7 +387,7 @@
                     if(res.code === 200) {
                         tuningFormRef.value.resetFields();
                         openTuningModal.value = !openTuningModal.value;
-                        handleSearch(1);
+                        handleSearch(searchKey.value,1);
                     }
                             
                 }) 
@@ -411,7 +411,7 @@
         let { pageNo, pageSize } = val;
         page.value.pageNo = pageNo;
         page.value.pageSize = pageSize;
-        handleSearch(pageNo);
+        handleSearch(searchKey.value,pageNo);
     };
     const openDeleteModal = ref(false);
     const handleDeleteFileModal = (val) => {
