@@ -140,7 +140,7 @@
 </template>
 
 <script setup>
-    import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
+    import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed } from 'vue';
     import SearchBar from '@/components/searchBar/SearchBar.vue';
     import TableList from '../../../components/tableList/TableList.vue';
     import TipsModal from './TipsModal.vue';
@@ -161,7 +161,7 @@
     const emits= defineEmits(['update:draftListTotal']);
     const router = useRouter();
     let areaDataStore = useAreaDataStore();
-    const  areaCodeOptions = ref(areaDataStore.areaArr);
+    const  areaCodeOptions = ref([]);
     const searchKey = reactive({
         areaCode: [],
         minCurrentProjectCapacity:'',
@@ -193,7 +193,7 @@
         isFocus.value = false;
     };
     const dateFormat = 'YYYY-MM-DD HH:mm:ss';
-    const loading = ref(false);
+    const loading = ref(true);
   // 搜索
   const handleSearch = (e,val) => {
     page.value.pageNo = val || 1;
@@ -202,9 +202,8 @@
     // 初始化数据
     const initData = async(type) => {
         searchKey.projectStatus = 1;
-        let {getAllAreaData} = await useProjectHandle(searchKey,page);
-        await getAllAreaData(type).then((res)=> {
-            areaCodeOptions.value =res.areaCodeOptions.value.length > 0? res.areaCodeOptions.value: areaDataStore.areaArr;
+        let {initDataList} = await useProjectHandle();
+        await initDataList(searchKey,page).then((res)=> {
             dataList.value = res.dataLists.value;
             page.value.totalNum = res.total.value;
             loading.value = res.loading.value;
@@ -263,8 +262,13 @@
             openDraftDeleteModal.value = !openDraftDeleteModal.value;
         }
     };
+    watch(()=>areaDataStore.areaArr,(val)=>{
+        areaCodeOptions.value =val
+        if(val.length > 0) {
+            initData();
+        }
+    },{deep:true})
     onBeforeMount(async() => {
-        initData('init');
     });
     onMounted(() => {
     });

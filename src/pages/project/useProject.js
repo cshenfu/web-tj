@@ -2,13 +2,13 @@ import {ref,onBeforeMount} from 'vue';
 import {removeEmpty,getAreaName,getAreaData} from './project'
 import {getProjectList} from '@/api/modules/project'
 import useAreaDataStore from '@/pinia/modules/areaData'
-export async  function  useProjectHandle(searchKey,page) {
+export async  function  useProjectHandle() {
     const dataLists = ref([]);
     const loading = ref(false);
     const areaCodeOptions = ref([]);
     const total = ref(0);
     let areaDataStore = useAreaDataStore();
-    const initData = async(searchKey,page)=>{
+    const initDataList = async(searchKey,page)=>{
         loading.value = true;
         let searchData = {
             provinceCode:searchKey.areaCode?.length > 0? searchKey.areaCode[0]:'',
@@ -24,7 +24,7 @@ export async  function  useProjectHandle(searchKey,page) {
             pageSize: page.value.pageSize,
         };
         let data = removeEmpty(searchData);
-        return await getProjectList(data).then((res) => {
+        await getProjectList(data).then((res) => {
             dataLists.value = res.data?.list?.map((item) => {
                 item.areaName = getAreaName([item.provinceCode,item.cityCode,item.districtCode], areaDataStore.areaArr);
                 return item;
@@ -32,24 +32,11 @@ export async  function  useProjectHandle(searchKey,page) {
             total.value = res.data?.total;
             loading.value = false;
         });
-    }
-    const getAllAreaData  = async(type)=> {
-        if(type === 'init'){
-            await getAreaData().then(async(res) => {
-                areaCodeOptions.value = res.subList
-                areaDataStore.areaArr = res.subList;
-               await initData(searchKey,page);
-            })
-        }else{   
-            await initData(searchKey,page);
-        }
-
         return new Promise((resolve, reject) => {
-            resolve({areaCodeOptions, dataLists, loading, total})
+            resolve({ dataLists, loading, total})
         })
     }
     return {
-        getAllAreaData,
-        initData,
+        initDataList,
     }
 }
