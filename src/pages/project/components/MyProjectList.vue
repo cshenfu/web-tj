@@ -269,7 +269,7 @@
         ],
     }
     let areaDataStore = useAreaDataStore();
-    const  areaCodeOptions = ref(areaDataStore.areaArr.value);
+    const  areaCodeOptions = ref(areaDataStore.areaArr);
     const searchKey = reactive({
         areaCode: [],
         projectStatus: null,

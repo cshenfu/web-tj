@@ -160,7 +160,7 @@
     const emits= defineEmits(['update:draftListTotal']);
     const router = useRouter();
     let areaDataStore = useAreaDataStore();
-    const  areaCodeOptions = ref(areaDataStore.areaArr.value);
+    const  areaCodeOptions = ref(areaDataStore.areaArr);
     const searchKey = reactive({
         areaCode: [],
         minCurrentProjectCapacity:'',
