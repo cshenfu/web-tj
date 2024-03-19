@@ -241,7 +241,8 @@
     import {optimize,detaleProject} from '@/api/modules/project';
     import dayjs from 'dayjs';
     import {useProjectHandle} from '../useProject.js';
-    import useAreaDataStore from '@/pinia/modules/areaData'
+    import useAreaDataStore from '@/pinia/modules/areaData';
+    import eventBus from '../../../utils/eventBus';
 
 
     const props = defineProps({
@@ -358,6 +359,8 @@
     // 调整
     const handleChangeFile = (file) => {
         sessionStorage.setItem('projectID',file.id);
+        console.log(eventBus);
+        eventBus.emit('activeRoute', 1);
         router.push({
             path: '/home',
             query: {

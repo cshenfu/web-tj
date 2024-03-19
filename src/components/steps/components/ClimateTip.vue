@@ -14,6 +14,8 @@
     width: 402px;
     height: 232px;
     overflow-x: auto;
+    padding: 0 14px 0 5px;
+    text-align: justify;
 &::-webkit-scrollbar {
     width: 6px; /* 设置滚动条宽度 */
 }
