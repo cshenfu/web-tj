@@ -190,10 +190,7 @@ export function useObsUpload() {
     };
     // 手动取消上传任务
     const abortUpload = () => {
-        console.log(bucketname);
-        console.log(objectname.value);
-        console.log(UploadId.value);
-        obsClient.abortMultipartUpload({
+        UploadId.value && obsClient.abortMultipartUpload({
             Bucket: bucketname,
             Key: objectname.value,
             UploadId: UploadId.value,
@@ -210,8 +207,6 @@ export function useObsUpload() {
         processSize,
         getFileUrl,
         urlPath,
-        abortUpload,
-        UploadId,
-        objectname
+        abortUpload
     };
 }

@@ -456,7 +456,7 @@
     };
     let validateCheckBestIsSelect = async (_rule, value) => {
         // 检查formState.boosterStationLocations中best为1的，返回数组
-        const bestValue = formState.boosterStationLocations.filter((item) => item.isBest === 1);
+        const bestValue = formState.value.boosterStationLocations.filter((item) => item.isBest === 1);
         if (!value && value !== 0) {
             return Promise.reject('请选择是否最优');
         } else {
@@ -1088,8 +1088,12 @@
             }
 
             // 升压站数据回显
+            console.log(infos.boosterStationLocations);
             if (JSON.parse(infos.boosterStationLocations).length > 0) {
                 handlePointCount.value = JSON.parse(infos.boosterStationLocations).length;
+            } else {
+                // formState.value.boosterLocation = 1;
+                formState.value.boosterStationLocations = [{}]
             }
 
             if (infos.projectFileList && infos.projectFileList.length) {
