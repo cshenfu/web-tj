@@ -150,7 +150,8 @@
     import { message } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import {useProjectHandle} from '../useProject.js';
-    import useAreaDataStore from '@/pinia/modules/areaData'
+    import useAreaDataStore from '@/pinia/modules/areaData';
+    import eventBus from '../../../utils/eventBus';
     const props = defineProps({
         draftListTotal: {
             type: Number,
@@ -226,6 +227,7 @@
 
     // 编辑
     const editFile = (file) => {
+        eventBus.emit('activeRoute', 1);
         sessionStorage.setItem('projectID',file.id);
         router.push({
             path: '/home',

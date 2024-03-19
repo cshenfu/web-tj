@@ -101,9 +101,7 @@ const emits = defineEmits(['checkValue'])
     }
     // 获取风机类型数据结果
     const getData = () => {
-        // console.log(existData);
-        // console.log(absentData);
-        console.log(absentData.filter(ele => ele.classify !== '' && ele.power !== ''));
+        // console.log(absentData.filter(ele => ele.classify !== '' && ele.power !== ''));
         return absentData.filter(ele => ele.classify !== '' && ele.power !== '')
     }
     // 表单调整时候风机数据结果回显

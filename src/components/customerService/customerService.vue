@@ -86,23 +86,33 @@
         let offsetY = 0;
         isDragging.value = false;
         // 鼠标按下事件
-        document.addEventListener('mousedown', (e) => {
+        document.addEventListener('mousedown', (ev) => {
             // 记录鼠标按下时的位置
-            offsetX = e.clientX - customerServiceRef.value.offsetLeft;
-            offsetY = e.clientY - customerServiceRef.value.offsetTop;
+            offsetX = ev.clientX - customerServiceRef.value.offsetLeft;
+            offsetY = ev.clientY - customerServiceRef.value.offsetTop;
             // 记录拖拽状态
-            isDragging.value = true;
+            if (
+                ev.clientY > customerServiceRef.value.offsetTop &&
+                ev.clientY <
+                    customerServiceRef.value.offsetTop + customerServiceRef.value.offsetHeight &&
+                ev.clientX > customerServiceRef.value.offsetLeft &&
+                ev.clientX <
+                    customerServiceRef.value.offsetLeft + customerServiceRef.value.offsetWidth
+            ) {
+                isDragging.value = true;
+            }
         });
         // 鼠标移动事件
-        document.addEventListener('mousemove', (e) => {
+        document.addEventListener('mousemove', (ev) => {
             if (isDragging.value) {
-                let left = e.clientX - offsetX;
+                // 卧槽为啥
+                let left = ev.clientX - offsetX;
                 if (left < 20) {
                     left = 20;
                 } else if (left > window.innerWidth - customerServiceRef.value.clientWidth - 20) {
                     left = window.innerWidth - customerServiceRef.value.clientWidth - 20;
                 }
-                let top = e.clientY - offsetY;
+                let top = ev.clientY - offsetY;
                 if (top < 0) {
                     top = 0;
                 } else if (top > window.innerHeight - customerServiceRef.value.clientHeight) {
@@ -122,20 +132,21 @@
             }
         });
         // 鼠标抬起事件
-        document.addEventListener('mouseup', (e) => {
-
-            isDragging.value = false;
-            let left = e.clientX - offsetX;
-            if (left < window.innerWidth / 2) {
-                left = 20;
-            } else {
-                left = window.innerWidth - customerServiceRef.value.clientWidth - 20;
+        document.addEventListener('mouseup', (ev) => {
+            if (isDragging.value) {
+                let left = ev.clientX - offsetX;
+                if (left < window.innerWidth / 2) {
+                    left = 20;
+                } else {
+                    left = window.innerWidth - customerServiceRef.value.clientWidth - 20;
+                }
+                customerServiceRef.value.style.transition = 'left ease-in-out 0.3s';
+                customEleStyle.value.left = left + 'px';
+                isDragging.value = false;
+                setTimeout(() => {
+                    customerServiceRef.value.style.transition = 'none';
+                }, 300);
             }
-            customerServiceRef.value.style.transition = 'left ease-in-out 0.3s';
-            customEleStyle.value.left = left + 'px';
-            setTimeout(() => {
-                customerServiceRef.value.style.transition = 'none';
-            }, 300);
         });
     };
 </script>
