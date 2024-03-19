@@ -236,6 +236,7 @@
     import print from 'print-js';
     import { getHistoryList } from '@/api/modules/project';
     import dayjs from 'dayjs';
+    import eventBus from '../../utils/eventBus';
     const router = useRouter();
     const route = useRoute();
     const projectTitle = route.query.projectTitle;
@@ -359,6 +360,7 @@
     };
     // 调整
     const handleChangeFile = (file) => {
+        eventBus.emit('activeRoute', 1);
         sessionStorage.setItem('projectID',file.id);
         router.push({
             path: '/home',

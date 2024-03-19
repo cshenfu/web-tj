@@ -223,7 +223,7 @@ $primary-color:#036B64;
 .ant-input-affix-wrapper:focus,
 .ant-input-affix-wrapper-focused {
   box-shadow: none !important;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 // 文本框与下拉框文字颜色
@@ -231,10 +231,6 @@ $primary-color:#036B64;
   color: #7C8294 !important;
   font-weight: 400;
   font-size: 12px;
-}
-// 日期框组件字体大小
-.ant-picker-input > input{
-  font-size: 12px !important;
 }
 
 .ant-select-selection-placeholder {
@@ -312,4 +308,11 @@ $primary-color:#036B64;
 .ant-cascader-menu-item-active:not(.ant-cascader-menu-item-disabled){
   background: #F5F6F9 !important;
   color: #036B64 !important;
+}
+// 页码样式
+.ant-pagination-item-active{
+  background: #036B64 !important;
+  a{
+    color: #ffffff !important;
+  }
 }

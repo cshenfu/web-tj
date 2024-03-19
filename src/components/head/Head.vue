@@ -43,8 +43,9 @@
     @import './Head.scss';
 </style>
 <script setup>
-    import { reactive, ref, onMounted } from 'vue';
+    import { reactive, ref, onMounted, onUnmounted } from 'vue';
     import { useRouter } from 'vue-router';
+    import eventBus from '../../utils/eventBus';
     const router = useRouter();
     let activeIndex = ref(1);
     const isShow = ref(false);
@@ -91,6 +92,7 @@
         }
     };
     onMounted(() => {
+        eventBus.on('activeRoute', onGetActiveRoute);
         // 获取用户信息
         userName.value = sessionStorage.getItem('userName') || '';
         // 获取当前路由
@@ -107,5 +109,13 @@
                 });
             }
         });
+        
     });
+    onUnmounted(() => {
+        eventBus.off('activeRoute', onGetActiveRoute);
+    })
+    const onGetActiveRoute = (index) => {
+        console.log(index);
+        activeIndex.value = index;
+    }
 </script>
