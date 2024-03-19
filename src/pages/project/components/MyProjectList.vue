@@ -229,7 +229,7 @@
 </template>
 
 <script setup>
-    import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
+    import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed, defineComponent } from 'vue';
     import SearchBar from '@/components/searchBar/SearchBar.vue';
     import TableList from '../../../components/tableList/TableList.vue';
     import DropDownList from '../../../components/tableList/components/DropDownList.vue';
@@ -242,6 +242,7 @@
     import dayjs from 'dayjs';
     import {useProjectHandle} from '../useProject.js';
     import useAreaDataStore from '@/pinia/modules/areaData'
+
 
     const props = defineProps({
         projectListTotal: {
@@ -269,7 +270,7 @@
         ],
     }
     let areaDataStore = useAreaDataStore();
-    const  areaCodeOptions = ref(areaDataStore.areaArr);
+    const  areaCodeOptions = ref([]);
     const searchKey = reactive({
         areaCode: [],
         projectStatus: null,
@@ -306,17 +307,16 @@
         totalNum: 0,
     });
     const dateFormat = 'YYYY-MM-DD HH:mm:ss';
-    const loading = ref(false);
+    const loading = ref(true);
     // 搜索
     const handleSearch = (e,val) => {
         page.value.pageNo = val || 1;
-        initData('search');
+        initData();
     };
     // 初始化数据
-    const initData = async(type) => {        
-        let {getAllAreaData} = await useProjectHandle(searchKey,page);
-        await getAllAreaData(type).then((res)=> {
-            areaCodeOptions.value =res.areaCodeOptions.value.length > 0? res.areaCodeOptions.value: areaDataStore.areaArr;
+    const initData = async() => {        
+        let {initDataList} = await useProjectHandle();
+        await initDataList(searchKey,page).then((res)=> {
             dataList.value = res.dataLists.value;
             page.value.totalNum = res.total.value;
             loading.value = res.loading.value;
@@ -420,7 +420,7 @@
         if (val) {
             detaleProject(chooseListDetil.value.id).then((res) => {
                 if(res.code === 200) {
-                    initData('search');
+                    initData();
                     message.success('删除成功');
                     openDeleteModal.value = !openDeleteModal.value;
                 }
@@ -443,12 +443,15 @@
             },
         });
     };
-
+    watch(()=>areaDataStore.areaArr,(val)=>{
+        areaCodeOptions.value = val;
+        if(val.length > 0) {
+            initData();
+        }
+    },{deep:true})
     onBeforeMount(() => {
-        // await getAreaData().then(res => {
-        //     areaCodeOptions.value = res.subList
-            initData('init');
-        // })
+    });
+    onMounted(() => {
     });
 </script>
 <style scoped lang="scss">
