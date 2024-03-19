@@ -218,19 +218,19 @@
         if (props.isImmediatelyUpload) {
             // let obsUpload = useObsUpload();
             processSelf.value = obsUpload.processSize;
-            let aaa = ref(111.2142142142124124)
-            console.log(Math.floor(aaa.value),'sssss',processSelf.value);
             fileList.value.forEach((item) => {
-                if (item.name === file.file.name) {
+                if (item.uid === file.file.uid) {
                     item.processSelf =  processSelf.value
                 }
             });
             let uploadResult = await obsUpload.uploadFile(file.file);
-            emit('upFileList', {
-                filePath: uploadResult.obsPath,
-                fileName: fileName.value,
-                suffix: fileType.value,
-            });
+            if(fileList.value.length>0){
+                emit('upFileList', {
+                    filePath: uploadResult.obsPath,
+                    fileName: fileName.value,
+                    suffix: fileType.value,
+                });  
+            }
         } else {
             emit('upFileList', file.file);
         }
