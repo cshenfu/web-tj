@@ -9,6 +9,7 @@ export function useObsUpload() {
     const objectname = ref('');
     const urlPath = ref('');
     const processSize = ref(0);
+    const UploadId = ref('');
     let obsClient = new ObsClient({
         // access_key_id: 'TIMPO1DXC0N8Z0OUSVKP', // ak
         access_key_id: 'YGSPIDOSBOOSQOT8HKBV', // ak
@@ -85,6 +86,18 @@ export function useObsUpload() {
                     },
                     EventCallback: function (eventType, eventParam, eventResult) {
                         // 处理事件响应
+                        // console.log(eventType,'--', eventParam,'--', eventResult);
+                        UploadId.value = eventParam.uploadId;
+                        objectname.value = eventParam.key;
+                        // bucket
+                        // : 
+                        // "henry-test1"
+                        // key
+                        // : 
+                        // "one-step2/point-file/custom/地形图数据文件.tif"
+                        // uploadId
+                        // : 
+                        // "0000018E56026B1690162871279AD9BE"
                     },
                     ResumeCallback: function (resumeHook, uploadCheckpoint) {
                         // 获取取消断点续传上传任务控制参数
@@ -134,6 +147,7 @@ export function useObsUpload() {
                         );
                     } else {
                         if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
+                            console.log(result);
                             console.log('RequestId-->' + result.InterfaceResult.RequestId);
                             resolve(result);
                         }
@@ -174,10 +188,30 @@ export function useObsUpload() {
             },
         );
     };
+    // 手动取消上传任务
+    const abortUpload = () => {
+        console.log(bucketname);
+        console.log(objectname.value);
+        console.log(UploadId.value);
+        obsClient.abortMultipartUpload({
+            Bucket: bucketname,
+            Key: objectname.value,
+            UploadId: UploadId.value,
+        }, function(err, result) {
+            if (err) {
+                console.error('Error-->' + err);
+            } else {
+                console.log('Status-->' + result.CommonMsg.Status);
+            }
+        })
+    }
     return {
         uploadFile,
         processSize,
         getFileUrl,
-        urlPath
+        urlPath,
+        abortUpload,
+        UploadId,
+        objectname
     };
 }

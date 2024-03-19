@@ -152,6 +152,7 @@
     const fileType = ref('');
     const showDelteBtnIndex = ref(null);
     let processSelf = ref(0);
+    let obsUpload = useObsUpload();
 
     watch(
         () => props.defaultFiles,
@@ -215,7 +216,7 @@
         //     console.log(pair[0] + ', ' + pair[1]);
         // }
         if (props.isImmediatelyUpload) {
-            let obsUpload = useObsUpload();
+            // let obsUpload = useObsUpload();
             processSelf.value = obsUpload.processSize;
             let aaa = ref(111.2142142142124124)
             console.log(Math.floor(aaa.value),'sssss',processSelf.value);
@@ -256,6 +257,8 @@
             fileList.value = [];
         } else {
             fileList.value.splice(index, 1);
+            // 删除文件自动触发取消上传任务
+            obsUpload.abortUpload();
         }
         emit('update:defaultFiles', fileList.value);
     };
