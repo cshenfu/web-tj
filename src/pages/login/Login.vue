@@ -73,6 +73,7 @@
     import { useDebounceFn } from '@vueuse/core';
     import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
     import { login } from '@/api/modules/login';
+    import { getObsToken } from '@/api/modules/base';
 
     import { useRoute, useRouter } from 'vue-router';
     import { verifyPhone, verifyPwd } from '@/utils/verify';
@@ -153,6 +154,10 @@
                 sessionStorage.setItem('userName', loginForm.username);
                 formLoading.value = false;
                 if(res.code === 200){
+                    // 获取用户OBS的临时token
+                    getObsToken().then(res => {
+                        console.log(res);
+                    })
                     router.push({
                         path: '/index',
                     });
