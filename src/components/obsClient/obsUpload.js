@@ -205,7 +205,7 @@ export function useObsUpload(storePath) {
     // 手动取消上传任务
     const abortUpload = () => {
         isEnd.value = true;
-        hook.value.cancel();
+        hook.value?.cancel();
     }
     return {
         uploadFile,

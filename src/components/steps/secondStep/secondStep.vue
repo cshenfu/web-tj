@@ -496,14 +496,11 @@
         'waterConservationReportFile',
     ];
     const checkFilePathUpload = (rule, value, callback) => {
-        console.log('value', value);
-
         if (value.length > 0) {
             return new Promise((resolve, reject) => {
                 let isAllHasPassed = value.some(
                     (item) => item.isPassed && item.isPassed === 'false',
                 );
-                console.log('isAllHasPassed', isAllHasPassed);
                 if (isAllHasPassed) {
                     disabled.value = true;
                     reject('文件校验失败,请删除后重新上传');
@@ -652,7 +649,6 @@
     const processSelf = ref(0);
     // 获取测风塔数据文件
     const getTowerUploadFileList = async (val) => {
-        console.log('--mingzi--', val);
         let { name } = val;
         const formData = new FormData();
         formData.append('file', val);
@@ -705,17 +701,7 @@
                     isCheckData: false,
                     isPassed: false,
                 };
-                // let obsUpload = useObsUpload();
-                // processSelf.value = Math.floor(obsUpload.processSize);
-                // formState.value.anemometerTowerFile.forEach((item,index)=>{
-                //     if(item.fileName === val.name) {
-                //         item.processSelf = obsUpload.processSize
-                //     }
-                // })
-                // let uploadResult = await obsUpload.uploadFile(val);
-                // obj = Object.assign({},{name,msg:'',filePath:uploadResult.obsPath,isCheckData:false})
             });
-        console.log('obj', obj);
         formState.value.anemometerTowerFile.forEach((item, index) => {
             obj.children = item.children ? item.children : [];
             if (item.fileName === val.name) {
@@ -748,7 +734,6 @@
     };
     // 单选按钮更改时，需要变更数据
     const changeEmptyData = (e) => {
-        console.log('更改数据', e);
         formState.value[e] = [];
         if (e === 'weatherStationFile') {
             formState.value.weatherStationImageFile = [];
@@ -899,7 +884,7 @@
             weatherStationFile: formState.value.isWeatherStationData == 1 ? JSON.stringify([
                 formState.value.weatherStationFile[0],
                 ...formState.value.weatherStationImageFile,
-            ]): [],
+            ]): '[]',
         };
         if (isEdit) {
             data.projectId = Number(sessionStorage.getItem('projectID'));
