@@ -98,7 +98,8 @@ export function useObsUpload(storePath) {
                     },
                 },
                 function (err, result) {
-                    uploadEvent(err, result)
+                    const resultInfo = uploadEvent(err, result)
+                    resultInfo ? resolve(resultInfo) : reject();
                 },
             );
 
@@ -115,65 +116,68 @@ export function useObsUpload(storePath) {
     };
     const uploadEvent = function (err, result) {
         console.log('Error---->' + err);
-        if (err) {
-            if (isEnd.value) {
-                processSize.value = 0;
-                UploadId.value && obsClient.abortMultipartUpload({
-                    Bucket: bucketname,
-                    Key: objectname.value,
-                    UploadId: UploadId.value,
-                }, function (err, result) {
-                    if (err) {
-                        console.error('Error-->' + err);
-                    } else {
-                        console.log('Status-->' + result.CommonMsg.Status);
-                    }
-                })
-                return false
-            }
-            obsClient.uploadFile({
-                    UploadCheckpoint: cp.value,
-                    ProgressCallback: function (
-                        transferredAmount,
-                        totalAmount,
-                        totalSeconds,
-                    ) {
-                        // console.log((transferredAmount * 100.0) / totalAmount);
-                        processSize.value = (transferredAmount * 100.0) / totalAmount;
-                        // processSize.value = Math.floor((transferredAmount * 100.0) / totalAmount);
-                    },
-                    EventCallback: function (eventType, eventParam, eventResult) {
-                        // 处理事件响应
-                    },
-                },
-                function (err, result) {
-                    if (err) {
-                        console.error('Error-->' + err);
-                    } else {
-                        if (result.CommonMsg.Status < 300) {
-                            resolve(result);
-                            console.log(
-                                'RequestId-->' + result.InterfaceResult.RequestId,
-                            );
-                            console.log('Bucket-->' + result.InterfaceResult.Bucket);
-                            console.log('Key-->' + result.InterfaceResult.Key);
-                            console.log(
-                                'Location-->' + result.InterfaceResult.Location,
-                            );
+        // new Promise((resolve, reject) => {
+            if (err) {
+                if (isEnd.value) {
+                    processSize.value = 0;
+                    UploadId.value && obsClient.abortMultipartUpload({
+                        Bucket: bucketname,
+                        Key: objectname.value,
+                        UploadId: UploadId.value,
+                    }, function (err, result) {
+                        if (err) {
+                            console.error('Error-->' + err);
                         } else {
-                            console.log('Code-->' + result.CommonMsg.Code);
-                            console.log('Message-->' + result.CommonMsg.Message);
+                            console.log('Status-->' + result.CommonMsg.Status);
                         }
-                    }
-                },
-            );
-        } else {
-            if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
-                console.log(result);
-                console.log('RequestId-->' + result.InterfaceResult.RequestId);
-                resolve(result);
+                    })
+                    return false
+                }
+                obsClient.uploadFile({
+                        UploadCheckpoint: cp.value,
+                        ProgressCallback: function (
+                            transferredAmount,
+                            totalAmount,
+                            totalSeconds,
+                        ) {
+                            // console.log((transferredAmount * 100.0) / totalAmount);
+                            processSize.value = (transferredAmount * 100.0) / totalAmount;
+                            // processSize.value = Math.floor((transferredAmount * 100.0) / totalAmount);
+                        },
+                        EventCallback: function (eventType, eventParam, eventResult) {
+                            // 处理事件响应
+                        },
+                    },
+                    function (err, result) {
+                        if (err) {
+                            console.error('Error-->' + err);
+                        } else {
+                            if (result.CommonMsg.Status < 300) {
+                                resolve(result);
+                                console.log(
+                                    'RequestId-->' + result.InterfaceResult.RequestId,
+                                );
+                                console.log('Bucket-->' + result.InterfaceResult.Bucket);
+                                console.log('Key-->' + result.InterfaceResult.Key);
+                                console.log(
+                                    'Location-->' + result.InterfaceResult.Location,
+                                );
+                            } else {
+                                console.log('Code-->' + result.CommonMsg.Code);
+                                console.log('Message-->' + result.CommonMsg.Message);
+                            }
+                        }
+                    },
+                );
+            } else {
+                if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
+                    console.log(result);
+                    console.log('RequestId-->' + result.InterfaceResult.RequestId);
+                    // resolve(result);
+                    return result;
+                }
             }
-        }
+        // })
     }
     // 获取文件的url
     const getFileUrl = async (filePath) => {
