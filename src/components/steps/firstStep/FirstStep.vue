@@ -82,7 +82,7 @@
             >
                 <p class="line-download">
                     <span>点击这里先</span>
-                    <a href="javascript:;">下载导入模板.xlsx</a>
+                    <a href="javascript:;" @click.stop="downLoadFile('https://whln.obs.cn-north-4.myhuaweicloud.com/template/%E5%9C%BA%E5%8C%BA%E5%9D%90%E6%A0%87%E6%96%87%E4%BB%B6%E6%A8%A1%E6%9D%BF.xlsx')">下载导入模板.xlsx</a>
                 </p>
                 <Upload
                     ref="pointLocationRef"
@@ -150,7 +150,7 @@
                 >
                     <p class="line-download">
                         <span>点击这里先</span>
-                        <a href="javascript:;">下载导入模板.xlsx</a>
+                        <a href="javascript:;" @click.stop="downLoadFile('https://whln.obs.cn-north-4.myhuaweicloud.com/template/%E9%A3%8E%E6%9C%BA%E7%82%B9%E4%BD%8D%E6%A8%A1%E6%9D%BF.xlsx')">下载导入模板.xlsx</a>
                     </p>
                     <Upload
                         ref="fanLocationRef"
@@ -179,9 +179,6 @@
                                     {{ item }}
                                 </li>
                             </template>
-                            <!-- <li>第08行，坐标不在拐点坐标区域内</li>
-                            <li>第08行，坐标不在拐点坐标区域内</li>
-                            <li>第10行，坐标数据格式不对</li> -->
                         </ul>
                     </template>
                 </div>
@@ -456,7 +453,7 @@
     };
     let validateCheckBestIsSelect = async (_rule, value) => {
         // 检查formState.boosterStationLocations中best为1的，返回数组
-        const bestValue = formState.boosterStationLocations.filter((item) => item.isBest === 1);
+        const bestValue = formState.value.boosterStationLocations.filter((item) => item.isBest === 1);
         if (!value && value !== 0) {
             return Promise.reject('请选择是否最优');
         } else {
@@ -1088,8 +1085,12 @@
             }
 
             // 升压站数据回显
+            console.log(infos.boosterStationLocations);
             if (JSON.parse(infos.boosterStationLocations).length > 0) {
                 handlePointCount.value = JSON.parse(infos.boosterStationLocations).length;
+            } else {
+                // formState.value.boosterLocation = 1;
+                formState.value.boosterStationLocations = [{}]
             }
 
             if (infos.projectFileList && infos.projectFileList.length) {
@@ -1125,6 +1126,10 @@
         } else {
         }
     };
+    // 下载模板文件
+    const downLoadFile = (path) => {
+        window.open(path);
+    }
 </script>
 <style scoped lang="scss">
     @import './FirstStep.scss';

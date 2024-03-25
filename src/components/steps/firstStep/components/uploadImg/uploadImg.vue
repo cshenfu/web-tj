@@ -20,7 +20,8 @@
                     name="guanbi"
                     @click="delFileItem(fileIndex)"
                 ></iconpark-icon>
-                <img :src="file.url" alt="" />
+                <a-image :src="file.url" />
+                <!-- <img :src="file.url" alt="" /> -->
             </li>
         </ul>
     </div>
@@ -29,7 +30,6 @@
     @import './uploadImg.scss';
 </style>
 <script setup>
-    import { toUnicode } from 'punycode';
     import { ref } from 'vue';
     import { useObsUpload } from '../../../../obsClient/obsUpload';
     let obsUpload = useObsUpload();
