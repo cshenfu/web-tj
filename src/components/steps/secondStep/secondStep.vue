@@ -887,6 +887,7 @@
             ]): '[]',
         };
         if (isEdit) {
+            data.projectAdjustId = Number(sessionStorage.getItem('originProjectID'));
             data.projectId = Number(sessionStorage.getItem('projectID'));
             delete data.id;
         }
