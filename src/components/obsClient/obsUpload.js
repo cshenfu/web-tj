@@ -25,7 +25,7 @@ export function useObsUpload(storePath) {
     });
     const uploadFile = async (files) => {
         const file = files;
-        objectname.value = (storePath ? storePath : 'one-step2/point-file/custom/') + file.name;
+        objectname.value = (storePath ? storePath : 'fd/pro-xxxx/od/') + file.name;
         // 判断文件的大小选择合适的上传方式
         if (file.size < 1024 * 1024 * 5) {
             console.log('小于5MB，使用简单上传', obsClient);
