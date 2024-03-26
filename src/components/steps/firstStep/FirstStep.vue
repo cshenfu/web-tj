@@ -499,7 +499,6 @@
     // 风机点位文件验证
     let validateFanLocation = async (_rule, value) => {
         if (formState.value.fanLocation) {
-            console.log('检测风机点位模板文件');
             if (formState.value.fanFile.length > 0) {
                 return Promise.resolve()
             } else {
@@ -1122,7 +1121,6 @@
             }
 
             // 升压站数据回显
-            console.log(infos.boosterStationLocations);
             if (JSON.parse(infos.boosterStationLocations).length > 0) {
                 handlePointCount.value = JSON.parse(infos.boosterStationLocations).length;
             } else {

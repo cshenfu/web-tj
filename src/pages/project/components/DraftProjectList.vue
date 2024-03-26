@@ -169,6 +169,7 @@
         dataTime: [],
         projectName:''
     });
+    const searchCont = ref({});
     const dataList = ref([]);
     const page = ref({
         pageNo: 1,
@@ -196,6 +197,7 @@
     const loading = ref(true);
   // 搜索
   const handleSearch = (e,val) => {
+    searchCont.value = {...e};
     page.value.pageNo = val || 1;
         initData('search');
     };
@@ -203,7 +205,7 @@
     const initData = async(type) => {
         searchKey.projectStatus = 1;
         let {initDataList} = await useProjectHandle();
-        await initDataList(searchKey,page).then((res)=> {
+        await initDataList(searchCont,page).then((res)=> {
             dataList.value = res.dataLists.value;
             page.value.totalNum = res.total.value;
             loading.value = res.loading.value;
@@ -267,7 +269,7 @@
         if(val.length > 0) {
             initData();
         }
-    },{deep:true})
+    },{deep:true, immediate:true})
     onBeforeMount(async() => {
     });
     onMounted(() => {

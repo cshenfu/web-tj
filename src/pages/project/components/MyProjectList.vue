@@ -282,6 +282,7 @@
         dataTime: [],
         projectName:''
     });
+    const searchCont = ref({});
     const chooseListDetil = ref({});
     const isSelectOpen = ref({
         first: false,
@@ -313,13 +314,14 @@
     const loading = ref(true);
     // 搜索
     const handleSearch = (e,val) => {
+        searchCont.value = {...e};
         page.value.pageNo = val || 1;
         initData();
     };
     // 初始化数据
     const initData = async() => {        
         let {initDataList} = await useProjectHandle();
-        await initDataList(searchKey,page).then((res)=> {
+        await initDataList(searchCont.value,page).then((res)=> {
             dataList.value = res.dataLists.value;
             page.value.totalNum = res.total.value;
             loading.value = res.loading.value;

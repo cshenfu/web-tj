@@ -33,7 +33,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
+import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed, watch } from 'vue';
 const props = defineProps({
   loading: {
       type: Boolean,
@@ -75,6 +75,13 @@ const emit = defineEmits(['changePage'])
 const changePage = (page, pageSize) =>{
   emit('changePage',{ pageNo:page, pageSize})
 }
+// 解决重置搜索页码没有变化问题
+watch(() => props.page , (pageValue) => {
+  props.page.current = pageValue.pageNo;
+}, {
+  deep: true,
+  immediate: true
+})
 </script>
 <style scoped lang='scss'>
 .table-list {
