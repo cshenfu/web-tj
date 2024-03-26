@@ -180,6 +180,7 @@
             </template>
         </table-list>
         <tips-modal
+            ref="tuningHistoricalDeleteFormRef"
             title="删除提示"
             okText="确认删除"
             :openTipsModal.sync="openDeleteModal"
@@ -188,6 +189,7 @@
             <span class="modalTip"> 确定删除此项目及所有历史版本么？删除后不可恢复</span>
         </tips-modal>
         <tips-modal
+            ref="tuningHistoricalFormRef"
             tipType="success"
             class="tip-content-modal"
             okText="确认"
@@ -198,9 +200,9 @@
             <template #customTitle>一键调优</template>
             <div class="tuning-tip">
                 <iconpark-icon name="jinggao" size="22" class="success"></iconpark-icon>
-                <span class="tuning-tip-title">当前报告计算项目收益为{{ 7 }}%</span>
+                <span class="tuning-tip-title">当前报告计算项目收益为{{ chooseListDetil.yieldRate }}%</span>
             </div>
-            <a-form class="tuning-form" ref="tuningFormRef" :model="formState">
+            <a-form class="tuning-form" ref="tuningHistoricalFormRef" :model="formState" :rules="rules">
                 <a-form-item
                     label="调整收益"
                     name="yieldRate"
@@ -234,7 +236,7 @@
     import { message } from 'ant-design-vue';
     import { useRouter, useRoute } from 'vue-router';
     import print from 'print-js';
-    import { getHistoryList } from '@/api/modules/project';
+    import { getHistoryList,detaleProject,optimize } from '@/api/modules/project';
     import dayjs from 'dayjs';
     import eventBus from '../../utils/eventBus';
     const router = useRouter();
@@ -254,7 +256,7 @@
     };
     const rules = {
         yieldRate:[
-            { required: true,max:30,trigger:['blur'], validator: validateCheckAdjusting}
+        { required: true,max:30,trigger:['blur'], validator: validateCheckAdjusting}
         ],
     }
     let areaCodeOptions = ref([]);
@@ -380,14 +382,14 @@
         chooseListDetil.value = file;
         openTuningModal.value = !openTuningModal.value;
     };
-    const tuningFormRef = ref(null);
+    const tuningHistoricalFormRef = ref(null);
     const formState = reactive({
         yieldRate: '',
     });
     // 一键调优校验数据
     const onTuningSubmit = () => {
         let falg = false;
-        tuningFormRef.value
+        tuningHistoricalFormRef.value
             .validate()
             .then(async() => {
                 falg = true;
@@ -399,29 +401,35 @@
     };
     // 校验数据并关闭
     const handleTuningFileModal = (val) => {
+        console.log('ssssss',val);
+        
         if (val) {
-            tuningFormRef.value
+            tuningHistoricalFormRef.value
             .validate()
             .then(async() => {
+                console.log('ssss');
+                
                 let data = {
                     projectId: chooseListDetil.value.id,
                     yieldRate: formState.yieldRate
                 }
                 await optimize(data).then((res)=> {
                     if(res.code === 200) {
-                        tuningFormRef.value.resetFields();
+                        tuningHistoricalFormRef.value.resetFields();
                         openTuningModal.value = !openTuningModal.value;
-                        handleSearch(1)
+                        handleSearch(searchKey.value,1);
                     }
                             
                 }) 
             })
             .catch((error) => {
+                console.log('error',error);
+                
             });
             return false
         }
         if (!val) {
-            tuningFormRef.value.resetFields();
+            tuningHistoricalFormRef.value.resetFields();
             openTuningModal.value = !openTuningModal.value;
         }
     };

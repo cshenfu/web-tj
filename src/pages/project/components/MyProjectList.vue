@@ -209,7 +209,7 @@
             <template #customTitle>一键调优</template>
             <div class="tuning-tip">
                 <iconpark-icon name="jinggao" size="22" class="success"></iconpark-icon>
-                <span class="tuning-tip-title">当前报告计算项目收益为{{ 7 }}%</span>
+                <span class="tuning-tip-title">当前报告计算项目收益为{{ chooseListDetil.yieldRate }}%</span>
             </div>
             <a-form class="tuning-form" ref="tuningFormRef" :model="formState" :rules="rules">
                 <a-form-item
