@@ -32,6 +32,7 @@
 <script setup>
     import { ref } from 'vue';
     import { useObsUpload } from '../../../../obsClient/obsUpload';
+    import { obsClientInfo } from '@/assets/js/static.js';
     let obsUpload = useObsUpload();
     const props = defineProps({
         fileType: {
@@ -88,7 +89,7 @@
             data.map(async (ele, eleIndex) => {
                 const path = ele.filePath;
                 const formatPath = decodeURIComponent(path.split('?')[0]);
-                const filePath = formatPath.split('obs.cn-east-3.myhuaweicloud.com:443/')[1];
+                const filePath = formatPath.split(obsClientInfo.domain + ':443/')[1];
                 console.log(filePath);
                 const result = await obsUpload.getFileUrl(decodeURIComponent(filePath));
                 setTimeout(() => {

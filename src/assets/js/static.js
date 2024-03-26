@@ -19,7 +19,8 @@ const fileIconList = {
     'ak': 'XBZBISJOUET2SPCEAU2M',
     'sk': 'omiyFXdQaMTBwykLRxoPHP2bkJezIgPE0z0MCAK2',
     'bucketname': 'whln',
-    'endPoint': 'https://obs.cn-north-4.myhuaweicloud.com' // https://obs.cn-north-4.myhuaweicloud.com 北京四
+    'endPoint': 'https://obs.cn-north-4.myhuaweicloud.com', // https://obs.cn-north-4.myhuaweicloud.com 北京四
+    'domain': 'whln.obs.cn-north-4.myhuaweicloud.com'
   }
 export {
     fileIconList,

@@ -155,9 +155,9 @@
                 formLoading.value = false;
                 if(res.code === 200){
                     // 获取用户OBS的临时token
-                    getObsToken().then(res => {
-                        console.log(res);
-                    })
+                    // getObsToken().then(res => {
+                    //     console.log(res);
+                    // })
                     router.push({
                         path: '/index',
                     });
