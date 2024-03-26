@@ -271,6 +271,7 @@
                 >
                     <div class="weather-content">
                         <Upload
+                            v-model:defaultFiles="formState.weatherStationImageFile"
                             name="pic"
                             :showUploadList="false"
                             class="input-margin-top"
@@ -489,20 +490,17 @@
         'accessSubstationPoints',
         'topographicMapFile',
         'systemReportFile',
-        'weatherStationFile',
-        'weatherStationImageFile',
+        // 'weatherStationFile',
+        // 'weatherStationImageFile',
         'eiaReportFile',
         'waterConservationReportFile',
     ];
     const checkFilePathUpload = (rule, value, callback) => {
-        console.log('value', value);
-
         if (value.length > 0) {
             return new Promise((resolve, reject) => {
                 let isAllHasPassed = value.some(
                     (item) => item.isPassed && item.isPassed === 'false',
                 );
-                console.log('isAllHasPassed', isAllHasPassed);
                 if (isAllHasPassed) {
                     disabled.value = true;
                     reject('文件校验失败,请删除后重新上传');
@@ -513,19 +511,6 @@
                 } else {
                     resolve();
                 }
-                // value.forEach(item => {
-                //     if( item.isPassed && item.isPassed === 'false' ){
-                //         console.log('-----sss',item.isPassed && item.isPassed === 'false');
-
-                //         disabled.value = true
-                //         return reject('文件校验失败,请删除后重新上传')
-                //     }
-                //     if (!item.filePath) {
-                //         reject('请等待文件上传成功后再提交')
-                //     }else {
-                //         resolve()
-                //     }
-                // });
             });
         } else {
             return Promise.reject(`${rule.fieldMessage}`);
@@ -664,7 +649,6 @@
     const processSelf = ref(0);
     // 获取测风塔数据文件
     const getTowerUploadFileList = async (val) => {
-        console.log('--mingzi--', val);
         let { name } = val;
         const formData = new FormData();
         formData.append('file', val);
@@ -717,17 +701,7 @@
                     isCheckData: false,
                     isPassed: false,
                 };
-                // let obsUpload = useObsUpload();
-                // processSelf.value = Math.floor(obsUpload.processSize);
-                // formState.value.anemometerTowerFile.forEach((item,index)=>{
-                //     if(item.fileName === val.name) {
-                //         item.processSelf = obsUpload.processSize
-                //     }
-                // })
-                // let uploadResult = await obsUpload.uploadFile(val);
-                // obj = Object.assign({},{name,msg:'',filePath:uploadResult.obsPath,isCheckData:false})
             });
-        console.log('obj', obj);
         formState.value.anemometerTowerFile.forEach((item, index) => {
             obj.children = item.children ? item.children : [];
             if (item.fileName === val.name) {
@@ -760,7 +734,6 @@
     };
     // 单选按钮更改时，需要变更数据
     const changeEmptyData = (e) => {
-        console.log('更改数据', e);
         formState.value[e] = [];
         if (e === 'weatherStationFile') {
             formState.value.weatherStationImageFile = [];
@@ -778,7 +751,6 @@
             .validate()
             .then(() => {
                 flag = true;
-                console.log('values', formState);
                 return flag;
             })
             .catch((error) => {
@@ -831,6 +803,9 @@
                 newObj[key] = obj[key];
             }
         }
+        delete newObj.weatherStationImageFile;
+        delete newObj.accessSubstationLat;
+        delete newObj.accessSubstationLng;
         return newObj;
     };
     // 获取项目详情
@@ -868,21 +843,29 @@
                 let dataKey = result.data.projectFileList?.filter((item) => item.fileType == key);
                 formState.value[detailObj[key]] = dataKey ? dataKey : [];
             }
-            let points = JSON.parse(result.data.accessSubstationPoints);
+            let points = result.data.accessSubstationPoints?JSON.parse(result.data.accessSubstationPoints):[];
             formState.value.accessSubstationLat = points?.length > 0 ? points[0] : '';
             formState.value.accessSubstationLng = points?.length > 1 ? points[1] : '';
             formState.value.anemometerTowerFile =
                 formState.value.anemometerTowerFile.length > 0
                     ? JSON.parse(formState.value.anemometerTowerFile[0]['filePath'])
                     : [];
-            formState.value.weatherStationImageFile =
-                formState.value.weatherStationFile.length > 0
-                    ? [formState.value.weatherStationFile[1]]
-                    : [];
-            formState.value.weatherStationFile =
-                formState.value.weatherStationFile.length > 0
-                    ? [formState.value.weatherStationFile[0]]
-                    : [];
+            let weatherFile = [...formState.value.weatherStationFile];        
+            weatherFile.forEach((item,index) => {
+                if(item.fileSuffix ==='xlsx' || item.fileSuffix ==='xls'){
+                    formState.value.weatherStationFile = formState.value.weatherStationFile.splice(index,1);
+                }else{
+                    formState.value.weatherStationImageFile = [item];
+                }
+            })
+            // formState.value.weatherStationImageFile =
+            //     formState.value.weatherStationFile.length > 1
+            //         ? [formState.value.weatherStationFile[1]]
+            //         : [];
+            // formState.value.weatherStationFile =
+            //     formState.value.weatherStationFile.length > 0
+            //         ? [formState.value.weatherStationFile[0]]
+            //         : [];
         }
     };
     // 进入第三步
@@ -892,19 +875,22 @@
         if (!result) return;
         let data = {
             ...transformObjToString(formState.value),
-            accessSubstationPoints: JSON.stringify([
+            accessSubstationPoints:formState.value.accessSubstationLat && formState.value.accessSubstationLng? JSON.stringify([
                 formState.value.accessSubstationLat,
                 formState.value.accessSubstationLng,
-            ]),
+            ]):'',
             step: 2,
             id: Number(sessionStorage.getItem('projectID')),
+            weatherStationFile: formState.value.isWeatherStationData == 1 ? JSON.stringify([
+                formState.value.weatherStationFile[0],
+                ...formState.value.weatherStationImageFile,
+            ]): '[]',
         };
         if (isEdit) {
             data.projectId = Number(sessionStorage.getItem('projectID'));
             delete data.id;
         }
-        delete data.accessSubstationLat;
-        delete data.accessSubstationLng;
+      
         isEdit ? updateFormDataSubmit(data) : submitFormData(data, 'next');
     });
     watch(
