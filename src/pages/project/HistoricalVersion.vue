@@ -4,7 +4,7 @@
             <span class="static-title" @click="goBackList">我的项目 / </span>
             <span class="auto-title">{{ projectTitle }}</span>
         </div>
-        <SearchBar :searchKey="searchKey" @handleSearch="handleSearch" @resetSearch="resetSearch">
+        <SearchBar :searchKey="searchKey" @handleSearch="handleSearchData" @resetSearch="resetSearch">
             <a-flex :vertical="false" wrap="wrap" class="my-project-list-search">
                 <a-cascader
                     @dropdownVisibleChange="(e) => openDropDown(e, 'first')"
@@ -296,6 +296,10 @@
     const dateFormat = 'YYYY-MM-DD HH:mm:ss';
     const loading = ref(false);
     // 搜索
+    const handleSearchData = (val) => {
+        page.value.pageNo = 1
+        initData();
+    }
     const handleSearch = (val) => {
         page.value.pageNo = val;
         initData();

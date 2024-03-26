@@ -221,7 +221,7 @@
         }
         searchKey.areaCode = [];
         searchKey.dataTime = [];
-        handleSearch(1);
+        handleSearch(searchKey.value,1);
     };
 
     // 编辑
@@ -247,7 +247,7 @@
         let { pageNo, pageSize } = val;
         page.value.pageNo = pageNo;
         page.value.pageSize = pageSize;
-        handleSearch(pageNo);
+        handleSearch(searchKey.value,pageNo);
     };
     const handleDeleteFileModal = (val) => {
         if (val) {
