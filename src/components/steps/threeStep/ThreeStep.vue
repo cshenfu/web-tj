@@ -308,7 +308,7 @@
         };
         dataSource.map((ele) => {
             formateResult[ele.dataIndex] =
-                ele.price !== null && ele.price !== '' ? ele.price : ele.default;
+                ele.price || ele.price == 0 ? ele.price : ele.default;
         });
         const params = {
             id: sessionStorage.getItem('projectID'),

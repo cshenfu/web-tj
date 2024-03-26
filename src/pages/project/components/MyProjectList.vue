@@ -216,12 +216,14 @@
                     label="调整收益"
                     name="yieldRate"
                 >
-                    <a-input
+                    <a-input-number
+                        style="width: 100%"
+                        :controls="false"
                         autocomplete="off"
                         placeholder="请输入项目收益"
-                        suffix="%"
                         v-model:value="formState.yieldRate"
                     />
+                    <i style="position:absolute;top: 5px;right:10px">%</i>
                 </a-form-item>
             </a-form>
         </tips-modal>

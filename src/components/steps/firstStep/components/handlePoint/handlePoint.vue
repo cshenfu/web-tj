@@ -20,6 +20,7 @@
                     @blur="checkLngLat(item.lng, itemIndex)"
                     v-model:value="item.lng"
                     autocomplete="off"
+                    string-mode
                 />
                 <a-input-number
                     :step="0.000001"
@@ -30,6 +31,7 @@
                     @blur="checkLngLat(item.lat, itemIndex)"
                     v-model:value="item.lat"
                     autocomplete="off"
+                    string-mode
                 />
             </li>
         </ul>
@@ -63,13 +65,13 @@
     let errorMsg = ref('');
     // 坐标点数据变量
     let handlePointCount = ref(1);
-    let handlePointData = reactive([{}]);
+    let handlePointData = ref([{}]);
     // 切换拐点类型事件
     const changePointCount = (count) => {
         handlePointCount.value = count;
-        handlePointData = [{}];
+        handlePointData.value = [{}];
         for (let i = 1; i < count; i++) {
-            handlePointData.push({});
+            handlePointData.value.push({});
         }
     };
     // 验证输入格式是否正确
@@ -79,7 +81,7 @@
     // 获取有效拐点坐标信息
     const getData = () => {
         let result = true;
-        handlePointData.every((item) => {
+        handlePointData.value.every((item) => {
             result =
                 item.lng >= 73.33 && item.lng <= 135.05 && item.lat >= 3.51 && item.lat <= 53.33;
             errorKey.value = !result;
@@ -88,7 +90,7 @@
             return result;
         });
         if (result) {
-            return handlePointData;
+            return handlePointData.value;
         } else {
             return null;
         }
@@ -96,7 +98,7 @@
     // 手动录入坐标回显（用于编辑）
     const updatePointData = (data) => {
         handlePointCount.value = data ? data.length : 1;
-        handlePointData = data ? data : [];
+        handlePointData.value = data ? data : [];
     }
     defineExpose({
         getData,

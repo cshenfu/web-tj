@@ -496,6 +496,36 @@
             }
         }
     };
+    // 风机点位文件验证
+    let validateFanLocation = async (_rule, value) => {
+        if (formState.value.fanLocation) {
+            console.log('检测风机点位模板文件');
+            if (formState.value.fanFile.length > 0) {
+                return Promise.resolve()
+            } else {
+                return Promise.reject('请上传风机点位文件！')
+            }
+            
+        } else {
+            return Promise.resolve();
+        }
+    }
+    // 场区坐标文件验证
+    let validatePointType = async (_rule, value) => {
+        if (formState.value.pointType == 0) {
+            if (formState.value.pointFile.length > 0) {
+                return Promise.resolve();
+            } else {
+                return Promise.reject('请上传场区坐标文件！')
+            }
+        } else {
+            if (handlePointRef.value.getData() && handlePointRef.value.getData().length > 0) {
+                return Promise.resolve();
+            } else {
+                return Promise.reject('请录入场区拐点坐标！')
+            }
+        }
+    }
     const rules = reactive({
         projectName: [
             {
@@ -529,6 +559,8 @@
         pointType: [
             {
                 required: true,
+                validator: validatePointType,
+                trigger: 'change',
             },
         ],
         // 风机类型
@@ -543,6 +575,8 @@
         fanLocation: [
             {
                 required: true,
+                validator: validateFanLocation,
+                trigger: 'change',
             },
         ],
         // 配置容量占本期比例
@@ -620,6 +654,7 @@
     // 场区坐标手动录入结果验证，用于控制风机点位上传disabled
     const handleDisabled = ref(false);
     const updatePointData = (data) => {
+        formRef.value.validateFields(['pointType']);
         // 数据长度为真，证明场区坐标手动录入完整，用户可以上传风机点位文件
         handleDisabled.value = data && data.length > 0;
     };
@@ -732,6 +767,7 @@
         } catch (error) {
             pointAreaLoading.value = false;
         }
+        formRef.value.validateFields(['pointType'])
     };
     // 风机点位文件上传
     const upFileList = async (file) => {
@@ -797,6 +833,7 @@
         } catch (error) {
             fanPointLoading.value = false;
         }
+        formRef.value.validateFields(['fanLocation'])
     };
     // 自定义验证逻辑
     const customValidate = () => {
