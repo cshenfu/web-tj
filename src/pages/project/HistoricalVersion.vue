@@ -419,7 +419,7 @@
                     if(res.code === 200) {
                         tuningHistoricalFormRef.value.resetFields();
                         openTuningModal.value = !openTuningModal.value;
-                        handleSearch(searchKey.value,1);
+                        handleSearch(1);
                     }
                             
                 }) 
