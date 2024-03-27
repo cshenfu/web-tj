@@ -331,7 +331,7 @@
                 item.areaName = getAreaName([item.provinceCode,item.cityCode,item.districtCode],areaCodeOptions.value);
                 return item;
             })
-            page.value.totalNum = res.data.total;
+            page.value.totalNum = res.data?.total;
             loading.value = false;
         });
     };
