@@ -20,7 +20,7 @@
                     name="guanbi"
                     @click="delFileItem(fileIndex)"
                 ></iconpark-icon>
-                <a-image style="font-size: 12px" :src="file.url" />
+                <a-image :src="file.url" />
                 <!-- <img :src="file.url" alt="" /> -->
             </li>
         </ul>
@@ -31,8 +31,14 @@
 </style>
 <script setup>
     import { ref } from 'vue';
+    import ObsClient from 'esdk-obs-browserjs';
     import { useObsUpload } from '../../../../obsClient/obsUpload';
     import { obsClientInfo } from '@/assets/js/static.js';
+    let obsClient = new ObsClient({
+        access_key_id: obsClientInfo.ak, // ak
+        secret_access_key: obsClientInfo.sk, // sk
+        server: obsClientInfo.endPoint, // endPoint
+    });
     let obsUpload = useObsUpload();
     const props = defineProps({
         fileType: {
@@ -75,40 +81,54 @@
     };
     // 获取上传图片的文件信息
     const getData = () => {
-        // [{"fileName":"123","filePath":"456","suffix":".jpg"}
         return fileListInfo.value;
     };
     // 根据项目ID回显图片信息
-    const updateFileData = (data) => {
+    const updateFileData = async (data) => {
         fileList.value = [];
         fileListInfo.value = [];
         if (data && data.length) {
-            // resetFileUrl(data);
             const files = ref([]);
             const infos = ref([]);
-            data.map(async (ele, eleIndex) => {
+            for (let index = 0; index < data.length; index++) {
+                const ele = data[index];
                 const path = ele.filePath;
                 const formatPath = decodeURIComponent(path.split('?')[0]);
                 const filePath = formatPath.split(obsClientInfo.domain + ':443/')[1];
-                console.log(filePath);
-                const result = await obsUpload.getFileUrl(decodeURIComponent(filePath));
-                setTimeout(() => {
-                    infos.value.push({
-                        suffix: ele.suff,
-                        fileName: ele.fileName,
-                        filePath: obsUpload.urlPath.value,
-                    });
-                    files.value.push({
-                        file: null,
-                        url: obsUpload.urlPath.value,
-                    });
-                    if (eleIndex === data.length - 1) {
-                        fileList.value = files.value;
-                        fileListInfo.value = infos.value;
-                        console.log(fileList.value);
-                    }
-                }, 2000);
-            });
+                obsClient.getObject(
+                    {
+                        Bucket: obsClientInfo.bucketname,
+                        Key: decodeURIComponent(filePath), // 路径+文件名
+                        SaveByType: 'file',
+                    },
+                    function (err, result) {
+                        if (err) {
+                            console.error('Error-->' + err);
+                        } else {
+                            // console.log('Status-->', result.InterfaceResult);
+                            if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
+                                // 获取下载对象的路径
+                                // urlPath.value = result.InterfaceResult.Content.SignedUrl;
+                                infos.value.push({
+                                    suffix: ele.suff,
+                                    fileName: ele.fileName,
+                                    filePath: result.InterfaceResult.Content.SignedUrl,
+                                });
+                                files.value.push({
+                                    file: null,
+                                    url: result.InterfaceResult.Content.SignedUrl,
+                                });
+                                if (index === data.length - 1) {
+                                    fileList.value = files.value;
+                                    fileListInfo.value = infos.value;
+                                }
+                            } else {
+                                // urlPath.value = '';
+                            }
+                        }
+                    },
+                );
+            }
         }
     };
     // 回显图片路径逻辑处理

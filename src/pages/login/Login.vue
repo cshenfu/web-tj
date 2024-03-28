@@ -1,5 +1,6 @@
 <template>
-    <div class="login-component" v-loading="[formLoading, true]">
+    <!-- <div class="login-component" v-loading="[formLoading, true]"> -->
+    <div class="login-component">
         <img
             :style="{ left: loginBgLeft + 'px' }"
             src="../../assets/img/login/login-bg.png"

@@ -27,7 +27,7 @@
             <div>
                 <h4>模板名称</h4>
                 <h6>模板类型</h6>
-                <p>陆上</p>
+                <p>类别</p>
                 <a-button class="close-button" type="primary" shape="round" size="large">
                     一键生成报告
                     <img src="../../assets/img/index/beta.png" alt="" />
@@ -76,7 +76,6 @@
             </p>
         </slot>
     </a-modal>
-    <!-- <ObsClient></ObsClient> -->
 </template>
 <style scoped lang="scss">
     @import './Index.scss';
@@ -84,10 +83,9 @@
 <script setup>
     // 生成报告
     import { useDebounceFn } from '@vueuse/core';
-    import { ref, onMounted } from 'vue';
+    import { ref } from 'vue';
     import { useRouter } from 'vue-router';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
-    // import ObsClient from '../../components/obsClient/obsClient.vue';
     const router = useRouter();
     const messageType = ref(4);
     const messageInfoData = {
@@ -120,14 +118,6 @@
         },
     };
     const isShowLoading = ref(false);
-    onMounted(() => {
-        // setTimeout(() => {
-        //     isShowLoading.value = true;
-        // }, 2000)
-        // setTimeout(() => {
-        //     isShowLoading.value = false;
-        // }, 4000)
-    });
     const TipsDialogVisible = ref(false);
     const reporting = useDebounceFn(async (type) => {
         isShowLoading.value = true;
@@ -141,7 +131,6 @@
         try {
             const data = await checkPackageEffective(params);
             if (data && data.code == 200) {
-                isShowLoading.value = false;
                 sessionStorage.setItem('isInitiate', data.data.isInitiate);
                 if (data.data.isInitiate) {
                     // 可以去创建模板
@@ -154,6 +143,7 @@
                         TipsDialogVisible.value = true;
                     }
                 }
+                isShowLoading.value = false;
             } else {
                 isShowLoading.value = false;
             }

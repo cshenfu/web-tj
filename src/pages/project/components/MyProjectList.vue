@@ -319,7 +319,7 @@
         initData();
     };
     // 初始化数据
-    const initData = async() => {        
+    const initData = async() => {    
         let {initDataList} = await useProjectHandle();
         await initDataList(searchCont.value,page).then((res)=> {
             dataList.value = res.dataLists.value;
