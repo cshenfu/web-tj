@@ -82,7 +82,15 @@
             >
                 <p class="line-download">
                     <span>点击这里先</span>
-                    <a href="javascript:;" @click.stop="downLoadFile('https://whln.obs.cn-north-4.myhuaweicloud.com/template/%E5%9C%BA%E5%8C%BA%E5%9D%90%E6%A0%87%E6%96%87%E4%BB%B6%E6%A8%A1%E6%9D%BF.xlsx')">下载导入模板.xlsx</a>
+                    <a
+                        href="javascript:;"
+                        @click.stop="
+                            downLoadFile(
+                                'https://whln.obs.cn-north-4.myhuaweicloud.com/template/%E5%9C%BA%E5%8C%BA%E5%9D%90%E6%A0%87%E6%96%87%E4%BB%B6%E6%A8%A1%E6%9D%BF.xlsx',
+                            )
+                        "
+                        >下载导入模板.xlsx</a
+                    >
                 </p>
                 <Upload
                     ref="pointLocationRef"
@@ -150,7 +158,15 @@
                 >
                     <p class="line-download">
                         <span>点击这里先</span>
-                        <a href="javascript:;" @click.stop="downLoadFile('https://whln.obs.cn-north-4.myhuaweicloud.com/template/%E9%A3%8E%E6%9C%BA%E7%82%B9%E4%BD%8D%E6%A8%A1%E6%9D%BF.xlsx')">下载导入模板.xlsx</a>
+                        <a
+                            href="javascript:;"
+                            @click.stop="
+                                downLoadFile(
+                                    'https://whln.obs.cn-north-4.myhuaweicloud.com/template/%E9%A3%8E%E6%9C%BA%E7%82%B9%E4%BD%8D%E6%A8%A1%E6%9D%BF.xlsx',
+                                )
+                            "
+                            >下载导入模板.xlsx</a
+                        >
                     </p>
                     <Upload
                         ref="fanLocationRef"
@@ -304,6 +320,7 @@
     </div>
 </template>
 <script setup>
+    import dayjs from 'dayjs';
     import { useDebounceFn } from '@vueuse/core';
     import { reactive, ref, toRaw, onMounted, watch } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
@@ -324,7 +341,7 @@
         selectProjectInfoById, //根据项目ID进行信息回显
     } from '@/api/modules/firstStep';
     import { useObsUpload } from '../../obsClient/obsUpload';
-    const obsUpload = useObsUpload();
+    const obsUpload = useObsUpload('fd/');
     const route = useRoute();
     // 唯一标识，用于绑定风机点位和风场数据之间关系
     const uniqueIdentificationUUID = ref('');
@@ -359,15 +376,27 @@
     const pointAreaLoading = ref(false);
     // 风机文件的loading
     const fanPointLoading = ref(false);
+    // obs文件存储路径变量
+    const obsFilePath = ref('');
+    // 生成项目专属随机码
+    const getProjectRandom = () => {
+        return dayjs(new Date()).format('YYYYMMDDHHmmss').toString() + createRandom(6);
+    };
+    const createRandom = (n) => {
+        return parseInt(Math.random() * Math.pow(10, n))
+    }
     // const isEdit = ref(false)
     onMounted(() => {
+        
         // isEdit.value = !!route.query.type;
         if (!!route.query.type) {
             // 编辑情况下，视情况生成
             // 项目回显
             getProjectInfoByID(sessionStorage.getItem('projectID'));
-            // getProjectInfoByID('46');
         } else {
+            // 新增项目创建一个路径地址
+            obsFilePath.value = 'fd/pro-' + createRandom(3) + '/' + getProjectRandom() + '/od/';
+            console.log(obsFilePath.value);
             // 新增情况下，直接生成一个新的唯一标识
             uniqueIdentificationUUID.value = uniqueIdentification();
             console.log('----唯一标识----', uniqueIdentificationUUID.value);
@@ -453,7 +482,9 @@
     };
     let validateCheckBestIsSelect = async (_rule, value) => {
         // 检查formState.boosterStationLocations中best为1的，返回数组
-        const bestValue = formState.value.boosterStationLocations.filter((item) => item.isBest === 1);
+        const bestValue = formState.value.boosterStationLocations.filter(
+            (item) => item.isBest === 1,
+        );
         if (!value && value !== 0) {
             return Promise.reject('请选择是否最优');
         } else {
@@ -500,31 +531,30 @@
     let validateFanLocation = async (_rule, value) => {
         if (formState.value.fanLocation) {
             if (formState.value.fanFile.length > 0) {
-                return Promise.resolve()
+                return Promise.resolve();
             } else {
-                return Promise.reject('请上传风机点位文件！')
+                return Promise.reject('请上传风机点位文件！');
             }
-            
         } else {
             return Promise.resolve();
         }
-    }
+    };
     // 场区坐标文件验证
     let validatePointType = async (_rule, value) => {
         if (formState.value.pointType == 0) {
             if (formState.value.pointFile.length > 0) {
                 return Promise.resolve();
             } else {
-                return Promise.reject('请上传场区坐标文件！')
+                return Promise.reject('请上传场区坐标文件！');
             }
         } else {
             if (handlePointRef.value.getData() && handlePointRef.value.getData().length > 0) {
                 return Promise.resolve();
             } else {
-                return Promise.reject('请录入场区拐点坐标！')
+                return Promise.reject('请录入场区拐点坐标！');
             }
         }
-    }
+    };
     const rules = reactive({
         projectName: [
             {
@@ -766,7 +796,7 @@
         } catch (error) {
             pointAreaLoading.value = false;
         }
-        formRef.value.validateFields(['pointType'])
+        formRef.value.validateFields(['pointType']);
     };
     // 风机点位文件上传
     const upFileList = async (file) => {
@@ -832,7 +862,7 @@
         } catch (error) {
             fanPointLoading.value = false;
         }
-        formRef.value.validateFields(['fanLocation'])
+        formRef.value.validateFields(['fanLocation']);
     };
     // 自定义验证逻辑
     const customValidate = () => {
@@ -1125,7 +1155,7 @@
                 handlePointCount.value = JSON.parse(infos.boosterStationLocations).length;
             } else {
                 // formState.value.boosterLocation = 1;
-                formState.value.boosterStationLocations = [{}]
+                formState.value.boosterStationLocations = [{}];
             }
 
             if (infos.projectFileList && infos.projectFileList.length) {
@@ -1134,6 +1164,7 @@
                     return ele.fileType == 1;
                 });
                 if (imageData.length > 0) {
+                    console.log(imageData);
                     uploadImgLandformRef.value.updateFileData(imageData);
                 }
                 // 场区文件回显
@@ -1164,7 +1195,7 @@
     // 下载模板文件
     const downLoadFile = (path) => {
         window.open(path);
-    }
+    };
 </script>
 <style scoped lang="scss">
     @import './FirstStep.scss';

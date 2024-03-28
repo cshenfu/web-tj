@@ -5,7 +5,7 @@ import {
     obsClientInfo
 } from '@/assets/js/static';
 import ObsClient from 'esdk-obs-browserjs';
-export function useObsUpload(storePath) {
+export function useObsUpload() {
     // const bucketname = 'test-dt';
     const bucketname = obsClientInfo.bucketname;
     const objectname = ref('');
@@ -23,7 +23,7 @@ export function useObsUpload(storePath) {
         // security_token: 'gQpjbi1ub3J0aC00iHh4CCj8D4gctn2zV6AJ3VNJSQ4gsRKP63Oumdzcnkr-yfXOHoTXAzdrUwtp42E06C5IWbW6SHmhj4_0nzElHIurHq4SIgonVt4vASF8GwV28-c0OQ0KX3si8vR-JoGNl3g84qmIXX9mxOPgPepMBWtas0FMiB557y4c9WMSUyKKpcrUVRNYd3iYeMqDWGZPjumcf3c7u0LIe25eGexoIL1NImq3wWExIQL-xMnkhzmozfKBuddtT1MGZcFnZ2KIe5Eavn41jDCLJcbfNem1jsnYLoc4E7NHPZ0nma9Zl-3k6E3PaZlijSKHAfY8Ynvk1yNtoTxl0MQDJfzrDHTO9kfir1Y3RNrtIgedbjM-pOWiK3tYdDu6M559sZ5pcs_AWagwW-m8tzabVncUCTD27AzxyQ82ZsiLdUJIUL52xuI381vQbrQTOMzU2xFI3mz4lw09HXCzgRU69tzdgWivbM1NVc7VVnCWBNZLIGW50TxvL3dNGO5kE-iMC5tb9gjxU6fpyu8IqBjC2xb7oYlArnnXJG5R6qzs97f4ebNvXsGr7yYKDSdxPDBQu2XKeB8YV928cpR01qabNL042HujJMDbQwf7pZpfkNl6fx0gJve3RkQhwn_0pzEY7UJNoNrjd22aBB9ZFnCznXWY5v1jV49uLyITjblYjJVok1D2rbRWrkIChxxvxVTHrrJki_m811neJH4GaRs0h4CElH6HTRzkM7dFC2BPDtCW1o9JSQl55UJ6llts8_S7xPpD5fe4uRMbucXdupc4Kom61NyoDpNmWrqw2_qSC76bQzmy9Nk0HPw8EUUr-jbExZV19diqhBz3i-SQVCRIZFhJ9b3QPco=',
         server: obsClientInfo.endPoint, // endPoint
     });
-    const uploadFile = async (files) => {
+    const uploadFile = async (files, storePath) => {
         const file = files;
         objectname.value = (storePath ? storePath : 'fd/pro-xxxx/od/') + file.name;
         // 判断文件的大小选择合适的上传方式
@@ -180,7 +180,7 @@ export function useObsUpload(storePath) {
         // })
     }
     // 获取文件的url
-    const getFileUrl = async (filePath) => {
+    const getFileUrl = (filePath) => {
         return obsClient.getObject({
                 Bucket: bucketname,
                 Key: filePath ? filePath : objectname.value, // 路径+文件名
@@ -212,6 +212,7 @@ export function useObsUpload(storePath) {
         processSize,
         getFileUrl,
         urlPath,
-        abortUpload
+        abortUpload,
+        obsClient
     };
 }
