@@ -385,10 +385,7 @@
     const createRandom = (n) => {
         return parseInt(Math.random() * Math.pow(10, n))
     }
-    // const isEdit = ref(false)
     onMounted(() => {
-        
-        // isEdit.value = !!route.query.type;
         if (!!route.query.type) {
             // 编辑情况下，视情况生成
             // 项目回显
@@ -905,12 +902,12 @@
     const formateSubmitFormData = async (type) => {
         // 项目名称格式处理，结尾没有工程、项目两个字要拼接“工程”
         const checkProjectName = (name) => {
-            // if (name.slice(-2) == '项目' || name.slice(-2) == '工程') {
-            //     return name;
-            // } else {
-            //     return name + '工程';
-            // }
-            return name;
+            if (name.slice(-2) == '项目' || name.slice(-2) == '工程') {
+                return name;
+            } else {
+                return name + '工程';
+            }
+            // return name;
         };
         // 基础没有高级参数设置情况下
         const params = {
@@ -1164,7 +1161,6 @@
                     return ele.fileType == 1;
                 });
                 if (imageData.length > 0) {
-                    console.log(imageData);
                     uploadImgLandformRef.value.updateFileData(imageData);
                 }
                 // 场区文件回显
