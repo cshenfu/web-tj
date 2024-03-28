@@ -827,7 +827,7 @@
                 id,
             } = result.data;
             formState.value = {
-                substationRatedVoltage,
+                substationRatedVoltage:substationRatedVoltage =='110kV'?1:2,
                 isAnemometerTowerData,
                 isGeologicalSurveyReport,
                 geologicalReportType,
