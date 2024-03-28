@@ -331,13 +331,12 @@
                 item.areaName = getAreaName([item.provinceCode,item.cityCode,item.districtCode],areaCodeOptions.value);
                 return item;
             })
-            page.value.totalNum = res.data.total;
+            page.value.totalNum = res.data?.total;
             loading.value = false;
         });
     };
     // 重置
     const resetSearch = () => {
-        page.value.pageNo = 1;
         page.value.pageSize = 10;
         for (const key in searchKey) {
             if (Object.hasOwnProperty.call(searchKey, key)) {
@@ -376,7 +375,6 @@
                 type: 'edit',
             },
         });
-        console.log('调整', file);
     };
     // 一键调整--打开弹窗
     const openTuningModal = ref(false);
@@ -403,14 +401,10 @@
     };
     // 校验数据并关闭
     const handleTuningFileModal = (val) => {
-        console.log('ssssss',val);
-        
         if (val) {
             tuningHistoricalFormRef.value
             .validate()
             .then(async() => {
-                console.log('ssss');
-                
                 let data = {
                     projectId: chooseListDetil.value.id,
                     yieldRate: formState.yieldRate
@@ -419,7 +413,7 @@
                     if(res.code === 200) {
                         tuningHistoricalFormRef.value.resetFields();
                         openTuningModal.value = !openTuningModal.value;
-                        handleSearch(searchKey.value,1);
+                        handleSearch(1);
                     }
                             
                 }) 
@@ -439,7 +433,6 @@
     const handleDeleteFile = (file) => {
         chooseListDetil.value = file;
         openDeleteModal.value = !openDeleteModal.value;
-        console.log('删除', file);
     };
     // 获取页面分页
     const changePage = (val) => {
@@ -453,8 +446,9 @@
         if (val) {
             detaleProject(chooseListDetil.value.id).then((res) => {
                 if(res.code === 200) {
-                    initData();
-                    message.success('操作成功');
+                    handleSearch(1);
+                    message.success('删除成功');
+                    openDeleteModal.value = !openDeleteModal.value;
                 }
             })
         } else {
