@@ -242,7 +242,7 @@
                 >
                     <div class="custom-content">
                         <div class="custom-btn">
-                            <a>点击这里先</a><span>下载导入模版.xlsx</span>
+                            <a href="javascript:;">点击这里先</a><span  @click="downTemplate">下载导入模版.xlsx</span>
                         </div>
                         <Upload
                             v-model:defaultFiles="formState.weatherStationFile"
@@ -902,6 +902,9 @@
         },
         { immediate: true },
     );
+    const downTemplate = ()=> {
+        window.open("https://whln.obs.cn-north-4.myhuaweicloud.com/template/%E6%B0%94%E8%B1%A1%E6%95%B0%E6%8D%AE%E8%B5%84%E6%96%99%E5%AF%BC%E5%85%A5%E6%A8%A1%E6%9D%BF.xlsx")
+    }
     onMounted(() => {});
 </script>
 
