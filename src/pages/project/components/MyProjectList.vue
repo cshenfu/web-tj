@@ -239,7 +239,7 @@
     import { MY_TABLE_LIST_CLOUMN,getAreaData,removeEmpty,getAreaName,getProjectState,PROJECT_STATUS} from '../project';
     import { message } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
-    import print from 'print-js';
+    import printJS from 'print-js';
     import {optimize,detaleProject} from '@/api/modules/project';
     import dayjs from 'dayjs';
     import {useProjectHandle} from '../useProject.js';

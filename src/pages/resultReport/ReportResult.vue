@@ -53,9 +53,9 @@ const barIconWidth = computed(()=> {
 const fontSizeMargin = computed(()=>percentage.value < 11 ? '5px': '10px')
 const barIconStyle= computed(()=> {return {left:barIconWidth.value + '%'}})
 
-const dayLong = ref(0)
+const dayLong = ref(18)
 const goMyItem =()=> {
-    router.push({path: '/myItem'});
+    router.push({path: '/project'});
 }
 // 手机号规则校验
 const  verifyPhone = ()=> {

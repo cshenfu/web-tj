@@ -237,7 +237,7 @@
     } from './project';
     import { message } from 'ant-design-vue';
     import { useRouter, useRoute } from 'vue-router';
-    import print from 'print-js';
+    import printJS from 'print-js';
     import { getHistoryList,detaleProject,optimize } from '@/api/modules/project';
     import dayjs from 'dayjs';
     import eventBus from '../../utils/eventBus';
