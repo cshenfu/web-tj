@@ -16,7 +16,6 @@ $primary-color: #036B64;
         margin-left: 24px;
         img{
             height: 34px;
-            margin-right: 18px;
         }
         span{
             color: $font-weight-color;
@@ -28,6 +27,7 @@ $primary-color: #036B64;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
+            padding-left: 18px;
             &::after{
                 content: '';
                 position: absolute;
@@ -37,7 +37,7 @@ $primary-color: #036B64;
                 top: 0;
                 bottom: 0;
                 margin: auto;
-                left: -10px;
+                left: 8px;
                 background: $font-weight-color;
             }
         }
@@ -97,7 +97,7 @@ $primary-color: #036B64;
             cursor: pointer;
             span{
                 margin-right: 8px;
-                font-size: 12px;
+                font-size: 14px;
                 font-weight: bold;
             }
         }

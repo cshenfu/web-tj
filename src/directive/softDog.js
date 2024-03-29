@@ -55,9 +55,9 @@ export default {
                             title: '安全提示',
                             content: h('div', {
                                 class: 'softdog-modal-content'
-                            }, [h('p', errorMsg[data.data.code]), h('p', {
+                            }, [h('p', errorMsg[res.data.code]), h('p', {
                                 class: 'softdog-modal-description'
-                            }, '如有问题可联系您的客户经理：王经理 18900000000，平台客服：xxx-xxxxxx'), h('span', '点击此处可'), h('a', {
+                            }, '如有问题可联系您的客户经理：王经理 18900000000，平台客服：010-12345678'), h('span', '点击此处可'), h('a', {
                                 onClick: () => window.open('https://www.baidu.com')
                             }, '下载加密驱动程序')]),
                         });

@@ -2,7 +2,7 @@
     <div class="head-component">
         <div class="head-logo">
             <img src="@/assets/img/login/login-logo.png" alt="" />
-            <span>新能源投资智能评估平台</span>
+            <span>风电可研Ai平台</span>
         </div>
         <div class="head-menu">
             <span
