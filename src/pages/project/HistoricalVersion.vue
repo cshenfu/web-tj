@@ -351,6 +351,7 @@
     const checkFile = (file) => {
         chooseListDetil.value = file;
         console.log('预览', file);
+        window.open(location.origin + '/pdfPreview');
     };
     // 打印
     const printFile = (file) => {
