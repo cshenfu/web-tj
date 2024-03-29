@@ -43,7 +43,7 @@
     @import './Head.scss';
 </style>
 <script setup>
-    import { reactive, ref, onMounted, onUnmounted } from 'vue';
+    import { reactive, ref, onMounted, onUnmounted,watch } from 'vue';
     import { useRouter } from 'vue-router';
     import eventBus from '../../utils/eventBus';
     const router = useRouter();
@@ -97,6 +97,11 @@
         userName.value = sessionStorage.getItem('userName') || '';
         // 获取当前路由
         const currentRoute = router.currentRoute.value.path;
+        filterRouter(currentRoute)
+        
+    });
+    // 筛选路由
+    const  filterRouter = (currentRoute)=> {
         menu.forEach((item, index) => {
             if (item.route === currentRoute) {
                 activeIndex.value = index;
@@ -109,8 +114,14 @@
                 });
             }
         });
-        
-    });
+    }
+    //监听路由
+
+    watch(()=>router.currentRoute.value.path,(nl)=> {
+        if(nl) {
+            filterRouter(nl)
+        }
+    },{immediate:true,deep:true})
     onUnmounted(() => {
         eventBus.off('activeRoute', onGetActiveRoute);
     })
