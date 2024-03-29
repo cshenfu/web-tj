@@ -14,7 +14,7 @@
         <div class="login-content">
             <div class="title">
                 <iconpark-icon name="xitongzhuangshi"></iconpark-icon>
-                <span>新能源投资智能评估平台</span>
+                <span>风电可研Ai平台</span>
                 <iconpark-icon name="xitongzhuangshi"></iconpark-icon>
             </div>
             <h2></h2>
