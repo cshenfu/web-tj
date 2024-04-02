@@ -40,32 +40,41 @@
         <div class="up-list" v-if="showUploadList">
             <ul>
                 <li v-for="(item, index) in fileList" :key="item.name">
-                    <div class="name-icon">
+                    <div class="name-icon"   @mouseover="showDelteBtn(index)" @mouseleave="hideDelteBtn()">
                         <iconpark-icon
-                        :name="fileIconList[fileType] ||fileIconList[item.fileSuffix] ||fileIconList[item.suffix]  ||'txt'"
-                        size="18"
-                        class="file-icon"
-                    ></iconpark-icon>
-                    <template v-if="item.processSelf !=='100'">
-                        <div class="loading-mark" v-if="item.processSelf">{{item.processSelf?Math.floor(item.processSelf):0}}</div>
-                    </template>
-                    <div
-                        @mouseover="showDelteBtn(index)"
-                        @mouseleave="hideDelteBtn()"
-                        class="up-load-file-title"
-                    >
-                        {{ item.fileName || item.name }}
-                        <iconpark-icon
-                            v-show="showDelteBtnIndex == index"
-                            name="shanchu"
-                            size="14"
-                            class="upload-shanchu"
-                            @click="deleteItem(index)"
-                        ></iconpark-icon>
+                            :name="fileIconList[fileType] ||fileIconList[item.fileSuffix] ||fileIconList[item.suffix]  ||'txt'"
+                            size="18"
+                            class="file-icon">
+                        </iconpark-icon>
+                        <div class="file-progress">
+                            <div class="up-load-file-title">
+                                {{ item.fileName || item.name }}
+                                <iconpark-icon
+                                    v-show="showDelteBtnIndex == index"
+                                    name="shanchu"
+                                    size="14"
+                                    class="upload-shanchu"
+                                    @click="deleteItem(index)"
+                                ></iconpark-icon>
+                            </div>
+                            <div v-if="item.processSelf" class="loader-check">
+                                <!-- <div class="loader"></div> -->
+                                <!-- <span class="is-check-data">文件上传中…</span> -->
+                                <a-progress
+                                        :showInfo="false"
+                                        size="small"
+                                        class="loading-progress"
+                                        :stroke-color="{
+                                            '0%': '#108ee9',
+                                            '100%': '#87d068',
+                                        }"
+                                        :strokeWidth="2"
+                                        :percent="item.processSelf"
+                                    />
+                            </div>
+                        </div>
+                       
                     </div>
-                    </div>
-                    <div v-if="item.processSelf" class="loader-check"><div class="loader"></div> <span class="is-check-data">文件上传中…</span></div>
-                    
                 </li>
             </ul>
         </div>
@@ -198,7 +207,12 @@
                 message.error(props.fileSizeMessage);
             }
         }
-        fileList.value = fileList;
+        fileList.value = fileList.map((item) => {
+            return {
+                ...item,
+                processSelf: 0
+            }
+        });
         uploadedFiles.add(file.name);
         return flag || Upload.LIST_IGNORE;
     };
@@ -339,12 +353,26 @@
                 .file-icon {
                     margin-right: 8px;
                 }
+                .file-progress {
+                    display: flex;
+                    flex-direction: column;
+                    flex: 1;
+                }
+                .loader-check {
+                    width: 60%;
+                    display: flex;
+                    align-items: center;
+                    .loading-progress {
+                        margin-bottom: 0;
+                    }
+                }
                 .loading-mark {
-                    width: 18px;
-                    height:18px;
-                    background-color: rgba(#000,0.2);
-                    position: absolute;
-                    text-align: center;
+                    width: 100%;
+                    // width: 18px;
+                    // height:18px;
+                    // background-color: rgba(#000,0.2);
+                    // position: absolute;
+                    // text-align: center;
                     line-height: 18px;
                     color: #fff;
                 }
