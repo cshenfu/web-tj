@@ -141,10 +141,10 @@ const HISTORY_TABLE_LIST_CLOUMN = [
     },
 ];
 const PROJECT_STATUS = [
-    // {
-    //     label:'草稿',
-    //     value:1
-    // },
+    {
+        label:'草稿',
+        value:1
+    },
     {
         label:'开始计算',
         value:2
