@@ -7,3 +7,7 @@ export async function getThreeStepParam(data) {
 // export async function submitThreeStepParam(data) {
 //     return await publicService.post('/web/project/saveOrUpdateProject', data);
 // }
+// 提交手机号
+export async function submitPhone(data) {
+    return await publicService.put('/web/project/update/phone', data);
+}

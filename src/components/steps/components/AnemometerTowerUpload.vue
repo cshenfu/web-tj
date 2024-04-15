@@ -7,10 +7,13 @@
                     <iconpark-icon :name="getFileIcon(item)" size="18" class="file-icon"></iconpark-icon>
                     <div  class="file-progress">
                         <span class="file-name" :class="item.msg?'err-msg':''">{{ item.fileName||item.name }}</span>
-                        <div v-if="item.processSelf !==100" class="loader-check">
-                            <!-- <div class="loader"></div> -->
-                            <!-- <span class="is-check-data">文件上传中…</span> -->
+                        <div class="loader-check">
+                            <template v-if="item.isCheckData && !item.processSelf">
+                                <div class="loader"></div>
+                                <span class="is-check-data">文件校验中…</span>
+                            </template>
                             <a-progress
+                                    v-if="item.processSelf && item.processSelf !=='100'"
                                     :showInfo="false"
                                     size="small"
                                     class="loading-progress"
