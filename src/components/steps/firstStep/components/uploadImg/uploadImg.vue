@@ -51,13 +51,18 @@
             type: Number,
             default: 2,
         },
+        obsFilePath: {
+            deep: true,
+            type: String,
+            default: '',
+        }
     });
     const fileList = ref([]);
     const fileListInfo = ref([]);
     // 上传前验证
     const beforeUpload = async (file) => {
         console.log(file);
-        let uploadResult = await obsUpload.uploadFile(file);
+        let uploadResult = await obsUpload.uploadFile(file, props.obsFilePath);
         console.log(uploadResult);
         fileList.value.push({
             url: uploadResult.obsPath,

@@ -8,3 +8,15 @@ export async function getProvince() {
 export async function getObsToken() {
     return await publicService.get('/web/obs/temporary/token');
 }
+// 查询用户客户经理
+export async function getCustomer() {
+    return await publicService.get('/web/company/customer/manager');
+}
+// 生成objectKey
+export async function createObjectKey(data) {
+    return await publicService.get('/web/obs/gen/object-key',data);
+}
+// 通过objectKey生成临时上传地址
+export async function getTempUrl(data) {
+    return await publicService.post('/web/obs/create/temp-url', data);
+}
