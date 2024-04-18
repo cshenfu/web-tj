@@ -764,6 +764,19 @@
     const onSubmit = useDebounceFn(async () => {
         let result = await validateForm();
         if (!result) return;
+        let data = {
+            ...transformObjToString(formState.value),
+            accessSubstationPoints:formState.value.accessSubstationLat && formState.value.accessSubstationLng? JSON.stringify([
+                formState.value.accessSubstationLat,
+                formState.value.accessSubstationLng,
+            ]):'',
+            step: 2,
+            id: Number(sessionStorage.getItem('projectID')),
+            weatherStationFile: formState.value.isWeatherStationData == 1 ? JSON.stringify([
+                formState.value.weatherStationFile[0],
+                ...formState.value.weatherStationImageFile,
+            ]): '[]',
+        };
         submitFormData(data, 'draft');
     });
     const submitFormData = (data, type) => {
@@ -870,7 +883,7 @@
     };
     // 进入第三步
     const nexThreetStep = useDebounceFn(async () => {
-        let isEdit = route.query.type == 'edit';
+        let isEdit = route.query.type;
         let result = await validateForm();
         if (!result) return;
         let data = {
@@ -886,16 +899,18 @@
                 ...formState.value.weatherStationImageFile,
             ]): '[]',
         };
-        if (isEdit) {
+        if (isEdit == 'edit') {
             data.projectId = Number(sessionStorage.getItem('projectID'));
             delete data.id;
         }
       
-        isEdit ? updateFormDataSubmit(data) : submitFormData(data, 'next');
+        isEdit == 'edit' ? updateFormDataSubmit(data) :submitFormData(data, 'next');
     });
     watch(
         () => props.stepProps,
         (val) => {
+            console.log('我就是看看',val);
+            
             if (route.query.type == 'edit' && val === 1) {
                 getProjectInfo();
             }
