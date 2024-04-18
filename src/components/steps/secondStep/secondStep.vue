@@ -647,6 +647,8 @@
         ],
     };
     const processSelf = ref(0);
+    // obs上传文件路径
+    const obsFilePath = ref('');
     // 获取测风塔数据文件
     const getTowerUploadFileList = async (val) => {
         let { name } = val;
@@ -669,7 +671,7 @@
                             item.processSelf = obsUpload.processSize;
                         }
                     });
-                    let uploadResult = await obsUpload.uploadFile(val);
+                    let uploadResult = await obsUpload.uploadFile(val, obsFilePath.value);
                     obj = Object.assign(
                         {},
                         {
@@ -913,6 +915,8 @@
             
             if (route.query.type == 'edit' && val === 1) {
                 getProjectInfo();
+            } else if (val === 1) {
+                obsFilePath.value = sessionStorage.getItem('obsFilePath');
             }
         },
         { immediate: true },

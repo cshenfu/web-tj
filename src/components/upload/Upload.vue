@@ -237,7 +237,7 @@
                     item.processSelf =  processSelf.value
                 }
             });
-            let uploadResult = await obsUpload.uploadFile(file.file);
+            let uploadResult = await obsUpload.uploadFile(file.file, sessionStorage.getItem('obsFilePath') || '');
             if(fileList.value.length>0){
                 emit('upFileList', {
                     filePath: uploadResult.obsPath,

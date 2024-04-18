@@ -85,6 +85,7 @@
     const onClick = ({ key }) => {
         console.log(key);
         if (key === 'logout') {
+            sessionStorage.clear();
             // 退出操作
             router.push({
                 path: '/wh/login',

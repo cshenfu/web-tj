@@ -288,7 +288,7 @@
                     </div>
                 </a-form-item>
                 <a-form-item label="地形现场照片">
-                    <uploadImg ref="uploadImgLandformRef"></uploadImg>
+                    <uploadImg ref="uploadImgLandformRef" :obsFilePath="obsFilePath"></uploadImg>
                     <p class="form-item-illustrate">
                         非必填，支持 JPG、PNG格式，上限2个，单文件最大5M。用于报告中展示
                     </p>
@@ -341,6 +341,11 @@
         selectProjectInfoById, //根据项目ID进行信息回显
     } from '@/api/modules/firstStep';
     import { useObsUpload } from '../../obsClient/obsUpload';
+    import { createObjectKey, getTempUrl } from '@/api/modules/base.js';
+
+    import ObsClient from 'esdk-obs-browserjs/src/obs';
+    import axios from 'axios';
+
     const obsUpload = useObsUpload('fd/');
     const route = useRoute();
     // 唯一标识，用于绑定风机点位和风场数据之间关系
@@ -383,16 +388,17 @@
         return dayjs(new Date()).format('YYYYMMDDHHmmss').toString() + createRandom(6);
     };
     const createRandom = (n) => {
-        return parseInt(Math.random() * Math.pow(10, n))
-    }
+        return parseInt(Math.random() * Math.pow(10, n));
+    };
     onMounted(() => {
         if (!!route.query.type) {
             // 编辑情况下，视情况生成
             // 项目回显
             getProjectInfoByID(sessionStorage.getItem('projectID'));
         } else {
+            obsFilePath.value = sessionStorage.getItem('userName') + '/fd/pro-' + createRandom(6) + '/' + getProjectRandom() + '/od/';
+            sessionStorage.setItem('obsFilePath', obsFilePath.value);
             // 新增项目创建一个路径地址
-            obsFilePath.value = 'fd/pro-' + createRandom(3) + '/' + getProjectRandom() + '/od/';
             console.log(obsFilePath.value);
             // 新增情况下，直接生成一个新的唯一标识
             uniqueIdentificationUUID.value = uniqueIdentification();
@@ -774,7 +780,7 @@
                     txMapPointData.value = Object.values(pointDataObj);
                     formState.value.pointFile.push(file);
                     // 上传至华为云获取文件线上路径
-                    let uploadResult = await obsUpload.uploadFile(file);
+                    let uploadResult = await obsUpload.uploadFile(file, obsFilePath.value);
                     pointFileInfo.value.push({
                         fileName: file.name,
                         filePath: uploadResult.obsPath,
@@ -840,7 +846,7 @@
                     fanPointFileData.value = data.data;
                     formState.value.fanFile.push(file);
                     // 上传至华为云获取文件线上路径
-                    let uploadResult = await obsUpload.uploadFile(file);
+                    let uploadResult = await obsUpload.uploadFile(file, obsFilePath.value);
                     fanPointFileInfo.value.push({
                         fileName: file.name,
                         filePath: uploadResult.obsPath,
@@ -935,6 +941,7 @@
                 ? JSON.stringify(formState.value.boosterStationLocations)
                 : JSON.stringify([]), // 升压站点位数据
             preferDeviceCodes: '',
+            obsPath: obsFilePath.value
         };
         // 场区坐标数据格式处理
         if (formState.value.pointType == 0) {
@@ -1077,6 +1084,8 @@
                 },
                 {},
             );
+            obsFilePath.value = infos.obsPath || '';
+            sessionStorage.setItem('obsFilePath', obsFilePath.value);
             // 配置容量占本期比例下拉框回显
             if (infos.storageHours && infos.capacityProportion) {
                 const energyStorageValue = infos.storageHours + ',' + infos.capacityProportion;
