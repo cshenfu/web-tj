@@ -778,6 +778,7 @@
                 formState.value.weatherStationFile[0],
                 ...formState.value.weatherStationImageFile,
             ]): '[]',
+            obsPath: obsFilePath.value
         };
         submitFormData(data, 'draft');
     });

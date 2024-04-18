@@ -323,6 +323,7 @@
             params.projectDetail.id = projectDetailID.value;
             params.projectAdjustId = sessionStorage.getItem('originProjectID');
         }
+        params.obsPath = sessionStorage.getItem('obsFilePath');
         console.log(params);
         // debugger;
         try {
