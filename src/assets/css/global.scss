@@ -269,7 +269,8 @@ $primary-color:#036B64;
 //自定义上传loading样式
 .loader-check {
   display: flex;
-  .loader {  
+  .loader {
+    margin-top: 3px;
       border: 2px solid #f3f3f3; /* Light grey */  
       border-top: 2px solid #036B64 ; /* Blue */  
       border-left: 2px solid #036B64 ; /* Blue */  

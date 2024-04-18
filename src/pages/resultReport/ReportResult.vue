@@ -22,7 +22,7 @@
     </div>
     <div class="report-tel">
         <div class="report-tel-title">推送报告结果的手机号</div>
-        <a-input placeholder="请输入手机号" @blur="blurChange" :class="isError?'is-error':''"  :maxlength="11" v-model="tel" style="width: 158px;height:32px;margin: 0 12px 0 16px;"></a-input>
+        <a-input placeholder="请输入手机号" @blur="blurChange" :class="isError?'is-error':''"  :maxlength="11" v-model:value="tel" style="width: 158px;height:32px;margin: 0 12px 0 16px;"></a-input>
         <a-button type="primary" @click="saveTel">提交</a-button>
     </div>
     <a-divider  class="report-line"/>
@@ -34,6 +34,7 @@
 import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { message } from 'ant-design-vue';
+import { submitPhone } from '@/api/modules/threeStep';
 
 const router = useRouter();
 const percentage = ref(40);
@@ -74,8 +75,21 @@ const blurChange =(e) => {
         return;
     }
 }
-const saveTel = ()=> {
+const saveTel = async()=> {
     if(isError.value) return;
+    try {
+        let data = {
+            projectId: sessionStorage.getItem('projectID'),
+            phone: tel.value
+        }
+        let res = await submitPhone(data);
+        // 保存手机号
+        if(res.code === 200) {
+            message.success('手机号提交成功');
+        }
+    } catch (error) {
+
+    }
 
 }
 

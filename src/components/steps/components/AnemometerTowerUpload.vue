@@ -5,11 +5,36 @@
                 <iconpark-icon v-show="showDelteBtnIndex === index"  name="guanbi" size="14" class="upload-shanchu" @click="deleteFileItem(index)"></iconpark-icon>
                 <div class="upload-name" >
                     <iconpark-icon :name="getFileIcon(item)" size="18" class="file-icon"></iconpark-icon>
-                    <span class="file-name" :class="item.msg?'err-msg':''">{{ item.fileName||item.name }}</span>
-                    <div class="loading-mark"  v-if="item.processSelf">{{  item.processSelf?Math.floor(item.processSelf):0 }}</div>
+                    <div  class="file-progress">
+                        <span class="file-name" :class="item.msg?'err-msg':''">{{ item.fileName||item.name }}</span>
+                        <div class="loader-check">
+                            <template v-if="item.isCheckData && !item.processSelf">
+                                <div class="loader"></div>
+                                <span class="is-check-data">文件校验中…</span>
+                            </template>
+                            <a-progress
+                                    v-if="item.processSelf && item.processSelf !=='100'"
+                                    :showInfo="false"
+                                    size="small"
+                                    class="loading-progress"
+                                    :stroke-color="{
+                                        '0%': '#108ee9',
+                                        '100%': '#87d068',
+                                    }"
+                                    :strokeWidth="2"
+                                    :percent="item.processSelf"
+                                />
+                        </div>
+                    </div>
+                    <!-- <div class="loading-mark"  v-if="item.processSelf">{{  item.processSelf?Math.floor(item.processSelf):0 }}</div> -->
                 </div>
-                <div v-if="item.isCheckData" class="loader-check"><div class="loader"></div> <span class="is-check-data">{{item.processSelf?'文件上传中…':'系统校验中…'}}</span></div>
-                <div class="upload-error" v-if="item.msg"><iconpark-icon name="jinggao" size="14px" class="upload-error-icon"></iconpark-icon>{{ item.msg }}</div>
+                <!-- <div v-if="item.isCheckData" class="loader-check">
+                    <div class="loader"></div> 
+                    <span class="is-check-data">{{item.processSelf?'文件上传中…':'系统校验中…'}}</span>
+                </div> -->
+                <div class="upload-error" v-if="item.msg">
+                    <iconpark-icon name="jinggao" size="14px" class="upload-error-icon"></iconpark-icon>{{ item.msg }}
+                </div>
                 <div class="upload-success" v-if="item.filePath">
                     <div class="upload-success-tip"> 如有该测风塔照片可上传上限2个(照片格式为jpg、png)，单文件最大5M</div>
                     <a-form-item-rest >  
@@ -132,12 +157,26 @@ const upImgList = (val,index) => {
                 .err-msg {
                     color: #FF3E3E;
                 }
+                .file-progress {
+                    display: flex;
+                    flex-direction: column;
+                    flex: 1;
+                }
+                .loader-check {
+                    width: 60%;
+                    display: flex;
+                    align-items: center;
+                    .loading-progress {
+                        margin-bottom: 0;
+                    }
+                }
                 .loading-mark {
-                    width: 18px;
-                    height:18px;
-                    background-color: rgba(#000,0.2);
-                    position: absolute;
-                    text-align: center;
+                    width: 100%;
+                    // width: 18px;
+                    // height:18px;
+                    // background-color: rgba(#000,0.2);
+                    // position: absolute;
+                    // text-align: center;
                     line-height: 18px;
                     color: #fff;
                 }

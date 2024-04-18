@@ -3,7 +3,7 @@ const MY_TABLE_LIST_CLOUMN = [
     {
         title: '项目编号',
         dataIndex: 'projectCode',
-        width: 200,
+        width: 160,
         selfHeader: 'selfName',
     },
     {
@@ -18,12 +18,12 @@ const MY_TABLE_LIST_CLOUMN = [
     },
     {
         title: '状态',
-        width: 150,
+        width: 100,
         scopedSlots: 'projectStatus',
     },
     {
         title: '总容量/本期容量',
-        width: 200,
+        width: 180,
         scopedSlots: 'capacity',
     },
     {
@@ -33,12 +33,12 @@ const MY_TABLE_LIST_CLOUMN = [
     },
     {
         title: '项目资金比例',
-        width: 140,
+        width: 130,
         scopedSlots: 'fundingRatio',
     },
     {
         title: '收益率',
-        width: 150,
+        width: 100,
         scopedSlots: 'yieldRate',
     },
     {
@@ -141,10 +141,10 @@ const HISTORY_TABLE_LIST_CLOUMN = [
     },
 ];
 const PROJECT_STATUS = [
-    // {
-    //     label:'草稿',
-    //     value:1
-    // },
+    {
+        label:'草稿',
+        value:1
+    },
     {
         label:'开始计算',
         value:2
