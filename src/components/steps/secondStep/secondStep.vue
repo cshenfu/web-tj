@@ -901,19 +901,19 @@
                 ...formState.value.weatherStationImageFile,
             ]): '[]',
         };
-        if (isEdit == 'edit') {
+        if (isEdit) {
             data.projectId = Number(sessionStorage.getItem('projectID'));
             delete data.id;
         }
       
-        isEdit == 'edit' ? updateFormDataSubmit(data) :submitFormData(data, 'next');
+        isEdit? updateFormDataSubmit(data) :submitFormData(data, 'next');
     });
     watch(
         () => props.stepProps,
         (val) => {
             console.log('我就是看看',val);
             
-            if (route.query.type == 'edit' && val === 1) {
+            if (route.query.type && val === 1) {
                 getProjectInfo();
             } else if (val === 1) {
                 obsFilePath.value = sessionStorage.getItem('obsFilePath');
