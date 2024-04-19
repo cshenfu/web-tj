@@ -396,7 +396,13 @@
             // 项目回显
             getProjectInfoByID(sessionStorage.getItem('projectID'));
         } else {
-            obsFilePath.value = sessionStorage.getItem('userName') + '/fd/pro-' + createRandom(6) + '/' + getProjectRandom() + '/od/';
+            obsFilePath.value =
+                sessionStorage.getItem('userName') +
+                '/fd/pro-' +
+                createRandom(6) +
+                '/' +
+                getProjectRandom() +
+                '/od/';
             sessionStorage.setItem('obsFilePath', obsFilePath.value);
             // 新增项目创建一个路径地址
             console.log(obsFilePath.value);
@@ -941,7 +947,7 @@
                 ? JSON.stringify(formState.value.boosterStationLocations)
                 : JSON.stringify([]), // 升压站点位数据
             preferDeviceCodes: '',
-            obsPath: obsFilePath.value
+            obsPath: obsFilePath.value,
         };
         // 场区坐标数据格式处理
         if (formState.value.pointType == 0) {
@@ -1084,8 +1090,20 @@
                 },
                 {},
             );
-            obsFilePath.value = infos.obsPath || '';
-            sessionStorage.setItem('obsFilePath', obsFilePath.value);
+            // obs文件上传路径处理（调整步骤调整第四级路径）
+            if (infos.obsPath) {
+                const pathArr = infos.obsPath.split('/');
+                pathArr[3] = getProjectRandom();
+                let str = '';
+                pathArr.map((ele, eleIndex) => {
+                    str += ele;
+                    if (eleIndex != pathArr.length - 1) {
+                        str += '/';
+                    }
+                });
+                obsFilePath.value = str;
+                sessionStorage.setItem('obsFilePath', obsFilePath.value);
+            }
             // 配置容量占本期比例下拉框回显
             if (infos.storageHours && infos.capacityProportion) {
                 const energyStorageValue = infos.storageHours + ',' + infos.capacityProportion;
