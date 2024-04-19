@@ -778,6 +778,7 @@
                 formState.value.weatherStationFile[0],
                 ...formState.value.weatherStationImageFile,
             ]): '[]',
+            obsPath: obsFilePath.value
         };
         submitFormData(data, 'draft');
     });
@@ -902,6 +903,7 @@
                 formState.value.weatherStationFile[0],
                 ...formState.value.weatherStationImageFile,
             ]): '[]',
+            obsPath: obsFilePath.value
         };
         if (isEdit) {
             data.projectId = Number(sessionStorage.getItem('projectID'));

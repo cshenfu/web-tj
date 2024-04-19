@@ -311,7 +311,7 @@
                 ></iconpark-icon>
             </div>
             <div class="handle-submit-group">
-                <a-button v-if="route.query.type !== 'draft'" @click.prevent="onSubmitForm(1)"
+                <a-button v-if="!route.query.type" @click.prevent="onSubmitForm(1)"
                     >保存草稿</a-button
                 >
                 <a-button class="step-next" @click.prevent="onSubmitForm(2)">下一步</a-button>
@@ -396,10 +396,15 @@
             // 项目回显
             getProjectInfoByID(sessionStorage.getItem('projectID'));
         } else {
-            obsFilePath.value = sessionStorage.getItem('userName') + '/fd/pro-' + createRandom(6) + '/' + getProjectRandom() + '/od/';
-            sessionStorage.setItem('obsFilePath', obsFilePath.value);
             // 新增项目创建一个路径地址
-            console.log(obsFilePath.value);
+            obsFilePath.value =
+                sessionStorage.getItem('userName') +
+                '/fd/pro-' +
+                createRandom(6) +
+                '/' +
+                getProjectRandom() +
+                '/od/';
+            sessionStorage.setItem('obsFilePath', obsFilePath.value);
             // 新增情况下，直接生成一个新的唯一标识
             uniqueIdentificationUUID.value = uniqueIdentification();
             console.log('----唯一标识----', uniqueIdentificationUUID.value);
@@ -913,7 +918,6 @@
             } else {
                 return name + '工程';
             }
-            // return name;
         };
         // 基础没有高级参数设置情况下
         const params = {
@@ -941,7 +945,7 @@
                 ? JSON.stringify(formState.value.boosterStationLocations)
                 : JSON.stringify([]), // 升压站点位数据
             preferDeviceCodes: '',
-            obsPath: obsFilePath.value
+            obsPath: obsFilePath.value,
         };
         // 场区坐标数据格式处理
         if (formState.value.pointType == 0) {
@@ -975,8 +979,9 @@
             });
             params.preferDeviceCodes = str;
         }
-        // 如果是调整的话，需要传项目ID
-        if (route.query.type == 'edit') {
+        // 如果是项目调整(或者草稿编辑)的话，需要传项目ID
+        // if (route.query.type == 'edit') {
+        if (route.query.type) {
             params['projectAdjustId'] = sessionStorage.getItem('projectID');
             params['projectId'] = sessionStorage.getItem('projectID');
             // 把旧的项目ID存到临时缓存里面
@@ -1084,8 +1089,20 @@
                 },
                 {},
             );
-            obsFilePath.value = infos.obsPath || '';
-            sessionStorage.setItem('obsFilePath', obsFilePath.value);
+            // obs文件上传路径处理（调整步骤调整第四级路径）
+            if (infos.obsPath) {
+                const pathArr = infos.obsPath.split('/');
+                pathArr[3] = getProjectRandom();
+                let str = '';
+                pathArr.map((ele, eleIndex) => {
+                    str += ele;
+                    if (eleIndex != pathArr.length - 1) {
+                        str += '/';
+                    }
+                });
+                obsFilePath.value = str;
+                sessionStorage.setItem('obsFilePath', obsFilePath.value);
+            }
             // 配置容量占本期比例下拉框回显
             if (infos.storageHours && infos.capacityProportion) {
                 const energyStorageValue = infos.storageHours + ',' + infos.capacityProportion;
