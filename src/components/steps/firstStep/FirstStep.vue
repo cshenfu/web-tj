@@ -981,8 +981,9 @@
             });
             params.preferDeviceCodes = str;
         }
-        // 如果是调整的话，需要传项目ID
-        if (route.query.type == 'edit') {
+        // 如果是项目调整(或者草稿编辑)的话，需要传项目ID
+        // if (route.query.type == 'edit') {
+        if (route.query.type) {
             params['projectAdjustId'] = sessionStorage.getItem('projectID');
             params['projectId'] = sessionStorage.getItem('projectID');
             // 把旧的项目ID存到临时缓存里面
@@ -997,6 +998,9 @@
                 route.query.type == 'edit'
                     ? await updateFormData(params)
                     : await saveFormData(params);
+            // const data = route.query.type
+            //     ? await updateFormData(params)
+            //     : await saveFormData(params);
             if (data && data.code == 200) {
                 checkFormLoading.value = false;
                 message.success('保存成功');
