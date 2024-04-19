@@ -396,6 +396,7 @@
             // 项目回显
             getProjectInfoByID(sessionStorage.getItem('projectID'));
         } else {
+            // 新增项目创建一个路径地址
             obsFilePath.value =
                 sessionStorage.getItem('userName') +
                 '/fd/pro-' +
@@ -404,8 +405,6 @@
                 getProjectRandom() +
                 '/od/';
             sessionStorage.setItem('obsFilePath', obsFilePath.value);
-            // 新增项目创建一个路径地址
-            console.log(obsFilePath.value);
             // 新增情况下，直接生成一个新的唯一标识
             uniqueIdentificationUUID.value = uniqueIdentification();
             console.log('----唯一标识----', uniqueIdentificationUUID.value);
@@ -919,7 +918,6 @@
             } else {
                 return name + '工程';
             }
-            // return name;
         };
         // 基础没有高级参数设置情况下
         const params = {
@@ -998,9 +996,6 @@
                 route.query.type == 'edit'
                     ? await updateFormData(params)
                     : await saveFormData(params);
-            // const data = route.query.type
-            //     ? await updateFormData(params)
-            //     : await saveFormData(params);
             if (data && data.code == 200) {
                 checkFormLoading.value = false;
                 message.success('保存成功');
