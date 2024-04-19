@@ -8,7 +8,7 @@
         </div>
         <EditTable :columns="columns" :dataSource="filterDataSource(dataSource)"></EditTable>
         <div class="handle-submit-group">
-            <a-button @click.prevent="onSubmitForm(1)">保存草稿</a-button>
+            <a-button v-if="route.query.type !== 'edit'" @click.prevent="onSubmitForm(1)">保存草稿</a-button>
             <a-button class="step-next" @click.prevent="onSubmitForm(2)">一键生成报告</a-button>
         </div>
     </div>

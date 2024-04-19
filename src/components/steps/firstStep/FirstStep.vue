@@ -311,7 +311,7 @@
                 ></iconpark-icon>
             </div>
             <div class="handle-submit-group">
-                <a-button v-if="route.query.type !== 'draft'" @click.prevent="onSubmitForm(1)"
+                <a-button v-if="!route.query.type" @click.prevent="onSubmitForm(1)"
                     >保存草稿</a-button
                 >
                 <a-button class="step-next" @click.prevent="onSubmitForm(2)">下一步</a-button>
