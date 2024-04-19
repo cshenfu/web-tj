@@ -395,10 +395,10 @@
                 </div>
             </a-flex>
             <a-form-item class="form-btn-footer" :wrapperCol="{ style: { width: '100%' } }">
-                <a-button @click="onSubmit" class="save-btn" html-type="submit" v-if="isEditOrAdd"
+                <a-button @click="nexThreetStep('draft')" class="save-btn" html-type="submit" v-if="isEditOrAdd"
                     >保存草稿</a-button
                 >
-                <a-button class="next-step" @click="nexThreetStep" type="primary">下一步</a-button>
+                <a-button class="next-step" @click="nexThreetStep('next')" type="primary">下一步</a-button>
             </a-form-item>
         </a-form>
     </div>
@@ -456,7 +456,7 @@
             width: '534px',
         },
     };
-    const isEditOrAdd = ref(route.query.type == 'draft' ? false : true);
+    const isEditOrAdd = ref(route.query.type=='edit' ? false : true);
     // 展开收起
     const showContent = ref(false);
     const changeAdvanced = () => {
@@ -763,32 +763,7 @@
                 return flag;
             });
     };
-    // 保存数据为草稿
-    const onSubmit = useDebounceFn(async () => {
-        let result = await validateForm();
-        if (!result) return;
-        let data = {
-            ...transformObjToString(formState.value),
-            accessSubstationPoints:
-                formState.value.accessSubstationLat && formState.value.accessSubstationLng
-                    ? JSON.stringify([
-                          formState.value.accessSubstationLat,
-                          formState.value.accessSubstationLng,
-                      ])
-                    : '',
-            step: 2,
-            id: Number(sessionStorage.getItem('projectID')),
-            weatherStationFile:
-                formState.value.isWeatherStationData == 1
-                    ? JSON.stringify([
-                          formState.value.weatherStationFile[0],
-                          ...formState.value.weatherStationImageFile,
-                      ])
-                    : '[]',
-            obsPath: obsFilePath.value,
-        };
-        submitFormData(data, 'draft');
-    });
+    // 保存数据
     const submitFormData = (data, type) => {
         formLoading.value = true;
         saveFormData(data)
@@ -806,13 +781,15 @@
             });
     };
     // 更新接口
-    const updateFormDataSubmit = (data) => {
+    const updateFormDataSubmit = (data,type) => {
         formLoading.value = true;
         updateFormData(data).then((res) => {
             if (res.code === 200) {
                 formLoading.value = false;
                 message.success('更新成功');
-                eventBus.emit('validateStep', 3);
+                if(type ==='next') {
+                    eventBus.emit('validateStep', 3);
+                }
             }
         });
     };
@@ -850,16 +827,16 @@
                 id,
             } = result.data;
             formState.value = {
-                substationRatedVoltage: substationRatedVoltage == '110' ? 1 : 2,
-                isAnemometerTowerData,
-                isGeologicalSurveyReport,
-                geologicalReportType,
-                isTopographicMap,
-                isSystemReport,
-                accessSubstationName,
-                isWeatherStationData,
-                isEiaReport,
-                isWaterConservationReport,
+                substationRatedVoltage: !substationRatedVoltage? 1 : substationRatedVoltage ==110?1:2,
+                isAnemometerTowerData: isAnemometerTowerData || 0,
+                isGeologicalSurveyReport: isGeologicalSurveyReport || 0,
+                geologicalReportType: geologicalReportType || 0 ,
+                isTopographicMap: isTopographicMap || 0,
+                isSystemReport: isSystemReport || 0,
+                accessSubstationName: accessSubstationName || '',
+                isWeatherStationData: isWeatherStationData || 0,
+                isEiaReport: isEiaReport || 0,
+                isWaterConservationReport: isWaterConservationReport || 0,
                 id,
             };
             for (let key in detailObj) {
@@ -897,7 +874,7 @@
         }
     };
     // 进入第三步
-    const nexThreetStep = useDebounceFn(async () => {
+    const nexThreetStep = useDebounceFn(async (type) => {
         let isEdit = route.query.type;
         let result = await validateForm();
         if (!result) return;
@@ -911,27 +888,29 @@
                       ])
                     : '',
             step: 2,
-            id: Number(sessionStorage.getItem('projectID')),
-            weatherStationFile:
-                formState.value.isWeatherStationData == 1
-                    ? JSON.stringify([
-                          formState.value.weatherStationFile[0],
-                          ...formState.value.weatherStationImageFile,
-                      ])
-                    : '[]',
-            obsPath: obsFilePath.value,
+            id: sessionStorage.getItem('projectID'),
+            weatherStationFile: formState.value.isWeatherStationData == 1 ? JSON.stringify([
+                formState.value.weatherStationFile[0],
+                ...formState.value.weatherStationImageFile,
+            ]): '[]',
+            obsPath: obsFilePath.value
         };
-        if (isEdit) {
-            data.projectId = Number(sessionStorage.getItem('projectID'));
+        if (isEdit==='edit') {
+            data.projectId = sessionStorage.getItem('projectID');
             delete data.id;
         }
-
-        isEdit ? updateFormDataSubmit(data) : submitFormData(data, 'next');
+        if(type ==='next'){
+            isEdit=='edit'? updateFormDataSubmit(data,'next') :submitFormData(data, 'next');
+        }else{
+            submitFormData(data, 'draft');
+        }
     });
     watch(
         () => props.stepProps,
-        (val) => {
-            if (val === 1) {
+        (val) => {    
+            if (route.query.type && val === 1) {
+                getProjectInfo();
+            } else if (val === 1) {
                 obsFilePath.value = sessionStorage.getItem('obsFilePath');
                 if (route.query.type) {
                     getProjectInfo();
