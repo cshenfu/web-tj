@@ -898,20 +898,20 @@
                 formState.value.accessSubstationLng,
             ]):'',
             step: 2,
-            id: Number(sessionStorage.getItem('projectID')),
+            id: sessionStorage.getItem('projectID'),
             weatherStationFile: formState.value.isWeatherStationData == 1 ? JSON.stringify([
                 formState.value.weatherStationFile[0],
                 ...formState.value.weatherStationImageFile,
             ]): '[]',
             obsPath: obsFilePath.value
         };
-        if (isEdit) {
-            data.projectId = Number(sessionStorage.getItem('projectID'));
+        if (isEdit==='edit') {
+            data.projectId = sessionStorage.getItem('projectID');
             delete data.id;
         }
         console.log('data', data);
         if(type ==='next'){
-            isEdit? updateFormDataSubmit(data,'next') :submitFormData(data, 'next');
+            isEdit=='edit'? updateFormDataSubmit(data,'next') :submitFormData(data, 'next');
         }else{
             // updateFormDataSubmit(data,'edit')
             submitFormData(data, 'draft');
