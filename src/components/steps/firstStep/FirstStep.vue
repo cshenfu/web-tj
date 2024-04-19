@@ -311,7 +311,7 @@
                 ></iconpark-icon>
             </div>
             <div class="handle-submit-group">
-                <a-button v-if="!route.query.type" @click.prevent="onSubmitForm(1)"
+                <a-button v-if="route.query.type !== 'edit'" @click.prevent="onSubmitForm(1)"
                     >保存草稿</a-button
                 >
                 <a-button class="step-next" @click.prevent="onSubmitForm(2)">下一步</a-button>
@@ -984,6 +984,7 @@
         if (route.query.type) {
             params['projectAdjustId'] = sessionStorage.getItem('projectID');
             params['projectId'] = sessionStorage.getItem('projectID');
+            params['id'] = sessionStorage.getItem('projectID');
             // 把旧的项目ID存到临时缓存里面
             sessionStorage.setItem('originProjectID', sessionStorage.getItem('projectID'));
         }
