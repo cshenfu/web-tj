@@ -394,10 +394,10 @@
                 </div>
             </a-flex>
             <a-form-item class="form-btn-footer" :wrapperCol="{ style: { width: '100%' } }">
-                <a-button @click="onSubmit" class="save-btn" html-type="submit" v-if="isEditOrAdd"
+                <a-button @click="nexThreetStep('draft')" class="save-btn" html-type="submit" v-if="isEditOrAdd"
                     >保存草稿</a-button
                 >
-                <a-button class="next-step" @click="nexThreetStep" type="primary">下一步</a-button>
+                <a-button class="next-step" @click="nexThreetStep('next')" type="primary">下一步</a-button>
             </a-form-item>
         </a-form>
     </div>
@@ -454,7 +454,7 @@
             width: '534px',
         },
     };
-    const isEditOrAdd = ref(route.query.type == 'draft' ? false : true);
+    const isEditOrAdd = ref(route.query.type ? false : true);
     // 展开收起
     const showContent = ref(false);
     const changeAdvanced = () => {
@@ -798,13 +798,15 @@
             });
     };
     // 更新接口
-    const updateFormDataSubmit = (data) => {
+    const updateFormDataSubmit = (data,type) => {
         formLoading.value = true;
         updateFormData(data).then((res) => {
             if (res.code === 200) {
                 formLoading.value = false;
                 message.success('更新成功');
-                eventBus.emit('validateStep', 3);
+                if(type ==='next') {
+                    eventBus.emit('validateStep', 3);
+                }
             }
         });
     };
@@ -842,16 +844,16 @@
                 id,
             } = result.data;
             formState.value = {
-                substationRatedVoltage:substationRatedVoltage =='110kV'?1:2,
-                isAnemometerTowerData,
-                isGeologicalSurveyReport,
-                geologicalReportType,
-                isTopographicMap,
-                isSystemReport,
-                accessSubstationName,
-                isWeatherStationData,
-                isEiaReport,
-                isWaterConservationReport,
+                substationRatedVoltage: !substationRatedVoltage? 1 : substationRatedVoltage =='110kV'?1:2,
+                isAnemometerTowerData: isAnemometerTowerData || 0,
+                isGeologicalSurveyReport: isGeologicalSurveyReport || 0,
+                geologicalReportType: geologicalReportType || 0 ,
+                isTopographicMap: isTopographicMap || 0,
+                isSystemReport: isSystemReport || 0,
+                accessSubstationName: accessSubstationName || '',
+                isWeatherStationData: isWeatherStationData || 0,
+                isEiaReport: isEiaReport || 0,
+                isWaterConservationReport: isWaterConservationReport || 0,
                 id,
             };
             for (let key in detailObj) {
@@ -884,7 +886,7 @@
         }
     };
     // 进入第三步
-    const nexThreetStep = useDebounceFn(async () => {
+    const nexThreetStep = useDebounceFn(async (type) => {
         let isEdit = route.query.type;
         let result = await validateForm();
         if (!result) return;
@@ -905,8 +907,13 @@
             data.projectId = Number(sessionStorage.getItem('projectID'));
             delete data.id;
         }
-      
-        isEdit? updateFormDataSubmit(data) :submitFormData(data, 'next');
+        console.log('data', data);
+        if(type ==='next'){
+            isEdit? updateFormDataSubmit(data,'next') :submitFormData(data, 'next');
+        }else{
+            // updateFormDataSubmit(data,'edit')
+            submitFormData(data, 'draft');
+        }
     });
     watch(
         () => props.stepProps,
