@@ -243,7 +243,7 @@
                     filePath: uploadResult.obsPath,
                     fileName: fileName.value,
                     suffix: fileType.value,
-                });  
+                });
             }
         } else {
             emit('upFileList', file.file);

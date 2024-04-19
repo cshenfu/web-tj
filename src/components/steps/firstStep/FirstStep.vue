@@ -1187,6 +1187,7 @@
                 const imageData = infos.projectFileList.filter((ele) => {
                     return ele.fileType == 1;
                 });
+                console.log(imageData);
                 if (imageData.length > 0) {
                     uploadImgLandformRef.value.updateFileData(imageData);
                 }

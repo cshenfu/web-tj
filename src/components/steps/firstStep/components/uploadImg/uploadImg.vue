@@ -30,15 +30,29 @@
     @import './uploadImg.scss';
 </style>
 <script setup>
-    import { ref } from 'vue';
+    import { ref, onMounted } from 'vue';
     import ObsClient from 'esdk-obs-browserjs';
     import { useObsUpload } from '../../../../obsClient/obsUpload';
     import { obsClientInfo } from '@/assets/js/static.js';
-    let obsClient = new ObsClient({
-        access_key_id: obsClientInfo.ak, // ak
-        secret_access_key: obsClientInfo.sk, // sk
-        server: obsClientInfo.endPoint, // endPoint
-    });
+    import { getCertificate } from '@/api/modules/base.js';
+    let obsClient = null;
+    
+    const getObsClient = async() => {
+       await getCertificate().then((res) => {
+            if (res && res.data) {
+                obsClient = new ObsClient({
+                    access_key_id: res.data.access, // ak
+                    secret_access_key: res.data.secret, // sk
+                    security_token: res.data.securityToken,
+                    server: obsClientInfo.endPoint, // endPoint
+                });
+            }
+            
+        })
+    };
+    onMounted(() => {
+        getObsClient();
+    })
     let obsUpload = useObsUpload();
     const props = defineProps({
         fileType: {
@@ -61,9 +75,7 @@
     const fileListInfo = ref([]);
     // 上传前验证
     const beforeUpload = async (file) => {
-        console.log(file);
         let uploadResult = await obsUpload.uploadFile(file, props.obsFilePath);
-        console.log(uploadResult);
         fileList.value.push({
             url: uploadResult.obsPath,
             file: file,
@@ -73,7 +85,6 @@
             filePath: uploadResult.obsPath,
             suffix: '.' + file.name.split('.')[file.name.split('.').length - 1],
         });
-        console.log(fileListInfo.value);
     };
     // 删除图片
     const delFileItem = (index) => {
@@ -82,7 +93,7 @@
     };
     // 自定义上传文件
     const customRequest = (file) => {
-        console.log(file);
+        fileListInfo.value.length && resetFileUrl(fileListInfo.value);
     };
     // 获取上传图片的文件信息
     const getData = () => {
@@ -90,6 +101,9 @@
     };
     // 根据项目ID回显图片信息
     const updateFileData = async (data) => {
+        if (!obsClient) {
+           await getObsClient();
+        }
         fileList.value = [];
         fileListInfo.value = [];
         if (data && data.length) {
@@ -103,7 +117,7 @@
                 obsClient.getObject(
                     {
                         Bucket: obsClientInfo.bucketname,
-                        Key: decodeURIComponent(filePath), // 路径+文件名
+                        Key: decodeURIComponent(filePath ? filePath : path), // 路径+文件名
                         SaveByType: 'file',
                     },
                     function (err, result) {
@@ -140,15 +154,17 @@
     const resetFileUrl = (fileInfos) => {
         fileListInfo.value = [];
         fileList.value = [];
-        fileInfos.map(async (ele, eleIndex) => {
+        fileInfos.length && fileInfos.map(async (ele, eleIndex) => {
             const path = ele.filePath;
             const formatPath = decodeURIComponent(path.split('?')[0]);
             const filePath = formatPath.split('obs.cn-east-3.myhuaweicloud.com:443/')[1];
             console.log(filePath);
-            await obsUpload.getFileUrl(decodeURIComponent(filePath));
+            await obsUpload.getFileUrl(decodeURIComponent(filePath ? filePath : path));
             const resultPath = obsUpload.urlPath;
             console.log(resultPath);
-            fileInfos.value[eleIndex]['filePath'] = resultPath.value;
+            fileListInfo.value[eleIndex] = {};
+            fileListInfo.value[eleIndex]['filePath'] = resultPath.value.split(':443/')[1].split('?')[0];
+            fileList.value[eleIndex] = {};
             fileList.value[eleIndex]['url'] = resultPath.value;
         });
         console.log(fileList);

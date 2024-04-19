@@ -20,3 +20,7 @@ export async function createObjectKey(data) {
 export async function getTempUrl(data) {
     return await publicService.post('/web/obs/create/temp-url', data);
 }
+// 获取临时obs token凭证
+export async function getCertificate(data) {
+    return await publicService.get('/web/obs/get/temp-certificate',data);
+}

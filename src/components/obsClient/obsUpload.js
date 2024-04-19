@@ -5,7 +5,12 @@ import {
     obsClientInfo
 } from '@/assets/js/static';
 import ObsClient from 'esdk-obs-browserjs';
+import {
+    getCertificate
+} from '@/api/modules/base.js';
+
 export function useObsUpload() {
+    let obsClient = null;
     // const bucketname = 'test-dt';
     const bucketname = obsClientInfo.bucketname;
     const objectname = ref('');
@@ -15,14 +20,29 @@ export function useObsUpload() {
     const isEnd = ref(false);
     let cp = ref();
     let hook = ref();
-    let obsClient = new ObsClient({
-        // access_key_id: 'TIMPO1DXC0N8Z0OUSVKP', // ak
-        access_key_id: obsClientInfo.ak, // ak
-        // secret_access_key: 'YM69aFcpXYtp0XGXPmvRZqXxtqT9aVZ3Eq9NkSvK', // sk
-        secret_access_key: obsClientInfo.sk, // sk
-        // security_token: 'gQpjbi1ub3J0aC00iHh4CCj8D4gctn2zV6AJ3VNJSQ4gsRKP63Oumdzcnkr-yfXOHoTXAzdrUwtp42E06C5IWbW6SHmhj4_0nzElHIurHq4SIgonVt4vASF8GwV28-c0OQ0KX3si8vR-JoGNl3g84qmIXX9mxOPgPepMBWtas0FMiB557y4c9WMSUyKKpcrUVRNYd3iYeMqDWGZPjumcf3c7u0LIe25eGexoIL1NImq3wWExIQL-xMnkhzmozfKBuddtT1MGZcFnZ2KIe5Eavn41jDCLJcbfNem1jsnYLoc4E7NHPZ0nma9Zl-3k6E3PaZlijSKHAfY8Ynvk1yNtoTxl0MQDJfzrDHTO9kfir1Y3RNrtIgedbjM-pOWiK3tYdDu6M559sZ5pcs_AWagwW-m8tzabVncUCTD27AzxyQ82ZsiLdUJIUL52xuI381vQbrQTOMzU2xFI3mz4lw09HXCzgRU69tzdgWivbM1NVc7VVnCWBNZLIGW50TxvL3dNGO5kE-iMC5tb9gjxU6fpyu8IqBjC2xb7oYlArnnXJG5R6qzs97f4ebNvXsGr7yYKDSdxPDBQu2XKeB8YV928cpR01qabNL042HujJMDbQwf7pZpfkNl6fx0gJve3RkQhwn_0pzEY7UJNoNrjd22aBB9ZFnCznXWY5v1jV49uLyITjblYjJVok1D2rbRWrkIChxxvxVTHrrJki_m811neJH4GaRs0h4CElH6HTRzkM7dFC2BPDtCW1o9JSQl55UJ6llts8_S7xPpD5fe4uRMbucXdupc4Kom61NyoDpNmWrqw2_qSC76bQzmy9Nk0HPw8EUUr-jbExZV19diqhBz3i-SQVCRIZFhJ9b3QPco=',
-        server: obsClientInfo.endPoint, // endPoint
-    });
+
+    const getObsClient = async () => {
+        await getCertificate().then((res) => {
+            if (res && res.data) {
+                obsClient = new ObsClient({
+                    access_key_id: res.data.access, // ak
+                    secret_access_key: res.data.secret, // sk
+                    security_token: res.data.securityToken,
+                    server: obsClientInfo.endPoint, // endPoint
+                });
+            }
+
+        })
+    };
+    getObsClient();
+    // let obsClient = new ObsClient({
+    //     access_key_id: 'TDTHGCEQSRC0RETYBRE5', // ak
+    //     // access_key_id: obsClientInfo.ak, // ak
+    //     secret_access_key: '6HZrCX3VHbQeKUUWD8CsvdVpVMb9aU6cHBcyKD92', // sk
+    //     // secret_access_key: obsClientInfo.sk, // sk
+    //     security_token: 'ggpjbi1ub3J0aC00TXh7ImFjY2VzcyI6IlREVEhHQ0VRU1JDMFJFVFlCUkU1IiwibWV0aG9kcyI6WyJ0b2tlbiJdLCJyb2xlIjpbXSwicm9sZXRhZ2VzIjpbXSwidGltZW91dF9hdCI6MTcxMzU5MTIxMjQ0MywidXNlciI6eyJkb21haW4iOnsiaWQiOiI4YWE3MDQzNGYyYzI0M2RhYTY1Y2M2OWU3YWU3ZWM3YSIsIm5hbWUiOiJ3dWh1YW5sdm5lbmcifSwiaWQiOiI0ZDNhYTQ5YmQwODk0MDhmOTcxOWZlMzkzNTg4OGVkOSIsIm5hbWUiOiJoaWRfcmlfMWYxbjNsMTQ5NF9jIiwicGFzc3dvcmRfZXhwaXJlc19hdCI6IiIsInVzZXJfdHlwZSI6MTZ9fQ8cOpxyh5aByVyo9MCwpmNi5tECILA5q7W0WZVKfaClzESEbm0-B4BnrKSZzDWtOial1d01cp4AcDYoEZojWa3lyIw2A27a0gYhHaZ6a5DuXyGFaVN__64j80c5jmvLtkmV6LJZgRWHyey6EhZqun2zD666wCxH1zg8AEicM6_wqWBRu09YsS34IEKoP8Lq-SW1RxoAzDWLigejD6qr0EgVBjL2VzDkum3m4EPhVQCoyt7HZdBX8NE3YwE9DhgHpPab8sLgu_ckkfCuDkl9mNwteKmMouVGpuTDie13XZWPcwY3AtNsAw0fp4lrHLL79t0SarKfbirHgHEI_CU0pEE=',
+    //     server: obsClientInfo.endPoint, // endPoint
+    // });
     const uploadFile = async (files, storePath) => {
         const file = files;
         objectname.value = (storePath ? storePath : 'whln/fd/pro-xxxx/od/') + file.name;
@@ -56,7 +76,9 @@ export function useObsUpload() {
                 return new Promise(async (resolve, reject) => {
                     await getFileUrl();
                     let file = res;
-                    file.obsPath = urlPath.value;
+                    // file.obsPath = urlPath.value;
+                    // 不返回完整路径方案
+                    file.obsPath = urlPath.value.split(':443/')[1].split('?')[0];
                     resolve(file);
                 });
             }).catch((err) => {
@@ -107,7 +129,9 @@ export function useObsUpload() {
             return new Promise(async (resolve, reject) => {
                 await getFileUrl();
                 let file = res;
-                file.obsPath = urlPath.value;
+                // file.obsPath = urlPath.value;
+                // 不返回完整路径方案
+                file.obsPath = urlPath.value.split(':443/')[1].split('?')[0];
                 resolve(file);
             });
         }).catch((err) => {
@@ -117,90 +141,100 @@ export function useObsUpload() {
     const uploadEvent = function (err, result) {
         console.log('Error---->' + err);
         // new Promise((resolve, reject) => {
-            if (err) {
-                if (isEnd.value) {
-                    processSize.value = 0;
-                    UploadId.value && obsClient.abortMultipartUpload({
-                        Bucket: bucketname,
-                        Key: objectname.value,
-                        UploadId: UploadId.value,
-                    }, function (err, result) {
-                        if (err) {
-                            console.error('Error-->' + err);
-                        } else {
-                            console.log('Status-->' + result.CommonMsg.Status);
-                        }
-                    })
-                    return false
-                }
-                obsClient.uploadFile({
-                        UploadCheckpoint: cp.value,
-                        ProgressCallback: function (
-                            transferredAmount,
-                            totalAmount,
-                            totalSeconds,
-                        ) {
-                            // console.log((transferredAmount * 100.0) / totalAmount);
-                            processSize.value = (transferredAmount * 100.0) / totalAmount;
-                            // processSize.value = Math.floor((transferredAmount * 100.0) / totalAmount);
-                        },
-                        EventCallback: function (eventType, eventParam, eventResult) {
-                            // 处理事件响应
-                        },
-                    },
-                    function (err, result) {
-                        if (err) {
-                            console.error('Error-->' + err);
-                        } else {
-                            if (result.CommonMsg.Status < 300) {
-                                resolve(result);
-                                console.log(
-                                    'RequestId-->' + result.InterfaceResult.RequestId,
-                                );
-                                console.log('Bucket-->' + result.InterfaceResult.Bucket);
-                                console.log('Key-->' + result.InterfaceResult.Key);
-                                console.log(
-                                    'Location-->' + result.InterfaceResult.Location,
-                                );
-                            } else {
-                                console.log('Code-->' + result.CommonMsg.Code);
-                                console.log('Message-->' + result.CommonMsg.Message);
-                            }
-                        }
-                    },
-                );
-            } else {
-                if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
-                    console.log(result);
-                    console.log('RequestId-->' + result.InterfaceResult.RequestId);
-                    // resolve(result);
-                    return result;
-                }
+        if (err) {
+            if (isEnd.value) {
+                processSize.value = 0;
+                UploadId.value && obsClient.abortMultipartUpload({
+                    Bucket: bucketname,
+                    Key: objectname.value,
+                    UploadId: UploadId.value,
+                }, function (err, result) {
+                    if (err) {
+                        console.error('Error-->' + err);
+                    } else {
+                        console.log('Status-->' + result.CommonMsg.Status);
+                    }
+                })
+                return false
             }
+            obsClient.uploadFile({
+                    UploadCheckpoint: cp.value,
+                    ProgressCallback: function (
+                        transferredAmount,
+                        totalAmount,
+                        totalSeconds,
+                    ) {
+                        // console.log((transferredAmount * 100.0) / totalAmount);
+                        processSize.value = (transferredAmount * 100.0) / totalAmount;
+                        // processSize.value = Math.floor((transferredAmount * 100.0) / totalAmount);
+                    },
+                    EventCallback: function (eventType, eventParam, eventResult) {
+                        // 处理事件响应
+                    },
+                },
+                function (err, result) {
+                    if (err) {
+                        console.error('Error-->' + err);
+                    } else {
+                        if (result.CommonMsg.Status < 300) {
+                            resolve(result);
+                            console.log(
+                                'RequestId-->' + result.InterfaceResult.RequestId,
+                            );
+                            console.log('Bucket-->' + result.InterfaceResult.Bucket);
+                            console.log('Key-->' + result.InterfaceResult.Key);
+                            console.log(
+                                'Location-->' + result.InterfaceResult.Location,
+                            );
+                        } else {
+                            console.log('Code-->' + result.CommonMsg.Code);
+                            console.log('Message-->' + result.CommonMsg.Message);
+                        }
+                    }
+                },
+            );
+        } else {
+            if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
+                console.log(result);
+                console.log('RequestId-->' + result.InterfaceResult.RequestId);
+                // resolve(result);
+                return result;
+            }
+        }
         // })
     }
     // 获取文件的url
     const getFileUrl = (filePath) => {
-        return obsClient.getObject({
-                Bucket: bucketname,
-                Key: filePath ? filePath : objectname.value, // 路径+文件名
-                SaveByType: 'file',
-            },
-            function (err, result) {
-                if (err) {
-                    console.error('Error-->' + err);
-                } else {
-                    console.log('Status-->', result.InterfaceResult);
-                    if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
-                        // 获取下载对象的路径
-                        console.log(result.InterfaceResult.Content.SignedUrl);
-                        urlPath.value = result.InterfaceResult.Content.SignedUrl;
+        if (!obsClient) {
+            new Promise(async (resolve, reject) => {
+                await getObsClient();
+                resolve();
+            }).then(() => {
+                getFileUrl(filePath);
+            })
+        } else {
+            return obsClient.getObject({
+                    Bucket: bucketname,
+                    Key: filePath ? filePath : objectname.value, // 路径+文件名
+                    SaveByType: 'file',
+                },
+                function (err, result) {
+                    if (err) {
+                        console.error('Error-->' + err);
                     } else {
-                        urlPath.value = '';
+                        console.log('Status-->', result.InterfaceResult);
+                        if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
+                            // 获取下载对象的路径
+                            console.log(result.InterfaceResult.Content.SignedUrl);
+                            urlPath.value = result.InterfaceResult.Content.SignedUrl;
+                        } else {
+                            urlPath.value = '';
+                        }
                     }
-                }
-            },
-        );
+                },
+            );
+        }
+
     };
     // 手动取消上传任务
     const abortUpload = () => {

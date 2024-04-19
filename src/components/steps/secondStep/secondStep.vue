@@ -242,7 +242,8 @@
                 >
                     <div class="custom-content">
                         <div class="custom-btn">
-                            <a href="javascript:;">点击这里先</a><span  @click="downTemplate">下载导入模版.xlsx</span>
+                            <a href="javascript:;">点击这里先</a
+                            ><span @click="downTemplate">下载导入模版.xlsx</span>
                         </div>
                         <Upload
                             v-model:defaultFiles="formState.weatherStationFile"
@@ -291,7 +292,7 @@
                                 @mouseover="showImgDelteBtn(item.filePath)"
                                 @mouseleave="hideImgDelteBtn()"
                             >
-                                <img :src="item.filePath" alt="" />
+                                <img :src="getObsImgPath(item.filePath)" alt="" />
                                 <iconpark-icon
                                     v-show="imgShowBtnIndex === item.filePath"
                                     name="guanbi"
@@ -426,6 +427,7 @@
             type: Number,
         },
     });
+    const obsUpload = useObsUpload();
     const formLoading = ref(false);
     const dataObj = ref({
         id: 1,
@@ -664,7 +666,6 @@
         await checkWindTowerFileData(formData)
             .then(async (res) => {
                 if (res.data) {
-                    let obsUpload = useObsUpload();
                     processSelf.value = Math.floor(obsUpload.processSize);
                     formState.value.anemometerTowerFile.forEach((item, index) => {
                         if (item.fileName === val.name) {
@@ -768,17 +769,23 @@
         if (!result) return;
         let data = {
             ...transformObjToString(formState.value),
-            accessSubstationPoints:formState.value.accessSubstationLat && formState.value.accessSubstationLng? JSON.stringify([
-                formState.value.accessSubstationLat,
-                formState.value.accessSubstationLng,
-            ]):'',
+            accessSubstationPoints:
+                formState.value.accessSubstationLat && formState.value.accessSubstationLng
+                    ? JSON.stringify([
+                          formState.value.accessSubstationLat,
+                          formState.value.accessSubstationLng,
+                      ])
+                    : '',
             step: 2,
             id: Number(sessionStorage.getItem('projectID')),
-            weatherStationFile: formState.value.isWeatherStationData == 1 ? JSON.stringify([
-                formState.value.weatherStationFile[0],
-                ...formState.value.weatherStationImageFile,
-            ]): '[]',
-            obsPath: obsFilePath.value
+            weatherStationFile:
+                formState.value.isWeatherStationData == 1
+                    ? JSON.stringify([
+                          formState.value.weatherStationFile[0],
+                          ...formState.value.weatherStationImageFile,
+                      ])
+                    : '[]',
+            obsPath: obsFilePath.value,
         };
         submitFormData(data, 'draft');
     });
@@ -843,7 +850,7 @@
                 id,
             } = result.data;
             formState.value = {
-                substationRatedVoltage:substationRatedVoltage =='110kV'?1:2,
+                substationRatedVoltage: substationRatedVoltage == '110' ? 1 : 2,
                 isAnemometerTowerData,
                 isGeologicalSurveyReport,
                 geologicalReportType,
@@ -859,21 +866,26 @@
                 let dataKey = result.data.projectFileList?.filter((item) => item.fileType == key);
                 formState.value[detailObj[key]] = dataKey ? dataKey : [];
             }
-            let points = result.data.accessSubstationPoints?JSON.parse(result.data.accessSubstationPoints):[];
+            let points = result.data.accessSubstationPoints
+                ? JSON.parse(result.data.accessSubstationPoints)
+                : [];
             formState.value.accessSubstationLat = points?.length > 0 ? points[0] : '';
             formState.value.accessSubstationLng = points?.length > 1 ? points[1] : '';
             formState.value.anemometerTowerFile =
                 formState.value.anemometerTowerFile.length > 0
                     ? JSON.parse(formState.value.anemometerTowerFile[0]['filePath'])
                     : [];
-            let weatherFile = [...formState.value.weatherStationFile];        
-            weatherFile.forEach((item,index) => {
-                if(item.fileSuffix ==='xlsx' || item.fileSuffix ==='xls'){
-                    formState.value.weatherStationFile = formState.value.weatherStationFile.splice(index,1);
-                }else{
+            let weatherFile = [...formState.value.weatherStationFile];
+            weatherFile.forEach((item, index) => {
+                if (item.fileSuffix === 'xlsx' || item.fileSuffix === 'xls') {
+                    formState.value.weatherStationFile = formState.value.weatherStationFile.splice(
+                        index,
+                        1,
+                    );
+                } else {
                     formState.value.weatherStationImageFile = [item];
                 }
-            })
+            });
             // formState.value.weatherStationImageFile =
             //     formState.value.weatherStationFile.length > 1
             //         ? [formState.value.weatherStationFile[1]]
@@ -891,41 +903,55 @@
         if (!result) return;
         let data = {
             ...transformObjToString(formState.value),
-            accessSubstationPoints:formState.value.accessSubstationLat && formState.value.accessSubstationLng? JSON.stringify([
-                formState.value.accessSubstationLat,
-                formState.value.accessSubstationLng,
-            ]):'',
+            accessSubstationPoints:
+                formState.value.accessSubstationLat && formState.value.accessSubstationLng
+                    ? JSON.stringify([
+                          formState.value.accessSubstationLat,
+                          formState.value.accessSubstationLng,
+                      ])
+                    : '',
             step: 2,
             id: Number(sessionStorage.getItem('projectID')),
-            weatherStationFile: formState.value.isWeatherStationData == 1 ? JSON.stringify([
-                formState.value.weatherStationFile[0],
-                ...formState.value.weatherStationImageFile,
-            ]): '[]',
-            obsPath: obsFilePath.value
+            weatherStationFile:
+                formState.value.isWeatherStationData == 1
+                    ? JSON.stringify([
+                          formState.value.weatherStationFile[0],
+                          ...formState.value.weatherStationImageFile,
+                      ])
+                    : '[]',
+            obsPath: obsFilePath.value,
         };
         if (isEdit) {
             data.projectId = Number(sessionStorage.getItem('projectID'));
             delete data.id;
         }
-      
-        isEdit? updateFormDataSubmit(data) :submitFormData(data, 'next');
+
+        isEdit ? updateFormDataSubmit(data) : submitFormData(data, 'next');
     });
     watch(
         () => props.stepProps,
         (val) => {
-            console.log('我就是看看',val);
-            
-            if (route.query.type && val === 1) {
-                getProjectInfo();
-            } else if (val === 1) {
+            if (val === 1) {
                 obsFilePath.value = sessionStorage.getItem('obsFilePath');
+                if (route.query.type) {
+                    getProjectInfo();
+                }
             }
         },
         { immediate: true },
     );
-    const downTemplate = ()=> {
-        window.open("https://whln.obs.cn-north-4.myhuaweicloud.com/template/%E6%B0%94%E8%B1%A1%E6%95%B0%E6%8D%AE%E8%B5%84%E6%96%99%E5%AF%BC%E5%85%A5%E6%A8%A1%E6%9D%BF.xlsx")
-    }
+    const downTemplate = () => {
+        window.open(
+            'https://whln.obs.cn-north-4.myhuaweicloud.com/template/%E6%B0%94%E8%B1%A1%E6%95%B0%E6%8D%AE%E8%B5%84%E6%96%99%E5%AF%BC%E5%85%A5%E6%A8%A1%E6%9D%BF.xlsx',
+        );
+    };
+    const getObsImgPath = (path) => {
+        new Promise(async(resolve, reject) => {
+            await obsUpload.getFileUrl(decodeURIComponent(path));  
+            resolve(obsUpload.urlPath.value);
+        })
+        return obsUpload.urlPath.value;
+    };
     onMounted(() => {});
 </script>
 
