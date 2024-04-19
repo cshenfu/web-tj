@@ -454,7 +454,7 @@
             width: '534px',
         },
     };
-    const isEditOrAdd = ref(route.query.type ? false : true);
+    const isEditOrAdd = ref(route.query.type=='edit' ? false : true);
     // 展开收起
     const showContent = ref(false);
     const changeAdvanced = () => {
@@ -762,26 +762,7 @@
                 return flag;
             });
     };
-    // 保存数据为草稿
-    const onSubmit = useDebounceFn(async () => {
-        let result = await validateForm();
-        if (!result) return;
-        let data = {
-            ...transformObjToString(formState.value),
-            accessSubstationPoints:formState.value.accessSubstationLat && formState.value.accessSubstationLng? JSON.stringify([
-                formState.value.accessSubstationLat,
-                formState.value.accessSubstationLng,
-            ]):'',
-            step: 2,
-            id: Number(sessionStorage.getItem('projectID')),
-            weatherStationFile: formState.value.isWeatherStationData == 1 ? JSON.stringify([
-                formState.value.weatherStationFile[0],
-                ...formState.value.weatherStationImageFile,
-            ]): '[]',
-            obsPath: obsFilePath.value
-        };
-        submitFormData(data, 'draft');
-    });
+    // 保存数据
     const submitFormData = (data, type) => {
         formLoading.value = true;
         saveFormData(data)
@@ -845,7 +826,7 @@
                 id,
             } = result.data;
             formState.value = {
-                substationRatedVoltage: !substationRatedVoltage? 1 : substationRatedVoltage =='110kV'?1:2,
+                substationRatedVoltage: !substationRatedVoltage? 1 : substationRatedVoltage ==110?1:2,
                 isAnemometerTowerData: isAnemometerTowerData || 0,
                 isGeologicalSurveyReport: isGeologicalSurveyReport || 0,
                 geologicalReportType: geologicalReportType || 0 ,
@@ -909,19 +890,15 @@
             data.projectId = sessionStorage.getItem('projectID');
             delete data.id;
         }
-        console.log('data', data);
         if(type ==='next'){
             isEdit=='edit'? updateFormDataSubmit(data,'next') :submitFormData(data, 'next');
         }else{
-            // updateFormDataSubmit(data,'edit')
             submitFormData(data, 'draft');
         }
     });
     watch(
         () => props.stepProps,
-        (val) => {
-            console.log('我就是看看',val);
-            
+        (val) => {    
             if (route.query.type && val === 1) {
                 getProjectInfo();
             } else if (val === 1) {

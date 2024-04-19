@@ -337,9 +337,10 @@
                 if (type == 1) {
                     // 保存成草稿停留在当前页面
                 } else {
-                    if (route.query.type !== 'draft') {
-                        router.push({ path: '/reportResult' });
-                    }
+                    // if (route.query.type !== 'draft') {
+                    //     router.push({ path: '/reportResult' });
+                    // }
+                    router.push({ path: '/reportResult' });
                 }
             } else {
                 formLoading.value = false;
