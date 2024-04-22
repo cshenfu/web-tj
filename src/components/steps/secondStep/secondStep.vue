@@ -487,7 +487,7 @@
         waterConservationReportFile: [],
     });
     const waitHandle = [
-        'anemometerTowerFile',
+        // 'anemometerTowerFile',
         'geologicalReportFile',
         'accessSubstationPoints',
         'topographicMapFile',
@@ -656,6 +656,15 @@
         let { name } = val;
         const formData = new FormData();
         formData.append('file', val);
+        // 判断测风塔中是否存在数据
+        let isExist = formState.value.anemometerTowerFile.some(
+            (item) => item.fileName === name,
+        );
+        if(isExist){
+            message.warn('文件已存在')
+            return;
+        
+        };
         formState.value.anemometerTowerFile.push({
             fileName: name,
             processSelf: processSelf.value,
@@ -895,10 +904,20 @@
             ]): '[]',
             obsPath: obsFilePath.value
         };
+        const regex = /:443\/(.*?)\?/;
+        let anemometerTowerFile = data.anemometerTowerFile.map((item)=> {
+            return {
+                fileName: item.name,
+                filePath: item.filePath,
+                children: item.children,
+            }
+        })
+        data.anemometerTowerFile = JSON.stringify(anemometerTowerFile);
         if (isEdit==='edit') {
             data.projectId = sessionStorage.getItem('projectID');
             delete data.id;
         }
+        console.log('data', data);
         if(type ==='next'){
             isEdit=='edit'? updateFormDataSubmit(data,'next') :submitFormData(data, 'next');
         }else{
