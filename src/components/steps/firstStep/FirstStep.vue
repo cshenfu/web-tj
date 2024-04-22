@@ -989,7 +989,7 @@
             sessionStorage.setItem('originProjectID', sessionStorage.getItem('projectID'));
         }
         // 将整理好的入参，通过接口传给后台
-        console.log(params);
+        // console.log(params);
         // debugger;
         checkFormLoading.value = true;
         try {
@@ -1187,7 +1187,6 @@
                 const imageData = infos.projectFileList.filter((ele) => {
                     return ele.fileType == 1;
                 });
-                console.log(imageData);
                 if (imageData.length > 0) {
                     uploadImgLandformRef.value.updateFileData(imageData);
                 }

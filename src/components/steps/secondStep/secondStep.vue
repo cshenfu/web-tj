@@ -681,7 +681,7 @@
                             item.processSelf = obsUpload.processSize;
                         }
                     });
-                    let uploadResult = await obsUpload.uploadFile(val, obsFilePath.value);
+                    let uploadResult = await obsUpload.uploadFile(val, sessionStorage.getItem('obsFilePath') || '');
                     obj = Object.assign(
                         {},
                         {
@@ -822,6 +822,7 @@
         let id = sessionStorage.getItem('projectID');
         let result = await selectProjectInfoById({ id });
         if (result.code === 200) {
+            console.log(result.data);
             let {
                 substationRatedVoltage,
                 isAnemometerTowerData,

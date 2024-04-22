@@ -150,7 +150,7 @@ import { reject } from 'lodash';
     // 根据部分路径获取obs完整图片路径
     const getObsImgPath = (path) => {
         new Promise(async(resolve, reject) => {
-            await obsUpload.getFileUrl(decodeURIComponent(path));  
+            await obsUpload.getFileUrl(decodeURIComponent(path), sessionStorage.getItem('obsFilePath') || '');  
             resolve(obsUpload.urlPath.value);
         })
         // let aaa =  obsUpload.urlPath.value

@@ -147,8 +147,10 @@
                 <span v-if="!record.fundingRatio">--</span>
             </template>
             <template #yieldRate="record">
-                <div>{{ record.yieldRate }}</div>
-                <span v-if="!record.yieldRate">--</span>
+                <div>{{ record.yieldRate }}
+                    <span v-if="!record.yieldRate">--</span>
+                    <span v-else>%</span>
+                </div>
             </template>
             <template #finishTime="record">
                 <div>{{ record.finishTime?dayjs(record.finishTime).format('YYYY-MM-DD HH:mm:ss'):'' }}</div>
@@ -394,6 +396,7 @@
                 }
                 await optimize(data).then((res)=> {
                     if(res.code === 200) {
+                        message.success('操作成功');
                         tuningFormRef.value.resetFields();
                         openTuningModal.value = !openTuningModal.value;
                         handleSearch(searchKey.value,1);
