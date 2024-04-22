@@ -60,10 +60,8 @@
         window.addEventListener('resize', () => {
             resizeStyle();
         });
-        console.log(111);
     });
     onUpdated(() => {
-        console.log(222);
         if (isFirstShow.value) {
             if (sessionStorage.getItem('userId')) {
                 isFirstShow.value = false;
