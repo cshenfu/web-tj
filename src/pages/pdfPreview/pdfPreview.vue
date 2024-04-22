@@ -5,7 +5,7 @@
     import 'vue3-pdf-app/dist/icons/main.css';
 
     const props = reactive({
-        src: 'https://support.huaweicloud.com/api-obs/obs-api-zh.pdf',
+        src: 'https://support.huaweicloud.com/productdesc-obs/obs-productdesc-zh.pdf',
         width: '100%',
         height: '100vh',
         pageScale: 'page-fit', // 默认自适应展示一页
@@ -31,7 +31,7 @@
 
     onMounted(() => {
         console.log(pdfUrl);
-        pdfUrl.value = 'https://support.huaweicloud.com/api-obs/obs-api-zh.pdf';
+        pdfUrl.value = 'https://support.huaweicloud.com/productdesc-obs/obs-productdesc-zh.pdf';
     });
     // emitted only once when Pdfjs library is binded to vue component
     // Can be used to set Pdfjs config before pdf document opening.
