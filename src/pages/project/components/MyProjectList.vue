@@ -118,7 +118,7 @@
                 <div v-if="record.projectStatus == 3" class="status-content" @click="goToResult">
                     <!-- <div class="status-tag pending-icon">生成中</div> -->
                     <div class="status-tag pending-icon">计算中</div>
-                    <div class="long-time">(预计还剩{{ record.projectStatus }}小时)</div>
+                    <div class="long-time">( 预计还剩18个小时 )</div>
                 </div>
                 <!-- Todo 需要增加字段 -->
                 <!-- <div class="status-tag finish-icon" v-if="record.projectStatus == 7">已生成</div> -->

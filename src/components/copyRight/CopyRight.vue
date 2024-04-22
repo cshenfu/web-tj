@@ -4,9 +4,9 @@
         <i></i>
         <span class="special" @click="goJump">ICP备案号：京ICP备2023040731号-1</span>
         <i></i>
-        <span>
+        <span class="special" @click="goJump('https://beian.mps.gov.cn/#/query/webSearch?code=11010802044298')">
             <img class="police-icon" src="../../assets/img/police.png" alt="" />
-            公安备案号：4403050200XXXX
+            京公网安备号：11010802044298
         </span>
     </div>
 </template>
@@ -47,8 +47,7 @@
 </style>
 <script setup>
     // 新窗口打开备案链接
-    const goJump = () => {
-        window.open('https://beian.miit.gov.cn/#/Integrated/recordQuery');
+    const goJump = (path) => {
+        window.open(path ? path : 'https://beian.miit.gov.cn/#/Integrated/recordQuery');
     };
-    const arr = [1, 2, 3];
 </script>

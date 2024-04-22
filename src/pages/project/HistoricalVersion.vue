@@ -122,20 +122,15 @@
             :page="page"
             @changePage="changePage"
         >
-            <template #value4="record">
-                <div v-if="record.value4 == 1" class="status-content" @click="goToResult">
-                    <div class="status-tag pending-icon">生成中</div>
-                    <div class="long-time">(预计还剩{{ record.value4 }}小时)</div>
-                </div>
-                <div class="status-tag finish-icon" v-if="record.value4 == 2">已生成</div>
-            </template>
             <template #areaCode="record">
                 <div>{{record.areaName}}</div>
             </template>
             <template #projectStatus="record">
-                <div class="status-tag finish-icon">{{
-                    getProjectState(record.projectStatus)
-                }}</div>
+                <div v-if="record.projectStatus == 3" class="status-content" @click="goToResult">
+                    <div class="status-tag pending-icon">计算中</div>
+                    <div class="long-time">( 预计还剩18个小时 )</div>
+                </div>
+                <span class="status-tag finish-icon" v-else>{{getProjectState(record.projectStatus)}}</span>
             </template>
             <template #capacity="record">
                 <div>{{ record.totalProjectCapacity }} /{{ record.currentProjectCapacity }}</div>
