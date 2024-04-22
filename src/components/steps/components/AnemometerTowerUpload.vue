@@ -84,7 +84,7 @@
                                     @mouseover="showImgDelteBtn(item)"
                                     @mouseleave="hideImgDelteBtn()"
                                 >
-                                    <img :src="getObsImgPath(item)" alt="" />
+                                    <img :src="getObsImgPath(item)" alt="" v-if="item" />
                                     <iconpark-icon
                                         v-show="imgShowBtnIndex === item"
                                         name="guanbi"

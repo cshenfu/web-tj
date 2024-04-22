@@ -685,7 +685,7 @@
                     obj = Object.assign(
                         {},
                         {
-                            name,
+                            fileName:name,
                             msg: res.msg,
                             filePath: uploadResult.obsPath,
                             isCheckData: false,
@@ -696,7 +696,7 @@
                     obj = Object.assign(
                         {},
                         {
-                            name,
+                            fileName:name,
                             msg: res.msg || '文件校验失败',
                             filePath: '',
                             isCheckData: false,
@@ -904,10 +904,9 @@
             ]): '[]',
             obsPath: obsFilePath.value
         };
-        const regex = /:443\/(.*?)\?/;
         let anemometerTowerFile = data.anemometerTowerFile.map((item)=> {
             return {
-                fileName: item.name,
+                fileName: item.fileName,
                 filePath: item.filePath,
                 children: item.children,
             }
@@ -917,7 +916,6 @@
             data.projectId = sessionStorage.getItem('projectID');
             delete data.id;
         }
-        console.log('data', data);
         if(type ==='next'){
             isEdit=='edit'? updateFormDataSubmit(data,'next') :submitFormData(data, 'next');
         }else{
