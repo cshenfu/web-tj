@@ -761,7 +761,7 @@
     };
     // 获取上传文件
     const getUploadFile = (val, type) => {
-       
+       console.log('val',val)
         if(type == 'weatherStationImageFile'){
             let result = cloneDeep([val]);
             result.forEach((item,index) => {
@@ -991,14 +991,16 @@
             if(path.filePath.includes('http')) {
                 formState.value.weatherStationImageFile[index] = {
                     fileName:path.fileName,
-                    filePath:path.filePath
+                    filePath:path.filePath,
+                    suffix:path.suffix
                 }
                 return;
             }
             obsUpload.getFileUrl(decodeURIComponent(path.filePath), sessionStorage.getItem('obsFilePath') || '').then((res) => {
                 formState.value.weatherStationImageFile[index] = {
                     fileName:path.fileName,
-                    filePath:res
+                    filePath:res,
+                    suffix:path.suffix
                 }
             })
         }
