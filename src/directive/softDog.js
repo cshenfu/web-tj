@@ -65,6 +65,9 @@ export default {
     beforeMount: (el, binding) => {
         console.log(el);
         console.log(binding.value);
+        if (sessionStorage.getItem('customerInfo')) {
+            infos = JSON.parse( sessionStorage.getItem('customerInfo') );
+        }
         const {
             callback,
             params
@@ -73,6 +76,11 @@ export default {
         el.addEventListener('click', (event) => {
             event.preventDefault();
             event.stopPropagation();
+            // 如果加密狗没有开放就直接执行callback
+            if (sessionStorage.getItem('dogKey') == 0) {
+                checkEffectiveness(callback, params);
+                return;
+            }
             axios.post('http://127.0.0.1:1300/api/GetRSASignData', {
                 pbData: '12323322'
             }).then(res => {
@@ -87,7 +95,7 @@ export default {
                                 class: 'softdog-modal-content'
                             }, [h('p', errorMsg[res.data.code]), h('p', {
                                 class: 'softdog-modal-description'
-                            }, '如有问题可联系您的客户经理：'+ infos?.name + ' ' + infos?.phone + '，平台客服：010-12345678'), h('span', '点击此处可'), h('a', {
+                            }, '如有问题可联系您的客户经理：'+ infos?.name + ' ' + infos?.phone + '，平台客服：400-8067888'), h('span', '点击此处可'), h('a', {
                                 onClick: () => window.open(path[CPU])
                             }, '下载加密驱动程序')]),
                         });
@@ -102,7 +110,7 @@ export default {
                         class: 'softdog-modal-content'
                     }, [h('p', '未检测到UKey设备驱动程序运行，请打开UKey驱动程序，保持正常运行。'), h('p', {
                         class: 'softdog-modal-description'
-                    }, '如有问题可联系您的客户经理：'+ infos?.name + ' ' + infos?.phone + '，平台客服：010-12345678'), h('span', '点击此处可'), h('a', {
+                    }, '如有问题可联系您的客户经理：'+ infos?.name + ' ' + infos?.phone + '，平台客服：400-8067888'), h('span', '点击此处可'), h('a', {
                         onClick: () => window.open(path[CPU])
                     }, '下载加密驱动程序')]),
                 });
