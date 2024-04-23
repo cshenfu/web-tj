@@ -666,6 +666,7 @@
             return;
         
         };
+        disabled.value = true;
         formState.value.anemometerTowerFile.push({
             fileName: name,
             processSelf: processSelf.value,
@@ -722,6 +723,7 @@
             }
         });
         formRef.value.validateFields(['anemometerTowerFile']);
+        disabled.value = false;
     };
     // 删除测风塔数据文件
     const deleteTowerUploadFileItem = (index) => {
