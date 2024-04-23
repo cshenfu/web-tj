@@ -1,15 +1,14 @@
 <template>
     <div class="up-list">
+        <!-- @mouseover.stop="showDelteBtn(index)"
+                @mouseleave.stop="hideDelteBtn()" -->
         <ul>
             <li
                 class="up-load-list"
                 v-for="(item, index) in filesLists"
                 :key="item.name"
-                @mouseover.stop="showDelteBtn(index)"
-                @mouseleave.stop="hideDelteBtn()"
             >
                 <iconpark-icon
-                    v-show="showDelteBtnIndex === index"
                     name="guanbi"
                     size="14"
                     class="upload-shanchu"
@@ -81,12 +80,10 @@
                                 <li
                                     v-for="(item, childrenIndex) in item.children"
                                     :key="childrenIndex"
-                                    @mouseover="showImgDelteBtn(item)"
-                                    @mouseleave="hideImgDelteBtn()"
                                 >
-                                    <img :src="getObsImgPath(item)" alt="" v-if="item" />
+                                    <img :src="item" alt="" v-if="item" />
                                     <iconpark-icon
-                                        v-show="imgShowBtnIndex === item"
+
                                         name="guanbi"
                                         size="14"
                                         class="upload-img-shanchu"
@@ -119,7 +116,7 @@
     import Upload from '@/components/upload/Upload.vue';
     // import ObsClient from 'esdk-obs-browserjs';
     import { useObsUpload } from '../../obsClient/obsUpload';
-import { reject } from 'lodash';
+    import { cloneDeep } from 'lodash-es';
     // import { obsClientInfo } from '@/assets/js/static.js';
     // let obsClient = new ObsClient({
     //     access_key_id: obsClientInfo.ak, // ak
@@ -141,6 +138,7 @@ import { reject } from 'lodash';
     const fileSize = 5;
     const fileType = 'jpeg,png,jpg';
     const maxCount = 2;
+    const imgUrl =ref('');
     // 根据文件类型显示图标
     const getFileIcon = (val) => {
         let name = val.fileName || val.name;
@@ -148,25 +146,22 @@ import { reject } from 'lodash';
         return fileIconList[fileIcon] || 'txt';
     };
     // 根据部分路径获取obs完整图片路径
-    const getObsImgPath = (path) => {
-        new Promise(async(resolve, reject) => {
-            await obsUpload.getFileUrl(decodeURIComponent(path), sessionStorage.getItem('obsFilePath') || '');  
-            resolve(obsUpload.urlPath.value);
-        })
-        // let aaa =  obsUpload.urlPath.value
-        // let aaa 
-        // new Promise((resolve, reject) => {
-        //     aaa = obsUpload.urlPath.value
-        //     console.log('--------------------------------',obsUpload.urlPath.value);
-        //     resolve(obsUpload.urlPath.value);
-        // })
-        console.log('00000',obsUpload.urlPath.value);
-        return obsUpload.urlPath.value;
+    const getObsImgPath = (path,index,childIndex) => {
+        
+        obsUpload.getFileUrl(decodeURIComponent(path), sessionStorage.getItem('obsFilePath') || '').then((res) => {
+            console.log('res',res);
+            
+            
+            filesLists.value[index].children[childIndex] = res;
+        }).catch((err) => {
+            console.log('err',err);
+        });
+        console.log('------', filesLists.value);
     };
     watch(
         () => props.filesList,
         (val) => {
-            filesLists.value = val;
+            // filesLists.value = val;
             // getObsImgPath(val);
             // console.log('filesLists新的数据',filesLists);
         },
@@ -192,6 +187,8 @@ import { reject } from 'lodash';
     // 更新图片列表
     const upImgList = (val, index) => {
         // todo 需要调上传接口，把文件路径返回来的结果进行赋值
+        console.log('--sssssss--', val, index);
+        
         emit('upImgLists', { index: index, result: val });
     };
 </script>
@@ -210,6 +207,11 @@ import { reject } from 'lodash';
                 color: #363b4d;
                 line-height: 12px;
                 margin: 0 0 12px 0;
+                &:hover{
+                    .upload-shanchu {
+                        display: block;
+                    }
+                }
                 &:first-child {
                     margin-top: 12px;
                 }
@@ -260,6 +262,7 @@ import { reject } from 'lodash';
                 }
 
                 .upload-shanchu {
+                    display: none;
                     position: absolute;
                     top: -10px;
                     right: -3px;
@@ -303,9 +306,15 @@ import { reject } from 'lodash';
                 position: relative;
                 margin-right: 12px;
                 .upload-img-shanchu {
+                    display: none;
                     position: absolute;
                     top: -10px;
                     right: -10px;
+                }
+                &:hover {
+                    .upload-img-shanchu {
+                        display: block;
+                    }
                 }
             }
             img {

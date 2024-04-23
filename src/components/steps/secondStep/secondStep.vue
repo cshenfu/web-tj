@@ -289,10 +289,10 @@
                             <li
                                 v-for="(item, childrenIndex) in formState.weatherStationImageFile"
                                 :key="childrenIndex"
-                                @mouseover="showImgDelteBtn(item.filePath)"
-                                @mouseleave="hideImgDelteBtn()"
+                                @mouseover.stop="(e)=>showImgDelteBtn(e,item.filePath)"
+                                @mouseleave.stop="(e)=>hideImgDelteBtn(e)"
                             >
-                                <img :src="getObsImgPath(item.filePath)" alt="" />
+                                <img :src="item.filePath" alt="" />
                                 <iconpark-icon
                                     v-show="imgShowBtnIndex === item.filePath"
                                     name="guanbi"
@@ -420,6 +420,7 @@
     import { useObsUpload } from '../../obsClient/obsUpload';
     import { selectProjectInfoById } from '@/api/modules/firstStep';
     const { imgShowBtnIndex, showImgDelteBtn, hideImgDelteBtn } = useShowBtn();
+    import { cloneDeep } from 'lodash-es';
     const route = useRoute();
     const router = useRouter();
     const props = defineProps({
@@ -738,7 +739,15 @@
         } else {
             message.warning('最多上传两张图片,请删除后再上传');
         }
-        formState.value.anemometerTowerFile = formState.value.anemometerTowerFile.splice(0);
+        let result2 = cloneDeep(formState.value.anemometerTowerFile);
+        result2.forEach((item,index) => {
+                if(item.children.length > 0) {
+                    item.children.forEach((child,childIndex) => {
+                        getObsImgPath2(child,index,childIndex,'anemometerTowerFile');
+                    });
+                }
+            });
+        // formState.value.anemometerTowerFile = formState.value.anemometerTowerFile.splice(0);
     };
     // 删除测风塔图片数据
     const deleteTowerImgItem = (index, childrenIndex) => {
@@ -753,7 +762,15 @@
     };
     // 获取上传文件
     const getUploadFile = (val, type) => {
-        formState.value[type] = [val];
+       
+        if(type == 'weatherStationImageFile'){
+            let result = cloneDeep([val]);
+            result.forEach((item,index) => {
+                getObsImgPath2(item,index,'weather');
+            });
+        }else{
+            formState.value[type] = [val];
+        }
         formRef.value.validateFields([type]);
     };
     // 校验表单数据
@@ -873,6 +890,18 @@
                     formState.value.weatherStationImageFile = [item];
                 }
             });
+            let result1 = cloneDeep(formState.value.weatherStationImageFile);
+            result1.forEach((item,index) => {
+                getObsImgPath2(item,index,'weather');
+            });
+            let result2 = cloneDeep(formState.value.anemometerTowerFile);
+            result2.forEach((item,index) => {
+                if(item.children.length > 0) {
+                    item.children.forEach((child,childIndex) => {
+                        getObsImgPath2(child,index,childIndex,'anemometerTowerFile');
+                    });
+                }
+            });
             // formState.value.weatherStationImageFile =
             //     formState.value.weatherStationFile.length > 1
             //         ? [formState.value.weatherStationFile[1]]
@@ -885,9 +914,17 @@
     };
     // 进入第三步
     const nexThreetStep = useDebounceFn(async (type) => {
+        const regex = /:443\/(.*?)\?/;
         let isEdit = route.query.type;
         let result = await validateForm();
         if (!result) return;
+        let checkweatherImg = formState.value.weatherStationImageFile.map((item) => {
+            let pathDetail = item.filePath.match(regex);
+            return {
+                ...item,
+                filePath: pathDetail && pathDetail[1],
+            }
+        });
         let data = {
             ...transformObjToString(formState.value),
             accessSubstationPoints:
@@ -901,7 +938,7 @@
             id: sessionStorage.getItem('projectID'),
             weatherStationFile: formState.value.isWeatherStationData == 1 ? JSON.stringify([
                 formState.value.weatherStationFile[0],
-                ...formState.value.weatherStationImageFile,
+                ...checkweatherImg,
             ]): '[]',
             obsPath: obsFilePath.value
         };
@@ -909,7 +946,10 @@
             return {
                 fileName: item.fileName,
                 filePath: item.filePath,
-                children: item.children,
+                children: item?.children.map((child) => {
+                    let pathDetail = child.match(regex);
+                    return pathDetail && pathDetail[1]
+                }),
             }
         })
         data.anemometerTowerFile = JSON.stringify(anemometerTowerFile);
@@ -937,6 +977,33 @@
         },
         { immediate: true },
     );
+    const getObsImgPath2 = (path,index,childIndex,type) => {
+        if(type=='anemometerTowerFile') {
+            // 测风塔
+            if(path.includes('http')) {
+                formState.value.anemometerTowerFile[index].children[childIndex] = path;
+                return;
+            }
+            obsUpload.getFileUrl(decodeURIComponent(path), sessionStorage.getItem('obsFilePath') || '').then((res) => {
+                formState.value.anemometerTowerFile[index].children[childIndex] = res;
+            })
+        }else{
+            // 气象站图片
+            if(path.filePath.includes('http')) {
+                formState.value.weatherStationImageFile[index] = {
+                    fileName:path.fileName,
+                    filePath:path.filePath
+                }
+                return;
+            }
+            obsUpload.getFileUrl(decodeURIComponent(path.filePath), sessionStorage.getItem('obsFilePath') || '').then((res) => {
+                formState.value.weatherStationImageFile[index] = {
+                    fileName:path.fileName,
+                    filePath:res
+                }
+            })
+        }
+    };
     const downTemplate = () => {
         window.open(
             'https://whln.obs.cn-north-4.myhuaweicloud.com/template/%E6%B0%94%E8%B1%A1%E6%95%B0%E6%8D%AE%E8%B5%84%E6%96%99%E5%AF%BC%E5%85%A5%E6%A8%A1%E6%9D%BF.xlsx',
