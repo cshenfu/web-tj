@@ -289,12 +289,9 @@
                             <li
                                 v-for="(item, childrenIndex) in formState.weatherStationImageFile"
                                 :key="childrenIndex"
-                                @mouseover.stop="(e)=>showImgDelteBtn(e,item.filePath)"
-                                @mouseleave.stop="(e)=>hideImgDelteBtn(e)"
                             >
                                 <img :src="item.filePath" alt="" />
                                 <iconpark-icon
-                                    v-show="imgShowBtnIndex === item.filePath"
                                     name="guanbi"
                                     size="14"
                                     class="upload-img-shanchu"
@@ -882,6 +879,7 @@
                     ? JSON.parse(formState.value.anemometerTowerFile[0]['filePath'])
                     : [];
             let weatherFile = [...formState.value.weatherStationFile];
+            console.log('weatherFile',weatherFile);
             weatherFile.forEach((item, index) => {
                 if (item.fileSuffix === 'xlsx' || item.fileSuffix === 'xls') {
                     formState.value.weatherStationFile = formState.value.weatherStationFile.splice(
@@ -893,7 +891,7 @@
                 }
             });
             let result1 = cloneDeep(formState.value.weatherStationImageFile);
-            result1.forEach((item,index) => {
+            result1&&result1.forEach((item,index) => {
                 getObsImgPath2(item,index,'weather');
             });
             let result2 = cloneDeep(formState.value.anemometerTowerFile);
@@ -920,13 +918,13 @@
         let isEdit = route.query.type;
         let result = await validateForm();
         if (!result) return;
-        let checkweatherImg = formState.value.weatherStationImageFile.map((item) => {
+        let checkweatherImg = formState.value.weatherStationImageFile && formState.value.weatherStationImageFile.length> 0?formState.value.weatherStationImageFile.map((item) => {
             let pathDetail = item.filePath.match(regex);
             return {
                 ...item,
                 filePath: pathDetail && pathDetail[1],
             }
-        });
+        }):[];
         let data = {
             ...transformObjToString(formState.value),
             accessSubstationPoints:
