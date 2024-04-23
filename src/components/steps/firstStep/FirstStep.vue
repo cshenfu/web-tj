@@ -989,7 +989,7 @@
             sessionStorage.setItem('originProjectID', sessionStorage.getItem('projectID'));
         }
         // 将整理好的入参，通过接口传给后台
-        // console.log(params);
+        console.log(params);
         // debugger;
         checkFormLoading.value = true;
         try {
@@ -1195,7 +1195,13 @@
                 const pointFile = infos.projectFileList.filter((ele) => {
                     return ele.fileType == 10;
                 });
-                pointFile.length > 0 && formState.value.pointFile.push(pointFile);
+                if (pointFile.length > 0) {
+                    pointFile.forEach(element => {
+                        element.filePath = decodeURIComponent(element.filePath);
+                    });
+                    formState.value.pointFile.push(pointFile);
+                    pointFileInfo.value = pointFile;
+                }
                 setTimeout(() => {
                     if (pointFile.length > 0) {
                         pointLocationRef.value.updateFileData(pointFile);
