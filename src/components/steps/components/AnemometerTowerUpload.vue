@@ -145,23 +145,10 @@
         let fileIcon = name?.substring(name?.lastIndexOf('.') + 1).toLowerCase();
         return fileIconList[fileIcon] || 'txt';
     };
-    // 根据部分路径获取obs完整图片路径
-    const getObsImgPath = (path,index,childIndex) => {
-        
-        obsUpload.getFileUrl(decodeURIComponent(path), sessionStorage.getItem('obsFilePath') || '').then((res) => {
-            console.log('res',res);
-            
-            
-            filesLists.value[index].children[childIndex] = res;
-        }).catch((err) => {
-            console.log('err',err);
-        });
-        console.log('------', filesLists.value);
-    };
     watch(
         () => props.filesList,
         (val) => {
-            // filesLists.value = val;
+            filesLists.value = val;
             // getObsImgPath(val);
             // console.log('filesLists新的数据',filesLists);
         },

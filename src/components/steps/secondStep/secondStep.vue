@@ -879,7 +879,6 @@
                     ? JSON.parse(formState.value.anemometerTowerFile[0]['filePath'])
                     : [];
             let weatherFile = [...formState.value.weatherStationFile];
-            console.log('weatherFile',weatherFile);
             weatherFile.forEach((item, index) => {
                 if (item.fileSuffix === 'xlsx' || item.fileSuffix === 'xls') {
                     formState.value.weatherStationFile = formState.value.weatherStationFile.splice(
@@ -1008,13 +1007,6 @@
         window.open(
             'https://whln.obs.cn-north-4.myhuaweicloud.com/template/%E6%B0%94%E8%B1%A1%E6%95%B0%E6%8D%AE%E8%B5%84%E6%96%99%E5%AF%BC%E5%85%A5%E6%A8%A1%E6%9D%BF.xlsx',
         );
-    };
-    const getObsImgPath = (path) => {
-        new Promise(async(resolve, reject) => {
-            await obsUpload.getFileUrl(decodeURIComponent(path));  
-            resolve(obsUpload.urlPath.value);
-        })
-        return obsUpload.urlPath.value;
     };
     onMounted(() => {});
 </script>
