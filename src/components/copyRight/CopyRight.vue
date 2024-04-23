@@ -2,7 +2,7 @@
     <div class="copyRight">
         <span>©2023 五环绿能（北京）工程科技有限公司</span>
         <i></i>
-        <span class="special" @click="goJump">ICP备案号：京ICP备2023040731号-1</span>
+        <span class="special" @click="goJump()">ICP备案号：京ICP备2023040731号-1</span>
         <i></i>
         <span class="special" @click="goJump('https://beian.mps.gov.cn/#/query/webSearch?code=11010802044298')">
             <img class="police-icon" src="../../assets/img/police.png" alt="" />

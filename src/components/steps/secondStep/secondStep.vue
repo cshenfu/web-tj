@@ -856,7 +856,7 @@
                 substationRatedVoltage: !substationRatedVoltage? 1 : substationRatedVoltage ==110?1:2,
                 isAnemometerTowerData: isAnemometerTowerData || 0,
                 isGeologicalSurveyReport: isGeologicalSurveyReport || 0,
-                geologicalReportType: geologicalReportType || 0 ,
+                geologicalReportType: geologicalReportType || 1 ,
                 isTopographicMap: isTopographicMap || 0,
                 isSystemReport: isSystemReport || 0,
                 accessSubstationName: accessSubstationName || '',
@@ -880,6 +880,8 @@
                     : [];
             let weatherFile = [...formState.value.weatherStationFile];
             weatherFile.forEach((item, index) => {
+                console.log(item,'item.fileSuffi',item.fileSuffi);
+                
                 if (item.fileSuffix === 'xlsx' || item.fileSuffix === 'xls') {
                     formState.value.weatherStationFile = formState.value.weatherStationFile.splice(
                         index,
@@ -889,6 +891,8 @@
                     formState.value.weatherStationImageFile = [item];
                 }
             });
+            console.log('====', formState.value.weatherStationFile);
+            
             let result1 = cloneDeep(formState.value.weatherStationImageFile);
             result1&&result1.forEach((item,index) => {
                 getObsImgPath2(item,index,'weather');
@@ -901,6 +905,8 @@
                     });
                 }
             });
+            console.log('详情---',formState.value);
+            
             // formState.value.weatherStationImageFile =
             //     formState.value.weatherStationFile.length > 1
             //         ? [formState.value.weatherStationFile[1]]
@@ -956,6 +962,7 @@
             data.projectId = sessionStorage.getItem('projectID');
             delete data.id;
         }
+        console.log( formState.value.weatherStationFile,'提交数据',data);
         if(type ==='next'){
             isEdit=='edit'? updateFormDataSubmit(data,'next') :submitFormData(data, 'next');
         }else{
