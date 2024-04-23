@@ -59,9 +59,15 @@
                   margin-right: 12px;
                   cursor: pointer;
                   .upload-img-shanchu {
+                    display: none;
                       position: absolute;
                       top: -10px;
                       right: -10px;
+                  }
+                  &:hover {
+                    .upload-img-shanchu {
+                        display: block;
+                    }
                   }
               }
               img {

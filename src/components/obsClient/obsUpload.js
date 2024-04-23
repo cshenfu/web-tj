@@ -60,6 +60,7 @@ export function useObsUpload() {
         console.log(obsClientInfo);
     }
     const uploadFile = async (files, storePath) => {
+        processSize.value = 0;
         const file = files;
         objectname.value = (storePath ? storePath : 'whln/fd/pro-xxxx/od/') + file.name;
         // 判断文件的大小选择合适的上传方式
@@ -220,26 +221,10 @@ export function useObsUpload() {
         // })
     }
     // 获取文件的url
-    const getFileUrl = (filePath) => {
-        if (!obsClient) {
-            new Promise(async (resolve, reject) => {
-                if (!sessionStorage.getItem('obsInfo')) {
-                    await getObsClient();
-                } else {
-                    const infos = JSON.parse(sessionStorage.getItem('obsInfo'));
-                    obsClient = new ObsClient({
-                        access_key_id: infos['ak'], // ak
-                        secret_access_key: infos['sk'], // sk
-                        security_token: infos['securityToken'],
-                        server: infos['endPoint'], // endPoint
-                    });
-                }
-                resolve();
-            }).then(() => {
-                getFileUrl(filePath);
-            })
-        } else {
-            return obsClient.getObject({
+    const getFileUrl = async(filePath) => {
+        await getObsClient()
+        return new Promise((resolve, reject) => {
+            obsClient.getObject({
                     Bucket: bucketname,
                     Key: filePath ? filePath : objectname.value, // 路径+文件名
                     SaveByType: 'file',
@@ -253,13 +238,47 @@ export function useObsUpload() {
                             // 获取下载对象的路径
                             console.log(result.InterfaceResult.Content.SignedUrl);
                             urlPath.value = result.InterfaceResult.Content.SignedUrl;
+                            resolve(result.InterfaceResult.Content.SignedUrl)
                         } else {
                             urlPath.value = '';
                         }
                     }
                 },
             );
-        }
+        }).then((res) => {
+            console.log('注意出结果',res);
+            
+            return res
+        })
+        // if (!obsClient) {
+        //     new Promise(async (resolve, reject) => {
+        //         await getObsClient();
+        //         resolve();
+        //     }).then(() => {
+        //         getFileUrl(filePath);
+        //     })
+        // } else {
+        //     return obsClient.getObject({
+        //             Bucket: bucketname,
+        //             Key: filePath ? filePath : objectname.value, // 路径+文件名
+        //             SaveByType: 'file',
+        //         },
+        //         function (err, result) {
+        //             if (err) {
+        //                 console.error('Error-->' + err);
+        //             } else {
+        //                 console.log('Status-->', result.InterfaceResult);
+        //                 if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
+        //                     // 获取下载对象的路径
+        //                     console.log(result.InterfaceResult.Content.SignedUrl);
+        //                     urlPath.value = result.InterfaceResult.Content.SignedUrl;
+        //                 } else {
+        //                     urlPath.value = '';
+        //                 }
+        //             }
+        //         },
+        //     );
+        // }
 
     };
     // 手动取消上传任务
