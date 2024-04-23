@@ -14,6 +14,10 @@ const errorMsg = {
     '9006': 'PSA签名失败',
     '9007': '检测到UKey设备与当前账号未能有效匹配，请重新插入与账号匹配的UKey设备。'
 }
+let infos = null;
+if (sessionStorage.getItem('customerInfo')) {
+    infos = JSON.parse( sessionStorage.getItem('customerInfo') );
+}
 const checkEffectiveness = (callback, params, HashData) => {
     // 后端验证HashData与用户是否匹对
     if (true) {
@@ -31,6 +35,31 @@ const checkEffectiveness = (callback, params, HashData) => {
         });
     }
 }
+let CPU = 1;
+const path = {
+    1: 'https://whln.obs.cn-north-4.myhuaweicloud.com/template/UKey-1.0.15.23-win32.msi',
+    2: 'https://whln.obs.cn-north-4.myhuaweicloud.com/template/UKey-1.0.15.35-x64.msi',
+    3: 'https://whln.obs.cn-north-4.myhuaweicloud.com/template/UKey-1.0.15.35-x64.msi'
+}
+const checkCPU = () => {
+    const agent = navigator.userAgent.toLowerCase();
+    const isMac = function() {
+        return /macintosh|mac os x/i.test(navigator.userAgent);
+    }();
+    if (agent.indexOf("win32") >= 0 || agent.indexOf("wow32") >= 0) {
+        // console("32位");
+        CPU = 1;
+    }else if (agent.indexOf("win64") >= 0 || agent.indexOf("wow64") >= 0) {
+        // console("64位");
+        CPU = 2;
+    }
+    if(isMac){
+        CPU = 3;
+        // console("这是mac系统");
+    }
+}
+
+checkCPU();
 export default {
     // 在绑定元素的父组件 及他自己的所有子节点都挂载完成后调用
     beforeMount: (el, binding) => {
@@ -40,6 +69,7 @@ export default {
             callback,
             params
         } = binding.value;
+        
         el.addEventListener('click', (event) => {
             event.preventDefault();
             event.stopPropagation();
@@ -57,8 +87,8 @@ export default {
                                 class: 'softdog-modal-content'
                             }, [h('p', errorMsg[res.data.code]), h('p', {
                                 class: 'softdog-modal-description'
-                            }, '如有问题可联系您的客户经理：王经理 18900000000，平台客服：010-12345678'), h('span', '点击此处可'), h('a', {
-                                onClick: () => window.open('https://www.baidu.com')
+                            }, '如有问题可联系您的客户经理：'+ infos?.name + ' ' + infos?.phone + '，平台客服：010-12345678'), h('span', '点击此处可'), h('a', {
+                                onClick: () => window.open(path[CPU])
                             }, '下载加密驱动程序')]),
                         });
                     }
@@ -72,8 +102,8 @@ export default {
                         class: 'softdog-modal-content'
                     }, [h('p', '未检测到UKey设备驱动程序运行，请打开UKey驱动程序，保持正常运行。'), h('p', {
                         class: 'softdog-modal-description'
-                    }, '如有问题可联系您的客户经理：王经理 18900000000，平台客服：xxx-xxxxxx'), h('span', '点击此处可'), h('a', {
-                        onClick: () => window.open('https://www.baidu.com')
+                    }, '如有问题可联系您的客户经理：'+ infos?.name + ' ' + infos?.phone + '，平台客服：010-12345678'), h('span', '点击此处可'), h('a', {
+                        onClick: () => window.open(path[CPU])
                     }, '下载加密驱动程序')]),
                 });
             })

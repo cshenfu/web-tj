@@ -8,7 +8,6 @@ import ObsClient from 'esdk-obs-browserjs';
 import {
     getCertificate
 } from '@/api/modules/base.js';
-
 export function useObsUpload() {
     let obsClient = null;
     // const bucketname = 'test-dt';
@@ -24,25 +23,42 @@ export function useObsUpload() {
     const getObsClient = async () => {
         await getCertificate().then((res) => {
             if (res && res.data) {
+                // obsClient = new ObsClient({
+                //     access_key_id: res.data.access, // ak
+                //     secret_access_key: res.data.secret, // sk
+                //     security_token: res.data.securityToken,
+                //     server: obsClientInfo.endPoint, // endPoint
+                // });
+                const infos = {
+                    ak: res.data.access,
+                    sk: res.data.secret,
+                    securityToken: res.data.securityToken,
+                    endPoint: obsClientInfo.endPoint,
+                }
+                sessionStorage.setItem('obsInfo', JSON.stringify(infos));
                 obsClient = new ObsClient({
-                    access_key_id: res.data.access, // ak
-                    secret_access_key: res.data.secret, // sk
-                    security_token: res.data.securityToken,
-                    server: obsClientInfo.endPoint, // endPoint
+                    access_key_id: infos['ak'], // ak
+                    secret_access_key: infos['sk'], // sk
+                    security_token: infos['securityToken'],
+                    server: infos['endPoint'], // endPoint
                 });
+                console.log(obsClientInfo);
             }
 
         })
     };
-    getObsClient();
-    // let obsClient = new ObsClient({
-    //     access_key_id: 'TDTHGCEQSRC0RETYBRE5', // ak
-    //     // access_key_id: obsClientInfo.ak, // ak
-    //     secret_access_key: '6HZrCX3VHbQeKUUWD8CsvdVpVMb9aU6cHBcyKD92', // sk
-    //     // secret_access_key: obsClientInfo.sk, // sk
-    //     security_token: 'ggpjbi1ub3J0aC00TXh7ImFjY2VzcyI6IlREVEhHQ0VRU1JDMFJFVFlCUkU1IiwibWV0aG9kcyI6WyJ0b2tlbiJdLCJyb2xlIjpbXSwicm9sZXRhZ2VzIjpbXSwidGltZW91dF9hdCI6MTcxMzU5MTIxMjQ0MywidXNlciI6eyJkb21haW4iOnsiaWQiOiI4YWE3MDQzNGYyYzI0M2RhYTY1Y2M2OWU3YWU3ZWM3YSIsIm5hbWUiOiJ3dWh1YW5sdm5lbmcifSwiaWQiOiI0ZDNhYTQ5YmQwODk0MDhmOTcxOWZlMzkzNTg4OGVkOSIsIm5hbWUiOiJoaWRfcmlfMWYxbjNsMTQ5NF9jIiwicGFzc3dvcmRfZXhwaXJlc19hdCI6IiIsInVzZXJfdHlwZSI6MTZ9fQ8cOpxyh5aByVyo9MCwpmNi5tECILA5q7W0WZVKfaClzESEbm0-B4BnrKSZzDWtOial1d01cp4AcDYoEZojWa3lyIw2A27a0gYhHaZ6a5DuXyGFaVN__64j80c5jmvLtkmV6LJZgRWHyey6EhZqun2zD666wCxH1zg8AEicM6_wqWBRu09YsS34IEKoP8Lq-SW1RxoAzDWLigejD6qr0EgVBjL2VzDkum3m4EPhVQCoyt7HZdBX8NE3YwE9DhgHpPab8sLgu_ckkfCuDkl9mNwteKmMouVGpuTDie13XZWPcwY3AtNsAw0fp4lrHLL79t0SarKfbirHgHEI_CU0pEE=',
-    //     server: obsClientInfo.endPoint, // endPoint
-    // });
+    if (!sessionStorage.getItem('obsInfo')) {
+        getObsClient();
+    } else {
+        const infos = JSON.parse(sessionStorage.getItem('obsInfo'));
+        obsClient = new ObsClient({
+            access_key_id: infos['ak'], // ak
+            secret_access_key: infos['sk'], // sk
+            security_token: infos['securityToken'],
+            server: infos['endPoint'], // endPoint
+        });
+        console.log(obsClientInfo);
+    }
     const uploadFile = async (files, storePath) => {
         processSize.value = 0;
         const file = files;

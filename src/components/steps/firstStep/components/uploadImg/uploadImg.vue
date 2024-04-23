@@ -40,6 +40,13 @@
     const getObsClient = async () => {
         await getCertificate().then((res) => {
             if (res && res.data) {
+                const infos = {
+                    ak: res.data.access,
+                    sk: res.data.secret,
+                    securityToken: res.data.securityToken,
+                    endPoint: obsClientInfo.endPoint,
+                };
+                sessionStorage.setItem('obsInfo', JSON.stringify(infos));
                 obsClient = new ObsClient({
                     access_key_id: res.data.access, // ak
                     secret_access_key: res.data.secret, // sk
@@ -50,7 +57,18 @@
         });
     };
     onMounted(() => {
-        getObsClient();
+        if (!sessionStorage.getItem('obsInfo')) {
+            getObsClient();
+        } else {
+            console.log(obsClientInfo);
+            const infos = JSON.parse(sessionStorage.getItem('obsInfo'));
+            obsClient = new ObsClient({
+                access_key_id: infos.ak, // ak
+                secret_access_key: infos.sk, // sk
+                security_token: infos.securityToken,
+                server: infos.endPoint, // endPoint
+            });
+        }
     });
     let obsUpload = useObsUpload();
     const props = defineProps({
@@ -84,6 +102,8 @@
             filePath: uploadResult.obsPath,
             suffix: '.' + file.name.split('.')[file.name.split('.').length - 1],
         });
+        console.log(fileList.value);
+        console.log(fileListInfo.value);
     };
     // 删除图片
     const delFileItem = (index) => {
@@ -98,19 +118,34 @@
     const getData = () => {
         fileListInfo.value.length &&
             fileListInfo.value.map((ele) => {
-                console.log(ele.filePath);
+                const name = decodeURIComponent(ele.filePath.split('?')[0].split('od/')[1]);
+                if (ele.filePath) {
+                    ele.fileName = name;
+                    ele.suffix = name.split('.')[1];
+                }
                 const path = ele.filePath
                     .split('?')[0]
                     .split('https://whln.obs.cn-north-4.myhuaweicloud.com:443/')[1];
-                    console.log(path);
                 path && (ele.filePath = path);
             });
+        // debugger;
         return fileListInfo.value;
     };
     // 根据项目ID回显图片信息
     const updateFileData = async (data) => {
         if (!obsClient) {
-            await getObsClient();
+            if (!sessionStorage.getItem('obsInfo')) {
+                getObsClient();
+            } else {
+                console.log(obsClientInfo);
+                const infos = JSON.parse(sessionStorage.getItem('obsInfo'));
+                obsClient = new ObsClient({
+                    access_key_id: infos.ak, // ak
+                    secret_access_key: infos.sk, // sk
+                    security_token: infos.securityToken,
+                    server: infos.endPoint, // endPoint
+                });
+            }
         }
         fileList.value = [];
         fileListInfo.value = [];
@@ -159,26 +194,27 @@
         }
     };
     // 回显图片路径逻辑处理
-    const resetFileUrl = (fileInfos) => {
+    const resetFileUrl = async (fileInfos) => {
         fileListInfo.value = [];
         fileList.value = [];
-        fileInfos.length &&
-            fileInfos.map(async (ele, eleIndex) => {
+        if (fileInfos.length) {
+            for (let index = 0; index < fileInfos.length; index++) {
+                const ele = fileInfos[index];
                 const path = ele.filePath;
                 const formatPath = decodeURIComponent(path.split('?')[0]);
-                const filePath = formatPath.split('https://whln.obs.cn-north-4.myhuaweicloud.com:443/')[1];
-                console.log(filePath);
+                const filePath = formatPath.split(
+                    ':443/',
+                )[1];
                 await obsUpload.getFileUrl(decodeURIComponent(filePath ? filePath : path));
                 const resultPath = obsUpload.urlPath;
-                console.log(resultPath);
-                fileListInfo.value[eleIndex] = {};
-                fileListInfo.value[eleIndex]['filePath'] = resultPath.value
+                fileListInfo.value[index] = {};
+                fileListInfo.value[index]['filePath'] = resultPath.value
                     .split(':443/')[1]
                     .split('?')[0];
-                fileList.value[eleIndex] = {};
-                fileList.value[eleIndex]['url'] = resultPath.value;
-            });
-        console.log(fileList);
+                fileList.value[index] = {};
+                fileList.value[index]['url'] = resultPath.value;
+            }
+        }
     };
     defineExpose({
         getData,

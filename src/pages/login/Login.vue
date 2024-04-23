@@ -81,6 +81,8 @@
     import CopyRight from '../../components/copyRight/CopyRight.vue';
     import { message } from 'ant-design-vue';
     import { getSerialNumber, errorCode, getECCSignData } from '@/api/modules/deviceAuthentication';
+    import { getCertificate, getCustomer } from '@/api/modules/base.js';
+    import {obsClientInfo} from '@/assets/js/static.js';
     const formLoading = ref(false);
     /**
      * 登录信息
@@ -124,7 +126,7 @@
             loginBgLeft.value = window.innerWidth - 1400;
         }
     };
-    onMounted(async() => {
+    onMounted(async () => {
         window.addEventListener('resize', handleResize);
         // login().then((res) => {
         //     console.log('打印', res);
@@ -145,31 +147,55 @@
             isUserSide: true,
             password: loginForm.password,
             username: loginForm.username,
-        }
-        loginFormRef.value.validateFields().then(() => {
-            formLoading.value = true;
-            login(data).then((res) => {
-                sessionStorage.setItem('accessToken', res.data?.accessToken);
-                sessionStorage.setItem('refreshToken', res.data?.refreshToken);
-                sessionStorage.setItem('userId', res.data?.userId);
-                sessionStorage.setItem('userName', loginForm.username);
-                formLoading.value = false;
-                if(res.code === 200){
-                    // 获取用户OBS的临时token
-                    // getObsToken().then(res => {
-                    //     console.log(res);
-                    // })
-                    router.push({
-                        path: '/index',
+        };
+        loginFormRef.value
+            .validateFields()
+            .then(() => {
+                formLoading.value = true;
+                login(data)
+                    .then((res) => {
+                        sessionStorage.setItem('accessToken', res.data?.accessToken);
+                        sessionStorage.setItem('refreshToken', res.data?.refreshToken);
+                        sessionStorage.setItem('userId', res.data?.userId);
+                        sessionStorage.setItem('userName', loginForm.username);
+                        formLoading.value = false;
+                        if (res.code === 200) {
+                            // 获取用户OBS的临时token
+                            getCertificate().then((res) => {
+                                if (res && res.data) {
+                                    const infos = {
+                                        ak: res.data.access,
+                                        sk: res.data.secret,
+                                        securityToken: res.data.securityToken,
+                                        endPoint: obsClientInfo.endPoint,
+                                    };
+                                    sessionStorage.setItem('obsInfo', JSON.stringify(infos));
+                                }
+                            });
+                            // 获取用户专属客服
+                            getCustomer().then(res => {
+                                console.log(res);
+                                if (res && res.code == 200) {
+                                    const customerInfo= {
+                                        name: res.data.customerManagerName,
+                                        phone: res.data.customerManagerPhone
+                                    }
+                                    sessionStorage.setItem('customerInfo', JSON.stringify(customerInfo));
+                                }
+                            })
+                            router.push({
+                                path: '/index',
+                            });
+                        }
+                    })
+                    .catch((err) => {
+                        formLoading.value = false;
                     });
-                }
-            }).catch((err) => {
+            })
+            .catch((error) => {
                 formLoading.value = false;
+                // message.error('用户名或密码错误，请重新输入');
             });
-        }).catch(error => {
-            formLoading.value = false;
-            // message.error('用户名或密码错误，请重新输入');
-        });
         // loginFormRef.value
         //     .validateFields()
         //     .then(() => {
