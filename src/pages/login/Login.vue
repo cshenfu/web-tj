@@ -81,7 +81,7 @@
     import CopyRight from '../../components/copyRight/CopyRight.vue';
     import { message } from 'ant-design-vue';
     import { getSerialNumber, errorCode, getECCSignData } from '@/api/modules/deviceAuthentication';
-    import { getCertificate } from '@/api/modules/base.js';
+    import { getCertificate, getCustomer } from '@/api/modules/base.js';
     import {obsClientInfo} from '@/assets/js/static.js';
     const formLoading = ref(false);
     /**
@@ -172,6 +172,17 @@
                                     sessionStorage.setItem('obsInfo', JSON.stringify(infos));
                                 }
                             });
+                            // 获取用户专属客服
+                            getCustomer().then(res => {
+                                console.log(res);
+                                if (res && res.code == 200) {
+                                    const customerInfo= {
+                                        name: res.data.customerManagerName,
+                                        phone: res.data.customerManagerPhone
+                                    }
+                                    sessionStorage.setItem('customerInfo', JSON.stringify(customerInfo));
+                                }
+                            })
                             router.push({
                                 path: '/index',
                             });

@@ -17,7 +17,7 @@
             <h3>400-8067-888</h3>
             <h6>( 工作日 9:00~18:00 )</h6>
             <h5 v-if="customerInfo.phone">专属客户经理</h5>
-            <h3 v-if="customerInfo.phone">{{customerInfo.phone}}</h3>
+            <h3 v-if="customerInfo.phone">{{ customerInfo.phone }}</h3>
             <h5>官方企业微信客服支持</h5>
             <img src="../../assets/img/index/wxcode.png" alt="" />
         </div>
@@ -29,7 +29,7 @@
 </template>
 <script setup>
     import { ref, onMounted, onUnmounted, onUpdated } from 'vue';
-    import {getCustomer} from '@/api/modules/base.js';
+    import { getCustomer } from '@/api/modules/base.js';
     // 元素变量
     const customerServiceRef = ref(null);
     const serviceRef = ref(null);
@@ -47,8 +47,8 @@
     // 客服信息
     const customerInfo = ref({
         name: '',
-        phone: ''
-    })
+        phone: '',
+    });
     // 客服信息元素样式变量
     const serviceEleStyle = ref({
         left: -180,
@@ -62,17 +62,10 @@
         });
     });
     onUpdated(() => {
-        if (isFirstShow.value) {
-            if (sessionStorage.getItem('userId')) {
-                isFirstShow.value = false;
-                getCustomer().then(res => {
-                    console.log(res);
-                    if (res && res.code == 200) {
-                        customerInfo.value.phone = res.data.customerManagerPhone;
-                        customerInfo.value.name = res.data.customerManagerName;
-                    }
-                })
-            }
+        if (sessionStorage.getItem('customerInfo')) {
+            const infos = JSON.parse(sessionStorage.getItem('customerInfo'));
+            customerInfo.value.phone = infos.phone;
+            customerInfo.value.name = infos.name;
         } else {
             if (!sessionStorage.getItem('userId')) {
                 customerInfo.value.phone = '';

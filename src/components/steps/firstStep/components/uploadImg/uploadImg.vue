@@ -203,12 +203,10 @@
                 const path = ele.filePath;
                 const formatPath = decodeURIComponent(path.split('?')[0]);
                 const filePath = formatPath.split(
-                    'https://whln.obs.cn-north-4.myhuaweicloud.com:443/',
+                    ':443/',
                 )[1];
-                console.log(filePath);
                 await obsUpload.getFileUrl(decodeURIComponent(filePath ? filePath : path));
                 const resultPath = obsUpload.urlPath;
-                console.log(resultPath);
                 fileListInfo.value[index] = {};
                 fileListInfo.value[index]['filePath'] = resultPath.value
                     .split(':443/')[1]
@@ -217,8 +215,6 @@
                 fileList.value[index]['url'] = resultPath.value;
             }
         }
-        console.log(fileListInfo.value);
-        console.log(fileList.value);
     };
     defineExpose({
         getData,
