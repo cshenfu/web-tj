@@ -82,7 +82,7 @@
     import { message } from 'ant-design-vue';
     import { getSerialNumber, errorCode, getECCSignData } from '@/api/modules/deviceAuthentication';
     import { getCertificate, getCustomer } from '@/api/modules/base.js';
-    import {obsClientInfo} from '@/assets/js/static.js';
+    import {obsClientInfo, dogKey} from '@/assets/js/static.js';
     const formLoading = ref(false);
     /**
      * 登录信息
@@ -127,6 +127,7 @@
         }
     };
     onMounted(async () => {
+        sessionStorage.setItem('dogKey', dogKey);
         window.addEventListener('resize', handleResize);
         // login().then((res) => {
         //     console.log('打印', res);

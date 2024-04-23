@@ -22,7 +22,10 @@ const fileIconList = {
     'endPoint': 'https://obs.cn-north-4.myhuaweicloud.com', // https://obs.cn-north-4.myhuaweicloud.com 北京四
     'domain': 'whln.obs.cn-north-4.myhuaweicloud.com'
   }
+
+  const dogKey = 1;
 export {
     fileIconList,
-    obsClientInfo
+    obsClientInfo,
+    dogKey
 }
