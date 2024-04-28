@@ -3,7 +3,14 @@
     <!-- <a-button @click="exportMapToImg">导出成图片</a-button> -->
 </template>
 <script setup>
-    import { initCustomFormatter, nextTick, onMounted, reactive, onUnmounted, watch } from 'vue';
+    import {
+        nextTick,
+        onMounted,
+        reactive,
+        onUnmounted,
+        watch,
+        ref,
+    } from 'vue';
     const props = defineProps({
         height: {
             type: Number,
@@ -13,16 +20,15 @@
             type: Array,
             default: () => [],
         },
+        markerData: {
+            type: Array,
+            default: () => [],
+        },
     });
     const TMap = window.TMap;
     let map = null;
-    const state = reactive({
-        markerLayer: '',
-        marker: null,
-        infoWindow: null,
-        value: 1,
-    });
-    const LatLngData = reactive([])
+    const markerFormatData = ref([]);
+    const LatLngData = reactive([]);
     onMounted(() => {
         nextTick(() => {
             init();
@@ -34,27 +40,21 @@
     });
     const formatPolygonData = (data) => {
         const result = [];
-        data && data.length && data.map((ele, eleIndex) => {
-            result.push({
-                id: 'p' + (eleIndex + 1),
-                styleId: 'polygon',
-                paths: ele.map((p) => {
-                    LatLngData.push(new TMap.LatLng(p[0], p[1]));
-                    return new TMap.LatLng(p[0], p[1]);
-                }),
+        data &&
+            data.length &&
+            data.map((ele, eleIndex) => {
+                result.push({
+                    id: 'p' + (eleIndex + 1),
+                    styleId: 'polygon',
+                    paths: ele.map((p) => {
+                        LatLngData.push(new TMap.LatLng(p[0], p[1]));
+                        return new TMap.LatLng(p[0], p[1]);
+                    }),
+                });
             });
-        });
         return result;
     };
-    watch(
-        () => props.sourceData,
-        () => {
-            console.log(props.sourceData);
-            if (props.sourceData.length) {
-            }
-        },
-        { deep: true, immediate: true },
-    );
+
     // var path = [
     //     [40.03854009824492, 116.26174449920654],
     //     [40.03854009824492, 116.26260280609131],
@@ -83,7 +83,7 @@
     // path1 = path1.map((p) => {
     //     return new TMap.LatLng(p[0], p[1]);
     // });
-
+    let marker;
     const init = () => {
         let centerLat = 40.038515;
         let centerLng = 116.261744;
@@ -102,74 +102,70 @@
             renderOptions: {
                 preserveDrawingBuffer: true,
             },
-            // baseMap: {  // 设置卫星地图
-            //       type: 'satellite'
-            // }
+            baseMap: {  // 设置卫星地图
+                  type: 'satellite'
+            }
         });
         var polygon = new TMap.MultiPolygon({
             id: 'polygon-layer',
             map: map,
             styles: {
                 polygon: new TMap.ExtrudablePolygonStyle({
-                    color: 'rgba(0,125,255,0)', //面填充色
+                    color: 'rgba(0,255,255,0)', //面填充色
                     showBorder: true, //是否显示拔起面的边线
                     // extrudeHeight: 30, //多边形拔起高度
                     borderColor: '#ff0000', //边线颜色
                 }),
             },
-            // geometries: [
-            //     {
-            //         id: 'p1',
-            //         styleId: 'polygon',
-            //         paths: path,
-            //     },
-            //     {
-            //         id: 'p2',
-            //         styleId: 'polygon',
-            //         paths: path1,
-            //     },
-            // ],
             geometries: formatPolygonData(props.sourceData),
         });
-        // //初始化marker
-        // var marker = new TMap.MultiMarker({
-        //     id: 'marker-layer',
-        //     map: map,
-        //     styles: {
-        //         marker: new TMap.MarkerStyle({
-        //             width: 25,
-        //             height: 35,
-        //             anchor: { x: 16, y: 32 },
-        //         }),
-        //     },
-        //     geometries: [
-        //         {
-        //             id: 'marker1',
-        //             customData: '一组数据',
-        //             styleId: 'marker',
-        //             position: new TMap.LatLng(39.954104, 116.357503),
-        //             properties: {
-        //                 title: 'marker1',
-        //             },
-        //         },
-        //         {
-        //             id: 'marker2',
-        //             styleId: 'marker',
-        //             position: new TMap.LatLng(39.994104, 116.287503),
-        //             properties: {
-        //                 title: 'marker2',
-        //             },
-        //         },
-        //         {
-        //             id: 'marker3',
-        //             styleId: 'marker',
-        //             position: new TMap.LatLng(39.984104, 116.307503),
-        //             properties: {
-        //                 title: 'marker3',
-        //             },
-        //         },
-        //     ],
-        // });
+        //初始化marker
+        markerFormatData.value = [];
+        if (typeof props.markerData !== 'string' && props.markerData.length) {
+            props.markerData.forEach((ele, eleIndex) => {
+                markerFormatData.value.push({
+                    id: 'marker' + eleIndex,
+                    // customData: '一组数据',
+                    styleId: 'marker',
+                    position: new TMap.LatLng(ele.latitude, ele.longitude),
+                    properties: {
+                        title: 'marker' + eleIndex,
+                    },
+                });
+            });
+        }
+        console.log('---', markerFormatData.value);
+
+        marker = new TMap.MultiMarker({
+            id: 'marker-layer',
+            map: map,
+            styles: {
+                marker: new TMap.MarkerStyle({
+                    width: 20,
+                    height: 30,
+                    anchor: { x: 16, y: 32 },
+                }),
+            },
+            geometries: markerFormatData.value,
+            // geometries: [
+            //     {
+            //         id: 'marker1',
+            //         customData: '一组数据',
+            //         styleId: 'marker',
+            //         position: new TMap.LatLng(27.06628451, 107.2980107),
+            //         properties: {
+            //             title: 'marker1',
+            //         },
+            //     },
+            //     {
+            //         id: 'marker2',
+            //         styleId: 'marker',
+            //         position: new TMap.LatLng(27.0566344, 107.2795847),
+            //         properties: {
+            //             title: 'marker2',
+            //         },
+            //     },
+        });
         // //初始化infoWindow
         // var infoWindow = new TMap.InfoWindow({
         //     map: map,
@@ -194,9 +190,27 @@
             });
         }
         map.fitBounds(bounds);
-        
     };
-
+    watch(
+        [() => props.sourceData, () => props.markerData],
+        ([source, mark], [sourceOld, markOld]) => {
+            console.log(props.sourceData);
+            console.log(props.markerData);
+            if (typeof props.markerData !== 'string' && props.markerData.length) {
+                props.markerData.forEach((ele, eleIndex) => {
+                    marker.add({
+                        id: 'marker' + eleIndex,
+                        styleId: 'marker',
+                        position: new TMap.LatLng(ele.latitude, ele.longitude),
+                        properties: {
+                            title: 'marker' + eleIndex,
+                        },
+                    });
+                });
+            }
+        },
+        { deep: true, immediate: true },
+    );
     const exportMapToImg = () => {
         var node = document.getElementById('container');
         domtoimage
@@ -212,13 +226,11 @@
                 console.error('domtoimage 出现问题! ', error);
             });
     };
+
 </script>
 <style lang="scss">
     .custom-infoWindow {
-        // position: absolute;
-        // width: 220px;
         border-radius: 6px;
-        // height: 140px;
         background: yellowgreen;
     }
 </style>

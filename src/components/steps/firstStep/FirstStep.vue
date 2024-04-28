@@ -135,7 +135,8 @@
                 </p>
             </div>
             <div class="left-indent" v-if="formState.pointType == 0 && formState.pointFile.length">
-                <txMap :sourceData="txMapPointData"></txMap>
+                <!-- <txMap :sourceData="txMapPointData" :markerData="fanPointFileData"></txMap> -->
+                <txMap :sourceData="txMapPointData" :markerData="fanPointFileData"></txMap>
             </div>
             <div class="line-break"></div>
             <!-- 高级参数设置 -->
@@ -240,7 +241,6 @@
                                     :max="135.05"
                                     :controls="false"
                                     placeholder="请输入经度坐标"
-                                    @blur="checkLngLat(item.lng, itemIndex)"
                                     v-model:value="item.lng"
                                     autocomplete="off"
                                 />
@@ -260,7 +260,6 @@
                                     :max="53.33"
                                     :controls="false"
                                     placeholder="请输入纬度坐标"
-                                    @blur="checkLngLat(item.lat, itemIndex)"
                                     v-model:value="item.lat"
                                     autocomplete="off"
                                 />
@@ -323,7 +322,7 @@
     import dayjs from 'dayjs';
     import { useDebounceFn } from '@vueuse/core';
     import { reactive, ref, toRaw, onMounted, watch } from 'vue';
-    import { useRoute, useRouter } from 'vue-router';
+    import { routerKey, useRoute, useRouter } from 'vue-router';
     import txMap from '../../polyMap/txMap.vue';
     import handlePoint from './components/handlePoint/handlePoint.vue';
     import fanClassify from './components/fanClassify/fanClassify.vue';
@@ -348,6 +347,7 @@
 
     const obsUpload = useObsUpload('fd/');
     const route = useRoute();
+    const router = useRouter();
     // 唯一标识，用于绑定风机点位和风场数据之间关系
     const uniqueIdentificationUUID = ref('');
     // 表单REF
@@ -375,6 +375,8 @@
         pointFile: [], // 场区文件
         fanFile: [], // 风机文件
     });
+    // 项目ID
+    const projectId = ref('');
     // 验证表单的loading
     const checkFormLoading = ref(false);
     // 场区文件的loading
@@ -391,6 +393,7 @@
         return parseInt(Math.random() * Math.pow(10, n));
     };
     onMounted(() => {
+        console.log('aaa');
         if (!!route.query.type) {
             // 编辑情况下，视情况生成
             // 项目回显
@@ -763,6 +766,7 @@
         // 场区坐标文件信息重置
         pointFileInfo.value = [];
         formState.value.pointFile = [];
+        fanPointFileData.value = []; // 风机点位数据置空
         const formData = new FormData();
         formData.append('file', file);
         formData.append('uniqueIdentification', uniqueIdentificationUUID.value);
@@ -776,7 +780,64 @@
                 if (data.data && data.data.length) {
                     pointFileData.value = data.data;
                     const pointDataObj = {};
-                    data.data.map((ele) => {
+                    // [
+                    //     {
+                    //         regionCode: 1,
+                    //         longitude: '107.2602214',
+                    //         latitude: '27.17475346',
+                    //     },
+                    //     {
+                    //         regionCode: 1,
+                    //         longitude: '107.3024244',
+                    //         latitude: '27.12187012',
+                    //     },
+                    //     {
+                    //         regionCode: 1,
+                    //         longitude: '107.2620059',
+                    //         latitude: '27.02733102',
+                    //     },
+                    //     {
+                    //         regionCode: 1,
+                    //         longitude: '107.2714675',
+                    //         latitude: '27.00400676',
+                    //     },
+                    //     {
+                    //         regionCode: 1,
+                    //         longitude: '107.4059458',
+                    //         latitude: '27.06014872',
+                    //     },
+                    //     {
+                    //         regionCode: 1,
+                    //         longitude: '107.3712405',
+                    //         latitude: '26.98948843',
+                    //     },
+                    //     {
+                    //         regionCode: 1,
+                    //         longitude: '107.4046027',
+                    //         latitude: '26.96884038',
+                    //     },
+                    //     {
+                    //         regionCode: 1,
+                    //         longitude: '107.4372612',
+                    //         latitude: '27.02652521',
+                    //     },
+                    //     {
+                    //         regionCode: 1,
+                    //         longitude: '107.4367776',
+                    //         latitude: '27.12330341',
+                    //     },
+                    //     {
+                    //         regionCode: 1,
+                    //         longitude: '107.3080207',
+                    //         latitude: '27.18917469',
+                    //     },
+                    //     {
+                    //         regionCode: 1,
+                    //         longitude: '107.2602214',
+                    //         latitude: '27.17475346',
+                    //     },
+                    // ].map((ele) => {
+                        data.data.map((ele) => {
                         if (!pointDataObj[ele.regionCode]) {
                             pointDataObj[ele.regionCode] = [];
                         }
@@ -848,7 +909,122 @@
                 fanPointLoading.value = false;
                 // 校验成功！
                 if (data.data) {
-                    fanPointFileData.value = data.data;
+                    fanPointFileData.value = typeof(data.data) === "string" ? JSON.parse( data.data ) : data.data;
+                    // fanPointFileData.value = [
+                    //     {
+                    //         longitude: '107.309732',
+                    //         latitude: '27.104525',
+                    //     },
+                    //     {
+                    //         longitude: '107.303562',
+                    //         latitude: '27.102672',
+                    //     },
+                    //     {
+                    //         longitude: '107.299033',
+                    //         latitude: '27.099599',
+                    //     },
+                    //     {
+                    //         longitude: '107.344393',
+                    //         latitude: '27.100666',
+                    //     },
+                    //     {
+                    //         longitude: '107.337662',
+                    //         latitude: '27.098045',
+                    //     },
+                    //     {
+                    //         longitude: '107.334875',
+                    //         latitude: '27.090270',
+                    //     },
+                    //     {
+                    //         longitude: '107.303944',
+                    //         latitude: '27.075059',
+                    //     },
+                    //     {
+                    //         longitude: '107.298011',
+                    //         latitude: '27.066285',
+                    //     },
+                    //     {
+                    //         longitude: '107.279585',
+                    //         latitude: '27.056634',
+                    //     },
+                    //     {
+                    //         longitude: '107.273523',
+                    //         latitude: '27.041568',
+                    //     },
+                    //     {
+                    //         longitude: '107.282178',
+                    //         latitude: '27.035630',
+                    //     },
+                    //     {
+                    //         longitude: '107.265767',
+                    //         latitude: '27.019229',
+                    //     },
+                    //     {
+                    //         longitude: '107.270198',
+                    //         latitude: '27.007096',
+                    //     },
+                    //     {
+                    //         longitude: '107.409936',
+                    //         latitude: '27.039319',
+                    //     },
+                    //     {
+                    //         longitude: '107.415461',
+                    //         latitude: '27.050550',
+                    //     },
+                    //     {
+                    //         longitude: '107.420642',
+                    //         latitude: '27.060309',
+                    //     },
+                    //     {
+                    //         longitude: '107.425501',
+                    //         latitude: '27.066186',
+                    //     },
+                    //     {
+                    //         longitude: '107.428294',
+                    //         latitude: '27.072009',
+                    //     },
+                    //     {
+                    //         longitude: '107.430201',
+                    //         latitude: '27.075690',
+                    //     },
+                    //     {
+                    //         longitude: '107.428319',
+                    //         latitude: '27.023367',
+                    //     },
+                    //     {
+                    //         longitude: '107.420772',
+                    //         latitude: '27.023246',
+                    //     },
+                    //     {
+                    //         longitude: '107.413935',
+                    //         latitude: '27.010565',
+                    //     },
+                    //     {
+                    //         longitude: '107.411878',
+                    //         latitude: '27.004961',
+                    //     },
+                    //     {
+                    //         longitude: '107.409015',
+                    //         latitude: '26.999579',
+                    //     },
+                    //     {
+                    //         longitude: '107.405720',
+                    //         latitude: '26.989999',
+                    //     },
+                    //     {
+                    //         longitude: '107.430052',
+                    //         latitude: '27.105065',
+                    //     },
+                    //     {
+                    //         longitude: '107.265961',
+                    //         latitude: '26.989340',
+                    //     },
+                    //     {
+                    //         longitude: '107.356889',
+                    //         latitude: '27.052533',
+                    //     },
+                    // ];
+                    console.log(fanPointFileData.value);
                     formState.value.fanFile.push(file);
                     // 上传至华为云获取文件线上路径
                     let uploadResult = await obsUpload.uploadFile(file, obsFilePath.value);
@@ -862,6 +1038,7 @@
                 fanPointLoading.value = false;
                 // 接口失败情况，存在校验信息情况下
                 fanPointFileList.value = [];
+                fanPointFileData.value = [];
                 fanLocationRef.value.deleteItem();
                 if (data.data) {
                     fanLocationErrorInfos.value = data.data.split('/n');
@@ -869,6 +1046,9 @@
             }
         } catch (error) {
             fanPointLoading.value = false;
+            fanPointFileList.value = [];
+            fanPointFileData.value = [];
+            fanLocationRef.value.deleteItem();
         }
         formRef.value.validateFields(['fanLocation']);
     };
@@ -937,7 +1117,7 @@
             isTerrainImage: uploadImgLandformRef.value.getData().length ? 1 : 0, // 是否存在地形现场图片 0不存在 1存在
             terrainImageFile: JSON.stringify(uploadImgLandformRef.value.getData()), // 地形现场图片文件
             isHaveDevicePoints: 0, // 是否存在风机点位文件 0不存在 1存在
-            devicePoints: fanPointFileData.value, // 风机点位数据
+            devicePoints: typeof(fanPointFileData.value) === 'string' ? fanPointFileData.value : JSON.stringify(fanPointFileData.value), // 风机点位数据
             deviceWindFilePath: formState.value.fanFile.length
                 ? JSON.stringify(fanPointFileInfo.value)
                 : '[]', // 风机点位文件
@@ -982,6 +1162,7 @@
         // 如果是项目调整(或者草稿编辑)的话，需要传项目ID
         // if (route.query.type == 'edit') {
         if (route.query.type) {
+            // 草稿、编辑 + 用于解决用户在第一步点击保存草稿又点击下一步
             params['projectAdjustId'] = sessionStorage.getItem('projectID');
             params['projectId'] = sessionStorage.getItem('projectID');
             params['id'] = sessionStorage.getItem('projectID');
@@ -1005,7 +1186,7 @@
                 sessionStorage.setItem('projectID', data.data);
                 // 接口保存成功
                 if (type == 1) {
-                    // 保存成草稿，停留在当前页面
+                    // 保存成草稿，停留在当前页面(添加草稿标识参数)
                 } else {
                     // 点击下一步才会往下走
                     eventBus.emit('validateStep', 2);
@@ -1039,8 +1220,6 @@
             formState.value.boosterStationLocations.push({});
         }
     };
-    // 验证输入格式是否正确
-    const checkLngLat = (value, index) => {};
     // 切换配置容量占本期比例事件
     const onChangeSelectStorageRatio = () => {
         // 10% 1
@@ -1136,29 +1315,6 @@
                       },
                   ]
                 : [];
-            // 腾讯地图场区数据回显
-            if (infos.coordinate && JSON.parse(infos.coordinate).length > 4) {
-                formState.value.pointType = 0;
-                const pointDataObj = {};
-                const pointFileOriginData = JSON.parse(infos.coordinate);
-                pointFileOriginData.map((ele) => {
-                    if (!pointDataObj[ele.regionCode]) {
-                        pointDataObj[ele.regionCode] = [];
-                    }
-                    pointDataObj[ele.regionCode].push([ele.latitude, ele.longitude]);
-                });
-                txMapPointData.value = Object.values(pointDataObj);
-            } else if (infos.coordinate && JSON.parse(infos.coordinate).length < 5) {
-                formState.value.pointType = 1;
-                const formateResult = [];
-                JSON.parse(infos.coordinate).map((ele) => {
-                    formateResult.push({
-                        lng: ele.longitude,
-                        lat: ele.latitude,
-                    });
-                });
-                handlePointRef.value.updatePointData(formateResult);
-            }
 
             // 推荐使用的风机类型数据回显
             formState.value.preferDeviceCodes = infos.preferDeviceCodes;
@@ -1187,7 +1343,6 @@
                 const imageData = infos.projectFileList.filter((ele) => {
                     return ele.fileType == 1;
                 });
-                console.log(imageData);
                 if (imageData.length > 0) {
                     uploadImgLandformRef.value.updateFileData(imageData);
                 }
@@ -1196,11 +1351,37 @@
                     return ele.fileType == 10;
                 });
                 if (pointFile.length > 0) {
-                    pointFile.forEach(element => {
+                    pointFile.forEach((element) => {
                         element.filePath = decodeURIComponent(element.filePath);
                     });
                     formState.value.pointFile.push(pointFile);
                     pointFileInfo.value = pointFile;
+                }
+                // 腾讯地图场区数据回显
+                if (infos.coordinate && pointFile.length > 0) {
+                    formState.value.pointType = 0;
+                    const pointDataObj = {};
+                    const pointFileOriginData = JSON.parse(infos.coordinate);
+                    pointFileOriginData.map((ele) => {
+                        if (!pointDataObj[ele.regionCode]) {
+                            pointDataObj[ele.regionCode] = [];
+                        }
+                        pointDataObj[ele.regionCode].push([ele.latitude, ele.longitude]);
+                    });
+                    txMapPointData.value = Object.values(pointDataObj);
+                    setTimeout(() => {
+                        fanPointFileData.value = JSON.parse(infos.devicePoints).length ? JSON.parse(infos.devicePoints) : []
+                    }, 200)
+                } else if (infos.coordinate && pointFile.length == 0) {
+                    formState.value.pointType = 1;
+                    const formateResult = [];
+                    JSON.parse(infos.coordinate).map((ele) => {
+                        formateResult.push({
+                            lng: ele.longitude,
+                            lat: ele.latitude,
+                        });
+                    });
+                    handlePointRef.value.updatePointData(formateResult);
                 }
                 setTimeout(() => {
                     if (pointFile.length > 0) {

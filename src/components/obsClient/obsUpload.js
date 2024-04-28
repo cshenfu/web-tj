@@ -222,7 +222,18 @@ export function useObsUpload() {
     }
     // 获取文件的url
     const getFileUrl = async(filePath) => {
-        await getObsClient()
+        if (!sessionStorage.getItem('obsInfo')) {
+            await getObsClient();
+        } else {
+            const infos = JSON.parse(sessionStorage.getItem('obsInfo'));
+            obsClient = new ObsClient({
+                access_key_id: infos['ak'], // ak
+                secret_access_key: infos['sk'], // sk
+                security_token: infos['securityToken'],
+                server: infos['endPoint'], // endPoint
+            });
+            console.log(obsClientInfo);
+        }
         return new Promise((resolve, reject) => {
             obsClient.getObject({
                     Bucket: bucketname,
@@ -247,39 +258,8 @@ export function useObsUpload() {
             );
         }).then((res) => {
             console.log('注意出结果',res);
-            
             return res
         })
-        // if (!obsClient) {
-        //     new Promise(async (resolve, reject) => {
-        //         await getObsClient();
-        //         resolve();
-        //     }).then(() => {
-        //         getFileUrl(filePath);
-        //     })
-        // } else {
-        //     return obsClient.getObject({
-        //             Bucket: bucketname,
-        //             Key: filePath ? filePath : objectname.value, // 路径+文件名
-        //             SaveByType: 'file',
-        //         },
-        //         function (err, result) {
-        //             if (err) {
-        //                 console.error('Error-->' + err);
-        //             } else {
-        //                 console.log('Status-->', result.InterfaceResult);
-        //                 if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
-        //                     // 获取下载对象的路径
-        //                     console.log(result.InterfaceResult.Content.SignedUrl);
-        //                     urlPath.value = result.InterfaceResult.Content.SignedUrl;
-        //                 } else {
-        //                     urlPath.value = '';
-        //                 }
-        //             }
-        //         },
-        //     );
-        // }
-
     };
     // 手动取消上传任务
     const abortUpload = () => {

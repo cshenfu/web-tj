@@ -73,25 +73,17 @@
                                     />
                             </div>
                         </div>
-                       
                     </div>
                 </li>
             </ul>
         </div>
     </div>
 </template>
-
 <script setup>
     import {
         ref,
-        reactive,
-        toRefs,
-        onBeforeMount,
-        onMounted,
         watch,
-        watchEffect,
         computed,
-        nextTick,
     } from 'vue';
     import { message, Upload } from 'ant-design-vue';
     import { fileIconList } from '@/assets/js/static.js';
@@ -147,11 +139,6 @@
     });
     const emit = defineEmits(['upFileList', 'update:defaultFiles']);
 
-    // onMounted(() => {
-    //     if (props.defaultFiles.length > 0) {
-    //         fileList.value = props.defaultFiles;
-    //     }
-    // });
     const fileList = ref([]);
     const uploadedFiles = new Set(); // 已上传文件集合
     const loading = ref(false);
@@ -181,7 +168,6 @@
     });
     // 文件校验
     const beforeUpload = (file, fileList) => {
-        console.log(11111);
         console.log(fileList);
         const isFileUploaded = uploadedFiles.has(file.name);
         let flag = true;
