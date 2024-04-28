@@ -251,6 +251,11 @@
         :deep(#findbarOptionsTwoContainer .toolbarField) {
             margin: 12px 0;
         }
+        :deep(.page) {
+            border: none;
+            margin: 16px auto;
+            padding: 0 16px;
+        }
     }
     #cursorHandToolId {
         position: absolute;
