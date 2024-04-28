@@ -16,11 +16,11 @@
         },
         fontSize: {
             type: Number,
-            default: 40,
+            default: 16,
         },
         gap: {
             type: Number,
-            default: 20,
+            default: 140,
         },
     });
 

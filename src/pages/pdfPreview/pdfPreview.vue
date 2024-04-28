@@ -9,7 +9,7 @@
         width: '100%',
         height: '100vh',
         pageScale: 'page-fit', // 默认自适应展示一页
-        theme: 'dark',
+        theme: 'light',
         fileName: '',
     });
     const pdfUrl = ref('');
@@ -54,6 +54,12 @@
 <template>
     <!-- viewer.properties: 该文件已放置本地，使用相对路径引入，亦可放置cdn上，使用网络路径引入 -->
     <link rel="resource" type="application/l10n" href="/src/assets/viewer.properties" />
+    <header class="pdf-header">
+        <div class="head-logo">
+            <img src="@/assets/img/login/login-logo.png" alt="" />
+            <span>风电可研Ai平台</span>
+        </div>
+    </header>
     <WaterMark :text="'Wuhuan Greenenergy'" :fontSize="12">
         <VuePdfApp
             oncontextmenu="return false;"
@@ -68,24 +74,71 @@
                         openFile: false,
                     },
                 },
+                sidebar: {
+                    viewOutline: true
+                }
             }"
             :page-scale="props.pageScale"
             :theme="props.theme"
-            :style="`width: ${viewerWidth}; height: ${viewerHeight};`"
+            :style="`width: ${viewerWidth}; height: calc(100vh - 50px);`"
             :pdf="props.src"
             :fileName="props.fileName"
             @pages-rendered="pagesRendered"
             v-bind="$attrs"
         >
-            <!-- <template #viewer-prepend>
+           
+        </VuePdfApp>
+    </WaterMark>
+     <!-- <template #viewer-prepend>
       <span @click="$emit('closePdf')" :id="'cursorHandToolId'">
           <iconpark-icon class="close-icon" name="cha"></iconpark-icon>
       </span>
     </template> -->
-        </VuePdfApp>
-    </WaterMark>
 </template>
 <style lang="less" scoped>
+   .pdf-header {
+        position: fixed;
+        left: 0;
+        right: 0;
+        height: 50px;
+        z-index: 999999;
+        box-shadow: 0px 2px 8px 0px rgba(201, 201, 201, 0.5);
+        background-color: #fff;
+        display: flex;
+        align-items: center;
+        .head-logo{
+            display: flex;
+            align-items: center;
+            margin-left: 24px;
+            img{
+            height: 34px;
+        }
+        span{
+            color: #293462;
+            font-size: 14px;
+            font-weight: 600;
+            position: relative;
+            flex: none;
+            max-width: 180px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            padding-left: 18px;
+            &::after{
+                content: '';
+                position: absolute;
+                width: 4px;
+                height: 4px;
+                border-radius: 100%;
+                top: 0;
+                bottom: 0;
+                margin: auto;
+                left: 8px;
+                background: #293462;
+            }
+        }
+        }
+    }
     @themeColor: #f5f5f5;
     .vuePdfApp {
         -webkit-user-select: none; /* Chrome和Safari中有效 */
@@ -95,7 +148,7 @@
         position: fixed;
         left: 0;
         right: 0;
-        top: 0;
+        top: 50px;
         bottom: 0;
         z-index: 99;
     }
@@ -139,26 +192,26 @@
     }
     /* for light theme */
     .pdf-app.light {
-        --pdf-app-background-color: #f4f5f9;
-        --pdf-sidebar-content-color: rgb(245, 245, 245);
-        --pdf-toolbar-sidebar-color: rgb(22, 22, 22);
-        --pdf-toolbar-color: rgb(225, 225, 225);
+        --pdf-app-background-color: #F5F5F9;
+        --pdf-sidebar-content-color: #F5F5F9;
+        --pdf-toolbar-sidebar-color: rgba(0, 0, 0, 0);
+        --pdf-toolbar-color: #f6f7f9;
         --pdf-loading-bar-color: #125bba;
         --pdf-loading-bar-secondary-color: #666;
         --pdf-find-results-count-color: #35629e;
         --pdf-find-results-count-font-color: hsla(0, 0%, 100%, 0.87);
-        --pdf-find-message-font-color: hsla(0, 0%, 100%, 0.87);
+        --pdf-find-message-font-color: #333;
         --pdf-not-found-color: brown;
-        --pdf-split-toolbar-button-separator-color: #000;
+        --pdf-split-toolbar-button-separator-color: #666;
         --pdf-toolbar-font-color: rgb(68, 68, 68);
-        --pdf-button-hover-font-color: #666;
-        --pdf-button-toggled-color: #dfdfdf;
+        --pdf-button-hover-font-color: #333;
+        --pdf-button-toggled-color: #fff;
         --pdf-horizontal-toolbar-separator-color: #000;
         --pdf-input-color: #393939;
-        --pdf-input-font-color: #d9d9d9;
+        --pdf-input-font-color: #fff;
         --pdf-find-input-placeholder-font-color: #666;
         --pdf-thumbnail-selection-ring-color: hsla(208, 7%, 46%, 0.7);
-        --pdf-thumbnail-selection-ring-selected-color: #dfdfdf;
+        --pdf-thumbnail-selection-ring-selected-color: #fff;
         --pdf-error-wrapper-color: #f55;
         --pdf-error-more-info-color: #d9d9d9;
         --pdf-error-more-info-font-color: #000;
@@ -167,9 +220,36 @@
         --pdf-overlay-container-dialog-font-color: #d9d9d9;
         --pdf-overlay-container-dialog-separator-color: #000;
         --pdf-dialog-button-font-color: #d9d9d9;
-        --pdf-dialog-button-color: #383838;
+        --pdf-dialog-button-color: #fff;
         :deep(.thumbnail.selected > .thumbnailSelectionRing) {
             background-color: rgb(105, 105, 105);
+        }
+        :deep(.outlineItem) {
+            margin-left: 0;
+            a{
+                padding: 6px 0 6px 6px;
+                margin: 3px 0;
+            }
+            &:first-child{
+                font-weight: bold;
+                a {
+                    padding-left: 0px;
+                }
+            }
+        }
+        :deep(#pageNumber) {
+            margin-top: 5px;
+        }
+        :deep(.toolbarLabel) {
+            margin-top: 4px;
+            margin-left: 3px;
+        }
+        :deep(#findbarOptionsOneContainer .toolbarField) {
+            margin: 12px 0;
+            background-color: rgba(0, 0, 0, 0.2);
+        }
+        :deep(#findbarOptionsTwoContainer .toolbarField) {
+            margin: 12px 0;
         }
     }
     #cursorHandToolId {
