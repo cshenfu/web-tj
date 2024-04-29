@@ -195,7 +195,7 @@
         --pdf-app-background-color: #F5F5F9;
         --pdf-sidebar-content-color: #F5F5F9;
         --pdf-toolbar-sidebar-color: rgba(0, 0, 0, 0);
-        --pdf-toolbar-color: #f6f7f9;
+        --pdf-toolbar-color: #fefefe;
         --pdf-loading-bar-color: #125bba;
         --pdf-loading-bar-secondary-color: #666;
         --pdf-find-results-count-color: #35629e;
@@ -254,7 +254,7 @@
         :deep(.page) {
             border: none;
             margin: 16px auto;
-            padding: 0 16px;
+            // padding: 0 16px;
         }
     }
     #cursorHandToolId {
