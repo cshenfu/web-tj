@@ -115,7 +115,8 @@
             @changePage="changePage"
         >
             <template #projectStatus="record">
-                <div v-if="record.projectStatus == 3" class="status-content" @click="goToResult">
+                <!-- <div v-if="record.projectStatus == 3" class="status-content" @click="goToResult"> -->
+                <div v-if="record.projectStatus == 3" class="status-content" v-softDog="{callback: goToResult, params: record}">
                     <!-- <div class="status-tag pending-icon">生成中</div> -->
                     <div class="status-tag pending-icon">计算中</div>
                     <div class="long-time">( 预计还剩18个小时 )</div>
@@ -172,18 +173,29 @@
             <template #operation="record">
                 <!-- v-if="record.projectStatus ===7" -->
                 <div class="operation-btn" >
-                    <span class="operation-btn-item" @click="checkFile(record)" >预览</span>
-                    <span class="operation-btn-item" @click="printFile(record)">打印</span>
-                    <span class="operation-btn-item" @click="handleChangeFile(record)">调整</span>
+                    <!-- <span class="operation-btn-item" @click="checkFile(record)" >预览</span> -->
+                    <span class="operation-btn-item" v-softDog="{callback: checkFile, params: record}" >预览</span>
+                    <!-- <span class="operation-btn-item" @click="printFile(record)">打印</span> -->
+                    <span class="operation-btn-item" v-softDog="{callback: printFile, params: record}" >打印</span>
+                    <!-- <span class="operation-btn-item" @click="handleChangeFile(record)">调整</span> -->
+                    <span class="operation-btn-item" v-softDog="{callback: handleChangeFile, params: record}">调整</span>
                     <DropDownList class="operation-btn-item">
                         <template #dropDownContent>
                             <ul class="operation-btn-more">
-                                <li
+                                <!-- <li
                                     class="operation-btn-more-li"
                                     @click="handleChangeAllFile(record)"
                                     >一键优化</li
                                 >
                                 <li class="operation-btn-more-li" @click="handleDeleteFile(record)"
+                                    >删除</li
+                                > -->
+                                <li
+                                    class="operation-btn-more-li"
+                                    v-softDog="{callback: handleChangeAllFile, params: record}"
+                                    >一键优化</li
+                                >
+                                <li class="operation-btn-more-li" v-softDog="{callback: handleDeleteFile, params: record}"
                                     >删除</li
                                 >
                             </ul>

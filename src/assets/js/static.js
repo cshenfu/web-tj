@@ -23,7 +23,7 @@ const fileIconList = {
     'domain': 'whln.obs.cn-north-4.myhuaweicloud.com'
   }
 
-  const dogKey = 1;
+  const dogKey = 0;
 export {
     fileIconList,
     obsClientInfo,

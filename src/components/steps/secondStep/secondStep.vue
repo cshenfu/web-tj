@@ -392,10 +392,14 @@
                 </div>
             </a-flex>
             <a-form-item class="form-btn-footer" :wrapperCol="{ style: { width: '100%' } }">
-                <a-button @click="nexThreetStep('draft')" class="save-btn" html-type="submit" v-if="isEditOrAdd"
+                <!-- <a-button @click="nexThreetStep('draft')" class="save-btn" html-type="submit" v-if="isEditOrAdd"
                     >保存草稿</a-button
                 >
-                <a-button class="next-step" @click="nexThreetStep('next')" type="primary">下一步</a-button>
+                <a-button class="next-step" @click="nexThreetStep('next')" type="primary">下一步</a-button> -->
+                <a-button v-softDog="{callback: nexThreetStep, params: 'draft'}" class="save-btn" html-type="submit" v-if="isEditOrAdd"
+                    >保存草稿</a-button
+                >
+                <a-button class="next-step" v-softDog="{callback: nexThreetStep, params: 'next'}" type="primary">下一步</a-button>
             </a-form-item>
         </a-form>
     </div>

@@ -110,10 +110,16 @@
             id: 'polygon-layer',
             map: map,
             styles: {
-                polygon: new TMap.ExtrudablePolygonStyle({
+                // 'polygon': new TMap.ExtrudablePolygonStyle({
+                //     color: 'rgba(0,255,255,0)', //面填充色
+                //     showBorder: true, //是否显示拔起面的边线
+                //     borderWidth: 10, //边线宽度
+                //     borderColor: '#ff0000', //边线颜色
+                // }),
+                'polygon': new TMap.PolygonStyle({
                     color: 'rgba(0,255,255,0)', //面填充色
                     showBorder: true, //是否显示拔起面的边线
-                    // extrudeHeight: 30, //多边形拔起高度
+                    borderWidth: 2, //边线宽度
                     borderColor: '#ff0000', //边线颜色
                 }),
             },
@@ -143,7 +149,7 @@
                 marker: new TMap.MarkerStyle({
                     width: 20,
                     height: 30,
-                    anchor: { x: 16, y: 32 },
+                    anchor: { x: 8, y: 32 },
                 }),
             },
             geometries: markerFormatData.value,
@@ -194,8 +200,8 @@
     watch(
         [() => props.sourceData, () => props.markerData],
         ([source, mark], [sourceOld, markOld]) => {
-            console.log(props.sourceData);
-            console.log(props.markerData);
+            // console.log(props.sourceData);
+            // console.log(props.markerData);
             if (typeof props.markerData !== 'string' && props.markerData.length) {
                 props.markerData.forEach((ele, eleIndex) => {
                     marker.add({

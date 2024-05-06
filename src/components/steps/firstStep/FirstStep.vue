@@ -310,10 +310,13 @@
                 ></iconpark-icon>
             </div>
             <div class="handle-submit-group">
-                <a-button v-if="route.query.type !== 'edit'" @click.prevent="onSubmitForm(1)"
+                <!-- <a-button v-if="route.query.type !== 'edit'" @click.prevent="onSubmitForm(1)"
                     >保存草稿</a-button
                 >
-                <a-button class="step-next" @click.prevent="onSubmitForm(2)">下一步</a-button>
+                <a-button class="step-next" @click.prevent="onSubmitForm(2)">下一步</a-button> -->
+                <a-button v-softDog="{callback: onSubmitForm, params: 1}" v-if="route.query.type !== 'edit'">保存草稿</a-button
+                >
+                <a-button v-softDog="{callback: onSubmitForm, params: 2}" class="step-next">下一步</a-button>
             </div>
         </a-form>
     </div>
