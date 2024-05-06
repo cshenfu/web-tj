@@ -177,7 +177,7 @@
                         :isImmediatelyUpload="false"
                         @upFileList="upFileList"
                         :disabled="
-                            (!formState.pointType && !pointFileList.length) ||
+                            (!formState.pointType && !formState.pointFile.length) ||
                             (formState.pointType && !handleDisabled)
                         "
                     >

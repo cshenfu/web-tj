@@ -63,8 +63,8 @@ checkCPU();
 export default {
     // 在绑定元素的父组件 及他自己的所有子节点都挂载完成后调用
     beforeMount: (el, binding) => {
-        console.log(el);
-        console.log(binding.value);
+        // console.log(el);
+        // console.log(binding.value);
         if (sessionStorage.getItem('customerInfo')) {
             infos = JSON.parse( sessionStorage.getItem('customerInfo') );
         }
