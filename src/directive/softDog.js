@@ -16,7 +16,7 @@ const errorMsg = {
 }
 let infos = null;
 if (sessionStorage.getItem('customerInfo')) {
-    infos = JSON.parse( sessionStorage.getItem('customerInfo') );
+    infos = JSON.parse(sessionStorage.getItem('customerInfo'));
 }
 const checkEffectiveness = (callback, params, HashData) => {
     // 后端验证HashData与用户是否匹对
@@ -43,17 +43,17 @@ const path = {
 }
 const checkCPU = () => {
     const agent = navigator.userAgent.toLowerCase();
-    const isMac = function() {
+    const isMac = function () {
         return /macintosh|mac os x/i.test(navigator.userAgent);
     }();
     if (agent.indexOf("win32") >= 0 || agent.indexOf("wow32") >= 0) {
         // console("32位");
         CPU = 1;
-    }else if (agent.indexOf("win64") >= 0 || agent.indexOf("wow64") >= 0) {
+    } else if (agent.indexOf("win64") >= 0 || agent.indexOf("wow64") >= 0) {
         // console("64位");
         CPU = 2;
     }
-    if(isMac){
+    if (isMac) {
         CPU = 3;
         // console("这是mac系统");
     }
@@ -66,13 +66,13 @@ export default {
         // console.log(el);
         // console.log(binding.value);
         if (sessionStorage.getItem('customerInfo')) {
-            infos = JSON.parse( sessionStorage.getItem('customerInfo') );
+            infos = JSON.parse(sessionStorage.getItem('customerInfo'));
         }
         const {
             callback,
             params
         } = binding.value;
-        
+
         el.addEventListener('click', (event) => {
             event.preventDefault();
             event.stopPropagation();
@@ -81,21 +81,57 @@ export default {
                 checkEffectiveness(callback, params);
                 return;
             }
-            axios.post('http://127.0.0.1:1300/api/GetRSASignData', {
-                pbData: '12323322'
-            }).then(res => {
-                if (res.status == 200) {
-                    if (res.data.code == 0) {
-                        // 获取私钥签名成功
-                        checkEffectiveness(callback, params, res.data.HashData);
+            axios.post('http://127.0.0.1:1300/api/GenRandom', {
+                length: 32
+            }).then(req => {
+                if (req.status == 200) {
+                    if (req.data.code == 0) {
+                        console.log(req);
+                        // axios.post('http://127.0.0.1:1300/api/ExportECCPublicKey').then(rew => {
+                        //     console.log(rew);
+                        // });
+                        axios.post('http://127.0.0.1:1300/api/GetECCSignData', {
+                            pbData: req.data.data.result
+                        }).then(res => {
+                            if (res.status == 200) {
+                                if (res.data.code == 0) {
+                                    // 获取私钥签名成功
+                                    checkEffectiveness(callback, params, res.data.HashData);
+                                } else {
+                                    Modal.error({
+                                        title: '安全提示',
+                                        content: h('div', {
+                                            class: 'softdog-modal-content'
+                                        }, [h('p', errorMsg[res.data.code]), h('p', {
+                                            class: 'softdog-modal-description'
+                                        }, '如有问题可联系您的客户经理：' + infos?.name + ' ' + infos?.phone + '，平台客服：400-8067888'), h('span', '点击此处可'), h('a', {
+                                            onClick: () => window.open(path[CPU])
+                                        }, '下载加密驱动程序')]),
+                                    });
+                                }
+                            }
+                        }).catch(err => {
+                            console.log(err);
+                            // UKey设备没有插入
+                            Modal.error({
+                                title: '安全提示',
+                                content: h('div', {
+                                    class: 'softdog-modal-content'
+                                }, [h('p', '未检测到UKey设备驱动程序运行，请打开UKey驱动程序，保持正常运行。'), h('p', {
+                                    class: 'softdog-modal-description'
+                                }, '如有问题可联系您的客户经理：' + infos?.name + ' ' + infos?.phone + '，平台客服：400-8067888'), h('span', '点击此处可'), h('a', {
+                                    onClick: () => window.open(path[CPU])
+                                }, '下载加密驱动程序')]),
+                            });
+                        })
                     } else {
                         Modal.error({
                             title: '安全提示',
                             content: h('div', {
                                 class: 'softdog-modal-content'
-                            }, [h('p', errorMsg[res.data.code]), h('p', {
+                            }, [h('p', errorMsg[req.data.code]), h('p', {
                                 class: 'softdog-modal-description'
-                            }, '如有问题可联系您的客户经理：'+ infos?.name + ' ' + infos?.phone + '，平台客服：400-8067888'), h('span', '点击此处可'), h('a', {
+                            }, '如有问题可联系您的客户经理：' + infos?.name + ' ' + infos?.phone + '，平台客服：400-8067888'), h('span', '点击此处可'), h('a', {
                                 onClick: () => window.open(path[CPU])
                             }, '下载加密驱动程序')]),
                         });
@@ -110,7 +146,7 @@ export default {
                         class: 'softdog-modal-content'
                     }, [h('p', '未检测到UKey设备驱动程序运行，请打开UKey驱动程序，保持正常运行。'), h('p', {
                         class: 'softdog-modal-description'
-                    }, '如有问题可联系您的客户经理：'+ infos?.name + ' ' + infos?.phone + '，平台客服：400-8067888'), h('span', '点击此处可'), h('a', {
+                    }, '如有问题可联系您的客户经理：' + infos?.name + ' ' + infos?.phone + '，平台客服：400-8067888'), h('span', '点击此处可'), h('a', {
                         onClick: () => window.open(path[CPU])
                     }, '下载加密驱动程序')]),
                 });
