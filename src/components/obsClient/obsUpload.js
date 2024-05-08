@@ -51,13 +51,17 @@ export function useObsUpload() {
         getObsClient();
     } else {
         const infos = JSON.parse(sessionStorage.getItem('obsInfo'));
-        obsClient = new ObsClient({
-            access_key_id: infos['ak'], // ak
-            secret_access_key: infos['sk'], // sk
-            security_token: infos['securityToken'],
-            server: infos['endPoint'], // endPoint
-        });
-        console.log(obsClientInfo);
+        if (new Date().getTime() < infos.expiresAt) {
+            // 临时token还在有效期内
+            obsClient = new ObsClient({
+                access_key_id: infos['ak'], // ak
+                secret_access_key: infos['sk'], // sk
+                security_token: infos['securityToken'],
+                server: infos['endPoint'], // endPoint
+            });
+        } else {
+            getObsClient();
+        }
     }
     const uploadFile = async (files, storePath) => {
         processSize.value = 0;
@@ -226,13 +230,16 @@ export function useObsUpload() {
             await getObsClient();
         } else {
             const infos = JSON.parse(sessionStorage.getItem('obsInfo'));
-            obsClient = new ObsClient({
-                access_key_id: infos['ak'], // ak
-                secret_access_key: infos['sk'], // sk
-                security_token: infos['securityToken'],
-                server: infos['endPoint'], // endPoint
-            });
-            console.log(obsClientInfo);
+            if (new Date().getTime() < infos.expiresAt) {
+                obsClient = new ObsClient({
+                    access_key_id: infos['ak'], // ak
+                    secret_access_key: infos['sk'], // sk
+                    security_token: infos['securityToken'],
+                    server: infos['endPoint'], // endPoint
+                });
+            } else {
+                await getObsClient();
+            }
         }
         return new Promise((resolve, reject) => {
             obsClient.getObject({

@@ -62,12 +62,16 @@
         } else {
             console.log(obsClientInfo);
             const infos = JSON.parse(sessionStorage.getItem('obsInfo'));
-            obsClient = new ObsClient({
-                access_key_id: infos.ak, // ak
-                secret_access_key: infos.sk, // sk
-                security_token: infos.securityToken,
-                server: infos.endPoint, // endPoint
-            });
+            if (new Date().getTime() < infos.expiresAt) {
+                obsClient = new ObsClient({
+                    access_key_id: infos.ak, // ak
+                    secret_access_key: infos.sk, // sk
+                    security_token: infos.securityToken,
+                    server: infos.endPoint, // endPoint
+                });
+            } else {
+                getObsClient();
+            }
         }
     });
     let obsUpload = useObsUpload();
@@ -135,16 +139,20 @@
     const updateFileData = async (data) => {
         if (!obsClient) {
             if (!sessionStorage.getItem('obsInfo')) {
-                getObsClient();
+               await getObsClient();
             } else {
                 console.log(obsClientInfo);
                 const infos = JSON.parse(sessionStorage.getItem('obsInfo'));
-                obsClient = new ObsClient({
-                    access_key_id: infos.ak, // ak
-                    secret_access_key: infos.sk, // sk
-                    security_token: infos.securityToken,
-                    server: infos.endPoint, // endPoint
-                });
+                if (new Date().getTime() < infos.expiresAt) {
+                    obsClient = new ObsClient({
+                        access_key_id: infos.ak, // ak
+                        secret_access_key: infos.sk, // sk
+                        security_token: infos.securityToken,
+                        server: infos.endPoint, // endPoint
+                    });
+                } else {
+                   await getObsClient();
+                }
             }
         }
         fileList.value = [];

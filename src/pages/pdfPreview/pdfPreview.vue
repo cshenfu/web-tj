@@ -1,5 +1,5 @@
 <script setup>
-    import { computed, ref, reactive, onBeforeMount } from 'vue';
+    import { computed, ref, reactive, onBeforeMount, onMounted } from 'vue';
     import WaterMark from '@/components/waterMark/WaterMark.vue';
     import VuePdfApp from 'vue3-pdf-app';
     import 'vue3-pdf-app/dist/icons/main.css';
@@ -86,7 +86,9 @@
                     },
                 },
                 sidebar: {
-                    viewOutline: true
+                    viewOutline: false,
+                    viewThumbnail: true,
+                    viewAttachments: true
                 }
             }"
             :page-scale="props.pageScale"
