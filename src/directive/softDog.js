@@ -5,6 +5,7 @@ import {
 import {
     Modal
 } from 'ant-design-vue';
+import {verifySign} from '@/api/modules/base.js';
 const errorMsg = {
     '9001': 'Ukey设备未认证',
     '9002': '未检测到UKey设备插入，请插入UKey设备。',
@@ -18,28 +19,53 @@ let infos = null;
 if (sessionStorage.getItem('customerInfo')) {
     infos = JSON.parse(sessionStorage.getItem('customerInfo'));
 }
-const checkEffectiveness = (callback, params, HashData) => {
-    // 后端验证HashData与用户是否匹对
-    if (true) {
-        callback(params);
+const checkEffectiveness = (callback, params, HashData, randomStr) => {
+    if (HashData) {
+        // 后端验证HashData与用户是否匹对
+        verifySign({
+            content: randomStr,
+            sign: HashData
+        }).then(res => {
+            console.log(res);
+            if (res.code == 200) {
+                if (res.data) {
+                    callback(params);
+                } else {
+                    Modal.error({
+                        title: '安全提示',
+                        content: h('div', {
+                            class: 'softdog-modal-content'
+                        }, [h('p', errorMsg['9007']), h('p', {
+                            class: 'softdog-modal-description'
+                        }, '如有问题可联系您的客户经理：王经理 18900000000，平台客服：xxx-xxxxxx'), h('span', '点击此处可'), h('a', {
+                            onClick: () => window.open('https://www.baidu.com')
+                        }, '下载加密驱动程序')]),
+                    });
+                }
+            }
+        }).catch(err => {
+            console.log(err);
+                Modal.error({
+                    title: '安全提示',
+                    content: h('div', {
+                        class: 'softdog-modal-content'
+                    }, [h('p', errorMsg['9007']), h('p', {
+                        class: 'softdog-modal-description'
+                    }, '如有问题可联系您的客户经理：王经理 18900000000，平台客服：xxx-xxxxxx'), h('span', '点击此处可'), h('a', {
+                        onClick: () => window.open('https://www.baidu.com')
+                    }, '下载加密驱动程序')]),
+                });
+        })
     } else {
-        Modal.error({
-            title: '安全提示',
-            content: h('div', {
-                class: 'softdog-modal-content'
-            }, [h('p', errorMsg['9007']), h('p', {
-                class: 'softdog-modal-description'
-            }, '如有问题可联系您的客户经理：王经理 18900000000，平台客服：xxx-xxxxxx'), h('span', '点击此处可'), h('a', {
-                onClick: () => window.open('https://www.baidu.com')
-            }, '下载加密驱动程序')]),
-        });
+        // 开放通道
+        callback(params);
     }
 }
 let CPU = 1;
 const path = {
-    1: 'https://whln.obs.cn-north-4.myhuaweicloud.com/template/UKey-1.0.15.23-win32.msi',
-    2: 'https://whln.obs.cn-north-4.myhuaweicloud.com/template/UKey-1.0.15.35-x64.msi',
-    3: 'https://whln.obs.cn-north-4.myhuaweicloud.com/template/UKey-1.0.15.35-x64.msi'
+    1: 'https://whln.obs.cn-north-4.myhuaweicloud.com/template/%E8%BF%90%E8%A1%8C%E7%A8%8B%E5%BA%8F%28x86%29.rar',
+    2: 'https://whln.obs.cn-north-4.myhuaweicloud.com/template/%E8%BF%90%E8%A1%8C%E7%A8%8B%E5%BA%8F%28x64%29.rar',
+    3: 'https://whln.obs.cn-north-4.myhuaweicloud.com/template/%E8%BF%90%E8%A1%8C%E7%A8%8B%E5%BA%8F%28x64%29.rar'
 }
 const checkCPU = () => {
     const agent = navigator.userAgent.toLowerCase();
@@ -95,8 +121,9 @@ export default {
                         }).then(res => {
                             if (res.status == 200) {
                                 if (res.data.code == 0) {
+                                    console.log(res);
                                     // 获取私钥签名成功
-                                    checkEffectiveness(callback, params, res.data.HashData);
+                                    checkEffectiveness(callback, params, res.data.data.HashData, req.data.data.result);
                                 } else {
                                     Modal.error({
                                         title: '安全提示',

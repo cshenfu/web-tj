@@ -356,9 +356,10 @@
         handleSearch(searchKey.value,1);
     };
     // 预览文件
-    const checkFile = (file) => {
-        chooseListDetil.value = file;
-        console.log('预览', file);
+    const checkFile = (data) => {
+        chooseListDetil.value = data;
+        console.log('预览', data);
+        sessionStorage.setItem('pdfReportObjectKey', data.pdfReportObjectKey || '')
         window.open(location.origin + '/pdfPreview');
     };
     // 打印

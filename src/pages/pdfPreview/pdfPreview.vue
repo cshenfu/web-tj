@@ -1,11 +1,11 @@
 <script setup>
-    import { computed, onMounted, ref, reactive, nextTick } from 'vue';
+    import { computed, ref, reactive, onBeforeMount } from 'vue';
     import WaterMark from '@/components/waterMark/WaterMark.vue';
     import VuePdfApp from 'vue3-pdf-app';
     import 'vue3-pdf-app/dist/icons/main.css';
-
+    import {useObsUpload} from '@/components/obsClient/obsUpload.js';
+    const obsUpload = useObsUpload();
     const props = reactive({
-        src: 'https://support.huaweicloud.com/productdesc-obs/obs-productdesc-zh.pdf',
         width: '100%',
         height: '100vh',
         pageScale: 'page-fit', // 默认自适应展示一页
@@ -27,12 +27,22 @@
             return props.height;
         }
     });
-    const pdfKey = ref(false);
-
-    onMounted(() => {
-        console.log(pdfUrl);
-        pdfUrl.value = 'https://support.huaweicloud.com/productdesc-obs/obs-productdesc-zh.pdf';
-    });
+    onBeforeMount(() => {
+        if (sessionStorage.getItem('pdfReportObjectKey')) {
+            // 根据短路径换成长路经
+            // const path = decodeURIComponent('template/%E5%8D%8E%E8%83%BD%E6%96%B0%E8%83%BD%E6%BA%90%E5%B1%B1%E8%A5%BF%E5%88%86%E5%85%AC%E5%8F%B8%E5%A4%A9%E9%95%87%E6%89%A9%E5%AE%B9%E9%A3%8E%E7%94%B5%E9%A1%B9%E7%9B%AE%E5%8F%AF%E7%A0%94%E6%8A%A5%E5%91%8A%EF%BC%88%E5%A4%96%E5%AE%A1%E4%BF%AE%E6%94%B9%E7%89%88%EF%BC%89.pdf')
+            const path = decodeURIComponent(sessionStorage.getItem('pdfReportObjectKey'))
+            obsUpload.getFileUrl(path).then(res=> {
+                pdfUrl.value = res;
+            }) 
+        } else {
+            const path = decodeURIComponent('template/%E5%A4%A9%E6%B4%A5%E4%BA%AC%E8%83%BD%E5%AE%81%E6%B2%B3%E8%8B%97%E5%BA%84%E5%8F%AF%E7%A0%9412.11.pdf')
+            obsUpload.getFileUrl(path).then(res=> {
+                pdfUrl.value = res;
+            })
+            // pdfUrl.value = 'https://support.huaweicloud.com/productdesc-obs/obs-productdesc-zh.pdf';
+        }
+    })
     // emitted only once when Pdfjs library is binded to vue component
     // Can be used to set Pdfjs config before pdf document opening.
     // function afterCreated (pdfApp: any) {
@@ -82,12 +92,11 @@
             :page-scale="props.pageScale"
             :theme="props.theme"
             :style="`width: ${viewerWidth}; height: calc(100vh - 50px);`"
-            :pdf="props.src"
+            :pdf="pdfUrl"
             :fileName="props.fileName"
             @pages-rendered="pagesRendered"
             v-bind="$attrs"
         >
-           
         </VuePdfApp>
     </WaterMark>
      <!-- <template #viewer-prepend>

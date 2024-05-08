@@ -24,3 +24,7 @@ export async function getTempUrl(data) {
 export async function getCertificate(data) {
     return await publicService.get('/web/obs/get/temp-certificate',data);
 }
+// 加密狗验证签名
+export async function verifySign(data) {
+    return await publicService.post('/web/user/verify-sign',data);
+}
