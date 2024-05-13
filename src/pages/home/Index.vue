@@ -59,7 +59,7 @@
 
         <p class="model-content">{{ messageInfoData[messageType]['describe'] }}</p>
         <p class="model-content model-content-desc">
-            <i>您的客户经理：</i> 王经理 13100000000<br /><i>平台客服：</i>xxx-xxxxxxx
+            <i>您的客户经理：</i> {{customInfos?.name}} {{customInfos?.phone}}<br /><i>平台客服：</i>400-8067888
         </p>
         <slot name="footer">
             <p align="right">
@@ -84,11 +84,12 @@
 <script setup>
     // 生成报告
     import { useDebounceFn } from '@vueuse/core';
-    import { ref } from 'vue';
+    import { onMounted, ref } from 'vue';
     import { useRouter } from 'vue-router';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     const router = useRouter();
     const messageType = ref(4);
+    const customInfos = ref();
     const messageInfoData = {
         1: {
             type: 'warning',
@@ -153,4 +154,9 @@
         }
         // 验证套餐有效情况
     }, 500);
+    onMounted(() => {
+        if (sessionStorage.getItem('customerInfo')) {
+            customInfos.value = JSON.parse(sessionStorage.getItem('customerInfo'));
+        }
+    })
 </script>
