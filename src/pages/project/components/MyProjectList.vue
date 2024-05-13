@@ -172,7 +172,7 @@
             </template>
             <template #operation="record">
                 <!-- v-if="record.projectStatus ===7" -->
-                <div class="operation-btn" >
+                <div class="operation-btn"  v-if="record.projectStatus!== 3">
                     <!-- <span class="operation-btn-item" @click="checkFile(record)" >预览</span> -->
                     <span class="operation-btn-item" v-softDog="{callback: checkFile, params: record}" >预览</span>
                     <!-- <span class="operation-btn-item" @click="printFile(record)">打印</span> -->
