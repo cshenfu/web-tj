@@ -15,7 +15,7 @@
                 name="substationRatedVoltage"
                 class="form-item-margin"
             >
-                <a-radio-group v-model:value="formState.substationRatedVoltage">
+                <a-radio-group @change="checkCurrentProjectCapacity" v-model:value="formState.substationRatedVoltage">
                     <a-radio :value="1">110kV</a-radio>
                     <a-radio :value="2">220kV</a-radio>
                 </a-radio-group>
@@ -407,7 +407,7 @@
 
 <script setup>
     import { useDebounceFn } from '@vueuse/core';
-    import { reactive, ref, toRaw, onBeforeMount, onMounted, watch } from 'vue';
+    import { reactive, ref, toRaw, onBeforeMount, onMounted, watch, h } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import eventBus from '../../../utils/eventBus';
     import { FILE_TYPES } from './secondStep';
@@ -415,7 +415,7 @@
     import Upload from '../../upload/Upload.vue';
     import ClimateTip from '../components/ClimateTip.vue';
     import AnemometerTowerUpload from '../components/AnemometerTowerUpload.vue';
-    import { message } from 'ant-design-vue';
+    import { message, Modal } from 'ant-design-vue';
     import { checkWindTowerFileData } from '@/api/modules/secondStep';
     import { saveFormData, updateFormData } from '@/api/modules/firstStep';
     import { useObsUpload } from '../../obsClient/obsUpload';
@@ -435,6 +435,8 @@
         id: 1,
         val: 2,
     });
+    // 本期容量超过140或者等于100能选择220V，未超过只能选110V
+    const currentProjectCapacity = ref(0) 
     // 对象字段对应的值
     const detailObj = {
         3: 'anemometerTowerFile',
@@ -458,6 +460,8 @@
             width: '534px',
         },
     };
+    // 客服信息
+    const customInfos = ref();
     const isEditOrAdd = ref(route.query.type=='edit' ? false : true);
     // 展开收起
     const showContent = ref(false);
@@ -976,10 +980,12 @@
     watch(
         () => props.stepProps,
         (val) => {    
-            if (route.query.type && val === 1) {
-                getProjectInfo();
-            } else if (val === 1) {
+            if (val === 1) {
                 obsFilePath.value = sessionStorage.getItem('obsFilePath');
+                if(sessionStorage.getItem('currentProjectCapacity')) {
+                    currentProjectCapacity.value = sessionStorage.getItem('currentProjectCapacity');
+                    formState.value.substationRatedVoltage = currentProjectCapacity.value > 140 ? 2 : 1;
+                }
                 if (route.query.type) {
                     getProjectInfo();
                 }
@@ -1021,7 +1027,24 @@
             'https://whln.obs.cn-north-4.myhuaweicloud.com/template/%E6%B0%94%E8%B1%A1%E6%95%B0%E6%8D%AE%E8%B5%84%E6%96%99%E5%AF%BC%E5%85%A5%E6%A8%A1%E6%9D%BF.xlsx',
         );
     };
-    onMounted(() => {});
+    // 检测本期容量140MW临界逻辑
+    const checkCurrentProjectCapacity = (val) => {
+        if (val.target.value == 1 && currentProjectCapacity.value > 140 || val.target.value == 2 && currentProjectCapacity.value * 1 !== 100 && currentProjectCapacity.value * 1 <= 140) {
+            Modal.warning({
+                title: '温馨提示',
+                content: h('div', {class: 'modal-content-div'}, [h('p', '目前系统支持110kv规划50~140MW容量，220kv规划100MW、140~200MW（不含140），如有问题可联系平台客服处理'),h('p',{class: 'modal-content-desc'}, `您的客户经理：${customInfos.value?.name} ${customInfos.value?.phone}`), h('p',{class: 'modal-content-desc'}, `平台客服：400-8067888`)]),
+                okText: '知道了',
+                onOk: () => {
+                    formState.value.substationRatedVoltage = val.target.value == 1 ? 2 : 1;
+                },
+            });
+        } 
+    }
+    onMounted(() => {
+        if (sessionStorage.getItem('customerInfo')) {
+            customInfos.value = JSON.parse(sessionStorage.getItem('customerInfo'));
+        }
+    });
 </script>
 
 <style scoped lang="scss">
