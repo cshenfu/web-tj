@@ -1242,19 +1242,19 @@
         // 20% 2
         switch (formState.value.select) {
             case 0:
-                formState.value.capacityProportion = 1;
+                formState.value.capacityProportion = 10;
                 formState.value.storageHours = 1;
                 break;
             case 1:
-                formState.value.capacityProportion = 1;
+                formState.value.capacityProportion = 10;
                 formState.value.storageHours = 2;
                 break;
             case 2:
-                formState.value.capacityProportion = 2;
+                formState.value.capacityProportion = 20;
                 formState.value.storageHours = 1;
                 break;
             case 3:
-                formState.value.capacityProportion = 2;
+                formState.value.capacityProportion = 20;
                 formState.value.storageHours = 2;
                 break;
             default:
