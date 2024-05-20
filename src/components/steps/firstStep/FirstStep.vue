@@ -324,7 +324,7 @@
 <script setup>
     import dayjs from 'dayjs';
     import { useDebounceFn } from '@vueuse/core';
-    import { reactive, ref, toRaw, onMounted, watch } from 'vue';
+    import { reactive, ref, toRaw, onMounted, watch, h } from 'vue';
     import { routerKey, useRoute, useRouter } from 'vue-router';
     import txMap from '../../polyMap/txMap.vue';
     import handlePoint from './components/handlePoint/handlePoint.vue';
@@ -395,8 +395,12 @@
     const createRandom = (n) => {
         return parseInt(Math.random() * Math.pow(10, n));
     };
+    // 客服信息
+    const customInfos = ref();
     onMounted(() => {
-        console.log('aaa');
+        if (sessionStorage.getItem('customerInfo')) {
+            customInfos.value = JSON.parse(sessionStorage.getItem('customerInfo'));
+        }
         if (!!route.query.type) {
             // 编辑情况下，视情况生成
             // 项目回显
@@ -415,6 +419,12 @@
             uniqueIdentificationUUID.value = uniqueIdentification();
             console.log('----唯一标识----', uniqueIdentificationUUID.value);
         }
+        // Modal.warning({
+        //     title: '温馨提示',
+        //     content: h('div', {class: 'modal-content-div'}, [h('p', '您所输入的场区坐标形成的面积过大，目前暂不支持计算（半径不能超过20km），请调整场区坐标或联系平台客服'),h('p',{class: 'modal-content-desc'}, `您的客户经理：${customInfos.value?.name} ${customInfos.value?.phone}`), h('p',{class: 'modal-content-desc'}, `平台客服：400-8067888`)]),
+        //     okText: '知道了',
+        // });
+        // 目前暂不支持港澳台、海南地区的项目，请调整场区坐标或联系平台客服
     });
     watch(
         () => formState.value.pointFile,
@@ -470,7 +480,7 @@
             return Promise.reject('请输入本期装机容量');
         } else {
             if (formateValue < 50 || formateValue > 200) {
-                return Promise.reject('总装机容量范围为50~200,可输入2位小数点');
+                return Promise.reject('本期装机容量范围为50~200,若您有需要可联系平台客服处理');
             } else {
                 if (formState.value.totalProjectCapacity < formateValue) {
                     return Promise.reject('本期装机容量不能大于总装机容量');
@@ -1187,6 +1197,7 @@
                 // 临时存储唯一标识和项目id
                 sessionStorage.setItem('uniqueIdentification', uniqueIdentificationUUID.value);
                 sessionStorage.setItem('projectID', data.data);
+                sessionStorage.setItem('currentProjectCapacity', formState.value.currentProjectCapacity)
                 // 接口保存成功
                 if (type == 1) {
                     // 保存成草稿，停留在当前页面(添加草稿标识参数)
@@ -1231,19 +1242,19 @@
         // 20% 2
         switch (formState.value.select) {
             case 0:
-                formState.value.capacityProportion = 1;
+                formState.value.capacityProportion = 10;
                 formState.value.storageHours = 1;
                 break;
             case 1:
-                formState.value.capacityProportion = 1;
+                formState.value.capacityProportion = 10;
                 formState.value.storageHours = 2;
                 break;
             case 2:
-                formState.value.capacityProportion = 2;
+                formState.value.capacityProportion = 20;
                 formState.value.storageHours = 1;
                 break;
             case 3:
-                formState.value.capacityProportion = 2;
+                formState.value.capacityProportion = 20;
                 formState.value.storageHours = 2;
                 break;
             default:
@@ -1414,4 +1425,14 @@
 <style scoped lang="scss">
     @import './FirstStep.scss';
     @import './components/handlePoint/handlePoint.scss';
+</style>
+<style>
+.modal-content-div p:first-child{
+    margin: 8px 0 12px 0;
+}
+.modal-content-desc{
+    margin-bottom: 5px;
+    font-size: 12px;
+    color: #7C8294;
+}
 </style>
