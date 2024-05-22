@@ -229,6 +229,7 @@ $illustrate-color: #7C8294;
     text-align: center;
     font-size: 12px;
     line-height: 22px;
+    min-width: 64px;
 }
 .pending-icon {
     line-height: 22px;
@@ -247,6 +248,10 @@ $illustrate-color: #7C8294;
 .error-icon {
     background: #ffeeef;
     color: #ff5f61;
+}
+.default-icon {
+    background: #f1f1f1;
+    color: #999999;
 }
 .tuning-tip {
     display: flex;
