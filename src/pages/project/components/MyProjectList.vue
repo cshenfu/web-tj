@@ -115,18 +115,24 @@
             @changePage="changePage"
         >
             <template #projectStatus="record">
-                <!-- <div v-if="record.projectStatus == 3" class="status-content" @click="goToResult"> -->
-                <div v-if="record.projectStatus == 3" class="status-content" v-softDog="{callback: goToResult, params: record}">
-                    <!-- <div class="status-tag pending-icon">生成中</div> -->
+                <div v-if="record.projectStatus == 4" class="status-content" v-softDog="{callback: goToResult, params: record}">
                     <div class="status-tag pending-icon">计算中</div>
                     <div class="long-time">( 预计还剩18个小时 )</div>
                 </div>
-                <span v-else-if="record.projectStatus == 5" class="status-tag error-icon">
+                <span v-if="record.projectStatus == 3" class="status-tag pending-icon">
+                    <div class="status-tag pending-icon">排队中</div>
+                </span>
+                <span v-if="record.projectStatus == 8" class="status-tag pending-icon">
+                    <div class="status-tag pending-icon">文件待解析</div>
+                </span>
+                <span v-if="record.projectStatus == 5 || record.projectStatus == 6" class="status-tag error-icon">
                     {{getProjectState(record.projectStatus)}}
                 </span>
                 <!-- Todo 需要增加字段 -->
+                <div class="status-tag finish-icon" v-if="record.projectStatus == 7">计算完成</div>
+                <span class="status-tag default-icon" v-if="record.projectStatus == 1 || record.projectStatus == 2">{{getProjectState(record.projectStatus)}}</span>
                 <!-- <div class="status-tag finish-icon" v-if="record.projectStatus == 7">已生成</div> -->
-                <span class="status-tag finish-icon" v-else>{{getProjectState(record.projectStatus)}}</span>
+                <!-- <span class="status-tag finish-icon" v-else>{{getProjectState(record.projectStatus)}}</span> -->
             </template>
             <template #projectName="record">
                 <a-popover overlay-class-name="name-popover-self">
@@ -174,8 +180,8 @@
                 ></div>
             </template>
             <template #operation="record">
-                <!-- v-if="record.projectStatus ===7" -->
-                <div class="operation-btn"  v-if="record.projectStatus!== 3">
+                <!-- v-if="record.projectStatus === 7" -->
+                <div class="operation-btn"  v-if="record.projectStatus!== 3 && record.projectStatus !==8">
                     <span class="operation-btn-item" v-softDog="{callback: checkFile, params: record}" v-if="record.projectStatus == 7">预览</span>
                     <span class="operation-btn-item" v-softDog="{callback: printFile, params: record}" v-if="record.projectStatus == 7">打印</span>
                     <span class="operation-btn-item" v-softDog="{callback: handleChangeFile, params: record}">调整</span>
