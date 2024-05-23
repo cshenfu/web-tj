@@ -11,7 +11,7 @@
                 :key="item.route"
                 :class="item.disabled ? 'disabled' : activeIndex == itemIndex ? 'active' : ''"
             >
-                {{ item['title'] }}
+                {{ item['title']}}
                 <img
                     class="ment-icon"
                     v-if="item.isBeta"
@@ -33,6 +33,9 @@
                         <a-menu-item key="logout">
                             <div class="item">退出系统</div>
                         </a-menu-item>
+                        <a-menu-item key="package">
+                            <div class="item">我的套餐</div>
+                        </a-menu-item>
                     </a-menu>
                 </template>
             </a-dropdown>
@@ -47,7 +50,7 @@
     import { useRouter } from 'vue-router';
     import eventBus from '../../utils/eventBus';
     const router = useRouter();
-    let activeIndex = ref(1);
+    const activeIndex = ref(-1);
     const isShow = ref(false);
     const menu = reactive([
         {
@@ -58,6 +61,11 @@
         {
             title: '一键生成报告',
             route: '/index',
+            children: [
+                {
+                    route: '/home',
+                },
+            ],
             isBeta: true,
         },
         {
@@ -91,6 +99,11 @@
                 path: '/wh/login',
             });
         }
+        if (key === 'package') {
+            router.push({
+                path: '/myPackage',
+            });
+        }
     };
     onMounted(() => {
         eventBus.on('activeRoute', onGetActiveRoute);
@@ -103,9 +116,10 @@
     });
     // 筛选路由
     const  filterRouter = (currentRoute)=> {
+        activeIndex.value = -1;    
         menu.forEach((item, index) => {
             if (item.route === currentRoute) {
-                activeIndex.value = index;
+                activeIndex.value = index;    
             }
             if (item.children) {
                 item.children.forEach((child, childIndex) => {
@@ -119,9 +133,7 @@
     //监听路由
 
     watch(()=>router.currentRoute.value.path,(nl)=> {
-        if(nl) {
-            filterRouter(nl)
-        }
+        filterRouter(nl)
     },{immediate:true,deep:true})
     onUnmounted(() => {
         eventBus.off('activeRoute', onGetActiveRoute);

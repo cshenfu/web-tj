@@ -333,7 +333,7 @@
     const page = ref({
         pageNo: 1,
         pageSize: 10,
-        totalNum: 100,
+        totalNum: 0,
     });
     const dateFormat = 'YYYY-MM-DD HH:mm:ss';
     const loading = ref(false);

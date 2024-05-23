@@ -45,6 +45,14 @@ export const routes = [
                     title: '项目生成中',
                 },
             },
+            {
+                path: '/myPackage',
+                name: 'myPackage',
+                component: () => import('@/pages/myPackage/MyPackage.vue'),
+                meta: {
+                    title: '项目生成中',
+                },
+            },
         ]
     },
     {
