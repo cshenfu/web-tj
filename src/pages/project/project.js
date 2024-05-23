@@ -122,6 +122,7 @@ const HISTORY_TABLE_LIST_CLOUMN = [
     {
         title: '状态',
         scopedSlots: 'projectStatus',
+        width: 135
     },
     {
         title: '总容量/本期容量',

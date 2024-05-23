@@ -133,10 +133,10 @@
                     <div class="long-time">( 预计还剩18个小时 )</div>
                 </div>
                 <div v-if="record.projectStatus == 3" class="status-tag pending-icon">
-                    <div class="status-tag pending-icon">排队中</div>
+                    排队中
                 </div>
                 <div v-if="record.projectStatus == 8" class="status-tag pending-icon">
-                    <div class="status-tag pending-icon">文件待解析</div>
+                    文件待解析
                 </div>
                 <div
                     v-if="record.projectStatus == 5 || record.projectStatus == 6"
