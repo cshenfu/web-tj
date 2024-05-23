@@ -1037,7 +1037,6 @@
                     //         latitude: '27.052533',
                     //     },
                     // ];
-                    console.log(fanPointFileData.value);
                     formState.value.fanFile.push(file);
                     // 上传至华为云获取文件线上路径
                     let uploadResult = await obsUpload.uploadFile(file, obsFilePath.value);
@@ -1352,7 +1351,7 @@
                 formState.value.boosterStationLocations = [{}];
             }
 
-            if (infos.projectFileList && infos.projectFileList.length) {
+            if (infos.projectFileList) {
                 // 地形现场照片回显
                 const imageData = infos.projectFileList.filter((ele) => {
                     return ele.fileType == 1;
