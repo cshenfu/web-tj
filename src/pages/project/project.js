@@ -3,7 +3,7 @@ const MY_TABLE_LIST_CLOUMN = [
     {
         title: '项目编号',
         dataIndex: 'projectCode',
-        width: 160,
+        width: 150,
         selfHeader: 'selfName',
     },
     {
@@ -18,7 +18,7 @@ const MY_TABLE_LIST_CLOUMN = [
     },
     {
         title: '状态',
-        width: 100,
+        width: 135,
         scopedSlots: 'projectStatus',
     },
     {
@@ -37,18 +37,28 @@ const MY_TABLE_LIST_CLOUMN = [
         scopedSlots: 'fundingRatio',
     },
     {
+        title: '资金本财库内部收益率',
+        width: 180,
+        scopedSlots: 'internalRateReturnAfterTax',
+    },
+    {
+        title: '项目投资财务内部收益率(所得税前)',
+        width: 150,
+        scopedSlots: 'internalRateReturnBeforeTax',
+    },
+    {
         title: '收益率',
         width: 100,
         scopedSlots: 'yieldRate',
     },
     {
         title: '历史版本',
-        width: 150,
+        width: 100,
         scopedSlots: 'historyCount',
     },
     {
         title: '计算完成',
-        width: 170,
+        width: 100,
         scopedSlots: 'finishTime',
     },
     {
@@ -112,6 +122,7 @@ const HISTORY_TABLE_LIST_CLOUMN = [
     {
         title: '状态',
         scopedSlots: 'projectStatus',
+        width: 135
     },
     {
         title: '总容量/本期容量',
@@ -124,6 +135,16 @@ const HISTORY_TABLE_LIST_CLOUMN = [
     {
         title: '项目资金比例',
         scopedSlots: 'fundingRatio',
+    },
+    {
+        title: '资金本财库内部收益率',
+        width: 180,
+        scopedSlots: 'internalRateReturnAfterTax',
+    },
+    {
+        title: '项目投资财务内部收益率(所得税前)',
+        width: 150,
+        scopedSlots: 'internalRateReturnBeforeTax',
     },
     {
         title: '收益率',
@@ -146,15 +167,15 @@ const PROJECT_STATUS = [
         value:1
     },
     {
-        label:'开始计算',
+        label:'初始化',
         value:2
     },
     {
-        label:'计算中',
+        label:'排队中',
         value:3
     },
     {
-        label:'排队中',
+        label:'计算中',
         value:4
     },
     {
@@ -168,6 +189,10 @@ const PROJECT_STATUS = [
     {
         label:'计算完成',
         value:7
+    },
+    {
+        label:'文件待解析',
+        value:8
     }
 ]
 // 获取省市区数据

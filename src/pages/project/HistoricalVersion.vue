@@ -4,7 +4,11 @@
             <span class="static-title" @click="goBackList">我的项目 / </span>
             <span class="auto-title">{{ projectTitle }}</span>
         </div>
-        <SearchBar :searchKey="searchKey" @handleSearch="handleSearchData" @resetSearch="resetSearch">
+        <SearchBar
+            :searchKey="searchKey"
+            @handleSearch="handleSearchData"
+            @resetSearch="resetSearch"
+        >
             <a-flex :vertical="false" wrap="wrap" class="my-project-list-search">
                 <a-cascader
                     @dropdownVisibleChange="(e) => openDropDown(e, 'first')"
@@ -123,35 +127,36 @@
             @changePage="changePage"
         >
             <template #areaCode="record">
-                <div>{{record.areaName}}</div>
+                <div>{{ record.areaName }}</div>
             </template>
-            <!-- <template #projectStatus="record">
-                <div v-if="record.projectStatus == 3" class="status-content"  v-softDog="{callback: goToResult, params: record}">
-                    <div class="status-tag pending-icon">计算中</div>
-                    <div class="long-time">( 预计还剩18个小时 )</div>
-                </div>
-                <span v-else-if="record.projectStatus == 5 || record.projectStatus == 6" class="status-tag error-icon">
-                    {{getProjectState(record.projectStatus)}}
-                </span>
-                <span class="status-tag finish-icon" v-else>{{getProjectState(record.projectStatus)}}</span>
-            </template> -->
             <template #projectStatus="record">
-                <div v-if="record.projectStatus == 4" class="status-content" v-softDog="{callback: goToResult, params: record}">
+                <div
+                    v-if="record.projectStatus == 4"
+                    class="status-content"
+                    v-softDog="{ callback: goToResult, params: record }"
+                >
                     <div class="status-tag pending-icon">计算中</div>
                     <div class="long-time">( 预计还剩18个小时 )</div>
                 </div>
-                <span v-if="record.projectStatus == 3" class="status-tag pending-icon">
-                    <div class="status-tag pending-icon">排队中</div>
-                </span>
-                <span v-if="record.projectStatus == 8" class="status-tag pending-icon">
-                    <div class="status-tag pending-icon">文件待解析</div>
-                </span>
-                <span v-if="record.projectStatus == 5 || record.projectStatus == 6" class="status-tag error-icon">
-                    {{getProjectState(record.projectStatus)}}
-                </span>
+                <div v-if="record.projectStatus == 3" class="status-tag pending-icon">
+                    排队中
+                </div>
+                <div v-if="record.projectStatus == 8" class="status-tag pending-icon">
+                    文件待解析
+                </div>
+                <div
+                    v-if="record.projectStatus == 5 || record.projectStatus == 6"
+                    class="status-tag error-icon"
+                >
+                    {{ getProjectState(record.projectStatus) }}
+                </div>
                 <!-- Todo 需要增加字段 -->
                 <div class="status-tag finish-icon" v-if="record.projectStatus == 7">计算完成</div>
-                <span class="status-tag default-icon" v-if="record.projectStatus == 1 || record.projectStatus == 2">{{getProjectState(record.projectStatus)}}</span>
+                <div
+                    class="status-tag default-icon"
+                    v-if="record.projectStatus == 1 || record.projectStatus == 2"
+                    >{{ getProjectState(record.projectStatus) }}</div
+                >
             </template>
             <template #capacity="record">
                 <div>{{ record.totalProjectCapacity }} /{{ record.currentProjectCapacity }}</div>
@@ -174,30 +179,36 @@
                 }}</div>
             </template>
             <template #operation="record">
-                <!-- <div class="operation-btn" v-if="record.projectStatus!== 3">
-                    <span class="operation-btn-item" v-softDog="{callback: checkFile, params: record}">预览</span>
-                    <span class="operation-btn-item" v-softDog="{callback: printFile, params: record}">打印</span>
-                    <span class="operation-btn-item" v-softDog="{callback: handleChangeFile, params: record}">调整</span>
-                    <DropDownList class="operation-btn-item">
-                        <template #dropDownContent>
-                            <ul class="operation-btn-more">
-                                <li
-                                    class="operation-btn-more-li"
-                                    v-softDog="{callback: handleChangeAllFile, params: record}"
-                                    >一键调整</li
-                                >
-                                <li class="operation-btn-more-li" v-softDog="{callback: handleDeleteFile, params: record}"
-                                    >删除</li
-                                >
-                            </ul>
-                        </template>
-                    </DropDownList>
-                </div> -->
-                <div class="operation-btn"  v-if="record.projectStatus!== 3 && record.projectStatus !== 4 && record.projectStatus!== 8">
-                    <span class="operation-btn-item" v-softDog="{callback: checkFile, params: record}" v-if="record.projectStatus == 7">预览</span>
-                    <span class="operation-btn-item" v-softDog="{callback: printFile, params: record}" v-if="record.projectStatus == 7">打印</span>
-                    <span class="operation-btn-item" v-softDog="{callback: handleChangeFile, params: record}">调整</span>
-                    <span class="operation-btn-item" v-softDog="{callback: handleDeleteFile, params: record}" v-if="record.projectStatus!== 7">
+                <div
+                    class="operation-btn"
+                    v-if="
+                        record.projectStatus !== 3 &&
+                        record.projectStatus !== 4 &&
+                        record.projectStatus !== 8
+                    "
+                >
+                    <span
+                        class="operation-btn-item"
+                        v-softDog="{ callback: checkFile, params: record }"
+                        v-if="record.projectStatus == 7"
+                        >预览</span
+                    >
+                    <span
+                        class="operation-btn-item"
+                        v-softDog="{ callback: printFile, params: record }"
+                        v-if="record.projectStatus == 7"
+                        >打印</span
+                    >
+                    <span
+                        class="operation-btn-item"
+                        v-softDog="{ callback: handleChangeFile, params: record }"
+                        >调整</span
+                    >
+                    <span
+                        class="operation-btn-item"
+                        v-softDog="{ callback: handleDeleteFile, params: record }"
+                        v-if="record.projectStatus !== 7"
+                    >
                         删除
                     </span>
                     <DropDownList class="operation-btn-item" v-if="record.projectStatus == 7">
@@ -205,10 +216,12 @@
                             <ul class="operation-btn-more">
                                 <li
                                     class="operation-btn-more-li"
-                                    v-softDog="{callback: handleChangeAllFile, params: record}"
+                                    v-softDog="{ callback: handleChangeAllFile, params: record }"
                                     >一键优化</li
                                 >
-                                <li class="operation-btn-more-li" v-softDog="{callback: handleDeleteFile, params: record}"
+                                <li
+                                    class="operation-btn-more-li"
+                                    v-softDog="{ callback: handleDeleteFile, params: record }"
                                     >删除</li
                                 >
                             </ul>
@@ -238,13 +251,17 @@
             <template #customTitle>一键调优</template>
             <div class="tuning-tip">
                 <iconpark-icon name="jinggao" size="22" class="success"></iconpark-icon>
-                <span class="tuning-tip-title">当前报告计算项目收益为{{ chooseListDetil.yieldRate }}%</span>
-            </div>
-            <a-form class="tuning-form" ref="tuningHistoricalFormRef" :model="formState" :rules="rules">
-                <a-form-item
-                    label="调整收益"
-                    name="yieldRate"
+                <span class="tuning-tip-title"
+                    >当前报告计算项目收益为{{ chooseListDetil.yieldRate }}%</span
                 >
+            </div>
+            <a-form
+                class="tuning-form"
+                ref="tuningHistoricalFormRef"
+                :model="formState"
+                :rules="rules"
+            >
+                <a-form-item label="调整收益" name="yieldRate">
                     <a-input-number
                         style="width: 100%"
                         :controls="false"
@@ -252,10 +269,15 @@
                         placeholder="请输入项目收益"
                         v-model:value="formState.yieldRate"
                     />
-                    <i style="position:absolute;top: 5px;right:10px">%</i>
+                    <i style="position: absolute; top: 5px; right: 10px">%</i>
                 </a-form-item>
             </a-form>
         </tips-modal>
+        <projectPackage
+            :TipsDialogVisible="TipsDialogVisible"
+            :messageType="messageType"
+            @changeShowKey="TipsDialogVisible = false"
+        ></projectPackage>
     </div>
 </template>
 
@@ -273,21 +295,25 @@
         PROJECT_STATUS,
         getAreaName,
     } from './project';
+    import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     import { message } from 'ant-design-vue';
     import { useRouter, useRoute } from 'vue-router';
     import printJS from 'print-js';
-    import { getHistoryList,detaleProject,optimize } from '@/api/modules/project';
+    import { getHistoryList, detaleProject, optimize } from '@/api/modules/project';
     import dayjs from 'dayjs';
     import eventBus from '../../utils/eventBus';
+    import projectPackage from '@/components/projectPackage/projectPackage.vue';
     const router = useRouter();
     const route = useRoute();
+    const messageType = ref(4);
+    const TipsDialogVisible = ref(false);
     const projectTitle = route.query.projectTitle;
     let validateCheckAdjusting = async (_rule, value) => {
         if (!value && value !== 0) {
             return Promise.reject('请输入项目收益');
         } else {
             // 检查
-            if (Number(value) > 30 ) {
+            if (Number(value) > 30) {
                 return Promise.reject('项目收益率值需在30%以内，请重新合理调整～');
             } else {
                 return Promise.resolve();
@@ -295,10 +321,10 @@
         }
     };
     const rules = {
-        yieldRate:[
-        { required: true,max:30,trigger:['blur'], validator: validateCheckAdjusting}
+        yieldRate: [
+            { required: true, max: 30, trigger: ['blur'], validator: validateCheckAdjusting },
         ],
-    }
+    };
     let areaCodeOptions = ref([]);
     const searchKey = reactive({
         areaCode: [],
@@ -333,15 +359,15 @@
     const page = ref({
         pageNo: 1,
         pageSize: 10,
-        totalNum: 100,
+        totalNum: 0,
     });
     const dateFormat = 'YYYY-MM-DD HH:mm:ss';
     const loading = ref(false);
     // 搜索
     const handleSearchData = (val) => {
-        page.value.pageNo = 1
+        page.value.pageNo = 1;
         initData();
-    }
+    };
     const handleSearch = (val) => {
         page.value.pageNo = val;
         initData();
@@ -366,9 +392,12 @@
         let data = removeEmpty(searchData);
         getHistoryList(data).then((res) => {
             dataList.value = res.data?.list?.map((item) => {
-                item.areaName = getAreaName([item.provinceCode,item.cityCode,item.districtCode],areaCodeOptions.value);
+                item.areaName = getAreaName(
+                    [item.provinceCode, item.cityCode, item.districtCode],
+                    areaCodeOptions.value,
+                );
                 return item;
-            })
+            });
             page.value.totalNum = res.data?.total;
             loading.value = false;
         });
@@ -406,20 +435,28 @@
     };
     // 调整
     const handleChangeFile = (file) => {
-        eventBus.emit('activeRoute', 1);
-        sessionStorage.setItem('projectID',file.id);
-        router.push({
-            path: '/home',
-            query: {
-                type: 'edit',
-            },
+        checkPackage().then((res) => {
+            if (res) {
+                eventBus.emit('activeRoute', 1);
+                sessionStorage.setItem('projectID', file.id);
+                router.push({
+                    path: '/home',
+                    query: {
+                        type: 'edit',
+                    },
+                });
+            }
         });
     };
     // 一键调整--打开弹窗
     const openTuningModal = ref(false);
     const handleChangeAllFile = (file) => {
-        chooseListDetil.value = file;
-        openTuningModal.value = !openTuningModal.value;
+        checkPackage().then((res) => {
+            if (res) {
+                chooseListDetil.value = file;
+                openTuningModal.value = !openTuningModal.value;
+            }
+        });
     };
     const tuningHistoricalFormRef = ref(null);
     const formState = reactive({
@@ -430,7 +467,7 @@
         let falg = false;
         tuningHistoricalFormRef.value
             .validate()
-            .then(async() => {
+            .then(async () => {
                 falg = true;
             })
             .catch((error) => {
@@ -442,26 +479,24 @@
     const handleTuningFileModal = (val) => {
         if (val) {
             tuningHistoricalFormRef.value
-            .validate()
-            .then(async() => {
-                let data = {
-                    projectId: chooseListDetil.value.id,
-                    yieldRate: formState.yieldRate
-                }
-                await optimize(data).then((res)=> {
-                    if(res.code === 200) {
-                        tuningHistoricalFormRef.value.resetFields();
-                        openTuningModal.value = !openTuningModal.value;
-                        handleSearch(1);
-                    }
-                            
-                }) 
-            })
-            .catch((error) => {
-                console.log('error',error);
-                
-            });
-            return false
+                .validate()
+                .then(async () => {
+                    let data = {
+                        projectId: chooseListDetil.value.id,
+                        yieldRate: formState.yieldRate,
+                    };
+                    await optimize(data).then((res) => {
+                        if (res.code === 200) {
+                            tuningHistoricalFormRef.value.resetFields();
+                            openTuningModal.value = !openTuningModal.value;
+                            handleSearch(1);
+                        }
+                    });
+                })
+                .catch((error) => {
+                    console.log('error', error);
+                });
+            return false;
         }
         if (!val) {
             tuningHistoricalFormRef.value.resetFields();
@@ -484,12 +519,12 @@
     const handleDeleteFileModal = (val) => {
         if (val) {
             detaleProject(chooseListDetil.value.id).then((res) => {
-                if(res.code === 200) {
+                if (res.code === 200) {
                     handleSearch(1);
                     message.success('删除成功');
                     openDeleteModal.value = !openDeleteModal.value;
                 }
-            })
+            });
         } else {
             openDeleteModal.value = !openDeleteModal.value;
         }
@@ -499,6 +534,33 @@
     };
     const goBackList = () => {
         router.go(-1);
+    };
+    // 验证服务的有效性
+    const checkPackage = async () => {
+        let isEffective = true;
+        await checkPackageEffective({
+            companyId: sessionStorage.getItem('userId'),
+            functionType: 1, // 字符串类型 1风电可研 2光伏可研
+            packageStatus: 0, // 服务状态 1已经生效 2待生效 3已失效
+            packageType: 0, // 服务类型 1按年付费 2半年付费 3季度付费 4按次付费 5试用一个月
+        }).then((res) => {
+            if (res.code == 200) {
+                sessionStorage.setItem('isInitiate', res.data.isInitiate);
+                if (res.data.isInitiate) {
+                    // 可以去创建模板
+                    isEffective = true;
+                } else {
+                    if (res.data.notInitiateType) {
+                        messageType.value = res.data.notInitiateType;
+                        TipsDialogVisible.value = true;
+                    }
+                    isEffective = false;
+                }
+            } else {
+                // isShowLoading.value = false;
+            }
+        });
+        return isEffective;
     };
 
     onBeforeMount(() => {

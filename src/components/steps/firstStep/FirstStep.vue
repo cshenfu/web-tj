@@ -793,64 +793,7 @@
                 if (data.data && data.data.length) {
                     pointFileData.value = data.data;
                     const pointDataObj = {};
-                    // [
-                    //     {
-                    //         regionCode: 1,
-                    //         longitude: '107.2602214',
-                    //         latitude: '27.17475346',
-                    //     },
-                    //     {
-                    //         regionCode: 1,
-                    //         longitude: '107.3024244',
-                    //         latitude: '27.12187012',
-                    //     },
-                    //     {
-                    //         regionCode: 1,
-                    //         longitude: '107.2620059',
-                    //         latitude: '27.02733102',
-                    //     },
-                    //     {
-                    //         regionCode: 1,
-                    //         longitude: '107.2714675',
-                    //         latitude: '27.00400676',
-                    //     },
-                    //     {
-                    //         regionCode: 1,
-                    //         longitude: '107.4059458',
-                    //         latitude: '27.06014872',
-                    //     },
-                    //     {
-                    //         regionCode: 1,
-                    //         longitude: '107.3712405',
-                    //         latitude: '26.98948843',
-                    //     },
-                    //     {
-                    //         regionCode: 1,
-                    //         longitude: '107.4046027',
-                    //         latitude: '26.96884038',
-                    //     },
-                    //     {
-                    //         regionCode: 1,
-                    //         longitude: '107.4372612',
-                    //         latitude: '27.02652521',
-                    //     },
-                    //     {
-                    //         regionCode: 1,
-                    //         longitude: '107.4367776',
-                    //         latitude: '27.12330341',
-                    //     },
-                    //     {
-                    //         regionCode: 1,
-                    //         longitude: '107.3080207',
-                    //         latitude: '27.18917469',
-                    //     },
-                    //     {
-                    //         regionCode: 1,
-                    //         longitude: '107.2602214',
-                    //         latitude: '27.17475346',
-                    //     },
-                    // ].map((ele) => {
-                        data.data.map((ele) => {
+                    data.data.map((ele) => {
                         if (!pointDataObj[ele.regionCode]) {
                             pointDataObj[ele.regionCode] = [];
                         }
@@ -923,121 +866,6 @@
                 // 校验成功！
                 if (data.data) {
                     fanPointFileData.value = typeof(data.data) === "string" ? JSON.parse( data.data ) : data.data;
-                    // fanPointFileData.value = [
-                    //     {
-                    //         longitude: '107.309732',
-                    //         latitude: '27.104525',
-                    //     },
-                    //     {
-                    //         longitude: '107.303562',
-                    //         latitude: '27.102672',
-                    //     },
-                    //     {
-                    //         longitude: '107.299033',
-                    //         latitude: '27.099599',
-                    //     },
-                    //     {
-                    //         longitude: '107.344393',
-                    //         latitude: '27.100666',
-                    //     },
-                    //     {
-                    //         longitude: '107.337662',
-                    //         latitude: '27.098045',
-                    //     },
-                    //     {
-                    //         longitude: '107.334875',
-                    //         latitude: '27.090270',
-                    //     },
-                    //     {
-                    //         longitude: '107.303944',
-                    //         latitude: '27.075059',
-                    //     },
-                    //     {
-                    //         longitude: '107.298011',
-                    //         latitude: '27.066285',
-                    //     },
-                    //     {
-                    //         longitude: '107.279585',
-                    //         latitude: '27.056634',
-                    //     },
-                    //     {
-                    //         longitude: '107.273523',
-                    //         latitude: '27.041568',
-                    //     },
-                    //     {
-                    //         longitude: '107.282178',
-                    //         latitude: '27.035630',
-                    //     },
-                    //     {
-                    //         longitude: '107.265767',
-                    //         latitude: '27.019229',
-                    //     },
-                    //     {
-                    //         longitude: '107.270198',
-                    //         latitude: '27.007096',
-                    //     },
-                    //     {
-                    //         longitude: '107.409936',
-                    //         latitude: '27.039319',
-                    //     },
-                    //     {
-                    //         longitude: '107.415461',
-                    //         latitude: '27.050550',
-                    //     },
-                    //     {
-                    //         longitude: '107.420642',
-                    //         latitude: '27.060309',
-                    //     },
-                    //     {
-                    //         longitude: '107.425501',
-                    //         latitude: '27.066186',
-                    //     },
-                    //     {
-                    //         longitude: '107.428294',
-                    //         latitude: '27.072009',
-                    //     },
-                    //     {
-                    //         longitude: '107.430201',
-                    //         latitude: '27.075690',
-                    //     },
-                    //     {
-                    //         longitude: '107.428319',
-                    //         latitude: '27.023367',
-                    //     },
-                    //     {
-                    //         longitude: '107.420772',
-                    //         latitude: '27.023246',
-                    //     },
-                    //     {
-                    //         longitude: '107.413935',
-                    //         latitude: '27.010565',
-                    //     },
-                    //     {
-                    //         longitude: '107.411878',
-                    //         latitude: '27.004961',
-                    //     },
-                    //     {
-                    //         longitude: '107.409015',
-                    //         latitude: '26.999579',
-                    //     },
-                    //     {
-                    //         longitude: '107.405720',
-                    //         latitude: '26.989999',
-                    //     },
-                    //     {
-                    //         longitude: '107.430052',
-                    //         latitude: '27.105065',
-                    //     },
-                    //     {
-                    //         longitude: '107.265961',
-                    //         latitude: '26.989340',
-                    //     },
-                    //     {
-                    //         longitude: '107.356889',
-                    //         latitude: '27.052533',
-                    //     },
-                    // ];
-                    console.log(fanPointFileData.value);
                     formState.value.fanFile.push(file);
                     // 上传至华为云获取文件线上路径
                     let uploadResult = await obsUpload.uploadFile(file, obsFilePath.value);
@@ -1301,16 +1129,16 @@
             if (infos.storageHours && infos.capacityProportion) {
                 const energyStorageValue = infos.storageHours + ',' + infos.capacityProportion;
                 switch (energyStorageValue) {
-                    case '1,1':
+                    case '1,10':
                         formState.value.select = 0;
                         break;
-                    case '2,1':
+                    case '2,10':
                         formState.value.select = 1;
                         break;
-                    case '1,2':
+                    case '1,20':
                         formState.value.select = 2;
                         break;
-                    case '2,2':
+                    case '2,20':
                         formState.value.select = 3;
                         break;
                     default:
@@ -1352,7 +1180,7 @@
                 formState.value.boosterStationLocations = [{}];
             }
 
-            if (infos.projectFileList && infos.projectFileList.length) {
+            if (infos.projectFileList) {
                 // 地形现场照片回显
                 const imageData = infos.projectFileList.filter((ele) => {
                     return ele.fileType == 1;

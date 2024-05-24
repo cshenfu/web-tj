@@ -123,8 +123,6 @@
             </template>
             <template #operation="record">
                 <div class="operation-btn">
-                    <!-- <span class="operation-btn-item" @click="editFile(record)">编辑</span>
-                    <span class="operation-btn-item" @click="handleDeleteFile(record)">删除</span> -->
                     <span class="operation-btn-item" v-softDog="{callback: editFile, params: record}">编辑</span>
                     <span class="operation-btn-item" v-softDog="{callback: handleDeleteFile, params: record}">删除</span>
                 </div>
@@ -138,6 +136,7 @@
         >
             <span class="modalTip"> 确定删除此草稿内容吗?</span>
         </tips-modal>
+        <projectPackage :TipsDialogVisible="TipsDialogVisible" :messageType="messageType" @changeShowKey="TipsDialogVisible = false"></projectPackage>
     </div>
 </template>
 
@@ -148,12 +147,14 @@
     import TipsModal from './TipsModal.vue';
     import { DRAFT_TABLE_LIST_CLOUMN,getAreaData,removeEmpty,getAreaName,getProjectState } from '../project';
     import {optimize,detaleProject} from '@/api/modules/project';
+    import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     import dayjs from 'dayjs';
     import { message } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import {useProjectHandle} from '../useProject.js';
     import useAreaDataStore from '@/pinia/modules/areaData';
     import eventBus from '../../../utils/eventBus';
+    import projectPackage from '../../../components/projectPackage/projectPackage.vue';
     const props = defineProps({
         draftListTotal: {
             type: Number,
@@ -162,6 +163,8 @@
     });
     const emits= defineEmits(['update:draftListTotal']);
     const router = useRouter();
+    const messageType = ref(4);
+    const TipsDialogVisible = ref(false);
     let areaDataStore = useAreaDataStore();
     const  areaCodeOptions = ref([]);
     const searchKey = reactive({
@@ -231,14 +234,18 @@
 
     // 编辑
     const editFile = (file) => {
-        eventBus.emit('activeRoute', 1);
-        sessionStorage.setItem('projectID',file.id);
-        router.push({
-            path: '/home',
-            query: {
-                type: 'draft',
-            },
-        });
+        checkPackage().then(res => {
+            if (res) {
+                eventBus.emit('activeRoute', 1);
+                sessionStorage.setItem('projectID',file.id);
+                router.push({
+                    path: '/home',
+                    query: {
+                        type: 'draft',
+                    },
+                });
+            }
+        })
     };
     const chooseListDetil = ref({});
     const openDraftDeleteModal = ref(false);
@@ -267,6 +274,33 @@
             openDraftDeleteModal.value = !openDraftDeleteModal.value;
         }
     };
+    // 验证服务的有效性
+    const checkPackage = async() => {
+        let isEffective = true;
+       await checkPackageEffective({
+            companyId: sessionStorage.getItem('userId'),
+            functionType: 1, // 字符串类型 1风电可研 2光伏可研
+            packageStatus: 0, // 服务状态 1已经生效 2待生效 3已失效
+            packageType: 0, // 服务类型 1按年付费 2半年付费 3季度付费 4按次付费 5试用一个月
+        }).then(res => {
+            if (res.code == 200) {
+                sessionStorage.setItem('isInitiate', res.data.isInitiate);
+                if (res.data.isInitiate) {
+                    // 可以去创建模板
+                    isEffective = true;
+                } else {
+                    if (res.data.notInitiateType) {
+                        messageType.value = res.data.notInitiateType;
+                        TipsDialogVisible.value = true;
+                    }
+                    isEffective = false;
+                }
+            } else {
+                // isShowLoading.value = false;
+            }
+        })
+        return isEffective;
+    }
     watch(()=>areaDataStore.areaArr,(val)=>{
         areaCodeOptions.value =val
         if(val.length > 0) {
