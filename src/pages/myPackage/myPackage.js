@@ -5,7 +5,7 @@ const OPENGING_RECORD_TABLE_LIST_CLOUMN = [
     },
     {
         title: '套餐类型',
-        dataIndex: 'projectName',
+        scopedSlots: 'projectName',
     },
     {
         title: '套餐次数',
