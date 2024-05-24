@@ -205,7 +205,7 @@
             <template #operation="record">
                 <div
                     class="operation-btn"
-                    v-if="record.projectStatus !== 3 && record.projectStatus !== 8"
+                    v-if="record.projectStatus !== 3 && record.projectStatus !== 4 && record.projectStatus !== 8"
                 >
                     <span
                         class="operation-btn-item"

@@ -123,8 +123,6 @@
             </template>
             <template #operation="record">
                 <div class="operation-btn">
-                    <!-- <span class="operation-btn-item" @click="editFile(record)">编辑</span>
-                    <span class="operation-btn-item" @click="handleDeleteFile(record)">删除</span> -->
                     <span class="operation-btn-item" v-softDog="{callback: editFile, params: record}">编辑</span>
                     <span class="operation-btn-item" v-softDog="{callback: handleDeleteFile, params: record}">删除</span>
                 </div>
