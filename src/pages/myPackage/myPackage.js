@@ -4,15 +4,15 @@ const OPENGING_RECORD_TABLE_LIST_CLOUMN = [
         dataIndex: 'projectCode',
     },
     {
-        title: '套餐类型',
-        scopedSlots: 'projectName',
+        title: '服务类型',
+        dataIndex: 'projectName',
     },
     {
-        title: '套餐次数',
+        title: '服务次数',
         scopedSlots: 'areaCode',
     },
     {
-        title: '套餐期限',
+        title: '服务期限',
         scopedSlots: 'areaCode',
     },
     {

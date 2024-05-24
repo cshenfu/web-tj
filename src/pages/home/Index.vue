@@ -60,12 +60,12 @@
     const TipsDialogVisible = ref(false);
     const reporting = useDebounceFn(async (type) => {
         isShowLoading.value = true;
-        // 进入前验证用户套餐是否失效，失效给出相应提示
+        // 进入前验证用户服务是否失效，失效给出相应提示
         const params = {
             companyId: sessionStorage.getItem('userId'),
             functionType: type, // 字符串类型 1风电可研 2光伏可研
-            packageStatus: 0, // 套餐状态 1已经生效 2待生效 3已失效
-            packageType: 0, // 套餐类型 1按年付费 2半年付费 3季度付费 4按次付费 5试用一个月
+            packageStatus: 0, // 服务状态 1已经生效 2待生效 3已失效
+            packageType: 0, // 服务类型 1按年付费 2半年付费 3季度付费 4按次付费 5试用一个月
         };
         try {
             const data = await checkPackageEffective(params);
@@ -89,7 +89,7 @@
         } catch (error) {
             isShowLoading.value = false;
         }
-        // 验证套餐有效情况
+        // 验证服务有效情况
     }, 500);
     onMounted(() => {
         if (sessionStorage.getItem('customerInfo')) {
