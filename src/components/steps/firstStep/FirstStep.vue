@@ -1300,16 +1300,16 @@
             if (infos.storageHours && infos.capacityProportion) {
                 const energyStorageValue = infos.storageHours + ',' + infos.capacityProportion;
                 switch (energyStorageValue) {
-                    case '1,1':
+                    case '1,10':
                         formState.value.select = 0;
                         break;
-                    case '2,1':
+                    case '2,10':
                         formState.value.select = 1;
                         break;
-                    case '1,2':
+                    case '1,20':
                         formState.value.select = 2;
                         break;
-                    case '2,2':
+                    case '2,20':
                         formState.value.select = 3;
                         break;
                     default:
