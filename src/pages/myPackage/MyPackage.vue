@@ -10,15 +10,15 @@
         <div class="package-content-left">
           <div class="package-content-title">
             <img src="@/assets/img/vertical.png" alt="">
-            <h4>套餐信息</h4>
+            <h4>服务信息</h4>
           </div>
           <ul class="package-content-left-ul">
             <li>
-              <span class="left-li-name">套餐类型：</span>
+              <span class="left-li-name">服务类型：</span>
               <span class="left-li-value">按次付费</span>
             </li>
             <li>
-              <span class="left-li-name">套餐总次数：</span>
+              <span class="left-li-name">服务总次数：</span>
               <span class="left-li-value">58</span>
             </li>
             <li>
@@ -26,7 +26,7 @@
               <span class="left-li-value">30</span>
             </li>
             <li>
-              <span class="left-li-name">套餐期限：</span>
+              <span class="left-li-name">服务期限：</span>
               <span class="left-li-value">2024-01-01 ～ 2024-09-09</span>
             </li>
           </ul>
@@ -53,15 +53,15 @@
       </div>
       <div class="package-history">
         <ul class="project-tabs-ul">
-          <li class="project-tabs-li" @click="choosePackageTabs(1)" :class="activeKey == 1 ? 'active' : ''">套餐开通记录</li>
-          <li class="project-tabs-li" @click="choosePackageTabs(2)" :class="activeKey == 2 ? 'active' : ''">套餐使用记录</li>
+          <li class="project-tabs-li" @click="choosePackageTabs(1)" :class="activeKey == 1 ? 'active' : ''">服务开通记录</li>
+          <li class="project-tabs-li" @click="choosePackageTabs(2)" :class="activeKey == 2 ? 'active' : ''">服务使用记录</li>
         </ul>
       </div>
       <package-list :activeKey="activeKey"></package-list>
     </template>
     <div class="empty-content" v-if="!isHasBuy">
       <img src="@/assets/img/empty.png" alt="">
-      <div class="empty-content-memo">您所在公司暂未开通任何套餐服务可联系平台客服进行开通</div>
+      <div class="empty-content-memo">您所在公司暂未开通任何服务可联系平台客服进行开通</div>
     </div>
   </div>
 </template>

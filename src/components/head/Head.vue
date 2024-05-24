@@ -34,7 +34,7 @@
                             <div class="item">退出系统</div>
                         </a-menu-item>
                         <a-menu-item key="package">
-                            <div class="item">我的套餐</div>
+                            <div class="item">我的服务</div>
                         </a-menu-item>
                     </a-menu>
                 </template>

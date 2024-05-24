@@ -33,8 +33,8 @@
             const params = {
                 companyId: sessionStorage.getItem('userId'),
                 functionType: 1, // 字符串类型 1风电可研 2光伏可研
-                packageStatus: 0, // 套餐状态 1已经生效 2待生效 3已失效
-                packageType: 0, // 套餐类型 1按年付费 2半年付费 3季度付费 4按次付费 5试用一个月
+                packageStatus: 0, // 服务状态 1已经生效 2待生效 3已失效
+                packageType: 0, // 服务类型 1按年付费 2半年付费 3季度付费 4按次付费 5试用一个月
             };
             try {
                 const data = await checkPackageEffective(params);
@@ -53,14 +53,14 @@
                     }
                 } else {
                     // isShowLoading.value = false;
-                    message.error('套餐信息有误');
+                    message.error('服务信息有误');
                     router.push({
                         path: '/index',
                     });
                 }
             } catch (error) {
                 // isShowLoading.value = false;
-                message.error('套餐信息有误');
+                message.error('服务信息有误');
                 router.push({
                     path: '/index',
                 });
