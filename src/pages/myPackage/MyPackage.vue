@@ -44,8 +44,8 @@
               2、当调整项目场区坐标、测风塔、本期规划容量时，存在以下情况一种或多种时，均记为消耗1次<br />
               <div class="li-second-list">
                 ①若调整后的场区总面积与调整前总面积重合度占比比例（=重合的面积值/调整后总面积）小于70%的<br />
-                ② 调整测风塔，若存在调整的测风塔坐标不在场区范围内的<br />
-                ③ 调整本期规划容量，超过原本期规划容量数值 ±10% 的<br />
+                <!-- ② 调整测风塔，若存在调整的测风塔坐标不在场区范围内的<br /> -->
+                ②调整本期规划容量，超过原本期规划容量数值 ±10% 的<br />
               </div>
             </li>
           </ul>
@@ -53,8 +53,8 @@
       </div>
       <div class="package-history">
         <ul class="project-tabs-ul">
-          <li class="project-tabs-li" @click="choosePackageTabs(1)" :class="activeKey == 1 ? 'active' : ''">服务开通记录</li>
-          <li class="project-tabs-li" @click="choosePackageTabs(2)" :class="activeKey == 2 ? 'active' : ''">服务使用记录</li>
+          <li class="project-tabs-li" @click="choosePackageTabs(1)" :class="activeKey == 1 ? 'active' : ''">开通记录</li>
+          <li class="project-tabs-li" @click="choosePackageTabs(2)" :class="activeKey == 2 ? 'active' : ''">使用记录</li>
         </ul>
       </div>
       <package-list :activeKey="activeKey"></package-list>

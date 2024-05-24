@@ -7,8 +7,9 @@
         :page="page"
         @changePage="changePage"
     >
-        <template #areaCode="record">
-            <div>{{record.areaName}}</div>
+        <template #projectName="record">
+            {{record.projectName}}
+            <div class="status-tag finish-icon">赠送</div>
         </template>
     </table-list>
 </template>
@@ -28,7 +29,12 @@ const route = useRoute();
 const router = useRouter();
 const tableColumn = ref([])
 const loading = ref(false)
-const dataList = reactive([])
+const dataList = ref([
+    {
+        id:1,
+        projectName:'wwwwww'
+    }
+])
 const page = ref({
     pageNo: 1,
     pageSize: 10,
@@ -63,6 +69,21 @@ watchEffect(()=>{
 </script>
 <style scoped lang='scss'>
 .project-table{
-    margin: 16px 24px
+    margin: 16px 24px;
+    .status-tag {
+        display: inline-block;
+        padding: 0 8px;
+        height: 22px;
+        background: #fef1df;
+        border-radius: 2px;
+        text-align: center;
+        font-size: 12px;
+        line-height: 22px;
+        min-width: 64px;
+    }
+    .finish-icon {
+        background: #e8f7e3;
+        color: #1CAF6B;
+    }
 }
 </style>
