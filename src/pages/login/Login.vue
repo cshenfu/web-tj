@@ -82,7 +82,7 @@
     import { message } from 'ant-design-vue';
     import { getSerialNumber, errorCode, getECCSignData } from '@/api/modules/deviceAuthentication';
     import { getCertificate, getCustomer } from '@/api/modules/base.js';
-    import {obsClientInfo, dogKey} from '@/assets/js/static.js';
+    import {obsClientInfo, dogKey,path} from '@/assets/js/static.js';
     import axios from "axios";
     import {
         h
@@ -100,11 +100,7 @@
         '9007': '检测到UKey设备与当前账号未能有效匹配，请重新插入与账号匹配的UKey设备。'
     }
     let CPU = 1;
-    const path = {
-        1: 'https://whln-public.obs.cn-north-4.myhuaweicloud.com/public/%E8%BF%90%E8%A1%8C%E7%A8%8B%E5%BA%8F%28x86%29.rar',
-        2: 'https://whln-public.obs.cn-north-4.myhuaweicloud.com/public/%E8%BF%90%E8%A1%8C%E7%A8%8B%E5%BA%8F%28x64%29.rar',
-        3: 'https://whln-public.obs.cn-north-4.myhuaweicloud.com/public/%E8%BF%90%E8%A1%8C%E7%A8%8B%E5%BA%8F%28x64%29.rar'
-    }
+
     const checkCPU = () => {
         const agent = navigator.userAgent.toLowerCase();
         const isMac = function () {
@@ -121,6 +117,7 @@
             CPU = 3;
             // console("这是mac系统");
         }
+        sessionStorage.setItem('userCpu',CPU)
     }
 
     checkCPU();
@@ -177,14 +174,6 @@
     });
     watchEffect(() => {});
     const customLogin = useDebounceFn(() => {
-        // getSerialNumber().then(res => {
-        //     console.log('res', res);
-        //     if(res.data.msg === "Success"){
-        //         console.log('data', data);
-        //     }else{
-        //         message.error(errorCode[`${res.data.code}`]);
-        //     }
-        // })
         let data = {
             isUserSide: true,
             password: loginForm.password,
@@ -239,9 +228,9 @@
                                                         title: '安全提示',
                                                         content: h('div', {
                                                             class: 'softdog-modal-content'
-                                                        }, [h('p', errorMsg[req.data.code]), h('p', {
+                                                        }, [h('p', '系统未检测到"加密狗"设备，请确保您的电脑已插入"加密狗"设备 ，并能正常运行。'), h('p', {
                                                             class: 'softdog-modal-description'
-                                                        }, '如有问题可联系您的客户经理：' + res.data.customerManagerName + ' ' + res.data.customerManagerPhone + '，平台客服：400-8067888'), h('span', '点击此处可'), h('a', {
+                                                        }, ['如有问题可联系您的客户经理：' + res.data.customerManagerName + ' ' + res.data.customerManagerPhone,h('div',['或平台客服：', h('span',{ class: 'self-bar' }, '155-6259-8617 / 133-3115-8355')])]), h('span', '点击此处可'), h('a', {
                                                             onClick: () => window.open(path[CPU])
                                                         }, '下载加密驱动程序')]),
                                                     });
@@ -255,7 +244,7 @@
                                                     class: 'softdog-modal-content'
                                                 }, [h('p', '未检测到UKey设备驱动程序运行，请打开UKey驱动程序，保持正常运行。'), h('p', {
                                                     class: 'softdog-modal-description'
-                                                }, '如有问题可联系您的客户经理：' + res.data.customerManagerName + ' ' + res.data.customerManagerPhone + '，平台客服：400-8067888'), h('span', '点击此处可'), h('a', {
+                                                }, ['如有问题可联系您的客户经理：' + res.data.customerManagerName + ' ' + res.data.customerManagerPhone,h('div','或平台客服：', h('span',{ class: 'self-bar' }, '155-6259-8617 / 133-3115-8355'))]), h('span', '点击此处可'), h('a', {
                                                     onClick: () => window.open(path[CPU])
                                                 }, '下载加密驱动程序')]),
                                             });

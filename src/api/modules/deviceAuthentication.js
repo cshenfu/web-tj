@@ -4,7 +4,7 @@ import {publicService} from '@/api/base';
 // 错误码对应列表
 export const errorCode = {
     '9001': 'ukey 设备未认证',
-    '9002': 'ukey 设备未插入',
+    '9002': '系统未检测到"加密狗"设备，请确保您的电脑已插入"加密狗"设备 ，并能正常运行。',
     '9003': '参数长度有误，超出范围',    
     '9004': '验证用户 PIN 失败',    
     '9005': '输入的参数名称pbData或pbSignature"有误',
