@@ -13,9 +13,17 @@
 
         <p class="model-content">{{ messageInfoData[props.messageType]['describe'] }}</p>
         <p class="model-content model-content-desc">
-            <i>您的客户经理：</i> {{ customInfos?.name }} {{ customInfos?.phone }}<br /><i
+            <div class="manage-user">
+                <iconpark-icon name="kehujingli" ></iconpark-icon>
+                <i>您的客户经理：</i> {{ customInfos?.name }} {{ customInfos?.phone }}
+            </div>
+            <div class="manage-user">
+                <iconpark-icon name="pingtaikefu"></iconpark-icon>
+                <i>平台客服： 155-6259-8617 / 133-3115-8355</i>
+            </div>
+            <!-- <i>您的客户经理：</i> {{ customInfos?.name }} {{ customInfos?.phone }}<br /><i
                 >平台客服：</i
-            >400-8067888
+            > -->
         </p>
         <slot name="footer">
             <p align="right">
@@ -84,7 +92,7 @@
         }
     });
     watch(
-        [props.isOpen, props.messageType],
+        [()=>props.messageType],
         ([oldOpen, newOpen], [oldType, newType]) => {
             // TipsDialogVisible.value = newOpen;
         },
@@ -234,9 +242,13 @@
     .model-content-desc {
         margin-top: 8px;
         font-size: 12px;
-        i {
-            font-style: normal;
-            color: #7c8294;
+        .manage-user {
+            i {
+                font-style: normal;
+                color: #7c8294;
+                margin-left:6px 
+            }
+
         }
     }
 </style>
