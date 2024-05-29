@@ -224,13 +224,23 @@
                                                         path: '/index',
                                                     });
                                                 } else {
+                                                    // Modal.error({
+                                                    //     title: '安全提示',
+                                                    //     content: h('div', {
+                                                    //         class: 'softdog-modal-content'
+                                                    //     }, [h('p', '系统未检测到"加密狗"设备，请确保您的电脑已插入"加密狗"设备 ，并能正常运行。'), h('p', {
+                                                    //         class: 'softdog-modal-description'
+                                                    //     }, ['如有问题可联系您的客户经理：' + res.data.customerManagerName + ' ' + res.data.customerManagerPhone,h('div',['或平台客服：', h('span',{ class: 'self-bar' }, '155-6259-8617 / 133-3115-8355')])]), h('span', '点击此处可'), h('a', {
+                                                    //         onClick: () => window.open(path[CPU])
+                                                    //     }, '下载加密驱动程序')]),
+                                                    // });
                                                     Modal.error({
                                                         title: '安全提示',
                                                         content: h('div', {
                                                             class: 'softdog-modal-content'
                                                         }, [h('p', '系统未检测到"加密狗"设备，请确保您的电脑已插入"加密狗"设备 ，并能正常运行。'), h('p', {
                                                             class: 'softdog-modal-description'
-                                                        }, ['如有问题可联系您的客户经理：' + res.data.customerManagerName + ' ' + res.data.customerManagerPhone,h('div',['或平台客服：', h('span',{ class: 'self-bar' }, '155-6259-8617 / 133-3115-8355')])]), h('span', '点击此处可'), h('a', {
+                                                        }, ['如有问题可联系',h('div',['平台客服：', h('span',{ class: 'self-bar' }, '155-6259-8617 / 133-3115-8355')])]), h('span', '点击此处可'), h('a', {
                                                             onClick: () => window.open(path[CPU])
                                                         }, '下载加密驱动程序')]),
                                                     });
@@ -238,13 +248,23 @@
                                             }
                                         }).catch(err => {
                                             // UKey设备没有插入
+                                            // Modal.error({
+                                            //     title: '安全提示',
+                                            //     content: h('div', {
+                                            //         class: 'softdog-modal-content'
+                                            //     }, [h('p', '未检测到UKey设备驱动程序运行，请打开UKey驱动程序，保持正常运行。'), h('p', {
+                                            //         class: 'softdog-modal-description'
+                                            //     }, ['如有问题可联系您的客户经理：' + res.data.customerManagerName + ' ' + res.data.customerManagerPhone,h('div','或平台客服：', h('span',{ class: 'self-bar' }, '155-6259-8617 / 133-3115-8355'))]), h('span', '点击此处可'), h('a', {
+                                            //         onClick: () => window.open(path[CPU])
+                                            //     }, '下载加密驱动程序')]),
+                                            // });
                                             Modal.error({
                                                 title: '安全提示',
                                                 content: h('div', {
                                                     class: 'softdog-modal-content'
                                                 }, [h('p', '未检测到UKey设备驱动程序运行，请打开UKey驱动程序，保持正常运行。'), h('p', {
                                                     class: 'softdog-modal-description'
-                                                }, ['如有问题可联系您的客户经理：' + res.data.customerManagerName + ' ' + res.data.customerManagerPhone,h('div','或平台客服：', h('span',{ class: 'self-bar' }, '155-6259-8617 / 133-3115-8355'))]), h('span', '点击此处可'), h('a', {
+                                                }, ['如有问题可联系',h('div','平台客服：', h('span',{ class: 'self-bar' }, '155-6259-8617 / 133-3115-8355'))]), h('span', '点击此处可'), h('a', {
                                                     onClick: () => window.open(path[CPU])
                                                 }, '下载加密驱动程序')]),
                                             });

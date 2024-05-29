@@ -15,10 +15,10 @@ const OPENGING_RECORD_TABLE_LIST_CLOUMN = [
         title: '期限',
         scopedSlots: 'startTimeAndEndTime',
     },
-    // {
-    //     title: '备注信息',
-    //     scopedSlots: 'remark',
-    // }
+    {
+        title: '备注信息',
+        scopedSlots: 'remark',
+    }
 ];
 const USAGE_RECORD_TABLE_LIST_CLOUMN = [
     {
