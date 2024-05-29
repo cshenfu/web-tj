@@ -104,6 +104,7 @@
                 path: '/myPackage',
             });
         }
+        isShow.value = false;
     };
     onMounted(() => {
         eventBus.on('activeRoute', onGetActiveRoute);
