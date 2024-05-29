@@ -280,8 +280,6 @@
        await checkPackageEffective({
             companyId: sessionStorage.getItem('userId'),
             functionType: 1, // 字符串类型 1风电可研 2光伏可研
-            packageStatus: 0, // 服务状态 1已经生效 2待生效 3已失效
-            packageType: 0, // 服务类型 1按年付费 2半年付费 3季度付费 4按次付费 5试用一个月
         }).then(res => {
             if (res.code == 200) {
                 sessionStorage.setItem('isInitiate', res.data.isInitiate);

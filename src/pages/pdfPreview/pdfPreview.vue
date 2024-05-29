@@ -71,7 +71,7 @@
             <span>风电可研Ai平台</span>
         </div>
     </header>
-    <WaterMark :text="'Wuhuan Greenenergy'" :fontSize="12">
+    <!-- <WaterMark :text="'Wuhuan Greenenergy'" :fontSize="12"> -->
         <VuePdfApp
             oncontextmenu="return false;"
             class="vuePdfApp"
@@ -100,7 +100,7 @@
             v-bind="$attrs"
         >
         </VuePdfApp>
-    </WaterMark>
+    <!-- </WaterMark> -->
      <!-- <template #viewer-prepend>
       <span @click="$emit('closePdf')" :id="'cursorHandToolId'">
           <iconpark-icon class="close-icon" name="cha"></iconpark-icon>

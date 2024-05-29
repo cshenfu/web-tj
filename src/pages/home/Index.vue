@@ -2,7 +2,8 @@
     <div class="align-center">
         <h2>
             <img src="../../assets/img/index/title-left-icon.png" alt="" />
-            <span>一键生成新能源工程投资可行性研究报告</span>
+            <!-- <span>一键生成新能源工程投资可行性研究报告</span> -->
+            <span>一键生成风电场可行性研究报告</span>
             <img src="../../assets/img/index/title-right-icon.png" alt="" />
         </h2>
         <h4>
@@ -19,9 +20,10 @@
                 <p>陆上</p>
                 <a-button v-softDog="{callback: reporting, params: 1}" type="primary" shape="round" size="large">
                     一键生成报告
+                    <img src="../../assets/img/index/beta.png" alt="" />
                 </a-button>
             </div>
-            <div>
+            <!-- <div>
                 <h4>模板名称</h4>
                 <h6>模板类型</h6>
                 <p>类别</p>
@@ -38,7 +40,7 @@
                     一键生成报告
                     <img src="../../assets/img/index/beta.png" alt="" />
                 </a-button>
-            </div>
+            </div> -->
         </div>
     </div>
     <projectPackage :TipsDialogVisible="TipsDialogVisible" :messageType="messageType" @changeShowKey="TipsDialogVisible = false"></projectPackage>
@@ -64,8 +66,6 @@
         const params = {
             companyId: sessionStorage.getItem('userId'),
             functionType: type, // 字符串类型 1风电可研 2光伏可研
-            packageStatus: 0, // 服务状态 1已经生效 2待生效 3已失效
-            packageType: 0, // 服务类型 1按年付费 2半年付费 3季度付费 4按次付费 5试用一个月
         };
         try {
             const data = await checkPackageEffective(params);

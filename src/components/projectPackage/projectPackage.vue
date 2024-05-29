@@ -13,9 +13,14 @@
 
         <p class="model-content">{{ messageInfoData[props.messageType]['describe'] }}</p>
         <p class="model-content model-content-desc">
-            <i>您的客户经理：</i> {{ customInfos?.name }} {{ customInfos?.phone }}<br /><i
-                >平台客服：</i
-            >400-8067888
+            <!-- <div class="manage-user">
+                <iconpark-icon name="kehujingli" ></iconpark-icon>
+                <i>您的客户经理：</i> {{ customInfos?.name }} {{ customInfos?.phone }}
+            </div> -->
+            <div class="manage-user">
+                <iconpark-icon name="pingtaikefu"></iconpark-icon>
+                <i>平台客服： 155-6259-8617 / 133-3115-8355</i>
+            </div>
         </p>
         <slot name="footer">
             <p align="right">
@@ -49,33 +54,62 @@
     });
     const emits = defineEmits(['changeShowKey'])
     const customInfos = ref();
+    // const messageInfoData = {
+    //     1: {
+    //         type: 'warning',
+    //         title: '服务续费提醒',
+    //         describe:
+    //             '您的服务已到期，需重新购买后才能使用，请联系您的客户经理或平台客服进行服务购买',
+    //     },
+    //     2: {
+    //         type: 'success',
+    //         title: '服务购买提示',
+    //         describe: '您未购买此功能的服务，请联系您的客户经理或平台客服进行服务购买',
+    //     },
+    //     3: {
+    //         type: 'success',
+    //         title: '提示',
+    //         describe: '当前功能受限访问，请联系您的客户经理或平台客服解除功能限制',
+    //     },
+    //     4: {
+    //         type: 'warning',
+    //         title: '服务续费提示',
+    //         describe:
+    //             '您的服务次数已消耗完，需重新购买才能使用，请联系您的客户客服或平台客户进行服务购买',
+    //     },
+    //     5: {
+    //         type: 'warning',
+    //         title: '试用期到期提示',
+    //         describe: '您的试用期会员服务已到期，请联系您的客户经理或平台客服进行服务购买',
+    //     },
+    // };
     const messageInfoData = {
         1: {
             type: 'warning',
             title: '服务续费提醒',
             describe:
-                '您的服务已到期，需重新购买后才能使用，请联系您的客户经理或平台客服进行服务购买',
+                '您的服务已到期，需重新购买后才能使用，请联系平台客服进行服务购买',
         },
         2: {
             type: 'success',
             title: '服务购买提示',
-            describe: '您未购买此功能的服务，请联系您的客户经理或平台客服进行服务购买',
+            describe: '您未购买此功能的服务，请联系平台客服进行服务购买',
         },
         3: {
             type: 'success',
             title: '提示',
-            describe: '当前功能受限访问，请联系您的客户经理或平台客服解除功能限制',
+            describe: '当前功能受限访问，请联系平台客服解除功能限制',
         },
         4: {
             type: 'warning',
             title: '服务续费提示',
             describe:
-                '您的服务次数已消耗完，需重新购买才能使用，请联系您的客户客服或平台客户进行服务购买',
+                '您的服务次数已消耗完，需重新购买才能使用，请联系平台客服进行服务购买',
         },
         5: {
             type: 'warning',
             title: '试用期到期提示',
-            describe: '您的试用期会员服务已到期，请联系您的客户经理或平台客服进行服务购买',
+            describe: '您的试用期会员服务已到期，请联系平台客服进行服务购买',
         },
     };
     onMounted(() => {
@@ -84,7 +118,7 @@
         }
     });
     watch(
-        [props.isOpen, props.messageType],
+        [()=>props.messageType],
         ([oldOpen, newOpen], [oldType, newType]) => {
             // TipsDialogVisible.value = newOpen;
         },
@@ -234,9 +268,13 @@
     .model-content-desc {
         margin-top: 8px;
         font-size: 12px;
-        i {
-            font-style: normal;
-            color: #7c8294;
+        .manage-user {
+            i {
+                font-style: normal;
+                color: #7c8294;
+                margin-left:6px 
+            }
+
         }
     }
 </style>

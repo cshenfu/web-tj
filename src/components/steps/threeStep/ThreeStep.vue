@@ -10,9 +10,20 @@
         <div class="handle-submit-group">
             <!-- <a-button v-if="route.query.type !== 'edit'" @click.prevent="onSubmitForm(1)">保存草稿</a-button>
             <a-button class="step-next" @click.prevent="onSubmitForm(2)">一键生成报告</a-button> -->
-            <a-button v-if="route.query.type !== 'edit'" v-softDog="{callback: onSubmitForm, params: 1}">保存草稿</a-button>
-            <a-button class="step-next" v-softDog="{callback: onSubmitForm, params: 2}">一键生成报告</a-button>
+            <a-button
+                v-if="route.query.type !== 'edit'"
+                v-softDog="{ callback: onSubmitForm, params: 1 }"
+                >保存草稿</a-button
+            >
+            <a-button class="step-next" v-softDog="{ callback: onSubmitForm, params: 2 }"
+                >一键生成报告</a-button
+            >
         </div>
+        <projectPackage
+            :TipsDialogVisible="TipsDialogVisible"
+            :messageType="messageType"
+            @changeShowKey="TipsDialogVisible = false"
+        ></projectPackage>
     </div>
 </template>
 <script setup>
@@ -25,10 +36,14 @@
     import { saveFormData, updateFormData, selectProjectInfoById } from '@/api/modules/firstStep';
     import { message } from 'ant-design-vue';
     import eventBus from '../../../utils/eventBus';
+    import projectPackage from '../../projectPackage/projectPackage.vue';
+    import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     // 提交loading
     const formLoading = ref(false);
     const route = useRoute();
     const router = useRouter();
+    const TipsDialogVisible = ref(false);
+    const messageType = ref(1);
     // 数据源常量
     const dataSource = reactive([
         {
@@ -288,7 +303,7 @@
     };
     const filterDataSource = (data) => {
         return route.query.type == 'edit' ? data : data.filter((ele) => !ele.isEdit);
-    }
+    };
     // 调整报错数据回显
     const echoData = async () => {
         const data = await selectProjectInfoById({ id: sessionStorage.getItem('projectID') });
@@ -302,55 +317,82 @@
             projectDetailID.value = projectDetail.id || '';
         }
     };
-    // 提交数据操作
-    const onSubmitForm = async (type) => {
-        formLoading.value = true;
-        const formateResult = {
-            projectId: sessionStorage.getItem('projectID'),
-        };
-        dataSource.map((ele) => {
-            formateResult[ele.dataIndex] =
-                ele.price || ele.price == 0 ? ele.price : ele.default;
-        });
-        const params = {
-            id: sessionStorage.getItem('projectID'),
-            step: 3,
-            uniqueIdentification: sessionStorage.getItem('uniqueIdentification'),
-            projectAdjustOneStepFlag: false,
-            projectAdjustFlag: !!route.query.type == 'edit',
-            projectDetail: formateResult,
-        };
-        if (route.query.type == 'edit') {
-            params.projectId = sessionStorage.getItem('projectID');
-            params.projectDetail.id = projectDetailID.value;
-            params.projectAdjustId = sessionStorage.getItem('originProjectID');
-        }
-        params.obsPath = sessionStorage.getItem('obsFilePath');
-        console.log(params);
-        // debugger;
-        try {
-            const data =
-                route.query.type == 'edit'
-                    ? await updateFormData(params)
-                    : await saveFormData(params);
-            if (data && data.code == 200) {
-                formLoading.value = false;
-                message.success('操作成功！');
-                if (type == 1) {
-                    // 保存成草稿停留在当前页面
+    // 验证服务的有效性
+    const checkPackage = async () => {
+        let isEffective = true;
+        await checkPackageEffective({
+            companyId: sessionStorage.getItem('userId'),
+            functionType: 1, // 字符串类型 1风电可研 2光伏可研
+        }).then((res) => {
+            if (res.code == 200) {
+                sessionStorage.setItem('isInitiate', res.data.isInitiate);
+                if (res.data.isInitiate) {
+                    // 可以去创建模板
+                    isEffective = true;
                 } else {
-                    // if (route.query.type !== 'draft') {
-                    //     router.push({ path: '/reportResult' });
-                    // }
-                    router.push({ path: '/reportResult' });
+                    if (res.data.notInitiateType) {
+                        messageType.value = res.data.notInitiateType;
+                        TipsDialogVisible.value = true;
+                    }
+                    isEffective = false;
                 }
             } else {
-                formLoading.value = false;
-                message.error('操作失败！');
+                // isShowLoading.value = false;
             }
-        } catch (error) {
-            formLoading.value = false;
-        }
+        });
+        return isEffective;
+    };
+    // 提交数据操作
+    const onSubmitForm = async (type) => {
+        checkPackage().then(async (res) => {
+            // 套餐有效才能提交创建任务
+            if (res) {
+                formLoading.value = true;
+                const formateResult = {
+                    projectId: sessionStorage.getItem('projectID'),
+                };
+                dataSource.map((ele) => {
+                    formateResult[ele.dataIndex] =
+                        ele.price || ele.price == 0 ? ele.price : ele.default;
+                });
+                const params = {
+                    id: sessionStorage.getItem('projectID'),
+                    step: 3,
+                    uniqueIdentification: sessionStorage.getItem('uniqueIdentification'),
+                    projectAdjustOneStepFlag: false,
+                    projectAdjustFlag: !!route.query.type == 'edit',
+                    projectDetail: formateResult,
+                };
+                if (route.query.type == 'edit') {
+                    params.projectId = sessionStorage.getItem('projectID');
+                    params.projectDetail.id = projectDetailID.value;
+                    params.projectAdjustId = sessionStorage.getItem('originProjectID');
+                }
+                params.obsPath = sessionStorage.getItem('obsFilePath');
+                console.log(params);
+                // debugger;
+                try {
+                    const data =
+                        route.query.type == 'edit'
+                            ? await updateFormData(params)
+                            : await saveFormData(params);
+                    if (data && data.code == 200) {
+                        formLoading.value = false;
+                        message.success('操作成功！');
+                        if (type == 1) {
+                            // 保存成草稿停留在当前页面
+                        } else {
+                            router.push({ path: '/reportResult' });
+                        }
+                    } else {
+                        formLoading.value = false;
+                        message.error('操作失败！');
+                    }
+                } catch (error) {
+                    formLoading.value = false;
+                }
+            }
+        });
     };
 </script>
 <style lang="scss" scoped>

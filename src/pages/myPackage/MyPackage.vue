@@ -2,9 +2,9 @@
   <div class="my-package">
     <template v-if="isHasBuy">
       <ul class="my-package-tab">
-        <li :class="tabIndex == 1 ? 'tab-active' : ''" @click="chooseTab(1)">一键式风电科研</li>
-        <li :class="tabIndex == 2 ? 'tab-active' : ''" @click="chooseTab(2)">风电厂项目建议书</li>
-        <li :class="tabIndex == 3 ? 'tab-active' : ''" @click="chooseTab(3)">风电厂资源评价</li>
+        <li :class="tabIndex == 1 ? 'tab-active' : ''" @click="chooseTab(1)">一键式风电可研</li>
+        <!-- <li :class="tabIndex == 2 ? 'tab-active' : ''" @click="chooseTab(2)">风电厂项目建议书</li>
+        <li :class="tabIndex == 3 ? 'tab-active' : ''" @click="chooseTab(3)">风电厂资源评价</li> -->
       </ul>
       <div class="package-content">
         <div class="package-content-left">
@@ -12,22 +12,22 @@
             <img src="@/assets/img/vertical.png" alt="">
             <h4>服务信息</h4>
           </div>
-          <ul class="package-content-left-ul">
+          <ul class="package-content-left-ul" v-if="packageInfo">
             <li>
               <span class="left-li-name">服务类型：</span>
               <span class="left-li-value">按次付费</span>
             </li>
             <li>
               <span class="left-li-name">服务总次数：</span>
-              <span class="left-li-value">58</span>
+              <span class="left-li-value">{{packageInfo.totalNum}}</span>
             </li>
             <li>
               <span class="left-li-name">剩余次数：</span>
-              <span class="left-li-value">30</span>
+              <span class="left-li-value">{{packageInfo.residueNum}}</span>
             </li>
             <li>
               <span class="left-li-name">服务期限：</span>
-              <span class="left-li-value">2024-01-01 ～ 2024-09-09</span>
+              <span class="left-li-value">{{dayjs(packageInfo.startTime).format('YYYY-MM-DD')}} ～ {{dayjs(packageInfo.endTime).format('YYYY-MM-DD')}}</span>
             </li>
           </ul>
         </div>
@@ -57,7 +57,7 @@
           <li class="project-tabs-li" @click="choosePackageTabs(2)" :class="activeKey == 2 ? 'active' : ''">使用记录</li>
         </ul>
       </div>
-      <package-list :activeKey="activeKey"></package-list>
+      <package-list v-if="isHasBuy" :packageType="tabIndex" :activeKey="activeKey"></package-list>
     </template>
     <div class="empty-content" v-if="!isHasBuy">
       <img src="@/assets/img/empty.png" alt="">
@@ -70,17 +70,19 @@
 import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import PackageList from './component/PackageList.vue';
-
+import dayjs from 'dayjs';
+import {checkPackageEffective,getPackageDetailInfo} from '@/api/modules/reportIndex';
 /**
 * 路由对象
 */
 const route = useRoute();
-const isHasBuy=ref(true)
+const isHasBuy=ref(false);
 const tabIndex = ref(1);
 const chooseTab = (index) => {
   tabIndex.value = index;
 }
 const activeKey = ref(1);
+const packageInfo = ref(null);
 const choosePackageTabs = (index) => {
   activeKey.value = index;
 }
@@ -88,8 +90,37 @@ const choosePackageTabs = (index) => {
 * 路由实例
 */
 const router = useRouter();
+// 用户是否购买套餐
+const getCompanyPackageInfo = () => {
+  checkPackageEffective({
+    companyId: sessionStorage.getItem('userId'),
+    functionType: tabIndex.value
+  }).then(res => {
+    if (res.code == 200) {
+      isHasBuy.value = !(res.data.notInitiateType == 2)
+      // 如果买了套餐，去请求套餐详情接口
+      if (isHasBuy.value) {
+        getPackageDetailInfoEvent();
+      } else {
+        tabIndex.value = 0;
+      }
+    }
+  })
+}
+const getPackageDetailInfoEvent = () => {
+  getPackageDetailInfo({
+    companyId: sessionStorage.getItem('userId'),
+    functionType: tabIndex.value
+  }).then(res => {
+    if (res.code == 200) {
+      console.log(res);
+      packageInfo.value = res.data;
+    }
+  })
+}
 onBeforeMount(() => {
   //console.log('2.组件挂载页面之前执行----onBeforeMount')
+  getCompanyPackageInfo();
 })
 onMounted(() => {
   //console.log('3.-组件挂载到页面之后执行-------onMounted')
@@ -148,7 +179,7 @@ $illustrate-color: #7C8294;
 
     .package-content-left {
       border-right: 1px solid #E4E6EE;
-      width: 50%;
+      width: 45%;
       box-sizing: border-box;
       padding: 20px;
 
@@ -181,7 +212,7 @@ $illustrate-color: #7C8294;
     }
 
     .package-content-right {
-      width: 50%;
+      width: 55%;
       box-sizing: border-box;
       padding: 20px;
       flex: 1;
@@ -268,7 +299,11 @@ $illustrate-color: #7C8294;
   }
   .empty-content {
     width: 100%;
-    height: calc(100vh - 50px);
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -278,11 +313,12 @@ $illustrate-color: #7C8294;
       height: 120px;
     }
     .empty-content-memo {
-      width: 210px;
+      width: 190px;
       font-size: 14px;
       color: #7C8294;
       line-height: 24px;
       margin-top: 20px;
+      text-align: center;
     }
   }
 }

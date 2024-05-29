@@ -1,5 +1,5 @@
 <template>
-     <table-list
+    <table-list
         class="project-table"
         :loading="loading"
         :tableData="dataList"
@@ -7,83 +7,127 @@
         :page="page"
         @changePage="changePage"
     >
-        <template #projectName="record">
-            {{record.projectName}}
-            <div class="status-tag finish-icon">赠送</div>
+        <template #payWay="record">
+            {{ record.payWay && record.payWay == 1 ? '试用服务' : '按次付费' }}
+        </template>
+        <template #startTimeAndEndTime="record">
+            {{ record.startTimeSelf }}~{{ record.endTimeSelf }}
+        </template>
+        <template #payNum="record">
+            {{ record.payNum }} 
+            <a-tag color="#87d068" style="margin-left: 8px;" v-if="record.isPresent == 1">赠送</a-tag>
+        </template>
+        <template #remark="record">
+            <a-popover overlay-class-name="name-popover-self">
+                <template #content>
+                    {{ record.remark }}
+                </template>
+                <div class="ellipsis-text-name">{{ record.remark }}</div>
+            </a-popover>
         </template>
     </table-list>
 </template>
 
 <script setup>
-import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
-import TableList from '@/components/tableList/TableList.vue';
-import {OPENGING_RECORD_TABLE_LIST_CLOUMN,USAGE_RECORD_TABLE_LIST_CLOUMN} from '../myPackage'
-const props = defineProps({
-    activeKey: {
-        type: Number,
-    }
-    
-})
-const route = useRoute();
-const router = useRouter();
-const tableColumn = ref([])
-const loading = ref(false)
-const dataList = ref([
-    {
-        id:1,
-        projectName:'wwwwww'
-    }
-])
-const page = ref({
-    pageNo: 1,
-    pageSize: 10,
-    totalNum: 100,
-});
-// 获取页面分页
-const changePage = (val) => {
-    let { pageNo, pageSize } = val;
-    page.value.pageNo = pageNo;
-    page.value.pageSize = pageSize;
-    initData()
-};
-watch(()=>props.activeKey,(nl,ol)=> {
-    if(nl ==1) {
-        tableColumn.value = OPENGING_RECORD_TABLE_LIST_CLOUMN
-    } else {
-        tableColumn.value = USAGE_RECORD_TABLE_LIST_CLOUMN
-    
-    }
-})
-// 初始化数据
-const initData = () => {}
-onBeforeMount(() => {
-    tableColumn.value = OPENGING_RECORD_TABLE_LIST_CLOUMN
-})
-onMounted(() => {
-  //console.log('3.-组件挂载到页面之后执行-------onMounted')
-})
-watchEffect(()=>{
-})
+    import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, watch } from 'vue';
+    import { useRoute, useRouter } from 'vue-router';
+    import dayjs from 'dayjs';
+    import TableList from '@/components/tableList/TableList.vue';
+    import { getPackageDetail, getPackageOrder } from '@/api/modules/reportIndex';
+    import {
+        OPENGING_RECORD_TABLE_LIST_CLOUMN,
+        USAGE_RECORD_TABLE_LIST_CLOUMN,
+    } from '../myPackage';
+    const props = defineProps({
+        activeKey: {
+            type: Number,
+        },
+        packageType: {
+            type: Number,
+        },
+    });
+    const route = useRoute();
+    const router = useRouter();
+    const tableColumn = ref([]);
+    const loading = ref(false);
+    const dataList = ref([]);
+    const page = ref({
+        pageNo: 1,
+        pageSize: 10,
+        totalNum: 0,
+    });
+    // 获取页面分页
+    const changePage = (val) => {
+        let { pageNo, pageSize } = val;
+        page.value.pageNo = pageNo;
+        page.value.pageSize = pageSize;
+        initData();
+    };
 
+    // 初始化数据
+    const initData = async () => {
+        let data = {
+            companyId: sessionStorage.getItem('userId'),
+            pageNo: page.value.pageNo,
+            pageSize: page.value.pageSize,
+        };
+        console.log(data);
+        try {
+            let res =
+                props.activeKey == 1 ? await getPackageOrder(data) : await getPackageDetail(data);
+            if (res.data?.list) {
+                dataList.value = res.data.list.map((m) => {
+                    return {
+                        ...m,
+                        createTimeSelf: dayjs(m.createTime).format('YYYY-MM-DD HH:mm:ss'),
+                        startTimeSelf: dayjs(m.startTime).format('YYYY-MM-DD'),
+                        endTimeSelf: dayjs(m.endTime).format('YYYY-MM-DD'),
+                    };
+                });
+                page.value.totalNum = res.data.total;
+                console.log('获取到详情', res);
+            } else {
+                dataList.value = [];
+                page.value.totalNum = 0;
+            }
+        } catch (err) {
+            console.log(err);
+        }
+    };
+    const goAttachment = (row) => {
+        console.log(row, '附件点击');
+    }
+    watch(
+        [() => props.activeKey, () => props.packageType],
+        (nl, ol) => {
+            console.log(nl);
+            dataList.value = [];
+            if (nl[1] == 1) {
+                if (nl[0] == 1) {
+                    tableColumn.value = OPENGING_RECORD_TABLE_LIST_CLOUMN;
+                } else {
+                    tableColumn.value = USAGE_RECORD_TABLE_LIST_CLOUMN;
+                }
+                initData();
+            } else {
+            }
+        },
+        {
+            deep: true,
+            immediate: true,
+        },
+    );
+    onBeforeMount(() => {
+        tableColumn.value = OPENGING_RECORD_TABLE_LIST_CLOUMN;
+    });
+    onMounted(() => {
+        //console.log('3.-组件挂载到页面之后执行-------onMounted')
+    });
+    watchEffect(() => {});
 </script>
-<style scoped lang='scss'>
-.project-table{
-    margin: 16px 24px;
-    .status-tag {
-        display: inline-block;
-        padding: 0 8px;
-        height: 22px;
-        background: #fef1df;
-        border-radius: 2px;
-        text-align: center;
-        font-size: 12px;
-        line-height: 22px;
-        min-width: 64px;
+<style scoped lang="scss">
+@import '@/pages/project/project.scss';
+    .project-table {
+        margin: 16px 24px;
     }
-    .finish-icon {
-        background: #e8f7e3;
-        color: #1CAF6B;
-    }
-}
 </style>

@@ -421,7 +421,7 @@
         }
         // Modal.warning({
         //     title: '温馨提示',
-        //     content: h('div', {class: 'modal-content-div'}, [h('p', '您所输入的场区坐标形成的面积过大，目前暂不支持计算（半径不能超过20km），请调整场区坐标或联系平台客服'),h('p',{class: 'modal-content-desc'}, `您的客户经理：${customInfos.value?.name} ${customInfos.value?.phone}`), h('p',{class: 'modal-content-desc'}, `平台客服：400-8067888`)]),
+        //     content: h('div', {class: 'modal-content-div'}, [h('p', '您所输入的场区坐标形成的面积过大，目前暂不支持计算（半径不能超过20km），请调整场区坐标或联系平台客服'),h('p',{class: 'modal-content-desc'}, `您的客户经理：${customInfos.value?.name} ${customInfos.value?.phone}`), h('p',{class: 'modal-content-desc'}, `平台客服：155-6259-8617 / 133-3115-8355`)]),
         //     okText: '知道了',
         // });
         // 目前暂不支持港澳台、海南地区的项目，请调整场区坐标或联系平台客服

@@ -1,42 +1,41 @@
 const OPENGING_RECORD_TABLE_LIST_CLOUMN = [
     {
         title: '开通日期',
-        dataIndex: 'projectCode',
+        dataIndex: 'createTimeSelf',
     },
     {
-        title: '服务类型',
-        dataIndex: 'projectName',
+        title: '类型',
+        scopedSlots: 'payWay',
     },
     {
-        title: '服务次数',
-        scopedSlots: 'areaCode',
+        title: '次数',
+        scopedSlots: 'payNum',
     },
     {
-        title: '服务期限',
-        scopedSlots: 'areaCode',
+        title: '期限',
+        scopedSlots: 'startTimeAndEndTime',
     },
     {
         title: '备注信息',
-        scopedSlots: 'createTime',
-    },
-
+        scopedSlots: 'remark',
+    }
 ];
 const USAGE_RECORD_TABLE_LIST_CLOUMN = [
     {
         title: '使用日期',
-        dataIndex: 'projectCode',
+        dataIndex: 'createTime',
     },
     {
         title: '项目ID',
-        dataIndex: 'projectName',
+        dataIndex: 'projectId',
     },
     {
         title: '使用触发条件',
-        scopedSlots: 'areaCode',
+        scopedSlots: 'remark',
     },
     {
         title: '消耗次数',
-        scopedSlots: 'areaCode',
+        dataIndex: 'changeNum',
     }
 
 ];
