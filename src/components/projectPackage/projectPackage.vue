@@ -21,9 +21,6 @@
                 <iconpark-icon name="pingtaikefu"></iconpark-icon>
                 <i>平台客服： 155-6259-8617 / 133-3115-8355</i>
             </div>
-            <!-- <i>您的客户经理：</i> {{ customInfos?.name }} {{ customInfos?.phone }}<br /><i
-                >平台客服：</i
-            > -->
         </p>
         <slot name="footer">
             <p align="right">
