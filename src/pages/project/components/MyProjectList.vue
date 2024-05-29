@@ -220,6 +220,7 @@
                         >打印</span
                     >
                     <span
+                        v-if="record.projectStatus !== 5"
                         class="operation-btn-item"
                         v-softDog="{ callback: handleChangeFile, params: record }"
                         >调整</span
