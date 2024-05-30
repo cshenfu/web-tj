@@ -85,7 +85,6 @@
                     };
                 });
                 page.value.totalNum = res.data.total;
-                console.log('获取到详情', res);
             } else {
                 dataList.value = [];
                 page.value.totalNum = 0;
