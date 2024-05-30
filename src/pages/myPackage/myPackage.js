@@ -23,7 +23,7 @@ const OPENGING_RECORD_TABLE_LIST_CLOUMN = [
 const USAGE_RECORD_TABLE_LIST_CLOUMN = [
     {
         title: '使用日期',
-        dataIndex: 'createTime',
+        dataIndex: 'createTimeSelf',
     },
     {
         title: '项目ID',
