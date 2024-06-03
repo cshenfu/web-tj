@@ -34,7 +34,7 @@
             const path = decodeURIComponent(sessionStorage.getItem('pdfReportObjectKey'))
             obsUpload.getFileUrl(path).then(res=> {
                 pdfUrl.value = res;
-            }) 
+            })
         } else {
             const path = decodeURIComponent('template/%E5%A4%A9%E6%B4%A5%E4%BA%AC%E8%83%BD%E5%AE%81%E6%B2%B3%E8%8B%97%E5%BA%84%E5%8F%AF%E7%A0%9412.11.pdf')
             obsUpload.getFileUrl(path).then(res=> {

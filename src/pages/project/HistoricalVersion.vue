@@ -421,6 +421,7 @@
     const checkFile = (file) => {
         chooseListDetil.value = file;
         console.log('预览', file);
+        sessionStorage.setItem('pdfReportObjectKey', file.pdfReportObjectKey || '');
         window.open(location.origin + '/pdfPreview');
     };
     // 打印
