@@ -15,7 +15,7 @@
           <ul class="package-content-left-ul" v-if="packageInfo">
             <li>
               <span class="left-li-name">服务类型：</span>
-              <span class="left-li-value">按次付费</span>
+              <span class="left-li-value">{{packageInfo.isTry == 1 ? '试用服务' : '按次付费'}}</span>
             </li>
             <li>
               <span class="left-li-name">服务总次数：</span>
