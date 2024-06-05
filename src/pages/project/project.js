@@ -126,6 +126,7 @@ const HISTORY_TABLE_LIST_CLOUMN = [
     },
     {
         title: '总容量/本期容量(MW)',
+        width: 180,
         scopedSlots: 'capacity',
     },
     {
