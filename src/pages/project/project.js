@@ -58,8 +58,8 @@ const MY_TABLE_LIST_CLOUMN = [
     },
     {
         title: '计算完成',
-        width: 100,
-        scopedSlots: 'finishTime',
+        width: 170,
+        scopedSlots: 'reportFinishTime',
     },
     {
         title: '创建时间',

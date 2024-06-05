@@ -189,9 +189,9 @@
                     <span v-else>%</span>
                 </div>
             </template>
-            <template #finishTime="record">
+            <template #reportFinishTime="record">
                 <div>{{
-                    record.finishTime ? dayjs(record.finishTime).format('YYYY-MM-DD HH:mm:ss') : ''
+                    record.reportFinishTime ? dayjs(record.reportFinishTime).format('YYYY-MM-DD HH:mm:ss') : ''
                 }}</div>
             </template>
             <template #createTime="record">
