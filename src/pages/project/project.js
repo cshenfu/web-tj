@@ -22,35 +22,35 @@ const MY_TABLE_LIST_CLOUMN = [
         scopedSlots: 'projectStatus',
     },
     {
-        title: '总容量/本期容量',
+        title: '总容量/本期容量(MW)',
         width: 180,
         scopedSlots: 'capacity',
     },
     {
-        title: '总投资金额',
+        title: '总投资金额(万元)',
         width: 150,
         scopedSlots: 'totalInvestmentAmount',
     },
     {
-        title: '项目资金比例',
-        width: 130,
+        title: '项目资金比例(%)',
+        width: 150,
         scopedSlots: 'fundingRatio',
     },
     {
-        title: '资金本财库内部收益率',
-        width: 180,
+        title: '资金本财务内部收益率(%)',
+        width: 200,
         scopedSlots: 'internalRateReturnAfterTax',
     },
     {
-        title: '项目投资财务内部收益率(所得税前)',
-        width: 150,
+        title: '项目投资财务内部收益率(%)(所得税前)',
+        width: 200,
         scopedSlots: 'internalRateReturnBeforeTax',
     },
-    {
-        title: '收益率',
-        width: 100,
-        scopedSlots: 'yieldRate',
-    },
+    // {
+    //     title: '收益率(%)',
+    //     width: 100,
+    //     scopedSlots: 'yieldRate',
+    // },
     {
         title: '历史版本',
         width: 100,
@@ -58,8 +58,8 @@ const MY_TABLE_LIST_CLOUMN = [
     },
     {
         title: '计算完成',
-        width: 100,
-        scopedSlots: 'finishTime',
+        width: 170,
+        scopedSlots: 'reportFinishTime',
     },
     {
         title: '创建时间',
@@ -91,7 +91,7 @@ const DRAFT_TABLE_LIST_CLOUMN = [
         scopedSlots: 'areaCode',
     },
     {
-        title: '总容量/本期容量',
+        title: '总容量/本期容量(MW)',
         width: 200,
         scopedSlots: 'capacity',
     },
@@ -125,30 +125,27 @@ const HISTORY_TABLE_LIST_CLOUMN = [
         width: 135
     },
     {
-        title: '总容量/本期容量',
+        title: '总容量/本期容量(MW)',
+        width: 180,
         scopedSlots: 'capacity',
     },
     {
-        title: '总投资金额',
+        title: '总投资金额(万元)',
         scopedSlots: 'totalInvestmentAmount',
     },
     {
-        title: '项目资金比例',
+        title: '项目资金比例(%)',
         scopedSlots: 'fundingRatio',
     },
     {
-        title: '资金本财库内部收益率',
-        width: 180,
+        title: '资金本财务内部收益率(%)',
+        width: 200,
         scopedSlots: 'internalRateReturnAfterTax',
     },
     {
-        title: '项目投资财务内部收益率(所得税前)',
-        width: 150,
+        title: '项目投资财务内部收益率(%)(所得税前)',
+        width: 200,
         scopedSlots: 'internalRateReturnBeforeTax',
-    },
-    {
-        title: '收益率',
-        scopedSlots: 'yieldRate',
     },
     {
         title: '创建时间',
