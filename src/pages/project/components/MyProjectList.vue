@@ -278,14 +278,17 @@
             <template #customTitle>一键调优</template>
             <div class="tuning-tip">
                 <iconpark-icon name="jinggao" size="22" class="success"></iconpark-icon>
-                <span class="tuning-tip-title"
+                <!-- <span class="tuning-tip-title"
                     >当前报告计算项目收益为{{ chooseListDetil.yieldRate }}%</span
+                > -->
+                <span class="tuning-tip-title"
+                    >当前项目资本金财务内部收益率为{{ chooseListDetil.internalRateReturnAfterTax }} %</span
                 >
             </div>
             <a-form class="tuning-form" ref="tuningFormRef" :model="formState" :rules="rules">
                 <a-form-item label="调整收益" name="yieldRate">
                     <a-input-number
-                        style="width: 100%"
+                        style="width: 100%" 
                         :controls="false"
                         autocomplete="off"
                         placeholder="请输入项目收益"
