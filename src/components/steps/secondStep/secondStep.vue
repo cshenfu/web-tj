@@ -133,7 +133,7 @@
                 >
                     <Upload
                         v-model:defaultFiles="formState.topographicMapFile"
-                        :fileTypes="'tif,shp'"
+                        :fileTypes="'tif,dwg'"
                         :fileSize="500"
                         :dataObj="dataObj"
                         :maxCount="1"
@@ -143,7 +143,7 @@
                     >
                         <template #tip>
                             <div class="tip"
-                                >目前支持 tif、shp 格式，<br />
+                                >目前支持 tif、dwg 格式，<br />
                                 最多上传一个文件，文件最大500M。如有更大文件请联系客服处理</div
                             >
                         </template>
