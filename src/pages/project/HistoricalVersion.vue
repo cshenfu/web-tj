@@ -249,7 +249,6 @@
             <span class="modalTip"> 确定删除此项目及所有历史版本么？删除后不可恢复</span>
         </tips-modal>
         <tips-modal
-            ref="tuningHistoricalFormRef"
             tipType="success"
             class="tip-content-modal"
             okText="确认"
@@ -261,7 +260,7 @@
             <div class="tuning-tip">
                 <iconpark-icon name="jinggao" size="22" class="success"></iconpark-icon>
                 <span class="tuning-tip-title"
-                    >当前报告计算项目收益为{{ chooseListDetil.yieldRate }}%</span
+                    >当前项目资本金财务内部收益率为{{ chooseListDetil.internalRateReturnAfterTax }}%</span
                 >
             </div>
             <a-form
@@ -474,6 +473,7 @@
         checkPackage().then((res) => {
             if (res) {
                 chooseListDetil.value = file;
+                console.log(file);
                 openTuningModal.value = !openTuningModal.value;
             }
         });
