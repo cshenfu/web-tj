@@ -98,23 +98,6 @@
                     <a-form-item label="" name="geologicalReportFile" class="input-margin">
                         <Upload
                             v-model:defaultFiles="formState.geologicalReportFile"
-                            :fileTypes="'pdf'"
-                            :fileSize="500"
-                            :dataObj="dataObj"
-                            :maxCount="1"
-                            :fileTypeMessage="'文件类型只支持pdf'"
-                            fileSizeMessage="文件最大200M"
-                            @upFileList="(val) => getUploadFile(val, 'geologicalReportFile')"
-                        >
-                            <template #tip>
-                                <div class="tip"
-                                    >目前支持 pdf 格式<br />
-                                    pdf需非拍摄、扫描照片/图片，最多上传1个文件
-                                </div>
-                            </template>
-                        </Upload>
-                        <!-- <Upload
-                            v-model:defaultFiles="formState.geologicalReportFile"
                             :fileTypes="FILE_TYPES"
                             :fileSize="500"
                             :dataObj="dataObj"
@@ -129,7 +112,7 @@
                                     pdf需非拍摄、扫描照片/图片，最多上传1个文件
                                 </div>
                             </template>
-                        </Upload> -->
+                        </Upload>
                     </a-form-item>
                 </template>
             </a-form-item>
