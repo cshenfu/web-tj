@@ -46,11 +46,11 @@ const MY_TABLE_LIST_CLOUMN = [
         width: 200,
         scopedSlots: 'internalRateReturnBeforeTax',
     },
-    // {
-    //     title: '收益率(%)',
-    //     width: 100,
-    //     scopedSlots: 'yieldRate',
-    // },
+    {
+        title: '版本说明',
+        width: 200,
+        dataIndex: 'tips',
+    },
     {
         title: '历史版本',
         width: 100,
@@ -113,6 +113,7 @@ const HISTORY_TABLE_LIST_CLOUMN = [
     },
     {
         title: '项目名称',
+        width: 150,
         dataIndex: 'projectName',
     },
     {
@@ -146,6 +147,11 @@ const HISTORY_TABLE_LIST_CLOUMN = [
         title: '项目投资财务内部收益率(%)(所得税前)',
         width: 200,
         scopedSlots: 'internalRateReturnBeforeTax',
+    },
+    {
+        title: '版本说明',
+        width: 200,
+        dataIndex: 'tips',
     },
     {
         title: '创建时间',

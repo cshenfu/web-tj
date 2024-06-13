@@ -277,13 +277,13 @@
                 :model="formState"
                 :rules="rules"
             >
-                <a-form-item label="调整为" name="yieldRate">
+                <a-form-item label="调整为" name="optimizeIncome">
                     <a-input-number
                         style="width: 100%"
                         :controls="false"
                         autocomplete="off"
                         placeholder="请输入"
-                        v-model:value="formState.yieldRate"
+                        v-model:value="formState.optimizeIncome"
                     />
                     <i style="position: absolute; top: 5px; right: 10px">%</i>
                 </a-form-item>
@@ -315,7 +315,7 @@
     import { message } from 'ant-design-vue';
     import { useRouter, useRoute } from 'vue-router';
     import printJS from 'print-js';
-    import { getHistoryList, detaleProject, optimize } from '@/api/modules/project';
+    import { getHistoryList, detaleProject, optimize, getYieldByProjectId, saveYieldByProjectId } from '@/api/modules/project';
     import dayjs from 'dayjs';
     import eventBus from '../../utils/eventBus';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
@@ -326,21 +326,29 @@
     const messageType = ref(4);
     const TipsDialogVisible = ref(false);
     const projectTitle = route.query.projectTitle;
+    // 一键优化变量
+    const tuningTips = ref(null);
     let validateCheckAdjusting = async (_rule, value) => {
         if (!value && value !== 0) {
             return Promise.reject('请输入项目收益');
         } else {
             // 检查
-            if (Number(value) > 30) {
-                return Promise.reject('项目收益率值需在30%以内，请重新合理调整～');
+            if (tuningTips.value) {
+                if (Number(value) > tuningTips.value.maxYield || Number(value) < tuningTips.value.minYield) {
+                    return Promise.reject(`收益率值需在${tuningTips.value.minYield}%~${tuningTips.value.maxYield}%范围内，请重新合理调整～`);
+                } else if (Number(value) == tuningTips.value.nowYield) {
+                    return Promise.reject('输入收益率值与原收益率值相同，请重新合理调整～');
+                } else {
+                    return Promise.resolve();
+                }
             } else {
                 return Promise.resolve();
             }
         }
     };
     const rules = {
-        yieldRate: [
-            { required: true, max: 30, trigger: ['blur'], validator: validateCheckAdjusting },
+        optimizeIncome: [
+            { required: true, max: 100, trigger: ['blur'], validator: validateCheckAdjusting },
         ],
     };
     let areaCodeOptions = ref([]);
@@ -480,15 +488,21 @@
     const handleChangeAllFile = (file) => {
         checkPackage().then((res) => {
             if (res) {
-                chooseListDetil.value = file;
-                console.log(file);
-                openTuningModal.value = !openTuningModal.value;
+                // 获取项目一键优化收益范围值
+                getYieldByProjectId({projectId: file.id}).then(res => {
+                    console.log(res);
+                    if (res.code == 200) {
+                        tuningTips.value = res.data;
+                        chooseListDetil.value = file;
+                        openTuningModal.value = !openTuningModal.value;
+                    }
+                })
             }
         });
     };
     const tuningHistoricalFormRef = ref(null);
     const formState = reactive({
-        yieldRate: '',
+        optimizeIncome: '',
     });
     // 一键调优校验数据
     const onTuningSubmit = () => {
@@ -511,10 +525,11 @@
                 .then(async () => {
                     let data = {
                         projectId: chooseListDetil.value.id,
-                        yieldRate: formState.yieldRate,
+                        optimizeIncome: formState.optimizeIncome,
                     };
-                    await optimize(data).then((res) => {
+                    await saveYieldByProjectId(data).then((res) => {
                         if (res.code === 200) {
+                            message.success('操作成功');
                             tuningHistoricalFormRef.value.resetFields();
                             openTuningModal.value = !openTuningModal.value;
                             handleSearch(1);

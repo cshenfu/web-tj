@@ -286,23 +286,20 @@
             <template #customTitle>一键优化</template>
             <div class="tuning-tip">
                 <iconpark-icon name="jinggao" size="22" class="success"></iconpark-icon>
-                <!-- <span class="tuning-tip-title"
-                    >当前报告计算项目收益为{{ chooseListDetil.yieldRate }}%</span
-                > -->
                 <span class="tuning-tip-title"
-                    >当前项目 <b>资本金财务内部收益率</b> 为 {{ chooseListDetil.internalRateReturnAfterTax }}%，根据系统预计算，最大的可调整值为
-                    <i>3.2%~12.82%</i>。
+                    >当前项目 <b>资本金财务内部收益率</b> 为 {{ tuningTips?.nowYield }}%，根据系统预计算，最大的可调整值为
+                    <i>{{tuningTips?.minYield}}%~{{tuningTips?.maxYield}}%</i>。
                     </span>
             </div>
             <p class="tuning-tip-tips">如需个性化调整，可咨询平台客服</p>
             <a-form class="tuning-form" ref="tuningFormRef" :model="formState" :rules="rules">
-                <a-form-item label="调整为" name="yieldRate">
+                <a-form-item label="调整为" name="optimizeIncome">
                     <a-input-number
                         style="width: 100%" 
                         :controls="false"
                         autocomplete="off"
                         placeholder="请输入"
-                        v-model:value="formState.yieldRate"
+                        v-model:value="formState.optimizeIncome"
                     />
                     <i style="position: absolute; top: 5px; right: 10px">%</i>
                 </a-form-item>
@@ -341,7 +338,7 @@
     import { message } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import printJS from 'print-js';
-    import { optimize, detaleProject } from '@/api/modules/project';
+    import { optimize, detaleProject, getYieldByProjectId, saveYieldByProjectId } from '@/api/modules/project';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     import dayjs from 'dayjs';
     import { useProjectHandle } from '../useProject.js';
@@ -349,6 +346,7 @@
     import eventBus from '../../../utils/eventBus';
     import projectPackage from '../../../components/projectPackage/projectPackage.vue';
     import {useObsUpload} from '@/components/obsClient/obsUpload.js';
+
     const obsUpload = useObsUpload();
     const props = defineProps({
         projectListTotal: {
@@ -360,24 +358,29 @@
     const router = useRouter();
     const TipsDialogVisible = ref(false);
     const messageType = ref(4);
+    // 一键优化参数变量
+    const tuningTips = ref(null);
     let validateCheckAdjusting = async (_rule, value) => {
         if (!value && value !== 0) {
             return Promise.reject('请输入项目收益');
         } else {
             // 检查
-            if (Number(value) > 30) {
-                return Promise.reject('收益率值需在3.2%~12.82%范围内，请重新合理调整～');
-            } else if (Number(value) == 9) {
-                return Promise.reject('输入收益率值与原收益率值相同，请重新合理调整～');
-            }
-             else {
+            if (tuningTips.value) {
+                if (Number(value) > tuningTips.value.maxYield || Number(value) < tuningTips.value.minYield) {
+                    return Promise.reject(`收益率值需在${tuningTips.value.minYield}%~${tuningTips.value.maxYield}%范围内，请重新合理调整～`);
+                } else if (Number(value) == tuningTips.value.nowYield) {
+                    return Promise.reject('输入收益率值与原收益率值相同，请重新合理调整～');
+                } else {
+                    return Promise.resolve();
+                }
+            } else {
                 return Promise.resolve();
             }
         }
     };
     const rules = {
-        yieldRate: [
-            { required: true, max: 30, trigger: ['blur'], validator: validateCheckAdjusting },
+        optimizeIncome: [
+            { required: true, max: 100, trigger: ['blur'], validator: validateCheckAdjusting },
         ],
     };
     let areaDataStore = useAreaDataStore();
@@ -503,14 +506,21 @@
     const handleChangeAllFile = (file) => {
         checkPackage().then((res) => {
             if (res) {
-                chooseListDetil.value = file;
-                openTuningModal.value = !openTuningModal.value;
+                // 获取项目一键优化收益范围值
+                getYieldByProjectId({projectId: file.id}).then(res => {
+                    console.log(res);
+                    if (res.code == 200) {
+                        tuningTips.value = res.data;
+                        chooseListDetil.value = file;
+                        openTuningModal.value = !openTuningModal.value;
+                    }
+                })
             }
         });
     };
     const tuningFormRef = ref(null);
     const formState = reactive({
-        yieldRate: '',
+        optimizeIncome: '',
     });
     // 校验数据并关闭
     const handleTuningFileModal = (val) => {
@@ -520,9 +530,9 @@
                 .then(async () => {
                     let data = {
                         projectId: chooseListDetil.value.id,
-                        yieldRate: formState.yieldRate,
+                        optimizeIncome: formState.optimizeIncome,
                     };
-                    await optimize(data).then((res) => {
+                    await saveYieldByProjectId(data).then((res) => {
                         if (res.code === 200) {
                             message.success('操作成功');
                             tuningFormRef.value.resetFields();
