@@ -572,8 +572,11 @@
             openDeleteModal.value = !openDeleteModal.value;
         }
     };
-    const goToResult = () => {
-        router.push({ path: '/reportResult' });
+    const goToResult = (record) => {
+        sessionStorage.setItem('projectID',record.id);
+        router.push({ 
+            path: '/reportResult',
+        });
     };
     const goBackList = () => {
         router.go(-1);

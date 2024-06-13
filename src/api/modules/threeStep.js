@@ -11,3 +11,7 @@ export async function getThreeStepParam(data) {
 export async function submitPhone(data) {
     return await publicService.put('/web/project/update/phone', data);
 }
+// 项目状态
+export async function getProjectStatus(data) {
+    return await publicService.get(`/web/project/status/${data}`);
+}

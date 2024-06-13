@@ -576,8 +576,11 @@
         }
     };
     // 查看报告结果生成页
-    const goToResult = () => {
-        router.push({ path: '/reportResult' });
+    const goToResult = (record) => {
+        sessionStorage.setItem('projectID',record.id);
+        router.push({ 
+            path: '/reportResult',
+        });
     };
     // 查看历史版本
     const goToHistory = (record) => {
