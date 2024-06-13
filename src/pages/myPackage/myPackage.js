@@ -32,7 +32,7 @@ const USAGE_RECORD_TABLE_LIST_CLOUMN = [
     {
         title: '使用触发条件',
         scopedSlots: 'remark',
-        width: 450
+        width: '50%'
     },
     {
         title: '消耗次数',
