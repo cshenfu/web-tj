@@ -109,16 +109,18 @@ const DRAFT_TABLE_LIST_CLOUMN = [
 const HISTORY_TABLE_LIST_CLOUMN = [
     {
         title: '项目编号',
+        width: 150,
         dataIndex: 'projectCode',
     },
     {
         title: '项目名称',
-        width: 150,
+        width: 250,
         dataIndex: 'projectName',
     },
     {
         title: '项目区域',
         scopedSlots: 'areaCode',
+        width: 180
     },
     {
         title: '状态',
@@ -133,10 +135,12 @@ const HISTORY_TABLE_LIST_CLOUMN = [
     {
         title: '总投资金额(万元)',
         scopedSlots: 'totalInvestmentAmount',
+        width: 180
     },
     {
         title: '项目资金比例(%)',
         scopedSlots: 'fundingRatio',
+        width: 160,
     },
     {
         title: '资金本财务内部收益率(%)',
@@ -156,6 +160,7 @@ const HISTORY_TABLE_LIST_CLOUMN = [
     {
         title: '创建时间',
         scopedSlots: 'createTime',
+        width: 200
     },
     {
         title: '操作',
