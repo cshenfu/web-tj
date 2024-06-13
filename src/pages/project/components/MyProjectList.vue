@@ -124,16 +124,24 @@
             @changePage="changePage"
         >
             <template #projectStatus="record">
-                <div
+                <!-- <div
                     v-if="record.projectStatus == 4"
                     class="status-content"
                     v-softDog="{ callback: goToResult, params: record }"
                 >
                     <div class="status-tag pending-icon">计算中</div>
                     <div class="long-time">( 预计还剩18个小时 )</div>
+                </div> -->
+                <div
+                    v-if="record.projectStatus == 4"
+                    class="status-content"
+                    @click.stop="goToResult(record)"
+                >
+                    <div class="status-tag pending-icon">计算中</div>
+                    <div class="long-time">( 预计还剩18个小时 )</div>
                 </div>
-                <div v-if="record.projectStatus == 3" class="status-tag pending-icon">
-                    排队中
+                <div v-if="record.projectStatus == 3" class="status-tag pending-icon status-content" @click.stop="goToResult(record)">
+                    排队中 
                 </div>
                 <div v-if="record.projectStatus == 8" class="status-tag pending-icon">
                     文件待解析
@@ -145,7 +153,7 @@
                     {{ getProjectState(record.projectStatus) }}
                 </div>
                 <!-- Todo 需要增加字段 -->
-                <div class="status-tag finish-icon" v-if="record.projectStatus == 7">计算完成</div>
+                <div class="status-tag finish-icon status-content" v-if="record.projectStatus == 7" @click.stop="goToResult(record)">计算完成</div>
                 <div
                     class="status-tag default-icon"
                     v-if="record.projectStatus == 1 || record.projectStatus == 2"
@@ -189,9 +197,9 @@
                     <span v-else>%</span>
                 </div>
             </template>
-            <template #finishTime="record">
+            <template #reportFinishTime="record">
                 <div>{{
-                    record.finishTime ? dayjs(record.finishTime).format('YYYY-MM-DD HH:mm:ss') : ''
+                    record.reportFinishTime ? dayjs(record.reportFinishTime).format('YYYY-MM-DD HH:mm:ss') : ''
                 }}</div>
             </template>
             <template #createTime="record">
@@ -275,21 +283,23 @@
             @handleChangeFileModal="handleTuningFileModal"
             :width="'490px'"
         >
-            <template #customTitle>一键调优</template>
+            <template #customTitle>一键优化</template>
             <div class="tuning-tip">
                 <iconpark-icon name="jinggao" size="22" class="success"></iconpark-icon>
                 <span class="tuning-tip-title"
-                    >当前报告计算项目收益为{{ chooseListDetil.yieldRate }}%</span
-                >
+                    >当前项目 <b>资本金财务内部收益率</b> 为 {{ tuningTips?.nowYield }}%，根据系统预计算，最大的可调整值为
+                    <i>{{tuningTips?.minYield}}%~{{tuningTips?.maxYield}}%</i>。
+                    </span>
             </div>
+            <p class="tuning-tip-tips">如需个性化调整，可咨询平台客服</p>
             <a-form class="tuning-form" ref="tuningFormRef" :model="formState" :rules="rules">
-                <a-form-item label="调整收益" name="yieldRate">
+                <a-form-item label="调整为" name="optimizeIncome">
                     <a-input-number
-                        style="width: 100%"
+                        style="width: 100%" 
                         :controls="false"
                         autocomplete="off"
-                        placeholder="请输入项目收益"
-                        v-model:value="formState.yieldRate"
+                        placeholder="请输入"
+                        v-model:value="formState.optimizeIncome"
                     />
                     <i style="position: absolute; top: 5px; right: 10px">%</i>
                 </a-form-item>
@@ -312,7 +322,6 @@
         onMounted,
         watch,
         computed,
-        defineComponent,
     } from 'vue';
     import SearchBar from '@/components/searchBar/SearchBar.vue';
     import TableList from '../../../components/tableList/TableList.vue';
@@ -329,7 +338,7 @@
     import { message } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import printJS from 'print-js';
-    import { optimize, detaleProject } from '@/api/modules/project';
+    import { optimize, detaleProject, getYieldByProjectId, saveYieldByProjectId } from '@/api/modules/project';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     import dayjs from 'dayjs';
     import { useProjectHandle } from '../useProject.js';
@@ -337,6 +346,7 @@
     import eventBus from '../../../utils/eventBus';
     import projectPackage from '../../../components/projectPackage/projectPackage.vue';
     import {useObsUpload} from '@/components/obsClient/obsUpload.js';
+
     const obsUpload = useObsUpload();
     const props = defineProps({
         projectListTotal: {
@@ -348,21 +358,29 @@
     const router = useRouter();
     const TipsDialogVisible = ref(false);
     const messageType = ref(4);
+    // 一键优化参数变量
+    const tuningTips = ref(null);
     let validateCheckAdjusting = async (_rule, value) => {
         if (!value && value !== 0) {
             return Promise.reject('请输入项目收益');
         } else {
             // 检查
-            if (Number(value) > 30) {
-                return Promise.reject('项目收益率值需在30%以内，请重新合理调整～');
+            if (tuningTips.value) {
+                if (Number(value) > tuningTips.value.maxYield || Number(value) < tuningTips.value.minYield) {
+                    return Promise.reject(`收益率值需在${tuningTips.value.minYield}%~${tuningTips.value.maxYield}%范围内，请重新合理调整～`);
+                } else if (Number(value) == tuningTips.value.nowYield) {
+                    return Promise.reject('输入收益率值与原收益率值相同，请重新合理调整～');
+                } else {
+                    return Promise.resolve();
+                }
             } else {
                 return Promise.resolve();
             }
         }
     };
     const rules = {
-        yieldRate: [
-            { required: true, max: 30, trigger: ['blur'], validator: validateCheckAdjusting },
+        optimizeIncome: [
+            { required: true, max: 100, trigger: ['blur'], validator: validateCheckAdjusting },
         ],
     };
     let areaDataStore = useAreaDataStore();
@@ -488,14 +506,21 @@
     const handleChangeAllFile = (file) => {
         checkPackage().then((res) => {
             if (res) {
-                chooseListDetil.value = file;
-                openTuningModal.value = !openTuningModal.value;
+                // 获取项目一键优化收益范围值
+                getYieldByProjectId({projectId: file.id}).then(res => {
+                    console.log(res);
+                    if (res.code == 200) {
+                        tuningTips.value = res.data;
+                        chooseListDetil.value = file;
+                        openTuningModal.value = !openTuningModal.value;
+                    }
+                })
             }
         });
     };
     const tuningFormRef = ref(null);
     const formState = reactive({
-        yieldRate: '',
+        optimizeIncome: '',
     });
     // 校验数据并关闭
     const handleTuningFileModal = (val) => {
@@ -505,9 +530,9 @@
                 .then(async () => {
                     let data = {
                         projectId: chooseListDetil.value.id,
-                        yieldRate: formState.yieldRate,
+                        optimizeIncome: formState.optimizeIncome,
                     };
-                    await optimize(data).then((res) => {
+                    await saveYieldByProjectId(data).then((res) => {
                         if (res.code === 200) {
                             message.success('操作成功');
                             tuningFormRef.value.resetFields();
@@ -551,8 +576,11 @@
         }
     };
     // 查看报告结果生成页
-    const goToResult = () => {
-        router.push({ path: '/reportResult' });
+    const goToResult = (record) => {
+        sessionStorage.setItem('projectID',record.id);
+        router.push({ 
+            path: '/reportResult',
+        });
     };
     // 查看历史版本
     const goToHistory = (record) => {
@@ -600,7 +628,10 @@
         { deep: true },
     );
     onBeforeMount(() => {});
-    onMounted(() => {});
+    onMounted(async() => {
+        await obsUpload.getFileUrl('test/fd/pro-485688/20240612183702886673/od/绥宁实测2000图-0715.dwg');
+        console.log(obsUpload.urlPath);
+    });
 </script>
 <style scoped lang="scss">
     @import '../project.scss';

@@ -16,3 +16,11 @@ export async function optimize(data) {
 export async function detaleProject (data) {
     return await publicService.del(`/web/project/delete/${data}`);
 } 
+// 获取一键优化项目参数
+export async function getYieldByProjectId(data) {
+    return await publicService.get(`/web/project/optimize/getYieldByProjectId/`, data);
+}
+// 保存一键优化项目参数
+export async function saveYieldByProjectId(data) {
+    return await publicService.post('/web/project/optimize/one_click_optimization_save', data);
+}
