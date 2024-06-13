@@ -83,13 +83,13 @@
 </template>
 
 <script setup>
-    import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
+    import { ref, reactive, toRefs, onBeforeMount,onBeforeUnmount, onMounted, watchEffect, computed } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import { message } from 'ant-design-vue';
-    import { submitPhone } from '@/api/modules/threeStep';
+    import { submitPhone,getProjectStatus } from '@/api/modules/threeStep';
 
     const router = useRouter();
-    const percentage = ref(16);
+    const percentage = ref(0);
     /**
      * 路由对象
      */
@@ -167,6 +167,24 @@
         //     }
         // } catch (error) {}
     }
+    // 查询项目状态
+    const getProjectStatusData = async () => {
+        let id= sessionStorage.getItem('projectID');
+        try {
+            let res = await getProjectStatus(id);
+            if (res.code === 200) {
+                percentage.value = res.data.preDoneDuration * 100,
+                tel.value = res.data.notifyPhone
+                console.log(res.data.status);
+            }
+        } catch (error) {}
+    };
+    onBeforeMount(()=>{
+        getProjectStatusData()
+    })
+    onBeforeUnmount(() => {
+        sessionStorage.removeItem('projectID');
+    })
 </script>
 <style scoped lang="scss">
     .report-result {
