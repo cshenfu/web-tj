@@ -266,8 +266,8 @@
             <div class="tuning-tip">
                 <iconpark-icon name="jinggao" size="22" class="success"></iconpark-icon>
                 <span class="tuning-tip-title"
-                    >当前项目 <b>资本金财务内部收益率</b> 为 {{ chooseListDetil.internalRateReturnAfterTax }}%，根据系统预计算，最大的可调整值为
-                    <i>3.2%~12.82%</i>。
+                    >当前项目 <b>资本金财务内部收益率</b> 为 {{ tuningTips?.nowYield }}%，根据系统预计算，最大的可调整值为
+                    <i>{{tuningTips?.minYield}}%~{{tuningTips?.maxYield}}%</i>。
                     </span>
             </div>
             <p class="tuning-tip-tips">如需个性化调整，可咨询平台客服</p>

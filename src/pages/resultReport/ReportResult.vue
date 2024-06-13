@@ -114,7 +114,7 @@
         return { left: barIconWidth.value + '%' };
     });
 
-    const dayLong = ref(21);
+    const dayLong = ref(18);
     const goMyItem = () => {
         router.push({ path: '/project' });
     };
