@@ -18,7 +18,7 @@ const MY_TABLE_LIST_CLOUMN = [
     },
     {
         title: '状态',
-        width: 135,
+        width: 150,
         scopedSlots: 'projectStatus',
     },
     {
@@ -122,7 +122,7 @@ const HISTORY_TABLE_LIST_CLOUMN = [
     {
         title: '状态',
         scopedSlots: 'projectStatus',
-        width: 135
+        width: 150
     },
     {
         title: '总容量/本期容量(MW)',

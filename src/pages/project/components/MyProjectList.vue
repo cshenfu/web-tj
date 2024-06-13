@@ -124,15 +124,23 @@
             @changePage="changePage"
         >
             <template #projectStatus="record">
-                <div
+                <!-- <div
                     v-if="record.projectStatus == 4"
                     class="status-content"
                     v-softDog="{ callback: goToResult, params: record }"
                 >
                     <div class="status-tag pending-icon">计算中</div>
                     <div class="long-time">( 预计还剩18个小时 )</div>
+                </div> -->
+                <div
+                    v-if="record.projectStatus == 4"
+                    class="status-content"
+                    @click.stop="goToResult(record)"
+                >
+                    <div class="status-tag pending-icon">计算中</div>
+                    <div class="long-time">( 预计还剩21个小时 )</div>
                 </div>
-                <div v-if="record.projectStatus == 3" class="status-tag pending-icon">
+                <div v-if="record.projectStatus == 3" class="status-tag pending-icon status-content" @click.stop="goToResult(record)">
                     排队中
                 </div>
                 <div v-if="record.projectStatus == 8" class="status-tag pending-icon">
@@ -145,7 +153,7 @@
                     {{ getProjectState(record.projectStatus) }}
                 </div>
                 <!-- Todo 需要增加字段 -->
-                <div class="status-tag finish-icon" v-if="record.projectStatus == 7">计算完成</div>
+                <div class="status-tag finish-icon status-content" v-if="record.projectStatus == 7" @click.stop="goToResult(record)">计算完成</div>
                 <div
                     class="status-tag default-icon"
                     v-if="record.projectStatus == 1 || record.projectStatus == 2"
@@ -275,23 +283,25 @@
             @handleChangeFileModal="handleTuningFileModal"
             :width="'490px'"
         >
-            <template #customTitle>一键调优</template>
+            <template #customTitle>一键优化</template>
             <div class="tuning-tip">
                 <iconpark-icon name="jinggao" size="22" class="success"></iconpark-icon>
                 <!-- <span class="tuning-tip-title"
                     >当前报告计算项目收益为{{ chooseListDetil.yieldRate }}%</span
                 > -->
                 <span class="tuning-tip-title"
-                    >当前项目资本金财务内部收益率为{{ chooseListDetil.internalRateReturnAfterTax }} %</span
-                >
+                    >当前项目 <b>资本金财务内部收益率</b> 为 {{ chooseListDetil.internalRateReturnAfterTax }}%，根据系统预计算，最大的可调整值为
+                    <i>3.2%~12.82%</i>。
+                    </span>
             </div>
+            <p class="tuning-tip-tips">如需个性化调整，可咨询平台客服</p>
             <a-form class="tuning-form" ref="tuningFormRef" :model="formState" :rules="rules">
-                <a-form-item label="调整收益" name="yieldRate">
+                <a-form-item label="调整为" name="yieldRate">
                     <a-input-number
                         style="width: 100%" 
                         :controls="false"
                         autocomplete="off"
-                        placeholder="请输入项目收益"
+                        placeholder="请输入"
                         v-model:value="formState.yieldRate"
                     />
                     <i style="position: absolute; top: 5px; right: 10px">%</i>
@@ -315,7 +325,6 @@
         onMounted,
         watch,
         computed,
-        defineComponent,
     } from 'vue';
     import SearchBar from '@/components/searchBar/SearchBar.vue';
     import TableList from '../../../components/tableList/TableList.vue';
@@ -357,8 +366,11 @@
         } else {
             // 检查
             if (Number(value) > 30) {
-                return Promise.reject('项目收益率值需在30%以内，请重新合理调整～');
-            } else {
+                return Promise.reject('收益率值需在3.2%~12.82%范围内，请重新合理调整～');
+            } else if (Number(value) == 9) {
+                return Promise.reject('输入收益率值与原收益率值相同，请重新合理调整～');
+            }
+             else {
                 return Promise.resolve();
             }
         }
@@ -603,7 +615,10 @@
         { deep: true },
     );
     onBeforeMount(() => {});
-    onMounted(() => {});
+    onMounted(async() => {
+        await obsUpload.getFileUrl('test/fd/pro-485688/20240612183702886673/od/绥宁实测2000图-0715.dwg');
+        console.log(obsUpload.urlPath);
+    });
 </script>
 <style scoped lang="scss">
     @import '../project.scss';

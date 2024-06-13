@@ -1,217 +1,299 @@
 <template>
-  <div class="report-result">
-    <div class="result-logo">
-        <img src="@/assets/img/GIF2.gif" alt="" class="report-gif">
-    </div>
-    <div class="report-progress">
-        <div class="progress-bar">
-            <div class="progress-bar__outer" >
-                <div class="progress-bar__inner" :style="barStyle">
-                    <div  class="progress__text" :style="{'--border-color':fontSizeMargin}"> {{percentage}}% </div>
-                </div>
-                <div :style="barIconStyle" class="progress-icon-content">
-                        <iconpark-icon name="huojian" class="progress-icon"></iconpark-icon>
+    <div class="report-result">
+        <div class="result-logo">
+            <img v-if="percentage !== 100" src="@/assets/img/GIF2.gif" alt="" class="report-gif" />
+            <iconpark-icon v-else name="wancheng" :size="32"></iconpark-icon>
+        </div>
+        <div class="report-progress">
+            <div class="progress-bar">
+                <div class="progress-bar__outer">
+                    <div class="progress-bar__inner" :style="barStyle">
+                        <div class="progress__text" :style="{ '--border-color': fontSizeMargin }">
+                            {{ percentage }}%
+                        </div>
                     </div>
+                    <div :style="barIconStyle" class="progress-icon-content">
+                        <iconpark-icon
+                            v-if="percentage !== 100"
+                            name="huojian"
+                            class="progress-icon"
+                        ></iconpark-icon>
+                    </div>
+                </div>
             </div>
         </div>
+
+
+        <div class="report-title" v-if="percentage !== 100">报告生成中…</div>
+        <div class="report-title" v-else>报告已生成</div>
+
+
+        <div class="report-content" v-if="percentage !== 100">
+            预计<span class="report-content-time">{{ dayLong }}</span
+            >个小时可完成报告生成，会以短信方式推送您报告生成结果 您也可到<span
+                class="report-content-item"
+                @click="goMyItem"
+                >【我的项目】</span
+            >中查看报告生成状态及报告文件
+        </div>
+        <div class="report-content" v-else>
+            可到<span class="report-content-item" @click="goMyItem">【我的项目】</span
+            >中查看报告生成状态及报告文件
+        </div>
+
+
+
+        <div class="report-tel" v-if="percentage !== 100">
+            <div class="report-tel-title">推送报告结果的手机号</div>
+            <a-input
+                placeholder="请输入手机号"
+                @blur="blurChange"
+                :class="isError ? 'is-error' : ''"
+                :maxlength="11"
+                v-model:value="tel"
+                style="width: 158px; height: 32px; margin: 0 12px 0 16px"
+            ></a-input>
+            <span
+                style="color: #036b64; font-weight: bold; margin-left: 8px; cursor: pointer"
+                type="text"
+                @click="saveTel"
+                >提交</span
+            >
+        </div>
+
+        
+        <a-divider class="report-line" />
+        <div class="report-tips" style="text-align: center">
+            <div style="display: flex;">
+                <!-- <label style="margin-top: 8px;">
+                    版本说明：
+                </label> -->
+                <a-textarea
+                    style="width: 370px"
+                    v-model:value="tips"
+                    placeholder="可输入此次版本的说明"
+                    :rows="4"
+                />
+            </div>
+            
+            <a-button type="primary" @click="saveTips">提交</a-button>
+        </div>
+        <div class="report-tip">温馨提示：您可关闭该页面，不会影响报告生成</div>
     </div>
-    <div class="report-title">报告生成中…</div>
-    <div class="report-content">
-        预计<span class="report-content-time">{{dayLong}}</span>个小时可完成报告生成，会以短信方式推送您报告生成结果
-您也可到<span class="report-content-item" @click="goMyItem">【我的项目】</span>中查看报告生成状态及报告文件
-    </div>
-    <div class="report-tel">
-        <div class="report-tel-title">推送报告结果的手机号</div>
-        <a-input placeholder="请输入手机号" @blur="blurChange" :class="isError?'is-error':''"  :maxlength="11" v-model:value="tel" style="width: 158px;height:32px;margin: 0 12px 0 16px;"></a-input>
-        <a-button type="primary" @click="saveTel">提交</a-button>
-    </div>
-    <a-divider  class="report-line"/>
-    <div class="report-tip">温馨提示：您可关闭该页面，不会影响报告生成</div>
-  </div>
 </template>
 
 <script setup>
-import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
-import { message } from 'ant-design-vue';
-import { submitPhone } from '@/api/modules/threeStep';
+    import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
+    import { useRoute, useRouter } from 'vue-router';
+    import { message } from 'ant-design-vue';
+    import { submitPhone } from '@/api/modules/threeStep';
 
-const router = useRouter();
-const percentage = ref(40);
-/**
-* 路由对象
-*/
-const route = useRoute();
-const num = Number(((427/100)* percentage.value).toFixed(2))
+    const router = useRouter();
+    const percentage = ref(16);
+    /**
+     * 路由对象
+     */
+    const route = useRoute();
+    const num = Number(((427 / 100) * percentage.value).toFixed(2));
 
-const barWidth = computed(()=> {
- return percentage.value > 100 ? 100: percentage.value < 8 ? 10 : percentage.value;
-})
-const barStyle= computed(()=> {return {width:barWidth.value+'%',height:'26px',background: "linear-gradient(90deg, #3FAFA8 0%, #049087 100%)"}})
-const barIconWidth = computed(()=> {
-    return num > 426? 102 :percentage.value < 10 ? 12 :percentage.value + 2;
-})
-const fontSizeMargin = computed(()=>percentage.value < 11 ? '5px': '10px')
-const barIconStyle= computed(()=> {return {left:barIconWidth.value + '%'}})
+    const barWidth = computed(() => {
+        return percentage.value > 100 ? 100 : percentage.value < 8 ? 10 : percentage.value;
+    });
+    const barStyle = computed(() => {
+        return {
+            width: barWidth.value + '%',
+            height: '26px',
+            background: 'linear-gradient(90deg, #3FAFA8 0%, #049087 100%)',
+        };
+    });
+    const barIconWidth = computed(() => {
+        return num > 426 ? 102 : percentage.value < 10 ? 12 : percentage.value + 2;
+    });
+    const fontSizeMargin = computed(() => (percentage.value < 11 ? '5px' : '10px'));
+    const barIconStyle = computed(() => {
+        return { left: barIconWidth.value + '%' };
+    });
 
-const dayLong = ref(18)
-const goMyItem =()=> {
-    router.push({path: '/project'});
-}
-// 手机号规则校验
-const  verifyPhone = ()=> {
-    return /^1[3-9]\d{9}$/;
-}
-const  tel = ref('')
-const isError = ref(false)
-const blurChange =(e) => {
+    const dayLong = ref(21);
+    const goMyItem = () => {
+        router.push({ path: '/project' });
+    };
     // 手机号规则校验
-    if(!verifyPhone().test(e.target.value)) {
-        isError.value = true;
-        message.error(`请输入正确的手机号码`);
-        return;
-    }else {
-        isError.value = false;
-        return;
-    }
-}
-const saveTel = async()=> {
-    if(isError.value) return;
-    try {
-        let data = {
-            projectId: sessionStorage.getItem('projectID'),
-            phone: tel.value
+    const verifyPhone = () => {
+        return /^1[3-9]\d{9}$/;
+    };
+    const tel = ref('');
+    // 版本说明
+    const tips = ref('新建项目');
+    const isError = ref(false);
+    const blurChange = (e) => {
+        // 手机号规则校验
+        if (!verifyPhone().test(e.target.value)) {
+            isError.value = true;
+            message.error(`请输入正确的手机号码`);
+            return;
+        } else {
+            isError.value = false;
+            return;
         }
-        let res = await submitPhone(data);
-        // 保存手机号
-        if(res.code === 200) {
-            message.success('手机号提交成功');
+    };
+    const saveTel = async () => {
+        if (isError.value) return;
+        try {
+            let data = {
+                projectId: sessionStorage.getItem('projectID'),
+                phone: tel.value,
+            };
+            let res = await submitPhone(data);
+            // 保存手机号
+            if (res.code === 200) {
+                message.success('手机号提交成功');
+            }
+        } catch (error) {}
+    };
+    const saveTips = async () => {
+        if (!tips.value.length) {
+            return
         }
-    } catch (error) {
-
+        // try {
+        //     let data = {
+        //         projectId: sessionStorage.getItem('projectID'),
+        //         tips: tips.value,
+        //     };
+        //     let res = await submitPhone(data);
+        //     // 保存版本说明
+        //     if (res.code === 200) {
+        //         message.success('版本说明提交成功');
+        //     }
+        // } catch (error) {}
     }
-
-}
-
-
-
 </script>
-<style scoped lang='scss'>
-.report-result {
-    width: 429px;
-    margin: 150px auto 0 auto;
-    display: flex;
-    justify-content: center;
-    flex-direction: column;
-    align-items: center;
-    .result-logo {
-        position: relative;
-        width: 127px;
-        height: 106px;
-        background-image: url("@/assets/img/result-bg.png");
-        background-size: 100% 100%;
-        background-repeat: no-repeat;
-        .report-gif {
-            width: 34px;
-            height: 34px;
-            position: absolute;
-            top: 34px;
-            left:53px;
-            // transform: translate(-50%,-48%);
-        }
-    }
-    .report-progress {
+<style scoped lang="scss">
+    .report-result {
         width: 429px;
-        margin: 25px 0  10px 0;
-    }
-    .progress-bar{
-        display:flex;
-        align-items: center;
-        justify-content: center;
-        box-sizing: border-box; 
-        height: 38px;
-        background: #F2F7F7;
-        border-radius: 19px;
-        width: 427px;
-        .progress-bar__outer{
-            width: 95%;
-            height: 26px;
-            border-radius: 19px;
-            background-color: linear-gradient(90deg, #3FAFA8 0%, #049087 100%);
-            position: relative;
-        }
-        .progress-bar__inner{
-            border-radius: 19px;
-            height: 100%;
-            transition: width 0.6s ease;
-            text-align: right;
-            .progress__text {
-                line-height: 26px;
-                padding-right: var(--border-color);
-                color: #FFFFFF;
-                font-size: 16px;
-                // padding: 0 10px;
-        }
-        }
-        .progress-icon-content {
-            position: absolute;
-            top: -4px;
-            left:0;
-        }
-        .progress-icon {
-            font-size: 34px;
-        }
-    
-    }
-    .report-title {
-        font-size: 18px;
-        font-family: PingFangSC, PingFang SC;
-        font-weight: bold;
-        color: #363B4D;
-        line-height: 28px;
-        margin-bottom: 12px;
-    }
-    .report-content {
-        width: 427px;
-        overflow-wrap: break-word;
-        font-size: 14px;
-        color: #21263F;
-        line-height: 26px;
-        // font-weight: bold;
-        text-align: center;
-        .report-content-time {
-            color: #FC5F55;
-            margin: 0 10px;
-            // cursor: pointer;
-        }
-        .report-content-item {
-            font-weight: bold;
-            color: #036B64;
-            cursor: pointer;
-        }
-    }
-    .report-tel {
+        margin: 120px auto 0 auto;
         display: flex;
-        justify-content: flex-start;
+        justify-content: center;
+        flex-direction: column;
         align-items: center;
-        margin: 40px 0 24px 0;
-        .report-tel-title {
+        .result-logo {
+            position: relative;
+            width: 127px;
+            height: 106px;
+            background-image: url('@/assets/img/result-bg.png');
+            background-size: 100% 100%;
+            background-repeat: no-repeat;
+            .report-gif,
+            iconpark-icon {
+                width: 34px;
+                height: 34px;
+                position: absolute;
+                top: 34px;
+                left: 53px;
+                // transform: translate(-50%,-48%);
+            }
+        }
+        .report-progress {
+            width: 429px;
+            margin: 25px 0 10px 0;
+        }
+        .progress-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+            height: 38px;
+            background: #f2f7f7;
+            border-radius: 19px;
+            width: 427px;
+            .progress-bar__outer {
+                width: 95%;
+                height: 26px;
+                border-radius: 19px;
+                background-color: linear-gradient(90deg, #3fafa8 0%, #049087 100%);
+                position: relative;
+            }
+            .progress-bar__inner {
+                border-radius: 19px;
+                height: 100%;
+                transition: width 0.6s ease;
+                text-align: right;
+                .progress__text {
+                    line-height: 26px;
+                    padding-right: var(--border-color);
+                    color: #ffffff;
+                    font-size: 16px;
+                    // padding: 0 10px;
+                }
+            }
+            .progress-icon-content {
+                position: absolute;
+                top: -4px;
+                left: 0;
+            }
+            .progress-icon {
+                font-size: 34px;
+            }
+        }
+        .report-title {
+            font-size: 18px;
+            font-family:
+                PingFangSC,
+                PingFang SC;
+            font-weight: bold;
+            color: #363b4d;
+            line-height: 28px;
+            margin-bottom: 12px;
+        }
+        .report-content {
+            width: 427px;
+            overflow-wrap: break-word;
             font-size: 14px;
-            color: #5C6170;
+            color: #21263f;
+            line-height: 26px;
+            // font-weight: bold;
+            text-align: center;
+            .report-content-time {
+                color: #fc5f55;
+                margin: 0 10px;
+                // cursor: pointer;
+            }
+            .report-content-item {
+                font-weight: bold;
+                color: #036b64;
+                cursor: pointer;
+            }
+        }
+        .report-tel {
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            margin: 40px 0 4px 0;
+            .report-tel-title {
+                font-size: 14px;
+                color: #5c6170;
+                line-height: 12px;
+            }
+            .report-line {
+                width: 427px;
+            }
+        }
+        .report-tip {
+            font-size: 12px;
+            font-weight: 400;
+            color: #5c6170;
             line-height: 12px;
         }
-        .report-line {
-            width: 427px;
+        .is-error {
+            border: 1px solid #fc5f55;
+        }
+        .report-tips {
+            margin-top: 8px;
+            text-align: center;
+            button {
+                margin: 16px auto 40px auto;
+                box-shadow: none;
+            }
         }
     }
-    .report-tip {
-        font-size: 12px;
-        font-weight: 400;
-        color: #5C6170;
-        line-height: 12px;
-    }
-    .is-error{
-        border: 1px solid #FC5F55;
-    }
-}
 </style>
