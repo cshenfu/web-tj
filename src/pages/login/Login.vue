@@ -55,6 +55,7 @@
                 </a-form-item>
                 <a-form-item>
                     <a-button
+                        :disabled="btnDisabled"
                         class="submit-btn"
                         html-type="submit"
                         size="large"
@@ -82,34 +83,31 @@
     import { message } from 'ant-design-vue';
     import { getSerialNumber, errorCode, getECCSignData } from '@/api/modules/deviceAuthentication';
     import { getCertificate, getCustomer } from '@/api/modules/base.js';
-    import {obsClientInfo, dogKey,path} from '@/assets/js/static.js';
-    import axios from "axios";
-    import {
-        h
-    } from 'vue';
-    import {
-        Modal
-    } from 'ant-design-vue';
+    import { obsClientInfo, dogKey, path } from '@/assets/js/static.js';
+    import axios from 'axios';
+    import { h } from 'vue';
+    import { Modal } from 'ant-design-vue';
+    const btnDisabled = ref(false);
     const errorMsg = {
-        '9001': 'Ukey设备未认证',
-        '9002': '未检测到UKey设备插入，请插入UKey设备。',
-        '9003': '参数长度有误，超出范围',
-        '9004': '验证用户PIN失败',
-        '9005': '输入的参数名称pbData有误',
-        '9006': 'PSA签名失败',
-        '9007': '检测到UKey设备与当前账号未能有效匹配，请重新插入与账号匹配的UKey设备。'
-    }
+        9001: 'Ukey设备未认证',
+        9002: '未检测到UKey设备插入，请插入UKey设备。',
+        9003: '参数长度有误，超出范围',
+        9004: '验证用户PIN失败',
+        9005: '输入的参数名称pbData有误',
+        9006: 'PSA签名失败',
+        9007: '检测到UKey设备与当前账号未能有效匹配，请重新插入与账号匹配的UKey设备。',
+    };
     let CPU = 1;
 
     const checkCPU = () => {
         const agent = navigator.userAgent.toLowerCase();
-        const isMac = function () {
+        const isMac = (function () {
             return /macintosh|mac os x/i.test(navigator.userAgent);
-        }();
-        if (agent.indexOf("win32") >= 0 || agent.indexOf("wow32") >= 0) {
+        })();
+        if (agent.indexOf('win32') >= 0 || agent.indexOf('wow32') >= 0) {
             // console("32位");
             CPU = 1;
-        } else if (agent.indexOf("win64") >= 0 || agent.indexOf("wow64") >= 0) {
+        } else if (agent.indexOf('win64') >= 0 || agent.indexOf('wow64') >= 0) {
             // console("64位");
             CPU = 2;
         }
@@ -117,8 +115,8 @@
             CPU = 3;
             // console("这是mac系统");
         }
-        sessionStorage.setItem('userCpu',CPU)
-    }
+        sessionStorage.setItem('userCpu', CPU);
+    };
 
     checkCPU();
     const formLoading = ref(false);
@@ -183,6 +181,7 @@
             .validateFields()
             .then(() => {
                 formLoading.value = true;
+                btnDisabled.value = true;
                 login(data)
                     .then((res) => {
                         sessionStorage.setItem('accessToken', res.data?.accessToken);
@@ -199,87 +198,166 @@
                                         sk: res.data.secret,
                                         securityToken: res.data.securityToken,
                                         endPoint: obsClientInfo.endPoint,
-                                        expiresAt: res.data.expiresAt
+                                        expiresAt: res.data.expiresAt,
                                     };
                                     sessionStorage.setItem('obsInfo', JSON.stringify(infos));
                                 }
                             });
                             // 获取用户专属客服
-                            getCustomer().then(res => {
+                            getCustomer().then((res) => {
                                 console.log(res);
                                 if (res && res.code == 200) {
-                                    const customerInfo= {
+                                    const customerInfo = {
                                         name: res.data.customerManagerName,
-                                        phone: res.data.customerManagerPhone
-                                    }
-                                    sessionStorage.setItem('customerInfo', JSON.stringify(customerInfo));
+                                        phone: res.data.customerManagerPhone,
+                                    };
+                                    sessionStorage.setItem(
+                                        'customerInfo',
+                                        JSON.stringify(customerInfo),
+                                    );
                                     if (dogKey) {
-                                        axios.post('http://127.0.0.1:1300/api/GenRandom', {
-                                            length: 32
-                                        }).then(req => {
-                                            console.log(req);
-                                            if (req.status == 200) {
-                                                if (req.data.code == 0) {
-                                                    router.push({
-                                                        path: '/index',
-                                                    });
-                                                } else {
-                                                    // Modal.error({
-                                                    //     title: '安全提示',
-                                                    //     content: h('div', {
-                                                    //         class: 'softdog-modal-content'
-                                                    //     }, [h('p', '系统未检测到"加密狗"设备，请确保您的电脑已插入"加密狗"设备 ，并能正常运行。'), h('p', {
-                                                    //         class: 'softdog-modal-description'
-                                                    //     }, ['如有问题可联系您的客户经理：' + res.data.customerManagerName + ' ' + res.data.customerManagerPhone,h('div',['或平台客服：', h('span',{ class: 'self-bar' }, '155-6259-8617 / 133-3115-8355')])]), h('span', '点击此处可'), h('a', {
-                                                    //         onClick: () => window.open(path[CPU])
-                                                    //     }, '下载加密驱动程序')]),
-                                                    // });
-                                                    Modal.error({
-                                                        title: '安全提示',
-                                                        content: h('div', {
-                                                            class: 'softdog-modal-content'
-                                                        }, [h('p', '系统未检测到"加密狗"设备，请确保您的电脑已插入"加密狗"设备 ，并能正常运行。'), h('p', {
-                                                            class: 'softdog-modal-description'
-                                                        }, ['如有问题可联系',h('div',['平台客服：', h('span',{ class: 'self-bar' }, '155-6259-8617 / 133-3115-8355')])]), h('span', '点击此处可'), h('a', {
-                                                            onClick: () => window.open(path[CPU])
-                                                        }, '下载加密驱动程序')]),
-                                                    });
+                                        axios
+                                            .post('http://127.0.0.1:1300/api/GenRandom', {
+                                                length: 32,
+                                            })
+                                            .then((req) => {
+                                                btnDisabled.value = false;
+                                                if (req.status == 200) {
+                                                    if (req.data.code == 0) {
+                                                        router.push({
+                                                            path: '/index',
+                                                        });
+                                                    } else {
+                                                        // Modal.error({
+                                                        //     title: '安全提示',
+                                                        //     content: h('div', {
+                                                        //         class: 'softdog-modal-content'
+                                                        //     }, [h('p', '系统未检测到"加密狗"设备，请确保您的电脑已插入"加密狗"设备 ，并能正常运行。'), h('p', {
+                                                        //         class: 'softdog-modal-description'
+                                                        //     }, ['如有问题可联系您的客户经理：' + res.data.customerManagerName + ' ' + res.data.customerManagerPhone,h('div',['或平台客服：', h('span',{ class: 'self-bar' }, '155-6259-8617 / 133-3115-8355')])]), h('span', '点击此处可'), h('a', {
+                                                        //         onClick: () => window.open(path[CPU])
+                                                        //     }, '下载加密驱动程序')]),
+                                                        // });
+                                                        Modal.error({
+                                                            title: '安全提示',
+                                                            content: h(
+                                                                'div',
+                                                                {
+                                                                    class: 'softdog-modal-content',
+                                                                },
+                                                                [
+                                                                    h(
+                                                                        'p',
+                                                                        '系统未检测到"加密狗"设备，请确保您的电脑已插入"加密狗"设备 ，并能正常运行。',
+                                                                    ),
+                                                                    h(
+                                                                        'p',
+                                                                        {
+                                                                            class: 'softdog-modal-description',
+                                                                        },
+                                                                        [
+                                                                            '如有问题可联系',
+                                                                            h('div', [
+                                                                                '平台客服：',
+                                                                                h(
+                                                                                    'span',
+                                                                                    {
+                                                                                        class: 'self-bar',
+                                                                                    },
+                                                                                    '155-6259-8617 / 133-3115-8355',
+                                                                                ),
+                                                                            ]),
+                                                                        ],
+                                                                    ),
+                                                                    h('span', '点击此处可'),
+                                                                    h(
+                                                                        'a',
+                                                                        {
+                                                                            onClick: () =>
+                                                                                window.open(
+                                                                                    path[CPU],
+                                                                                ),
+                                                                        },
+                                                                        '下载加密驱动程序',
+                                                                    ),
+                                                                ],
+                                                            ),
+                                                        });
+                                                    }
                                                 }
-                                            }
-                                        }).catch(err => {
-                                            // UKey设备没有插入
-                                            // Modal.error({
-                                            //     title: '安全提示',
-                                            //     content: h('div', {
-                                            //         class: 'softdog-modal-content'
-                                            //     }, [h('p', '未检测到UKey设备驱动程序运行，请打开UKey驱动程序，保持正常运行。'), h('p', {
-                                            //         class: 'softdog-modal-description'
-                                            //     }, ['如有问题可联系您的客户经理：' + res.data.customerManagerName + ' ' + res.data.customerManagerPhone,h('div','或平台客服：', h('span',{ class: 'self-bar' }, '155-6259-8617 / 133-3115-8355'))]), h('span', '点击此处可'), h('a', {
-                                            //         onClick: () => window.open(path[CPU])
-                                            //     }, '下载加密驱动程序')]),
-                                            // });
-                                            Modal.error({
-                                                title: '安全提示',
-                                                content: h('div', {
-                                                    class: 'softdog-modal-content'
-                                                }, [h('p', '未检测到UKey设备驱动程序运行，请打开UKey驱动程序，保持正常运行。'), h('p', {
-                                                    class: 'softdog-modal-description'
-                                                }, ['如有问题可联系',h('div','平台客服：', h('span',{ class: 'self-bar' }, '155-6259-8617 / 133-3115-8355'))]), h('span', '点击此处可'), h('a', {
-                                                    onClick: () => window.open(path[CPU])
-                                                }, '下载加密驱动程序')]),
+                                            })
+                                            .catch((err) => {
+                                                btnDisabled.value = false;
+                                                console.log(err, '锁雾信息');
+                                                // UKey设备没有插入
+                                                // Modal.error({
+                                                //     title: '安全提示',
+                                                //     content: h('div', {
+                                                //         class: 'softdog-modal-content'
+                                                //     }, [h('p', '未检测到UKey设备驱动程序运行，请打开UKey驱动程序，保持正常运行。'), h('p', {
+                                                //         class: 'softdog-modal-description'
+                                                //     }, ['如有问题可联系您的客户经理：' + res.data.customerManagerName + ' ' + res.data.customerManagerPhone,h('div','或平台客服：', h('span',{ class: 'self-bar' }, '155-6259-8617 / 133-3115-8355'))]), h('span', '点击此处可'), h('a', {
+                                                //         onClick: () => window.open(path[CPU])
+                                                //     }, '下载加密驱动程序')]),
+                                                // });
+                                                Modal.error({
+                                                    title: '安全提示',
+                                                    content: '错误提示'
+                                                });
+                                                // Modal.error({
+                                                //     title: '安全提示',
+                                                //     content: h(
+                                                //         'div',
+                                                //         {
+                                                //             class: 'softdog-modal-content',
+                                                //         },
+                                                //         [
+                                                //             h(
+                                                //                 'p',
+                                                //                 '未检测到UKey设备驱动程序运行，请打开UKey驱动程序，保持正常运行。',
+                                                //             ),
+                                                //             h(
+                                                //                 'p',
+                                                //                 {
+                                                //                     class: 'softdog-modal-description',
+                                                //                 },
+                                                //                 [
+                                                //                     '如有问题可联系',
+                                                //                     h('div', [
+                                                //                         '平台客服：',
+                                                //                         h(
+                                                //                             'span',
+                                                //                             { class: 'self-bar' },
+                                                //                             '155-6259-8617 / 133-3115-8355',
+                                                //                         ),
+                                                //                     ]),
+                                                //                 ],
+                                                //             ),
+                                                //             h('span', '点击此处可'),
+                                                //             h(
+                                                //                 'a',
+                                                //                 {
+                                                //                     onClick: () =>
+                                                //                         window.open(path[CPU]),
+                                                //                 },
+                                                //                 '下载加密驱动程序',
+                                                //             ),
+                                                //         ],
+                                                //     ),
+                                                // });
                                             });
-                                        })
                                     } else {
                                         router.push({
                                             path: '/index',
                                         });
                                     }
                                 }
-                            })
+                            });
                         }
                     })
                     .catch((err) => {
                         formLoading.value = false;
+                        btnDisabled.value = false;
                     });
             })
             .catch((error) => {
@@ -313,4 +391,8 @@
 </script>
 <style scoped lang="scss">
     @import './Login.scss';
+    :deep(.ant-btn-primary:disabled) {
+        opacity: 0.25;
+        color: #fff !important;
+    }
 </style>
