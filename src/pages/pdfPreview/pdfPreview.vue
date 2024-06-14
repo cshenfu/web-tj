@@ -36,8 +36,9 @@
                 pdfUrl.value = res;
             })
         } else {
-            const path = decodeURIComponent('template/%E5%A4%A9%E6%B4%A5%E4%BA%AC%E8%83%BD%E5%AE%81%E6%B2%B3%E8%8B%97%E5%BA%84%E5%8F%AF%E7%A0%9412.11.pdf')
+            const path = decodeURIComponent('template/%E4%B8%80%E9%94%AE%E9%A3%8E%E7%94%B5%E5%8F%AF%E7%A0%94%E4%BA%A7%E5%93%81%E6%93%8D%E4%BD%9C%E8%AF%B4%E6%98%8E%E6%89%8B%E5%86%8C.pdf')
             obsUpload.getFileUrl(path).then(res=> {
+                console.log(res);
                 pdfUrl.value = res;
             })
             // pdfUrl.value = 'https://support.huaweicloud.com/productdesc-obs/obs-productdesc-zh.pdf';
@@ -67,8 +68,7 @@
     <link rel="resource" type="application/l10n" href="https://whln.obs.cn-north-4.myhuaweicloud.com/template/viewer.properties" />
     <header class="pdf-header">
         <div class="head-logo">
-            <img src="@/assets/img/login/login-logo.png" alt="" />
-            <span>风电可研Ai平台</span>
+            <img src="@/assets/img/login/login-logo-new.png" alt="" />
         </div>
     </header>
     <!-- <WaterMark :text="'Wuhuan Greenenergy'" :fontSize="12"> -->
@@ -86,7 +86,7 @@
                     },
                 },
                 sidebar: {
-                    viewOutline: false,
+                    viewOutline: true,
                     viewThumbnail: true,
                     viewAttachments: true
                 }
@@ -281,4 +281,43 @@
             cursor: pointer;
         }
     }
+</style>
+<style lang="less">
+.pdf-app .outlineItemToggler:before{
+    top: 8px;
+}
+.pdf-app .outlineItem>a:hover{
+    background-color: transparent !important;
+}
+.outlineItemToggler:hover{
+    background-color: transparent;
+}
+.outlineItemToggler:hover, .outlineItemsHidden:hover{
+    background-color: transparent !important;
+}
+.pdf-app.light[data-v-4f890f1a] .outlineItem:first-child a{
+    padding-left: 4px;
+    font-weight: normal;
+}
+.outlineItems{
+    background-color: transparent !important;
+}
+.outlineItem a{
+    background-color: transparent !important;
+    &:hover{
+        font-weight: bold !important;
+    }
+}
+.pdf-app .outlineItemToggler:before{
+    filter: brightness(0.5);
+}
+.pdf-app #thumbnailView{
+    padding: 10px 30px 0 20px !important;
+}
+html[dir=ltr] .pdf-app #outerContainer.sidebarOpen #sidebarContainer{
+    left: 18px !important;
+}
+html[dir=ltr] .pdf-app #toolbarViewerLeft{
+    margin-left: 18px !important;
+}
 </style>

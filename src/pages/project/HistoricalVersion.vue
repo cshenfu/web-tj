@@ -444,6 +444,10 @@
     const checkFile = (file) => {
         chooseListDetil.value = file;
         console.log('预览', file);
+        if (!file.pdfReportObjectKey) {
+            message.error('暂无生成报告');
+            return;
+        }
         sessionStorage.setItem('pdfReportObjectKey', file.pdfReportObjectKey || '');
         window.open(location.origin + '/pdfPreview');
     };
@@ -451,6 +455,10 @@
     const printFile = (file) => {
         chooseListDetil.value = file;
         console.log('预览', file);
+        if (!file.pdfReportObjectKey) {
+            message.error('暂无生成报告');
+            return;
+        }
         file.pdfReportObjectKey && obsUpload.getFileUrl(file.pdfReportObjectKey).then(res=> {
             printJS({
                     // printable:
