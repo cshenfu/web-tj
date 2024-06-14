@@ -178,15 +178,19 @@ export default {
                             //         onClick: () => window.open(path[CPU])
                             //     }, '下载加密驱动程序')]),
                             // });
+                            // Modal.error({
+                            //     title: '安全提示',
+                            //     content: h('div', {
+                            //         class: 'softdog-modal-content'
+                            //     }, [h('p', '未检测到UKey设备驱动程序运行，请打开UKey驱动程序，保持正常运行。'), h('p', {
+                            //         class: 'softdog-modal-description'
+                            //     }, ['如有问题可联系',h('div',['平台客服：', h('span',{ class: 'self-bar' }, '155-6259-8617 / 133-3115-8355')])]), h('span', '点击此处可'), h('a', {
+                            //         onClick: () => window.open(path[CPU])
+                            //     }, '下载加密驱动程序')]),
+                            // });
                             Modal.error({
                                 title: '安全提示',
-                                content: h('div', {
-                                    class: 'softdog-modal-content'
-                                }, [h('p', '未检测到UKey设备驱动程序运行，请打开UKey驱动程序，保持正常运行。'), h('p', {
-                                    class: 'softdog-modal-description'
-                                }, ['如有问题可联系',h('div',['平台客服：', h('span',{ class: 'self-bar' }, '155-6259-8617 / 133-3115-8355')])]), h('span', '点击此处可'), h('a', {
-                                    onClick: () => window.open(path[CPU])
-                                }, '下载加密驱动程序')]),
+                                content: '错误信息',
                             });
                         })
                     } else {
@@ -215,23 +219,13 @@ export default {
             }).catch(err => {
                 console.log(err);
                 // UKey设备没有插入
-                // Modal.error({
-                //     title: '安全提示',
-                //     content: h('div', {
-                //         class: 'softdog-modal-content'
-                //     }, [h('p', '未检测到UKey设备驱动程序运行，请打开UKey驱动程序，保持正常运行。'), h('p', {
-                //         class: 'softdog-modal-description'
-                //     },  ['如有问题可联系您的客户经理：' + infos.name + ' ' + infos.phone,h('div',['或平台客服：', h('span',{ class: 'self-bar' }, '155-6259-8617 / 133-3115-8355')])]), h('span', '点击此处可'), h('a', {
-                //         onClick: () => window.open(path[CPU])
-                //     }, '下载加密驱动程序')]),
-                // });
                 Modal.error({
                     title: '安全提示',
                     content: h('div', {
                         class: 'softdog-modal-content'
                     }, [h('p', '未检测到UKey设备驱动程序运行，请打开UKey驱动程序，保持正常运行。'), h('p', {
                         class: 'softdog-modal-description'
-                    },  ['如有问题可联系',h('div',['平台客服：', h('span',{ class: 'self-bar' }, '155-6259-8617 / 133-3115-8355')])]), h('span', '点击此处可'), h('a', {
+                    },  ['如有问题可联系您的客户经理：' + infos.name + ' ' + infos.phone,h('div',['或平台客服：', h('span',{ class: 'self-bar' }, '155-6259-8617 / 133-3115-8355')])]), h('span', '点击此处可'), h('a', {
                         onClick: () => window.open(path[CPU])
                     }, '下载加密驱动程序')]),
                 });
