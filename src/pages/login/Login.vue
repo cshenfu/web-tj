@@ -8,13 +8,14 @@
             class="login-bg"
         />
         <div class="logo-box">
-            <img src="@/assets/img/login/login-logo.png" alt="" />
+            <img src="@/assets/img/login/login-logo-new.png" alt="" />
+            <!-- <img src="@/assets/img/login/login-logo.png" alt="" /> -->
             <!-- <span> 中国大唐集团有限公司 </span> -->
         </div>
         <div class="login-content">
             <div class="title">
                 <iconpark-icon name="xitongzhuangshi"></iconpark-icon>
-                <span>风电可研Ai平台</span>
+                <span>风范AI平台</span>
                 <iconpark-icon name="xitongzhuangshi"></iconpark-icon>
             </div>
             <h2></h2>
@@ -256,9 +257,17 @@
                                                                             class: 'softdog-modal-description',
                                                                         },
                                                                         [
-                                                                            '如有问题可联系',
-                                                                            h('div', [
-                                                                                '平台客服：',
+                                                                            h(
+                                                                                'span',
+                                                                                {},
+                                                                                '如有问题可联系',
+                                                                            ),
+                                                                            h('div', {}, [
+                                                                                h(
+                                                                                    'span',
+                                                                                    {},
+                                                                                    '平台客服：',
+                                                                                ),
                                                                                 h(
                                                                                     'span',
                                                                                     {
@@ -319,9 +328,9 @@
                                                                     class: 'softdog-modal-description',
                                                                 },
                                                                 [
-                                                                h('span', {}, '如有问题可联系'),
+                                                                    h('span', {}, '如有问题可联系'),
                                                                     h('div', {}, [
-                                                                       h('span', {}, '平台客服：') ,
+                                                                        h('span', {}, '平台客服：'),
                                                                         h(
                                                                             'span',
                                                                             { class: 'self-bar' },
