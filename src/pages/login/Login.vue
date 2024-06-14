@@ -300,51 +300,48 @@
                                                 //         onClick: () => window.open(path[CPU])
                                                 //     }, '下载加密驱动程序')]),
                                                 // });
+
                                                 Modal.error({
                                                     title: '安全提示',
-                                                    content: '错误提示'
+                                                    content: h(
+                                                        'div',
+                                                        {
+                                                            class: 'softdog-modal-content',
+                                                        },
+                                                        [
+                                                            h(
+                                                                'p',
+                                                                '未检测到UKey设备驱动程序运行，请打开UKey驱动程序，保持正常运行。',
+                                                            ),
+                                                            h(
+                                                                'p',
+                                                                {
+                                                                    class: 'softdog-modal-description',
+                                                                },
+                                                                [
+                                                                h('span', {}, '如有问题可联系'),
+                                                                    h('div', {}, [
+                                                                       h('span', {}, '平台客服：') ,
+                                                                        h(
+                                                                            'span',
+                                                                            { class: 'self-bar' },
+                                                                            '155-6259-8617 / 133-3115-8355',
+                                                                        ),
+                                                                    ]),
+                                                                ],
+                                                            ),
+                                                            h('span', '点击此处可'),
+                                                            h(
+                                                                'a',
+                                                                {
+                                                                    onClick: () =>
+                                                                        window.open(path[CPU]),
+                                                                },
+                                                                '下载加密驱动程序',
+                                                            ),
+                                                        ],
+                                                    ),
                                                 });
-                                                // Modal.error({
-                                                //     title: '安全提示',
-                                                //     content: h(
-                                                //         'div',
-                                                //         {
-                                                //             class: 'softdog-modal-content',
-                                                //         },
-                                                //         [
-                                                //             h(
-                                                //                 'p',
-                                                //                 '未检测到UKey设备驱动程序运行，请打开UKey驱动程序，保持正常运行。',
-                                                //             ),
-                                                //             h(
-                                                //                 'p',
-                                                //                 {
-                                                //                     class: 'softdog-modal-description',
-                                                //                 },
-                                                //                 [
-                                                //                     '如有问题可联系',
-                                                //                     h('div', [
-                                                //                         '平台客服：',
-                                                //                         h(
-                                                //                             'span',
-                                                //                             { class: 'self-bar' },
-                                                //                             '155-6259-8617 / 133-3115-8355',
-                                                //                         ),
-                                                //                     ]),
-                                                //                 ],
-                                                //             ),
-                                                //             h('span', '点击此处可'),
-                                                //             h(
-                                                //                 'a',
-                                                //                 {
-                                                //                     onClick: () =>
-                                                //                         window.open(path[CPU]),
-                                                //                 },
-                                                //                 '下载加密驱动程序',
-                                                //             ),
-                                                //         ],
-                                                //     ),
-                                                // });
                                             });
                                     } else {
                                         router.push({
