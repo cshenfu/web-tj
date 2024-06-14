@@ -18,7 +18,7 @@ const MY_TABLE_LIST_CLOUMN = [
     },
     {
         title: '状态',
-        width: 135,
+        width: 150,
         scopedSlots: 'projectStatus',
     },
     {
@@ -46,11 +46,11 @@ const MY_TABLE_LIST_CLOUMN = [
         width: 200,
         scopedSlots: 'internalRateReturnBeforeTax',
     },
-    // {
-    //     title: '收益率(%)',
-    //     width: 100,
-    //     scopedSlots: 'yieldRate',
-    // },
+    {
+        title: '版本说明',
+        width: 200,
+        dataIndex: 'tips',
+    },
     {
         title: '历史版本',
         width: 100,
@@ -109,20 +109,23 @@ const DRAFT_TABLE_LIST_CLOUMN = [
 const HISTORY_TABLE_LIST_CLOUMN = [
     {
         title: '项目编号',
+        width: 150,
         dataIndex: 'projectCode',
     },
     {
         title: '项目名称',
+        width: 250,
         dataIndex: 'projectName',
     },
     {
         title: '项目区域',
         scopedSlots: 'areaCode',
+        width: 180
     },
     {
         title: '状态',
         scopedSlots: 'projectStatus',
-        width: 135
+        width: 150
     },
     {
         title: '总容量/本期容量(MW)',
@@ -132,10 +135,12 @@ const HISTORY_TABLE_LIST_CLOUMN = [
     {
         title: '总投资金额(万元)',
         scopedSlots: 'totalInvestmentAmount',
+        width: 180
     },
     {
         title: '项目资金比例(%)',
         scopedSlots: 'fundingRatio',
+        width: 160,
     },
     {
         title: '资金本财务内部收益率(%)',
@@ -148,8 +153,14 @@ const HISTORY_TABLE_LIST_CLOUMN = [
         scopedSlots: 'internalRateReturnBeforeTax',
     },
     {
+        title: '版本说明',
+        width: 200,
+        dataIndex: 'tips',
+    },
+    {
         title: '创建时间',
         scopedSlots: 'createTime',
+        width: 200
     },
     {
         title: '操作',

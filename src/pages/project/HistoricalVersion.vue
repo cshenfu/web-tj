@@ -4,7 +4,8 @@
             <span class="static-title" @click="goBackList">我的项目 / </span>
             <span class="auto-title">{{ projectTitle }}</span>
         </div>
-        <SearchBar
+        <!-- 历史版本列表暂不加搜索功能 -->
+        <!-- <SearchBar
             :searchKey="searchKey"
             @handleSearch="handleSearchData"
             @resetSearch="resetSearch"
@@ -117,7 +118,7 @@
                     </a-input>
                 </div>
             </a-flex>
-        </SearchBar>
+        </SearchBar> -->
         <table-list
             class="project-table"
             :loading="loading"
@@ -130,15 +131,20 @@
                 <div>{{ record.areaName }}</div>
             </template>
             <template #projectStatus="record">
-                <div
+                <!-- <div
                     v-if="record.projectStatus == 4"
                     class="status-content"
                     v-softDog="{ callback: goToResult, params: record }"
+                > -->
+                <div
+                    v-if="record.projectStatus == 4"
+                    class="status-content"
+                    @click.stop="goToResult(record)"
                 >
                     <div class="status-tag pending-icon">计算中</div>
                     <div class="long-time">( 预计还剩18个小时 )</div>
                 </div>
-                <div v-if="record.projectStatus == 3" class="status-tag pending-icon">
+                <div v-if="record.projectStatus == 3" class="status-tag pending-icon status-content" @click.stop="goToResult(record)">
                     排队中
                 </div>
                 <div v-if="record.projectStatus == 8" class="status-tag pending-icon">
@@ -151,7 +157,7 @@
                     {{ getProjectState(record.projectStatus) }}
                 </div>
                 <!-- Todo 需要增加字段 -->
-                <div class="status-tag finish-icon" v-if="record.projectStatus == 7">计算完成</div>
+                <div class="status-tag finish-icon status-content" v-if="record.projectStatus == 7" @click.stop="goToResult(record)">计算完成</div>
                 <div
                     class="status-tag default-icon"
                     v-if="record.projectStatus == 1 || record.projectStatus == 2"
@@ -256,26 +262,28 @@
             @handleChangeFileModal="handleTuningFileModal"
             :width="'490px'"
         >
-            <template #customTitle>一键调优</template>
+            <template #customTitle>一键优化</template>
             <div class="tuning-tip">
                 <iconpark-icon name="jinggao" size="22" class="success"></iconpark-icon>
                 <span class="tuning-tip-title"
-                    >当前项目资本金财务内部收益率为{{ chooseListDetil.internalRateReturnAfterTax }}%</span
-                >
+                    >当前项目 <b>资本金财务内部收益率</b> 为 {{ tuningTips?.nowYield }}%，根据系统预计算，最大的可调整值为
+                    <i>{{tuningTips?.minYield}}%~{{tuningTips?.maxYield}}%</i>。
+                    </span>
             </div>
+            <p class="tuning-tip-tips">如需个性化调整，可咨询平台客服</p>
             <a-form
                 class="tuning-form"
                 ref="tuningHistoricalFormRef"
                 :model="formState"
                 :rules="rules"
             >
-                <a-form-item label="调整收益" name="yieldRate">
+                <a-form-item label="调整为" name="optimizeIncome">
                     <a-input-number
                         style="width: 100%"
                         :controls="false"
                         autocomplete="off"
-                        placeholder="请输入项目收益"
-                        v-model:value="formState.yieldRate"
+                        placeholder="请输入"
+                        v-model:value="formState.optimizeIncome"
                     />
                     <i style="position: absolute; top: 5px; right: 10px">%</i>
                 </a-form-item>
@@ -307,7 +315,7 @@
     import { message } from 'ant-design-vue';
     import { useRouter, useRoute } from 'vue-router';
     import printJS from 'print-js';
-    import { getHistoryList, detaleProject, optimize } from '@/api/modules/project';
+    import { getHistoryList, detaleProject, optimize, getYieldByProjectId, saveYieldByProjectId } from '@/api/modules/project';
     import dayjs from 'dayjs';
     import eventBus from '../../utils/eventBus';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
@@ -318,21 +326,29 @@
     const messageType = ref(4);
     const TipsDialogVisible = ref(false);
     const projectTitle = route.query.projectTitle;
+    // 一键优化变量
+    const tuningTips = ref(null);
     let validateCheckAdjusting = async (_rule, value) => {
         if (!value && value !== 0) {
             return Promise.reject('请输入项目收益');
         } else {
             // 检查
-            if (Number(value) > 30) {
-                return Promise.reject('项目收益率值需在30%以内，请重新合理调整～');
+            if (tuningTips.value) {
+                if (Number(value) > tuningTips.value.maxYield || Number(value) < tuningTips.value.minYield) {
+                    return Promise.reject(`收益率值需在${tuningTips.value.minYield}%~${tuningTips.value.maxYield}%范围内，请重新合理调整～`);
+                } else if (Number(value) == tuningTips.value.nowYield) {
+                    return Promise.reject('输入收益率值与原收益率值相同，请重新合理调整～');
+                } else {
+                    return Promise.resolve();
+                }
             } else {
                 return Promise.resolve();
             }
         }
     };
     const rules = {
-        yieldRate: [
-            { required: true, max: 30, trigger: ['blur'], validator: validateCheckAdjusting },
+        optimizeIncome: [
+            { required: true, max: 100, trigger: ['blur'], validator: validateCheckAdjusting },
         ],
     };
     let areaCodeOptions = ref([]);
@@ -472,15 +488,21 @@
     const handleChangeAllFile = (file) => {
         checkPackage().then((res) => {
             if (res) {
-                chooseListDetil.value = file;
-                console.log(file);
-                openTuningModal.value = !openTuningModal.value;
+                // 获取项目一键优化收益范围值
+                getYieldByProjectId({projectId: file.id}).then(res => {
+                    console.log(res);
+                    if (res.code == 200) {
+                        tuningTips.value = res.data;
+                        chooseListDetil.value = file;
+                        openTuningModal.value = !openTuningModal.value;
+                    }
+                })
             }
         });
     };
     const tuningHistoricalFormRef = ref(null);
     const formState = reactive({
-        yieldRate: '',
+        optimizeIncome: '',
     });
     // 一键调优校验数据
     const onTuningSubmit = () => {
@@ -503,10 +525,11 @@
                 .then(async () => {
                     let data = {
                         projectId: chooseListDetil.value.id,
-                        yieldRate: formState.yieldRate,
+                        optimizeIncome: formState.optimizeIncome,
                     };
-                    await optimize(data).then((res) => {
+                    await saveYieldByProjectId(data).then((res) => {
                         if (res.code === 200) {
+                            message.success('操作成功');
                             tuningHistoricalFormRef.value.resetFields();
                             openTuningModal.value = !openTuningModal.value;
                             handleSearch(1);
@@ -549,8 +572,11 @@
             openDeleteModal.value = !openDeleteModal.value;
         }
     };
-    const goToResult = () => {
-        router.push({ path: '/reportResult' });
+    const goToResult = (record) => {
+        sessionStorage.setItem('projectID',record.id);
+        router.push({ 
+            path: '/reportResult',
+        });
     };
     const goBackList = () => {
         router.go(-1);

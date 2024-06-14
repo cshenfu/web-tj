@@ -203,3 +203,6 @@ select:-webkit-autofill {
   width: 6px;
   height: 6px;
 }
+.ant-image-mask-info{
+  font-size: 12px;
+}

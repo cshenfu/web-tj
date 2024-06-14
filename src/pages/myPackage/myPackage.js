@@ -26,12 +26,13 @@ const USAGE_RECORD_TABLE_LIST_CLOUMN = [
         dataIndex: 'createTimeSelf',
     },
     {
-        title: '项目ID',
-        dataIndex: 'projectId',
+        title: '项目编号',
+        dataIndex: 'projectCode',
     },
     {
         title: '使用触发条件',
         scopedSlots: 'remark',
+        width: '50%'
     },
     {
         title: '消耗次数',
