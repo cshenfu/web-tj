@@ -529,7 +529,7 @@
                 .validate()
                 .then(async () => {
                     let data = {
-                        projectId: chooseListDetil.value.id,
+                        baseProjectId: chooseListDetil.value.id,
                         optimizeIncome: formState.optimizeIncome,
                     };
                     await saveYieldByProjectId(data).then((res) => {

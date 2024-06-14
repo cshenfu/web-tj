@@ -359,6 +359,9 @@
                                     }
                                 }
                             });
+                        } else {
+                            formLoading.value = false;
+                            btnDisabled.value = false;
                         }
                     })
                     .catch((err) => {
@@ -368,31 +371,9 @@
             })
             .catch((error) => {
                 formLoading.value = false;
+                btnDisabled.value = false;
                 // message.error('用户名或密码错误，请重新输入');
             });
-        // loginFormRef.value
-        //     .validateFields()
-        //     .then(() => {
-        //         const params = {
-        //             captchaVerification:
-        //                 'PfcH6mgr8tpXuMWFjvW6YVaqrswIuwmWI5dsVZSg7sGpWtDCUbHuDEXl3cFB1+VvCC/rAkSwK8Fad52FSuncVg==',
-        //             isUserSide: true,
-        //             password: '123456',
-        //             socialCode: 1024,
-        //             socialState: '9b2ffbc1-7425-4155-9894-9d5c08541d62',
-        //             socialType: 10,
-        //             username: 'liushengpeng',
-        //         };
-        //         login(params).then((res) => {
-        //             console.log(res);
-        //         });
-        //         router.push({
-        //             path: '/index',
-        //         });
-        //     })
-        //     .catch((error) => {
-        //         // message.error('用户名或密码错误，请重新输入');
-        //     });
     });
 </script>
 <style scoped lang="scss">
