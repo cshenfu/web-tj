@@ -126,16 +126,6 @@
             showGuide.value = true;
         }
     };
-    const checkMouseLeave = () => {
-        if (showService.value) {
-            setTimeout(() => {
-                showService.value = false;
-            }, 300);
-        }
-    };
-    const checkGuideMouseLeave = () => {
-        showGuide.value = false;
-    };
     const mouseLeave = () => {
         showGuide.value = false;
         showService.value = false;
@@ -281,6 +271,7 @@
                     flex: none;
                     width: 31px;
                     height: 38px;
+                    image-rendering: pixelated;
                     &.guide {
                         width: 21px;
                         height: 24px;
