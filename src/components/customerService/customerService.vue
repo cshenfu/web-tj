@@ -312,7 +312,7 @@
             -webkit-user-drag: none;
             -moz-user-drag: none;
             -ms-user-drag: none;
-            user-drag: none;
+            // user-drag: none;
         }
     }
     .popover-content-customer {
