@@ -1147,6 +1147,7 @@
                     fanLocation: JSON.parse(infos.devicePoints).length ? 1 : 0, // 风机点位单选
                     boosterLocation: JSON.parse(infos.boosterStationLocations).length ? 1 : 0, // 升压站点位单选
                     boosterStationLocations: JSON.parse(infos.boosterStationLocations), // 升压站点位数据
+                    preferHubHeight: infos.preferHubHeight // 轮毂高度
                 },
                 {},
             );
