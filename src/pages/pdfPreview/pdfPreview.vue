@@ -3,7 +3,6 @@
     import WaterMark from '@/components/waterMark/WaterMark.vue';
     import VuePdfApp from 'vue3-pdf-app';
     import 'vue3-pdf-app/dist/icons/main.css';
-    import currentPdf from '@/assets/js/一键风电可研产品操作说明手册.pdf';
     import {useObsUpload} from '@/components/obsClient/obsUpload.js';
     
     const props = reactive({
