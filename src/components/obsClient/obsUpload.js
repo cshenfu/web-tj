@@ -8,7 +8,9 @@ import ObsClient from 'esdk-obs-browserjs';
 import {
     getCertificate
 } from '@/api/modules/base.js';
+import { useRoute } from 'vue-router';
 export function useObsUpload() {
+    const route = useRoute();
     let obsClient = null;
     // const bucketname = 'test-dt';
     const bucketname = obsClientInfo.bucketname;

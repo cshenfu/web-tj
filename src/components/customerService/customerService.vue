@@ -4,27 +4,43 @@
         :style="{ top: customEleStyle.top, left: customEleStyle.left }"
         ref="customerServiceRef"
         @mousedown="startDrag"
-        @mouseenter="checkMouseEnter"
-        @mouseleave="checkMouseLeave"
+        @mouseleave="mouseLeave"
     >
-        <div
-            :class="isLeft ? 'service serviceLeft' : 'service'"
-            ref="serviceRef"
-            v-show="showService"
-            :style="{ left: serviceEleStyle.left }"
-        >
-            <h5>平台客服电话</h5>
-            <h3>155-6259-8617</h3>
-            <h3>133-3115-8355</h3>
-            <h6>( 工作日 9:00~18:00 )</h6>
-            <!-- <h5 v-if="customerInfo.phone">专属客户经理</h5>
-            <h3 v-if="customerInfo.phone">{{ customerInfo.phone }}</h3> -->
-            <h5>官方企业微信客服支持</h5>
-            <img src="../../assets/img/index/wxcode2.png" alt="" />
-        </div>
         <div class="customer">
-            <iconpark-icon name="kefu" class="customer-icon"></iconpark-icon>
-            <span>客服</span>
+            <div class="guide-icon" @mouseenter="checkGuideMouseEnter">
+                <a-popover v-model:visible="visibleGuide" :placement="isLeft ? 'rightBottom' : 'leftBottom'">
+                    <template #content>
+                        <div class="content-service content-service-guide" @click.stop="goJump">
+                            <img style="width: 140px;" src="@/assets/img/guide-page.jpg" alt="">
+                            <p>点击即可在线查看</p>
+                        </div>
+                    </template>
+                    <div class="popover-content">
+                        <img class="guide" src="@/assets/img/guide-icon.png" alt="" />
+                        <span>指南</span>
+                    </div>
+                </a-popover>
+            </div>
+            <div class="customer-icon" @mouseenter="checkMouseEnter">
+                <a-popover v-model:visible="visible" :placement="isLeft ? 'rightBottom' : 'leftBottom'">
+                    <template #content>
+                        <div class="content-service">
+                            <h5>平台客服电话</h5>
+                            <h3>155-6259-8617</h3>
+                            <h3>133-3115-8355</h3>
+                            <h6>( 工作日 9:00~18:00 )</h6>
+                            <!-- <h5 v-if="customerInfo.phone">专属客户经理</h5>
+                            <h3 v-if="customerInfo.phone">{{ customerInfo.phone }}</h3> -->
+                            <h5>官方企业微信客服支持</h5>
+                            <img src="../../assets/img/index/wxcode2.png" alt="" />
+                        </div>
+                    </template>
+                    <div class="popover-content popover-content-customer">
+                        <img src="@/assets/img/customer-icon.png" alt="" />
+                        <span>客服</span>
+                    </div>
+                </a-popover>
+            </div>
         </div>
     </div>
 </template>
@@ -33,9 +49,10 @@
     import { getCustomer } from '@/api/modules/base.js';
     // 元素变量
     const customerServiceRef = ref(null);
-    const serviceRef = ref(null);
     // 客服信息显隐变量
-    const showService = ref(false);
+    const showService = ref(true);
+    // 指南信息显隐变量
+    const showGuide = ref(true);
     // 是否是拖拽状态
     const isDragging = ref(false);
     // 元素是否在左半边屏幕
@@ -50,9 +67,11 @@
         name: '',
         phone: '',
     });
+    const visible = ref(false);
+    const visibleGuide = ref(false);
     // 客服信息元素样式变量
     const serviceEleStyle = ref({
-        left: -180,
+        left: -190,
     });
     // 是否首次显示内容
     const isFirstShow = ref(true);
@@ -82,26 +101,48 @@
     });
     const resizeStyle = () => {
         customEleStyle.value = {
-            top: window.innerHeight - 77 + 'px',
+            top: window.innerHeight - 174 + 'px',
             left: window.innerWidth - 94 + 'px',
         };
         if (customEleStyle.value.left < window.innerWidth / 2) {
             serviceEleStyle.value.left = 180 + 'px';
         } else {
-            serviceEleStyle.value.left = -180 + 'px';
+            serviceEleStyle.value.left = -190 + 'px';
         }
     };
     const checkMouseEnter = () => {
+        showGuide.value = false;
         if (isDragging.value) {
             showService.value = false;
         } else {
             showService.value = true;
         }
     };
+    const checkGuideMouseEnter = () => {
+        showService.value = false;
+        if (isDragging.value) {
+            showGuide.value = false;
+        } else {
+            showGuide.value = true;
+        }
+    };
     const checkMouseLeave = () => {
+        if (showService.value) {
+            setTimeout(() => {
+                showService.value = false;
+            }, 300);
+        }
+    };
+    const checkGuideMouseLeave = () => {
+        showGuide.value = false;
+    };
+    const mouseLeave = () => {
+        showGuide.value = false;
         showService.value = false;
     };
     const startDrag = (e) => {
+        visible.value = false;
+        visibleGuide.value = false;
         // 初始化偏移值和拖拽状态
         let offsetX = 0;
         let offsetY = 0;
@@ -126,6 +167,8 @@
         // 鼠标移动事件
         document.addEventListener('mousemove', (ev) => {
             if (isDragging.value) {
+                visible.value = false;
+                visibleGuide.value = false;
                 // 卧槽为啥
                 let left = ev.clientX - offsetX;
                 if (left < 20) {
@@ -136,8 +179,8 @@
                 let top = ev.clientY - offsetY;
                 if (top < 0) {
                     top = 0;
-                } else if (top > window.innerHeight - customerServiceRef.value.clientHeight) {
-                    top = window.innerHeight - customerServiceRef.value.clientHeight;
+                } else if (top > window.innerHeight - customerServiceRef.value.clientHeight - 20) {
+                    top = window.innerHeight - customerServiceRef.value.clientHeight - 20;
                 }
                 customEleStyle.value = {
                     top: top + 'px',
@@ -148,13 +191,15 @@
                     serviceEleStyle.value.left = 80 + 'px';
                 } else {
                     isLeft.value = false;
-                    serviceEleStyle.value.left = -180 + 'px';
+                    serviceEleStyle.value.left = -190 + 'px';
                 }
             }
         });
         // 鼠标抬起事件
         document.addEventListener('mouseup', (ev) => {
             if (isDragging.value) {
+                visible.value = false;
+                visibleGuide.value = false;
                 let left = ev.clientX - offsetX;
                 if (left < window.innerWidth / 2) {
                     left = 20;
@@ -170,6 +215,9 @@
             }
         });
     };
+    const goJump = () => {
+        window.open(location.origin + '/pdfPreview');
+    };
 </script>
 <style scoped lang="scss">
     $primary-color: #036b64;
@@ -180,90 +228,67 @@
         display: flex;
         align-items: flex-end;
         z-index: 1001;
+        user-select: none;
         * {
             margin: 0;
             padding: 0;
         }
-        .service {
-            background: linear-gradient(180deg, #f5f7fe 0%, #fefeff 100%);
-            box-shadow: 0px 2px 25px 0px rgba(27, 51, 112, 0.1);
-            padding: 18px 20px;
-            margin-right: 24px;
-            position: absolute;
-            // left: -180px;
-            width: 160px;
-            transition: all linear 0.2s;
-            &::after {
-                content: '';
-                position: absolute;
-                border: 8px solid transparent;
-                border-left-color: #fefefe;
-                right: -16px;
-                left: auto;
-                bottom: 20px;
-                transform: rotateY(0deg);
-            }
-            h3 {
-                height: 18px;
-                font-size: 16px;
-                color: $font-color;
-                line-height: 18px;
-                font-weight: 500;
-                margin-bottom: 6px;
-            }
-            h5 {
-                color: #333333;
-                font-weight: 400;
-                height: 12px;
-                line-height: 12px;
-                margin-bottom: 6px;
-            }
-            h6 {
-                height: 12px;
-                line-height: 12px;
-                font-weight: 400;
-                color: $font-light-color;
-                margin-bottom: 16px;
-                font-size: 12px;
-            }
-            img {
-                width: 72px;
-            }
-        }
-        .serviceLeft {
-            &::after {
-                content: '';
-                position: absolute;
-                border: 8px solid transparent;
-                border-left-color: #fefefe;
-                right: auto;
-                bottom: 20px;
-                left: -16px;
-                transform: rotateY(180deg);
-            }
-        }
         .customer {
-            width: 60px;
-            height: 60px;
             background: #ffffff;
             box-shadow: 0px 2px 25px 0px rgba(27, 51, 112, 0.1);
-            border-radius: 4px;
-            border: 2px solid transparent;
+            border-radius: 30px;
             transition: all linear 0.2s;
             cursor: pointer;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
             flex-direction: column;
-            span {
-                font-size: 12px;
-                margin-top: 4px;
+            > div {
+                width: 60px;
+                height: 76px;
+                flex: none;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                transition: all linear 0.2s;
+                position: relative;
+                border-radius: 0 0 30px 30px;
+                &:first-child {
+                    border-radius: 30px 30px 0 0;
+                    &::after {
+                        content: '';
+                        height: 0.5px;
+                        background: #e8ebf6;
+                        position: absolute;
+                        bottom: 0;
+                        width: 39px;
+                        z-index: auto;
+                    }
+                }
+                &:hover {
+                    background: #dfe9e9;
+                    &:first-child::after {
+                        content: none;
+                    }
+                }
+                > span {
+                    font-size: 12px;
+                    margin-top: 4px;
+                }
+                > img {
+                    flex: none;
+                    width: 31px;
+                    height: 38px;
+                    &.guide {
+                        width: 21px;
+                        height: 24px;
+                    }
+                }
             }
         }
         &:hover {
-            // .service {
-            //     display: block;
-            // }
             .customer {
                 border-color: $primary-color;
             }
@@ -271,5 +296,78 @@
         .customer-icon {
             font-size: 24px;
         }
+    }
+    .popover-content {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        font-size: 12px;
+        width: 100%;
+        > img {
+            flex: none;
+            width: 21px;
+            height: 24px;
+            margin-bottom: 4px;
+            -webkit-user-drag: none;
+            -moz-user-drag: none;
+            -ms-user-drag: none;
+            user-drag: none;
+        }
+    }
+    .popover-content-customer {
+        > img {
+            width: 31px;
+            height: 38px;
+        }
+    }
+    .content-service {
+        padding: 8px 8px;
+        h3 {
+            height: 18px;
+            font-size: 16px;
+            color: $font-color;
+            line-height: 18px;
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+        h5 {
+            color: #333333;
+            font-weight: 400;
+            height: 12px;
+            line-height: 12px;
+            margin-bottom: 6px;
+            font-size: 12px;
+        }
+        h6 {
+            height: 12px;
+            line-height: 12px;
+            font-weight: 400;
+            color: $font-light-color;
+            margin-bottom: 20px;
+            font-size: 12px;
+        }
+        img {
+            width: 72px;
+        }
+    }
+    .content-service-guide{
+        cursor: pointer;
+        text-align: center;
+        img{
+            margin-bottom: 12px;
+        }
+        p{
+            font-weight: 400;
+            color: #7C8294;
+            font-size: 12px;
+            margin: 0;
+        }
+    }
+</style>
+<style>
+    .ant-popover .ant-popover-inner {
+        background: linear-gradient(180deg, #f7f7fe 0%, #fefeff 100%) !important;
+        box-shadow: 0px 2px 25px 0px rgba(27, 51, 112, 0.1);
     }
 </style>

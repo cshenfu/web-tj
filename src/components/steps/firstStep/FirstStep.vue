@@ -145,6 +145,37 @@
                     <fanClassify @checkValue="validateFanClassify()" ref="fanClassifyRef" />
                     <!-- <fanClassify ref="fanClassifyRef"></fanClassify> -->
                 </a-form-item>
+                <a-form-item class="auto-form-item" label="倾向轮毂高度" name="preferHubHeight">
+                    <a-select
+                        class="special-select"
+                        v-model:value="formState.preferHubHeight"
+                        placeholder=""
+                    >
+                        <a-select-option
+                            v-for="item in [{
+                                label: '100m',
+                                value: 100
+                            },{
+                                label: '105m',
+                                value: 105
+                            },{
+                                label: '110m',
+                                value: 110
+                            },{
+                                label: '120m',
+                                value: 120
+                            },{
+                                label: '130m',
+                                value: 130
+                            },{
+                                label: '140m',
+                                value: 140
+                            }]"
+                            :value="item['value']"
+                            >{{ item['label'] }}</a-select-option
+                        >
+                    </a-select>
+                </a-form-item>
                 <a-form-item label="风机点位" name="fanLocation">
                     <a-radio-group
                         v-model:value="formState.fanLocation"
@@ -377,6 +408,7 @@
         boosterStationLocations: [{}],
         pointFile: [], // 场区文件
         fanFile: [], // 风机文件
+        preferHubHeight: 120 // 倾向轮毂高度
     });
     // 项目ID
     const projectId = ref('');
@@ -650,6 +682,12 @@
         ],
         // 升压站点位
         boosterLocation: [
+            {
+                required: true,
+            },
+        ],
+        // 倾向轮毂高度
+        preferHubHeight: [
             {
                 required: true,
             },
@@ -967,6 +1005,7 @@
                 : JSON.stringify([]), // 升压站点位数据
             preferDeviceCodes: '',
             obsPath: obsFilePath.value,
+            preferHubHeight: formState.value.preferHubHeight, // 倾向轮毂高度
         };
         // 场区坐标数据格式处理
         if (formState.value.pointType == 0) {
