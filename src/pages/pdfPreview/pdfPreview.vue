@@ -291,9 +291,9 @@
 .outlineItemToggler:hover, .outlineItemsHidden:hover{
     background-color: transparent !important;
 }
-.pdf-app.light[data-v-4f890f1a] .outlineItem:first-child a{
-    padding-left: 4px;
-    font-weight: normal;
+.outlineItem:first-child a{
+    padding-left: 6px !important;
+    font-weight: normal !important;
 }
 .outlineItems{
     background-color: transparent !important;
