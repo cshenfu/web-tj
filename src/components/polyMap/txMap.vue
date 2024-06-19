@@ -125,6 +125,9 @@
             },
             geometries: formatPolygonData(props.sourceData),
         });
+        console.log(formatPolygonData(props.sourceData));
+        var area = TMap.geometry.computeArea(formatPolygonData(props.sourceData)[0]['paths']);
+       	console.log(area);
         //初始化marker
         markerFormatData.value = [];
         if (typeof props.markerData !== 'string' && props.markerData.length) {
