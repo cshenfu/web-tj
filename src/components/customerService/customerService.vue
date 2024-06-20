@@ -8,7 +8,7 @@
     >
         <div class="customer">
             <div class="guide-icon" @mouseenter="checkGuideMouseEnter">
-                <a-popover v-model:visible="visibleGuide" :placement="isLeft ? 'rightBottom' : 'leftBottom'">
+                <a-popover v-model:open="visibleGuide" :placement="isLeft ? 'rightBottom' : 'leftBottom'">
                     <template #content>
                         <div class="content-service content-service-guide" @click.stop="goJump">
                             <img style="width: 140px;" src="@/assets/img/guide-page.jpg" alt="">
@@ -22,7 +22,7 @@
                 </a-popover>
             </div>
             <div class="customer-icon" @mouseenter="checkMouseEnter">
-                <a-popover v-model:visible="visible" :placement="isLeft ? 'rightBottom' : 'leftBottom'">
+                <a-popover v-model:open="visible" :placement="isLeft ? 'rightBottom' : 'leftBottom'">
                     <template #content>
                         <div class="content-service">
                             <h5>平台客服电话</h5>
