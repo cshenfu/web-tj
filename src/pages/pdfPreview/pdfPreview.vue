@@ -3,8 +3,8 @@
     import WaterMark from '@/components/waterMark/WaterMark.vue';
     import VuePdfApp from 'vue3-pdf-app';
     import 'vue3-pdf-app/dist/icons/main.css';
-    import {useObsUpload} from '@/components/obsClient/obsUpload.js';
-    
+    import { useObsUpload } from '@/components/obsClient/obsUpload.js';
+
     const props = reactive({
         width: '100%',
         height: '100vh',
@@ -32,14 +32,24 @@
             const obsUpload = useObsUpload();
             // 根据短路径换成长路经
             // const path = decodeURIComponent('template/%E5%8D%8E%E8%83%BD%E6%96%B0%E8%83%BD%E6%BA%90%E5%B1%B1%E8%A5%BF%E5%88%86%E5%85%AC%E5%8F%B8%E5%A4%A9%E9%95%87%E6%89%A9%E5%AE%B9%E9%A3%8E%E7%94%B5%E9%A1%B9%E7%9B%AE%E5%8F%AF%E7%A0%94%E6%8A%A5%E5%91%8A%EF%BC%88%E5%A4%96%E5%AE%A1%E4%BF%AE%E6%94%B9%E7%89%88%EF%BC%89.pdf')
-            const path = decodeURIComponent(sessionStorage.getItem('pdfReportObjectKey'))
-            obsUpload.getFileUrl(path).then(res=> {
+            const path = decodeURIComponent(sessionStorage.getItem('pdfReportObjectKey'));
+            obsUpload.getFileUrl(path).then((res) => {
                 pdfUrl.value = res;
-            })
+            });
         } else {
-            pdfUrl.value = 'https://whln-public.obs.cn-north-4.myhuaweicloud.com/public/%E4%B8%80%E9%94%AE%E9%A3%8E%E7%94%B5%E5%8F%AF%E7%A0%94%E4%BA%A7%E5%93%81%E6%93%8D%E4%BD%9C%E8%AF%B4%E6%98%8E%E6%89%8B%E5%86%8C.pdf';
+            pdfUrl.value =
+                'https://whln-public.obs.cn-north-4.myhuaweicloud.com/public/%E4%B8%80%E9%94%AE%E9%A3%8E%E7%94%B5%E5%8F%AF%E7%A0%94%E4%BA%A7%E5%93%81%E6%93%8D%E4%BD%9C%E8%AF%B4%E6%98%8E%E6%89%8B%E5%86%8C.pdf';
         }
-    })
+    });
+    onMounted(() => {
+        const eles = document.getElementsByClassName('outlineItemsHidden');
+        setTimeout(() => {
+            for (let index = 0; index < eles.length; index++) {
+                const element = eles[index];
+                element.className = 'outlineItemToggler'
+            }
+        }, 200);
+    });
     // emitted only once when Pdfjs library is binded to vue component
     // Can be used to set Pdfjs config before pdf document opening.
     // function afterCreated (pdfApp: any) {
@@ -61,50 +71,54 @@
 <template>
     <!-- viewer.properties: 该文件已放置本地，使用相对路径引入，亦可放置cdn上，使用网络路径引入 -->
     <!-- <link rel="resource" type="application/l10n" href="/assets/viewer.properties" /> -->
-    <link rel="resource" type="application/l10n" href="https://whln.obs.cn-north-4.myhuaweicloud.com/template/viewer.properties" />
+    <link
+        rel="resource"
+        type="application/l10n"
+        href="https://whln.obs.cn-north-4.myhuaweicloud.com/template/viewer.properties"
+    />
     <header class="pdf-header">
         <div class="head-logo">
             <img src="@/assets/img/login/login-logo-new.png" alt="" />
         </div>
     </header>
     <!-- <WaterMark :text="'Wuhuan Greenenergy'" :fontSize="12"> -->
-        <VuePdfApp
-            oncontextmenu="return false;"
-            class="vuePdfApp"
-            :config="{
-                toolbar: {
-                    toolbarViewerRight: {
-                      presentationMode: false,
-                        download: false,
-                        print: false,
-                        viewBookmark: false,
-                        openFile: false,
-                    },
+    <VuePdfApp
+        oncontextmenu="return false;"
+        class="vuePdfApp"
+        :config="{
+            toolbar: {
+                toolbarViewerRight: {
+                    presentationMode: false,
+                    download: false,
+                    print: false,
+                    viewBookmark: false,
+                    openFile: false,
                 },
-                sidebar: {
-                    viewOutline: true,
-                    viewThumbnail: true,
-                    viewAttachments: true
-                }
-            }"
-            :page-scale="props.pageScale"
-            :theme="props.theme"
-            :style="`width: ${viewerWidth}; height: calc(100vh - 50px);`"
-            :pdf="pdfUrl"
-            :fileName="props.fileName"
-            @pages-rendered="pagesRendered"
-            v-bind="$attrs"
-        >
-        </VuePdfApp>
+            },
+            sidebar: {
+                viewOutline: true,
+                viewThumbnail: true,
+                viewAttachments: true,
+            },
+        }"
+        :page-scale="props.pageScale"
+        :theme="props.theme"
+        :style="`width: ${viewerWidth}; height: calc(100vh - 50px);`"
+        :pdf="pdfUrl"
+        :fileName="props.fileName"
+        @pages-rendered="pagesRendered"
+        v-bind="$attrs"
+    >
+    </VuePdfApp>
     <!-- </WaterMark> -->
-     <!-- <template #viewer-prepend>
+    <!-- <template #viewer-prepend>
       <span @click="$emit('closePdf')" :id="'cursorHandToolId'">
           <iconpark-icon class="close-icon" name="cha"></iconpark-icon>
       </span>
     </template> -->
 </template>
 <style lang="less" scoped>
-   .pdf-header {
+    .pdf-header {
         position: fixed;
         left: 0;
         right: 0;
@@ -114,37 +128,37 @@
         background-color: #fff;
         display: flex;
         align-items: center;
-        .head-logo{
+        .head-logo {
             display: flex;
             align-items: center;
             margin-left: 24px;
-            img{
-            height: 34px;
-        }
-        span{
-            color: #293462;
-            font-size: 14px;
-            font-weight: 600;
-            position: relative;
-            flex: none;
-            max-width: 180px;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            padding-left: 18px;
-            &::after{
-                content: '';
-                position: absolute;
-                width: 4px;
-                height: 4px;
-                border-radius: 100%;
-                top: 0;
-                bottom: 0;
-                margin: auto;
-                left: 8px;
-                background: #293462;
+            img {
+                height: 34px;
             }
-        }
+            span {
+                color: #293462;
+                font-size: 14px;
+                font-weight: 600;
+                position: relative;
+                flex: none;
+                max-width: 180px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+                padding-left: 18px;
+                &::after {
+                    content: '';
+                    position: absolute;
+                    width: 4px;
+                    height: 4px;
+                    border-radius: 100%;
+                    top: 0;
+                    bottom: 0;
+                    margin: auto;
+                    left: 8px;
+                    background: #293462;
+                }
+            }
         }
     }
     @themeColor: #f5f5f5;
@@ -200,8 +214,8 @@
     }
     /* for light theme */
     .pdf-app.light {
-        --pdf-app-background-color: #F5F5F9;
-        --pdf-sidebar-content-color: #F5F5F9;
+        --pdf-app-background-color: #f5f5f9;
+        --pdf-sidebar-content-color: #f5f5f9;
         --pdf-toolbar-sidebar-color: rgba(0, 0, 0, 0);
         --pdf-toolbar-color: #fefefe;
         --pdf-loading-bar-color: #125bba;
@@ -234,11 +248,11 @@
         }
         :deep(.outlineItem) {
             margin-left: 0;
-            a{
+            a {
                 padding: 6px 0 6px 6px;
                 margin: 3px 0;
             }
-            &:first-child{
+            &:first-child {
                 font-weight: bold;
                 a {
                     padding-left: 0px;
@@ -279,41 +293,42 @@
     }
 </style>
 <style lang="less">
-.pdf-app .outlineItemToggler:before{
-    top: 8px;
-}
-.pdf-app .outlineItem>a:hover{
-    background-color: transparent !important;
-}
-.outlineItemToggler:hover{
-    background-color: transparent;
-}
-.outlineItemToggler:hover, .outlineItemsHidden:hover{
-    background-color: transparent !important;
-}
-.outlineItem:first-child a{
-    padding-left: 6px !important;
-    font-weight: normal !important;
-}
-.outlineItems{
-    background-color: transparent !important;
-}
-.outlineItem a{
-    background-color: transparent !important;
-    &:hover{
-        font-weight: bold !important;
+    .pdf-app .outlineItemToggler:before {
+        top: 8px;
     }
-}
-.pdf-app .outlineItemToggler:before{
-    filter: brightness(0.5);
-}
-.pdf-app #thumbnailView{
-    padding: 10px 30px 0 20px !important;
-}
-html[dir=ltr] .pdf-app #outerContainer.sidebarOpen #sidebarContainer{
-    left: 18px !important;
-}
-html[dir=ltr] .pdf-app #toolbarViewerLeft{
-    margin-left: 18px !important;
-}
+    .pdf-app .outlineItem > a:hover {
+        background-color: transparent !important;
+    }
+    .outlineItemToggler:hover {
+        background-color: transparent;
+    }
+    .outlineItemToggler:hover,
+    .outlineItemsHidden:hover {
+        background-color: transparent !important;
+    }
+    .outlineItem:first-child a {
+        padding-left: 6px !important;
+        font-weight: normal !important;
+    }
+    .outlineItems {
+        background-color: transparent !important;
+    }
+    .outlineItem a {
+        background-color: transparent !important;
+        &:hover {
+            font-weight: bold !important;
+        }
+    }
+    .pdf-app .outlineItemToggler:before {
+        filter: brightness(0.5);
+    }
+    .pdf-app #thumbnailView {
+        padding: 10px 30px 0 20px !important;
+    }
+    html[dir='ltr'] .pdf-app #outerContainer.sidebarOpen #sidebarContainer {
+        left: 18px !important;
+    }
+    html[dir='ltr'] .pdf-app #toolbarViewerLeft {
+        margin-left: 18px !important;
+    }
 </style>

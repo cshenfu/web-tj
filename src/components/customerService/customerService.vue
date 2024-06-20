@@ -206,6 +206,7 @@
         });
     };
     const goJump = () => {
+        sessionStorage.removeItem('pdfReportObjectKey');
         window.open(location.origin + '/pdfPreview');
     };
 </script>
