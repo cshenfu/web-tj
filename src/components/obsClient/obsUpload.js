@@ -44,7 +44,7 @@ export function useObsUpload() {
                     security_token: infos['securityToken'],
                     server: infos['endPoint'], // endPoint
                 });
-                console.log(obsClientInfo);
+                // console.log(obsClientInfo);
             }
 
         })

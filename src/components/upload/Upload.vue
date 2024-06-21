@@ -271,7 +271,7 @@
                 name: ele.fileName,
             })
             fileName.value = ele.fileName;
-            fileType.value = ele.fileSuffix.split('.')[1];
+            fileType.value = ele.fileSuffix ? ele.fileSuffix.split('.')[1] : ele.fileName.split('.')[1];
         })
         console.log(fileList.value);
     };

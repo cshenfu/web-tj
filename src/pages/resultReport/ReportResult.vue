@@ -60,16 +60,15 @@
                 >提交</span
             >
         </div>
-
         
         <a-divider class="report-line" />
         <div class="report-tips" style="text-align: center">
             <div style="display: flex;">
-                <!-- <label style="margin-top: 8px;">
+                <label style="margin-top: 8px;font-weight: 500;">
                     版本说明：
-                </label> -->
+                </label>
                 <a-textarea
-                    style="width: 370px"
+                    style="width: 300px"
                     v-model:value="tips"
                     placeholder="可输入此次版本的说明"
                     :rows="4"
@@ -274,7 +273,7 @@
             text-align: center;
             .report-content-time {
                 color: #fc5f55;
-                margin: 0 10px;
+                margin: 0 6px;
                 // cursor: pointer;
             }
             .report-content-item {

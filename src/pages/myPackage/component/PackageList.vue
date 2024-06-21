@@ -101,6 +101,7 @@
         (nl, ol) => {
             console.log(nl);
             dataList.value = [];
+            page.value.pageNo = 1;
             if (nl[1] == 1) {
                 if (nl[0] == 1) {
                     tableColumn.value = OPENGING_RECORD_TABLE_LIST_CLOUMN;

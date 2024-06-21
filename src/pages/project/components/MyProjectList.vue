@@ -138,7 +138,7 @@
                     @click.stop="goToResult(record)"
                 >
                     <div class="status-tag pending-icon">计算中</div>
-                    <div class="long-time">( 预计还剩{{record.unDoneHours}}个小时 )</div>
+                    <div class="long-time">( 预计还剩 {{record.unDoneHours}} 个小时 )</div>
                 </div>
                 <div v-if="record.projectStatus == 3" class="status-tag pending-icon status-content" @click.stop="goToResult(record)">
                     排队中 
