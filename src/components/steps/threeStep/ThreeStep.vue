@@ -45,7 +45,7 @@
     const TipsDialogVisible = ref(false);
     const messageType = ref(1);
     // 数据源常量
-    const dataSource = reactive([
+    const dataSource = ref([
         {
             name: '项目资金比例',
             dataIndex: 'fundingRatio',
@@ -55,36 +55,36 @@
             min: 20,
             max: 100,
         },
-        // {
-        //     name: '风电机组5MW',
-        //     dataIndex: 'fundingRatio',
-        //     unit: '元/台',
-        //     default: 20,
-        //     price: null,
-        //     min: 1300,
-        //     max: 1800,
-        //     isEdit: true,
-        // },
-        // {
-        //     name: '塔筒387.21t',
-        //     dataIndex: 'fundingRatio',
-        //     unit: '元/台',
-        //     default: 20,
-        //     price: null,
-        //     min: 9800,
-        //     max: 10800,
-        //     isEdit: true,
-        // },
-        // {
-        //     name: '主变压器SZ18-100000/110',
-        //     dataIndex: 'fundingRatio',
-        //     unit: '元/台',
-        //     default: 20,
-        //     price: null,
-        //     min: 20,
-        //     max: 100,
-        //     isEdit: true,
-        // },
+        {
+            name: '风电机组5MW',
+            dataIndex: 'windGroupJson',
+            unit: '元/台',
+            default: '--',
+            price: null,
+            min: 1300,
+            max: 1800,
+            isEdit: true,
+        },
+        {
+            name: '塔筒387.21t',
+            dataIndex: 'towerJson',
+            unit: '元/台',
+            default: '--',
+            price: null,
+            min: 9800,
+            max: 10800,
+            isEdit: true,
+        },
+        {
+            name: '主变压器SZ18-100000/110',
+            dataIndex: 'boosterJson',
+            unit: '元/台',
+            default: '--',
+            price: null,
+            min: 20,
+            max: 100,
+            isEdit: true,
+        },
         // {
         //     name: '110kV GIS组合电器',
         //     dataIndex: 'fundingRatio',
@@ -95,16 +95,16 @@
         //     max: 100,
         //     isEdit: true,
         // },
-        // {
-        //     name: `无功补偿装置SVG（±20Mvar，35kV）`,
-        //     dataIndex: 'fundingRatio',
-        //     unit: '元/套',
-        //     default: 20,
-        //     price: null,
-        //     min: 20,
-        //     max: 100,
-        //     isEdit: true,
-        // },
+        {
+            name: `无功补偿装置SVG（±20Mvar，35kV）`,
+            dataIndex: 'svgGroupJson',
+            unit: '元/套',
+            default: '--',
+            price: null,
+            min: 20,
+            max: 100,
+            isEdit: true,
+        },
         {
             name: '定员人数',
             dataIndex: 'fixNumPerson',
@@ -249,13 +249,13 @@
         {
             title: '费用项',
             dataIndex: 'name',
-            width: '25%',
+            width: '28%',
             align: 'center',
         },
         {
             title: '单位',
             dataIndex: 'unit',
-            width: '25%',
+            width: '22%',
             align: 'center',
         },
         {
@@ -297,24 +297,61 @@
         console.log(data);
         if (data && data.code == 200) {
             const requiredData = data.data;
-            dataSource.map((ele) => {
+            dataSource.value.map((ele) => {
                 ele.default = requiredData[ele.dataIndex];
             });
+            // 如果是调整，需要渲染新的特殊字段（名称为动态）
+            if (route.query.type == 'edit') {
+
+            }
         }
     };
     const filterDataSource = (data) => {
         return route.query.type == 'edit' ? data : data.filter((ele) => !ele.isEdit);
     };
+    // 根据字段名称查找对应的index
+    const getIndex = (dataIndex) => {
+        const index = dataSource.value.findIndex(ele => ele.dataIndex == dataIndex);
+        return index;
+    }
     // 调整报错数据回显
     const echoData = async () => {
         const data = await selectProjectInfoById({ id: sessionStorage.getItem('projectID') });
         if (data && data.code == 200) {
             const projectDetail = data.data.projectDetailDTO || {};
-            dataSource.map((ele) => {
+            dataSource.value.map((ele) => {
                 if (projectDetail[ele.dataIndex] !== ele.default) {
                     ele.price = projectDetail[ele.dataIndex];
                 }
             });
+            
+            // 特殊字段（风电机组、塔筒、变压器、svg）数据处理
+            const formatSpeParData = (sourceData,dataIndexArr) => {
+                dataIndexArr.map(ele => {
+                    const index = getIndex(ele);
+                    if (sourceData[ele]) {
+                        const jsons = JSON.parse(sourceData[ele])
+                        if (index > -1) {
+                            dataSource.value[index].isEdit = true;
+                            dataSource.value[index].default = jsons.installFee;
+                            dataSource.value[index].name = jsons.name;
+                            dataSource.value[index].unit = jsons.unit;
+                            dataSource.value[index].price = null;
+                            // 主变压器数据需要单独设置最大值最小值；
+                            if (ele == 'boosterJson') {
+                                dataSource.value[index].min = jsons.installFee * 0.95;
+                                dataSource.value[index].max = jsons.installFee * 1.1;
+                            }
+                        }
+                    } else {
+                        // 没有字段的，需要删除这条字段数据
+                        dataSource.value.splice(index, 1);
+                    }
+                })
+            }  
+            if (route.query.type == 'edit') {
+                formatSpeParData(projectDetail, ['windGroupJson','towerJson','boosterJson','svgGroupJson'])
+            }
             projectDetailID.value = projectDetail.id || '';
         }
     };
@@ -352,9 +389,9 @@
                 const formateResult = {
                     projectId: sessionStorage.getItem('projectID'),
                 };
-                dataSource.map((ele) => {
+                dataSource.value.map((ele) => {
                     formateResult[ele.dataIndex] =
-                        ele.price || ele.price == 0 ? ele.price : ele.default;
+                        (ele.price || ele.price == 0) ? ele.price : ele.default;
                 });
                 const params = {
                     id: sessionStorage.getItem('projectID'),
@@ -368,6 +405,25 @@
                     params.projectId = sessionStorage.getItem('projectID');
                     params.projectDetail.id = projectDetailID.value;
                     params.projectAdjustId = sessionStorage.getItem('originProjectID');
+                    const formatSpeParParams = (parsArr) => {
+                        parsArr.map(ele => {
+                            const index = getIndex(ele);
+                            if (index > -1) {
+                                params.projectDetail[ele] = JSON.stringify({
+                                    name: dataSource.value[index].name,
+                                    installFee: dataSource.value[index].price || dataSource.value[index].default,
+                                    unit: dataSource.value[index].unit,
+                                });
+                           }
+                        })
+                    }
+                    // 四个字段特殊处理
+                    formatSpeParParams(['windGroupJson','towerJson','boosterJson','svgGroupJson']);
+                } else {
+                    // 新增创建、草稿编辑不传这几个特殊字段数据
+                    ['windGroupJson','towerJson','boosterJson','svgGroupJson'].forEach(ele => {
+                        delete params.projectDetail[ele];
+                    })
                 }
                 params.obsPath = sessionStorage.getItem('obsFilePath');
                 console.log(params);

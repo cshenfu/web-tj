@@ -172,10 +172,9 @@
         try {
             let res = await getProjectStatus(id);
             if (res.code === 200) {
-                percentage.value = res.data.doneRate * 100,
-                tel.value = res.data.notifyPhone,
-                dayLong.value = res.data.preDoneDuration,
-                console.log(res.data.status);
+                percentage.value = res.data.doneRate * 100;
+                tel.value = res.data.notifyPhone;
+                dayLong.value = res.data.preDoneDuration;
             }
         } catch (error) {}
     };
