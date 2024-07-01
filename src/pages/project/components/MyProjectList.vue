@@ -183,12 +183,17 @@
                 <span v-if="!record.fundingRatio">--</span>
             </template>
             <template #internalRateReturnAfterTax="record">
-                <div>{{ record.internalRateReturnAfterTax }}</div>
-                <span v-if="!record.internalRateReturnAfterTax">--</span>
-            </template>
-            <template #internalRateReturnBeforeTax="record">
+                <!-- <div>{{ record.internalRateReturnAfterTax }}</div>
+                <span v-if="!record.internalRateReturnAfterTax">--</span> -->
+                <!-- 收益率后端数据取反了，暂时显示 -->
                 <div>{{ record.internalRateReturnBeforeTax }}</div>
                 <span v-if="!record.internalRateReturnBeforeTax">--</span>
+            </template>
+            <template #internalRateReturnBeforeTax="record">
+                <!-- <div>{{ record.internalRateReturnBeforeTax }}</div>
+                <span v-if="!record.internalRateReturnBeforeTax">--</span> -->
+                <div>{{ record.internalRateReturnAfterTax }}</div>
+                <span v-if="!record.internalRateReturnAfterTax">--</span>
             </template>
             <template #yieldRate="record">
                 <div

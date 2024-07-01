@@ -14,7 +14,8 @@
                     v-model:value="formState.projectName"
                     placeholder="请输入您的项目名称"
                     autocomplete="off"
-                    :maxlength="100"
+                    :maxlength="50"
+                    show-count
                 />
             </a-form-item>
             <a-form-item label="项目总规装机容量" name="totalProjectCapacity">
