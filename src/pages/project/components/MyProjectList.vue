@@ -202,14 +202,20 @@
                     <span v-else>%</span>
                 </div>
             </template>
+            <template #tips="record">
+                <div>
+                    <span v-if="!record.tips">--</span>
+                    <span v-else>{{ record.tips }}</span>
+                </div>
+            </template>
             <template #reportFinishTime="record">
                 <div>{{
-                    record.reportFinishTime ? dayjs(record.reportFinishTime).format('YYYY-MM-DD HH:mm:ss') : ''
+                    record.reportFinishTime ? dayjs(record.reportFinishTime).format('YYYY-MM-DD HH:mm:ss') : '--'
                 }}</div>
             </template>
             <template #createTime="record">
                 <div>{{
-                    record.createTime ? dayjs(record.createTime).format('YYYY-MM-DD HH:mm:ss') : ''
+                    record.createTime ? dayjs(record.createTime).format('YYYY-MM-DD HH:mm:ss') : '--'
                 }}</div>
             </template>
             <template #historyCount="record">
