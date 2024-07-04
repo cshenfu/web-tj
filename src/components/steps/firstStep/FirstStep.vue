@@ -14,7 +14,7 @@
                     v-model:value="formState.projectName"
                     placeholder="请输入您的项目名称"
                     autocomplete="off"
-                    :maxlength="50"
+                    :maxlength="30"
                     show-count
                 />
             </a-form-item>
@@ -260,7 +260,7 @@
                         >
                             <a-form-item
                                 :rules="[
-                                    { required: true, trigger: 'blur', message: '请输入经度坐标' },
+                                    { required: true, trigger: 'blur', validator: validateCheckLng },
                                 ]"
                                 has-feedback
                                 label=""
@@ -269,8 +269,6 @@
                             >
                                 <a-input-number
                                     :step="0.000001"
-                                    :min="73.33"
-                                    :max="135.05"
                                     :controls="false"
                                     placeholder="请输入经度坐标"
                                     v-model:value="item.lng"
@@ -279,7 +277,7 @@
                             </a-form-item>
                             <a-form-item
                                 :rules="[
-                                    { required: true, trigger: 'blur', message: '请输入纬度坐标' },
+                                    { required: true, trigger: 'blur', validator: validateCheckLat },
                                 ]"
                                 has-feedback
                                 label=""
@@ -288,8 +286,6 @@
                             >
                                 <a-input-number
                                     :step="0.000001"
-                                    :min="3.51"
-                                    :max="53.33"
                                     :controls="false"
                                     placeholder="请输入纬度坐标"
                                     v-model:value="item.lat"
@@ -616,6 +612,34 @@
             }
         }
     };
+    // 验证经度坐标
+    let validateCheckLng = async (_rule, value) => {
+        console.log(value);
+        if (value) {
+            // :min="73.33"
+            // :max="135.05"
+            if (value <= 135.05 && value >= 73.33) {
+                return Promise.resolve();
+            } else {
+                return Promise.reject('中国内陆经度坐标在73.33~135.05区间，请重新输入！');
+            }
+        } else {
+            return Promise.reject('请录入升压站经度坐标！');
+        }
+    }
+    // 验证纬度坐标
+    let validateCheckLat = async (_rule, value) => {
+        console.log(value);
+        if (value) {
+            if (value <= 53.33 && value >= 3.51) {
+                return Promise.resolve();
+            } else {
+                return Promise.reject('中国内陆纬度坐标在3.51~53.33区间，请重新输入！');
+            }
+        } else {
+            return Promise.reject('请录入升压站纬度坐标！');
+        }
+    }
     const rules = reactive({
         projectName: [
             {

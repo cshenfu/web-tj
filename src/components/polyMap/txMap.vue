@@ -3,14 +3,7 @@
     <!-- <a-button @click="exportMapToImg">导出成图片</a-button> -->
 </template>
 <script setup>
-    import {
-        nextTick,
-        onMounted,
-        reactive,
-        onUnmounted,
-        watch,
-        ref,
-    } from 'vue';
+    import { nextTick, onMounted, reactive, onUnmounted, watch, ref } from 'vue';
     const props = defineProps({
         height: {
             type: Number,
@@ -102,9 +95,10 @@
             renderOptions: {
                 preserveDrawingBuffer: true,
             },
-            baseMap: {  // 设置卫星地图
-                  type: 'satellite'
-            }
+            baseMap: {
+                // 设置卫星地图
+                type: 'satellite',
+            },
         });
         var polygon = new TMap.MultiPolygon({
             id: 'polygon-layer',
@@ -116,7 +110,7 @@
                 //     borderWidth: 10, //边线宽度
                 //     borderColor: '#ff0000', //边线颜色
                 // }),
-                'polygon': new TMap.PolygonStyle({
+                polygon: new TMap.PolygonStyle({
                     color: 'rgba(0,255,255,0)', //面填充色
                     showBorder: true, //是否显示拔起面的边线
                     borderWidth: 2, //边线宽度
@@ -127,7 +121,7 @@
         });
         console.log(formatPolygonData(props.sourceData));
         var area = TMap.geometry.computeArea(formatPolygonData(props.sourceData)[0]['paths']);
-       	console.log(area);
+        console.log(area);
         //初始化marker
         markerFormatData.value = [];
         if (typeof props.markerData !== 'string' && props.markerData.length) {
@@ -200,12 +194,35 @@
         }
         map.fitBounds(bounds);
     };
+    const checkMarkerData = async (data) => {
+        let key = true;
+        const paths = formatPolygonData(props.sourceData);
+        console.log(data);
+        data &&
+            data.length &&
+            data.map((item) => {
+                paths.forEach((ele) => {
+                    if (
+                        !TMap.geometry.isPointInPolygon(
+                            new TMap.LatLng(item.latitude, item.longitude),
+                            ele.paths,
+                        )
+                    ) {
+                        key = false;
+                        console.log('不在多边形内的点为：', item);
+                    }
+                });
+            });
+        if (!key) {
+            console.log('存在Marker数据不在多边形内！');
+        }
+    };
     watch(
         [() => props.sourceData, () => props.markerData],
         ([source, mark], [sourceOld, markOld]) => {
-            // console.log(props.sourceData);
-            // console.log(props.markerData);
             if (typeof props.markerData !== 'string' && props.markerData.length) {
+                // 后期为了测试验证风机坐标点是否在场区范围内
+                checkMarkerData(props.markerData);
                 props.markerData.forEach((ele, eleIndex) => {
                     marker.add({
                         id: 'marker' + eleIndex,
@@ -235,7 +252,6 @@
                 console.error('domtoimage 出现问题! ', error);
             });
     };
-
 </script>
 <style lang="scss">
     .custom-infoWindow {

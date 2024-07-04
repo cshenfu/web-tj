@@ -48,7 +48,7 @@
                 const element = eles[index];
                 element.className = 'outlineItemToggler'
             }
-        }, 500);
+        }, 600);
     });
     // emitted only once when Pdfjs library is binded to vue component
     // Can be used to set Pdfjs config before pdf document opening.
