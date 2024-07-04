@@ -1001,7 +1001,8 @@
     const formateSubmitFormData = async (type) => {
         // 项目名称格式处理，结尾没有工程、项目两个字要拼接“工程”
         const checkProjectName = (name) => {
-            if (name.slice(-2) == '项目' || name.slice(-2) == '工程') {
+            // if (name.slice(-2) == '项目' || name.slice(-2) == '工程') {
+            if (name.indexOf('项目') > -1 || name.indexOf('工程') > -1) {
                 return name;
             } else {
                 return name + '工程';
