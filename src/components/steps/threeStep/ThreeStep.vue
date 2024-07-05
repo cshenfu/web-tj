@@ -333,14 +333,14 @@
                         const jsons = JSON.parse(sourceData[ele])
                         if (index > -1) {
                             dataSource.value[index].isEdit = true;
-                            dataSource.value[index].default = jsons.installFee;
+                            dataSource.value[index].default = jsons.equipmentFee;
                             dataSource.value[index].name = jsons.name;
                             dataSource.value[index].unit = jsons.unit;
                             dataSource.value[index].price = null;
                             // 主变压器数据需要单独设置最大值最小值；
                             if (ele == 'boosterJson') {
-                                dataSource.value[index].min = jsons.installFee * 0.95;
-                                dataSource.value[index].max = jsons.installFee * 1.1;
+                                dataSource.value[index].min = jsons.equipmentFee * 0.95;
+                                dataSource.value[index].max = jsons.equipmentFee * 1.1;
                             }
                         }
                     } else {
@@ -411,7 +411,7 @@
                             if (index > -1) {
                                 params.projectDetail[ele] = JSON.stringify({
                                     name: dataSource.value[index].name,
-                                    installFee: dataSource.value[index].price || dataSource.value[index].default,
+                                    equipmentFee: dataSource.value[index].price || dataSource.value[index].default,
                                     unit: dataSource.value[index].unit,
                                 });
                            }

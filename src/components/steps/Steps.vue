@@ -44,6 +44,9 @@
     });
     onMounted(() => {
         eventBus.on('validateStep', onValidateStep);
+        // setTimeout(() => {
+        //     eventBus.emit('validateStep', 3);
+        // }, 3000);
     });
     onUnmounted(() => {
         eventBus.off('validateStep');
