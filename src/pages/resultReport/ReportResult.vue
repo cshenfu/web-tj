@@ -152,7 +152,7 @@
     };
     const saveTips = async () => {
         if (!tips.value.length) {
-            return
+            return false
         }
         // try {
         //     let data = {

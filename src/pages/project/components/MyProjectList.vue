@@ -502,6 +502,11 @@
     };
     // 调整
     const handleChangeFile = (file) => {
+        // 计鹏账号暂不允许使用调整和一键优化功能；
+        if (sessionStorage.getItem('userId') == 19) {
+            message.error('该功能暂未开放使用');
+            return false;
+        }
         checkPackage().then((res) => {
             if (res) {
                 sessionStorage.setItem('projectID', file.id);
@@ -519,6 +524,11 @@
     // 一键优化--打开弹窗
     const openTuningModal = ref(false);
     const handleChangeAllFile = (file) => {
+        // 计鹏账号暂不允许使用调整和一键优化功能；
+        if (sessionStorage.getItem('userId') == 19) {
+            message.error('该功能暂未开放使用');
+            return false;
+        }
         checkPackage().then((res) => {
             if (res) {
                 // 获取项目一键优化收益范围值
