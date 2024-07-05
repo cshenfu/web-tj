@@ -398,7 +398,7 @@
                     step: 3,
                     uniqueIdentification: sessionStorage.getItem('uniqueIdentification'),
                     projectAdjustOneStepFlag: false,
-                    projectAdjustFlag: !!route.query.type == 'edit',
+                    projectAdjustFlag: route.query.type == 'edit',
                     projectDetail: formateResult,
                 };
                 if (route.query.type == 'edit') {

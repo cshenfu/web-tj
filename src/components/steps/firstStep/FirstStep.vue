@@ -87,7 +87,7 @@
                         href="javascript:;"
                         @click.stop="
                             downLoadFile(
-                                'https://whln.obs.cn-north-4.myhuaweicloud.com/template/%E5%9C%BA%E5%8C%BA%E5%9D%90%E6%A0%87%E6%96%87%E4%BB%B6%E6%A8%A1%E6%9D%BF.xlsx',
+                                'https://whln-public.obs.cn-north-4.myhuaweicloud.com/template/%E5%9C%BA%E5%8C%BA%E5%9D%90%E6%A0%87%E6%A8%A1%E6%9D%BF.xlsx',
                             )
                         "
                         >下载导入模板.xlsx</a
@@ -195,7 +195,7 @@
                             href="javascript:;"
                             @click.stop="
                                 downLoadFile(
-                                    'https://whln.obs.cn-north-4.myhuaweicloud.com/template/%E9%A3%8E%E6%9C%BA%E7%82%B9%E4%BD%8D%E6%A8%A1%E6%9D%BF.xlsx',
+                                    'https://whln-public.obs.cn-north-4.myhuaweicloud.com/template/%E9%A3%8E%E6%9C%BA%E5%9D%90%E6%A0%87%E6%A8%A1%E6%9D%BF%20.xlsx',
                                 )
                             "
                             >下载导入模板.xlsx</a

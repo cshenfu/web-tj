@@ -86,7 +86,7 @@
     import { useRoute, useRouter } from 'vue-router';
     import { message } from 'ant-design-vue';
     import { submitPhone,getProjectStatus } from '@/api/modules/threeStep';
-
+    import { selectProjectInfoById } from '@/api/modules/firstStep';
     const router = useRouter();
     const percentage = ref(0);
     /**
@@ -123,7 +123,7 @@
     };
     const tel = ref('');
     // 版本说明
-    const tips = ref('新建项目');
+    const tips = ref('');
     const isError = ref(false);
     const blurChange = (e) => {
         // 手机号规则校验
@@ -178,8 +178,18 @@
             }
         } catch (error) {}
     };
+    // 根据ID查详情，获取版本说明信息
+    const getProjectInfoById = async () => {
+        try {
+            let res = await selectProjectInfoById({'id':sessionStorage.getItem('projectID')});
+            if (res.code === 200) {
+                tips.value = res.data.version || '新建项目';
+            }
+        } catch (error) {}
+    };
     onBeforeMount(()=>{
-        getProjectStatusData()
+        getProjectStatusData();
+        getProjectInfoById();
     })
     onBeforeUnmount(() => {
         sessionStorage.removeItem('projectID');
