@@ -15,3 +15,7 @@ export async function submitPhone(data) {
 export async function getProjectStatus(data) {
     return await publicService.get(`/web/project/status/${data}`);
 }
+// 提交版本信息
+export async function submitVersion(data) {
+    return await publicService.post('/web/project/updateProjectVersionById', data);
+}
