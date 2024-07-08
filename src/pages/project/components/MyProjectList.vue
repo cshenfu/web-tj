@@ -202,10 +202,10 @@
                     <span v-else>%</span>
                 </div>
             </template>
-            <template #tips="record">
+            <template #version="record">
                 <div>
-                    <span v-if="!record.tips">--</span>
-                    <span v-else>{{ record.tips }}</span>
+                    <span v-if="!record.version">--</span>
+                    <span v-else>{{ record.version }}</span>
                 </div>
             </template>
             <template #reportFinishTime="record">

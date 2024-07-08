@@ -62,14 +62,14 @@
         </div>
         
         <a-divider class="report-line" />
-        <div class="report-tips" style="text-align: center">
+        <div class="report-version" style="text-align: center">
             <div style="display: flex;">
                 <label style="margin-top: 8px;font-weight: 500;">
                     版本说明：
                 </label>
                 <a-textarea
                     style="width: 300px"
-                    v-model:value="tips"
+                    v-model:value="version"
                     placeholder="可输入此次版本的说明"
                     :rows="4"
                 />
@@ -85,7 +85,7 @@
     import { ref, reactive, toRefs, onBeforeMount,onBeforeUnmount, onMounted, watchEffect, computed } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import { message } from 'ant-design-vue';
-    import { submitPhone,getProjectStatus } from '@/api/modules/threeStep';
+    import { submitPhone, getProjectStatus, submitVersion } from '@/api/modules/threeStep';
     import { selectProjectInfoById } from '@/api/modules/firstStep';
     const router = useRouter();
     const percentage = ref(0);
@@ -123,7 +123,7 @@
     };
     const tel = ref('');
     // 版本说明
-    const tips = ref('');
+    const version = ref('');
     const isError = ref(false);
     const blurChange = (e) => {
         // 手机号规则校验
@@ -151,20 +151,21 @@
         } catch (error) {}
     };
     const saveTips = async () => {
-        if (!tips.value.length) {
-            return false
-        }
-        // try {
-        //     let data = {
-        //         projectId: sessionStorage.getItem('projectID'),
-        //         tips: tips.value,
-        //     };
-        //     let res = await submitPhone(data);
-        //     // 保存版本说明
-        //     if (res.code === 200) {
-        //         message.success('版本说明提交成功');
-        //     }
-        // } catch (error) {}
+        // if (!version.value.length) {
+        //     return false
+        // }
+        try {
+            let data = {
+                projectId: sessionStorage.getItem('projectID'),
+                version: version.value || '',
+            };
+            let res = await submitVersion(data);
+            console.log(res);
+            // 保存版本说明
+            if (res.code === 200) {
+                message.success('版本说明提交成功');
+            }
+        } catch (error) {}
     }
     // 查询项目状态
     const getProjectStatusData = async () => {
@@ -183,7 +184,7 @@
         try {
             let res = await selectProjectInfoById({'id':sessionStorage.getItem('projectID')});
             if (res.code === 200) {
-                tips.value = res.data.version || '新建项目';
+                version.value = res.data.version || '新建项目';
             }
         } catch (error) {}
     };
@@ -314,7 +315,7 @@
         .is-error {
             border: 1px solid #fc5f55;
         }
-        .report-tips {
+        .report-version {
             margin-top: 8px;
             text-align: center;
             button {

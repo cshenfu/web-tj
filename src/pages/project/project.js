@@ -49,7 +49,7 @@ const MY_TABLE_LIST_CLOUMN = [
     {
         title: '版本说明',
         width: 200,
-        scopedSlots: 'tips',
+        scopedSlots: 'version',
     },
     {
         title: '历史版本',
@@ -155,7 +155,7 @@ const HISTORY_TABLE_LIST_CLOUMN = [
     {
         title: '版本说明',
         width: 200,
-        scopedSlots: 'tips',
+        scopedSlots: 'version',
     },
     {
         title: '创建时间',
