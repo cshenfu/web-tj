@@ -194,7 +194,15 @@
             <template #version="record">
                 <div>
                     <span v-if="!record.version">--</span>
-                    <span v-else>{{ record.version }}</span>
+                    <div v-else>
+                       <span v-if="record.version.length <= 10"> {{ record.version }}</span>
+                        <a-popover title="" v-else>
+                            <template #content>
+                                <p>{{ record.version }}</p>
+                            </template>
+                            <span> {{ record.version.slice(0, 10) }} …</span>
+                        </a-popover>
+                    </div>
                 </div>
             </template>
             <template #createTime="record">
