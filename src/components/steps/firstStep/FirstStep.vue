@@ -1103,6 +1103,15 @@
                     eventBus.emit('validateStep', 2);
                 }
             } else {
+                if (data && data.code == 400) {
+                    Modal.warning({
+                        title: '温馨提示',
+                        content: h('div', {class: 'modal-content-div'}, [h('p', `${data.msg}`), h('p',{class: 'modal-content-desc'}, `您的客户经理：${customInfos.value?.name} ${customInfos.value?.phone}`), h('p',{class: 'modal-content-desc'}, `平台客服：155-6259-8617 / 133-3115-8355`)]),
+                        okText: '知道了',
+                        onOk: () => {
+                        },
+                    });
+                }
                 checkFormLoading.value = false;
             }
         } catch (error) {
