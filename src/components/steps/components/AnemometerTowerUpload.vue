@@ -7,6 +7,7 @@
                 class="up-load-list"
                 v-for="(item, index) in filesLists"
                 :key="item.name"
+                :id="index"
                 :ref="el =>setDynamicRef(el,index)"
             >
                 <iconpark-icon
@@ -186,7 +187,7 @@
         }
     }
     const scrollToSpecificItem = (index)=> {
-        console.log('滚动的位置',index);
+        // console.log(itemRefs.value,'滚动的位置',index);
         if (itemRefs.value[index] && itemRefs.value[index].scrollIntoView) {  
             itemRefs.value[index].scrollIntoView({  
             behavior: 'smooth',  

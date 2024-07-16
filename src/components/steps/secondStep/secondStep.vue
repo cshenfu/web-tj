@@ -685,7 +685,6 @@
         await checkWindTowerFileData(formData)
             .then(async (res) => {
                 if (res.data) {
-                    disabled.value = false;
                     pointList.value.push({
                         latitude: res.data.latitude,
                         longitude: res.data.longitude
@@ -697,6 +696,7 @@
                         }
                     });
                     let uploadResult = await obsUpload.uploadFile(val, sessionStorage.getItem('obsFilePath') || '');
+                    disabled.value = false;
                     obj = Object.assign(
                         {},
                         {
@@ -808,7 +808,7 @@
                     if(res.data && res.data.length > 0) {
                         // 根据数组里面的下标值，拼接字符串
                         res.data.forEach((item,index) => {
-                            formState.value.anemometerTowerFile[index]['msg'] = "该塔位置导致场区计算面积超过系统计算阈值，请删除或联系客服处理"
+                            formState.value.anemometerTowerFile[item]['msg'] = "该塔位置导致场区计算面积超过系统计算阈值，请删除或联系客服处理"
                         })
                         // 存在测风塔位置偏离场区过远，导致场区计算面积超过系统计算阈值，请删除该塔或联系客服处理
                         Modal.warning({
