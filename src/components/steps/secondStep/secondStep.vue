@@ -814,7 +814,7 @@
                         projectId: sessionStorage.getItem('projectID'),
                     }
                     let res = await checkRadius(params)
-                    console.log(formState.value.anemometerTowerFile,'校验半径',res);
+                    // console.log(formState.value.anemometerTowerFile,'校验半径',res);
                     if(res.code == 200) {
                         if(res.data && res.data.length > 0) {
                         // 根据数组里面的下标值，拼接字符串
@@ -927,7 +927,13 @@
             };
             for (let key in detailObj) {
                 let dataKey = result.data.projectFileList?.filter((item) => item.fileType == key);
-                formState.value[detailObj[key]] = dataKey ? dataKey : [];
+                let checkData = dataKey.map((item)=>{
+                    let {fileName,filePath,fileSuffix:suffix,id,uid,projectId} = item;
+                    return {
+                        fileName,filePath,suffix,id,uid,projectId
+                    }
+                })
+                formState.value[detailObj[key]] = dataKey ? checkData : [];
             }
             let points = result.data.accessSubstationPoints
                 ? JSON.parse(result.data.accessSubstationPoints)
@@ -1006,7 +1012,7 @@
             weatherStationFile: formState.value.isWeatherStationData == 1 ? JSON.stringify([
                 formState.value.weatherStationFile[0],
             ]): '[]',
-            weatherStationImageData: JSON.stringify(checkweatherImg),
+            weatherStationImageFile: JSON.stringify(checkweatherImg),
             obsPath: obsFilePath.value,
             cftPointList: JSON.stringify(pointList.value )
         };
@@ -1064,7 +1070,7 @@
                 formState.value.weatherStationImageFile[index] = {
                     fileName:path.fileName,
                     filePath:path.filePath,
-                    suffix:path.suffix
+                    suffix:path.suffix || path.fileSuffix
                 }
                 return;
             }
@@ -1072,7 +1078,7 @@
                 formState.value.weatherStationImageFile[index] = {
                     fileName:path.fileName,
                     filePath:res,
-                    suffix:path.suffix
+                    suffix:path.suffix  || path.fileSuffix
                 }
             })
         }
