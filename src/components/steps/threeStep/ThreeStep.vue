@@ -219,27 +219,27 @@
             unit: '%',
             default: 5,
             price: null,
-            min: 4,
+            min: 0,
             max: 5,
         },
         {
             name: '永久征地费',
             dataIndex: 'landAcquisitionFee',
             unit: '元/亩',
-            default: 2000,
+            default: 246790,
             price: null,
-            min: 100,
-            max: 10000,
+            min: 25000,
+            max: 800000,
         },
         {
             // name: '土地经济补偿费',
             name: '永久征地补偿费',
             dataIndex: 'landCompensation',
             unit: '元/亩/年',
-            default: 1000,
+            default: 213440,
             price: null,
-            min: 0,
-            max: 10000,
+            min: 2000,
+            max: 250000,
         },
     ]);
     // 详情唯一标识id
@@ -403,7 +403,9 @@
                 };
                 // 如果是草稿传特殊字段
                 type == 1 && (params.isDraft = true);
-                
+                if (route.query.type == 'draft') {
+                    params.projectDetail.id = projectDetailID.value;
+                }
                 if (route.query.type == 'edit') {
                     params.projectId = sessionStorage.getItem('projectID');
                     params.projectDetail.id = projectDetailID.value;
