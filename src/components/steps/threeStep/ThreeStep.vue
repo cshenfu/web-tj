@@ -401,6 +401,9 @@
                     projectAdjustFlag: route.query.type == 'edit',
                     projectDetail: formateResult,
                 };
+                // 如果是草稿传特殊字段
+                type == 1 && (params.isDraft = true);
+                
                 if (route.query.type == 'edit') {
                     params.projectId = sessionStorage.getItem('projectID');
                     params.projectDetail.id = projectDetailID.value;
