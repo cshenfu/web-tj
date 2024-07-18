@@ -36,6 +36,7 @@ export function useObsUpload() {
                     sk: res.data.secret,
                     securityToken: res.data.securityToken,
                     endPoint: obsClientInfo.endPoint,
+                    expiresAt: res.data.expiresAt,
                 }
                 sessionStorage.setItem('obsInfo', JSON.stringify(infos));
                 obsClient = new ObsClient({
