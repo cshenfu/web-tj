@@ -2,6 +2,7 @@
     <div class="upload-content">
         <div class="upload-item">
             <!-- 进度： {{ process }} -->
+            <a-spin :indicator="indicator"  :spinning="loading">
             <a-upload
                 :accept="accept"
                 :showUploadList="false"
@@ -16,6 +17,7 @@
                 :customRequest="customRequest"
                 :before-upload="beforeUpload"
                 @change="handleChange"
+                v-bind="$attrs"
             >
                 <slot name="customBtn"></slot>
                 <div class="up-load-file" v-if="!$slots.customBtn">
@@ -33,6 +35,7 @@
                     ></iconpark-icon>
                 </div>
             </a-upload>
+        </a-spin>
             <div class="tip-content">
                 <slot name="tip" />
             </div>
@@ -81,11 +84,14 @@
 </template>
 <script setup>
     import {
+        h,
         ref,
         watch,
         computed,
     } from 'vue';
+    
     import { message, Upload } from 'ant-design-vue';
+    import { LoadingOutlined } from '@ant-design/icons-vue';
     import { fileIconList } from '@/assets/js/static.js';
     import { useObsUpload } from '../obsClient/obsUpload';
     const props = defineProps({
@@ -138,7 +144,11 @@
         },
     });
     const emit = defineEmits(['upFileList', 'update:defaultFiles']);
-
+    const indicator = h(LoadingOutlined, {
+        style: {
+            fontSize: '18px',
+        },
+    });
     const fileList = ref([]);
     const uploadedFiles = new Set(); // 已上传文件集合
     const loading = ref(false);
@@ -216,6 +226,7 @@
         //     console.log(pair[0] + ', ' + pair[1]);
         // }
         if (props.isImmediatelyUpload) {
+            loading.value = true
             // let obsUpload = useObsUpload();
             processSelf.value = obsUpload.processSize;
             fileList.value.forEach((item) => {
@@ -224,6 +235,7 @@
                 }
             });
             let uploadResult = await obsUpload.uploadFile(file.file, sessionStorage.getItem('obsFilePath') || '');
+            loading.value = false
             if(fileList.value.length>0){
                 emit('upFileList', {
                     filePath: uploadResult.obsPath,
@@ -299,7 +311,7 @@
                 background: #f5f6f9;
                 border-radius: 4px;
                 border: 1px dashed #d2d5e1;
-                margin-right: 16px;
+                // margin-right: 16px;
                 display: flex;
                 justify-content: center;
                 align-items: center;
@@ -309,6 +321,9 @@
                     border-color: #036b64;
                 }
             }
+        }
+        .tip-content{
+            margin-left: 16px;
         }
     }
     .up-list {
