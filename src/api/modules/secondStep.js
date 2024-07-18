@@ -3,3 +3,7 @@ import { publicService } from '@/api/base';
 export async function checkWindTowerFileData(data) {
     return await publicService.post('/web/project/checkWindFileData', data,{__isModifyHeader:true});
 }
+// 校验半径
+export async function checkRadius(data) {
+    return await publicService.post('/web/project/checkRadius', data);
+}

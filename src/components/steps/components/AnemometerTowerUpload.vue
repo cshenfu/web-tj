@@ -7,6 +7,8 @@
                 class="up-load-list"
                 v-for="(item, index) in filesLists"
                 :key="item.name"
+                :id="index"
+                :ref="el =>setDynamicRef(el,index)"
             >
                 <iconpark-icon
                     name="guanbi"
@@ -49,14 +51,7 @@
                     <div class="loader"></div> 
                     <span class="is-check-data">{{item.processSelf?'文件上传中…':'系统校验中…'}}</span>
                 </div> -->
-                <div class="upload-error" v-if="item.msg">
-                    <iconpark-icon
-                        name="jinggao"
-                        size="14px"
-                        class="upload-error-icon"
-                    ></iconpark-icon
-                    >{{ item.msg }}
-                </div>
+
                 <div class="upload-success" v-if="item.filePath">
                     <div class="upload-success-tip">
                         如有该测风塔照片可上传上限2个(照片格式为jpg、png)，单文件最大5M</div
@@ -94,6 +89,14 @@
                         </div>
                     </a-form-item-rest>
                 </div>
+                <div class="upload-error" v-if="item.msg">
+                    <iconpark-icon
+                        name="jinggao"
+                        size="14px"
+                        class="upload-error-icon"
+                    ></iconpark-icon
+                    >{{ item.msg }}
+                </div>
             </li>
         </ul>
     </div>
@@ -124,7 +127,7 @@
     //     server: obsClientInfo.endPoint, // endPoint
     // });
     let obsUpload = useObsUpload();
-
+    const itemRefs = ref([]);
     const props = defineProps({
         filesList: {
             type: Array,
@@ -178,6 +181,23 @@
         
         emit('upImgLists', { index: index, result: val });
     };
+    const setDynamicRef= (el, index) => {
+        if (el) {
+            itemRefs.value[index] = el
+        }
+    }
+    const scrollToSpecificItem = (index)=> {
+        // console.log(itemRefs.value,'滚动的位置',index);
+        if (itemRefs.value[index] && itemRefs.value[index].scrollIntoView) {  
+            itemRefs.value[index].scrollIntoView({  
+            behavior: 'smooth',  
+            block: 'nearest',  
+            });  
+        }  
+    };
+    defineExpose({
+        scrollToSpecificItem
+    })
 </script>
 <style scoped lang="scss">
     .up-list {
@@ -287,6 +307,7 @@
     }
     .upload-img-content {
         display: flex;
+        margin-bottom: 10px;
         .img-list {
             display: flex;
             li {

@@ -37,7 +37,6 @@
                 >
                     <div class="upload-tower-content">
                         <Upload
-                            ref="anemometerTowerFile"
                             :disabled="disabled"
                             :isImmediatelyUpload="false"
                             :showUploadList="false"
@@ -58,6 +57,7 @@
                             </template>
                         </Upload>
                         <anemometer-tower-upload
+                            ref="anemometerTowerFileRef"
                             :filesList="formState.anemometerTowerFile"
                             @upImgLists="uploadTowerImgList"
                             @deleteTowerUploadFileItem="deleteTowerUploadFileItem"
@@ -267,7 +267,7 @@
                 </a-form-item>
                 <a-form-item
                     label="气象图片"
-                    v-if="formState.isWeatherStationData == 1"
+                    v-if="formState.isWeatherStationData == 1 && weatherStationFileIsPass"
                     class="form-item-margin-zero"
                 >
                     <div class="weather-content">
@@ -396,10 +396,10 @@
                     >保存草稿</a-button
                 >
                 <a-button class="next-step" @click="nexThreetStep('next')" type="primary">下一步</a-button> -->
-                <a-button v-softDog="{callback: nexThreetStep, params: 'draft'}" class="save-btn" html-type="submit" v-if="isEditOrAdd"
+                <a-button :disabled="disabled" v-softDog="{callback: nexThreetStep, params: 'draft'}" class="save-btn" html-type="submit" v-if="isEditOrAdd"
                     >保存草稿</a-button
                 >
-                <a-button class="next-step" v-softDog="{callback: nexThreetStep, params: 'next'}" type="primary">下一步</a-button>
+                <a-button :disabled="disabled" class="next-step" v-softDog="{callback: nexThreetStep, params: 'next'}" type="primary">下一步</a-button>
             </a-form-item>
         </a-form>
     </div>
@@ -416,7 +416,7 @@
     import ClimateTip from '../components/ClimateTip.vue';
     import AnemometerTowerUpload from '../components/AnemometerTowerUpload.vue';
     import { message, Modal } from 'ant-design-vue';
-    import { checkWindTowerFileData } from '@/api/modules/secondStep';
+    import { checkWindTowerFileData,checkRadius } from '@/api/modules/secondStep';
     import { saveFormData, updateFormData } from '@/api/modules/firstStep';
     import { useObsUpload } from '../../obsClient/obsUpload';
     import { selectProjectInfoById } from '@/api/modules/firstStep';
@@ -429,6 +429,9 @@
             type: Number,
         },
     });
+    const anemometerTowerFileRef = ref(null);
+    const pointList= ref([])
+    const weatherStationFileIsPass = ref(true)
     const obsUpload = useObsUpload();
     const formLoading = ref(false);
     const dataObj = ref({
@@ -446,6 +449,7 @@
         7: 'weatherStationFile',
         8: 'eiaReportFile',
         9: 'waterConservationReportFile',
+        12:'weatherStationImageFile'
     };
     const formRef = ref();
     const labelCol = {
@@ -511,12 +515,13 @@
                 );
                 if (isAllHasPassed) {
                     disabled.value = true;
-                    reject('文件校验失败,请删除后重新上传');
+                    return reject('文件校验失败,请删除后重新上传');
                 }
                 let isAllHasFilePath = value.every((item) => item.filePath);
                 if (!isAllHasFilePath) {
-                    reject('请等待文件上传成功后再提交');
+                    return reject('请等待文件全部上传成功后再提交');
                 } else {
+                    disabled.value = false;
                     resolve();
                 }
             });
@@ -682,6 +687,10 @@
         await checkWindTowerFileData(formData)
             .then(async (res) => {
                 if (res.data) {
+                    pointList.value.push({
+                        latitude: res.data.latitude,
+                        longitude: res.data.longitude
+                    })
                     processSelf.value = Math.floor(obsUpload.processSize);
                     formState.value.anemometerTowerFile.forEach((item, index) => {
                         if (item.fileName === val.name) {
@@ -689,6 +698,7 @@
                         }
                     });
                     let uploadResult = await obsUpload.uploadFile(val, sessionStorage.getItem('obsFilePath') || '');
+                    disabled.value = false;
                     obj = Object.assign(
                         {},
                         {
@@ -696,7 +706,7 @@
                             msg: res.msg,
                             filePath: uploadResult.obsPath,
                             isCheckData: false,
-                            isPassed: `${res.data}`,
+                            isPassed: 'true'
                         },
                     );
                 } else {
@@ -718,7 +728,7 @@
                     filePath: '',
                     fileName: val.name,
                     isCheckData: false,
-                    isPassed: false,
+                    isPassed: ''
                 };
             });
         formState.value.anemometerTowerFile.forEach((item, index) => {
@@ -728,11 +738,15 @@
             }
         });
         formRef.value.validateFields(['anemometerTowerFile']);
-        disabled.value = false;
+        // disabled.value = false;
     };
     // 删除测风塔数据文件
     const deleteTowerUploadFileItem = (index) => {
         formState.value.anemometerTowerFile.splice(index, 1);
+        console.log('折旧额时间',pointList.value);
+        if(pointList.value.length> 0){
+            pointList.value.splice(index, 1);
+        }
         disabled.value = false;
         formRef.value.clearValidate(['anemometerTowerFile']);
         formRef.value.validateFields(['anemometerTowerFile']);
@@ -775,9 +789,17 @@
             result.forEach((item,index) => {
                 getObsImgPath2(item,index,'weather');
             });
-        }else{
-            formState.value[type] = [val];
+            formRef.value.validateFields([type]);
+            return false;
         }
+        if(type =='weatherStationFile') {
+            // 校验文件，联调接口
+
+            formState.value[type] = [val];
+            // formRef.value.validateFields([type]);
+            return false
+        }
+        formState.value[type] = [val];
         formRef.value.validateFields([type]);
     };
     // 校验表单数据
@@ -785,15 +807,44 @@
         let flag = false;
         return formRef.value
             .validate()
-            .then(() => {
-                flag = true;
-                return flag;
+            .then(async() => {
+                try {
+                    let params = {
+                        cftPointList: pointList.value,
+                        projectId: sessionStorage.getItem('projectID'),
+                    }
+                    let res = await checkRadius(params)
+                    // console.log(formState.value.anemometerTowerFile,'校验半径',res);
+                    if(res.code == 200) {
+                        if(res.data && res.data.length > 0) {
+                        // 根据数组里面的下标值，拼接字符串
+                        res.data.forEach((item,index) => {
+                            formState.value.anemometerTowerFile[item]['msg'] = "该塔位置导致场区计算面积超过系统计算阈值，请删除或联系客服处理"
+                        })
+                        Modal.warning({
+                            title: '温馨提示',
+                            content: h('div', {class: 'modal-content-div'}, [h('p', `存在测风塔位置偏离场区过远，导致场区计算面积超过系统计算阈值，请删除该塔或联系客服处理`), h('p',{class: 'modal-content-desc'}, `您的客户经理：${customInfos.value?.name} ${customInfos.value?.phone}`), h('p',{class: 'modal-content-desc'}, `平台客服：155-6259-8617 / 133-3115-8355`)]),
+                            okText: '去查看测风塔',
+                            onOk: () => {
+                                anemometerTowerFileRef.value.scrollToSpecificItem(res.data[0])
+                            },
+                        });
+                            return flag
+                        }else {
+                            return flag = true;
+                        }
+                    }else {
+                        message.error(res.msg)
+                        return flag
+                    }
+                }catch(err) {
+                    return flag
+                }
             })
             .catch((error) => {
-                flag = false;
                 formRef.value.scrollToField(error.errorFields[0].name); // 滚动到对应字段位置
                 console.log('error', error);
-                return flag;
+                return flag = false;;
             });
     };
     // 保存数据
@@ -847,6 +898,7 @@
         let result = await selectProjectInfoById({ id });
         if (result.code === 200) {
             console.log(result.data);
+            pointList.value =result.data.cftPointList? JSON.parse(result.data.cftPointList):[]
             let {
                 substationRatedVoltage,
                 isAnemometerTowerData,
@@ -875,7 +927,13 @@
             };
             for (let key in detailObj) {
                 let dataKey = result.data.projectFileList?.filter((item) => item.fileType == key);
-                formState.value[detailObj[key]] = dataKey ? dataKey : [];
+                let checkData = dataKey.map((item)=>{
+                    let {fileName,filePath,fileSuffix:suffix,id,uid,projectId} = item;
+                    return {
+                        fileName,filePath,suffix,id,uid,projectId
+                    }
+                })
+                formState.value[detailObj[key]] = dataKey ? checkData : [];
             }
             let points = result.data.accessSubstationPoints
                 ? JSON.parse(result.data.accessSubstationPoints)
@@ -886,21 +944,19 @@
                 formState.value.anemometerTowerFile.length > 0
                     ? JSON.parse(formState.value.anemometerTowerFile[0]['filePath'])
                     : [];
-            let weatherFile = [...formState.value.weatherStationFile];
-            weatherFile.forEach((item, index) => {
-                console.log(item,'item.fileSuffi',item.fileSuffi);
+            // let weatherFile = [...formState.value.weatherStationFile];
+            // weatherFile.forEach((item, index) => {
+            //     console.log(item,'item.fileSuffi',item.fileSuffi);
                 
-                if (item.fileSuffix === 'xlsx' || item.fileSuffix === 'xls') {
-                    formState.value.weatherStationFile = formState.value.weatherStationFile.splice(
-                        index,
-                        1,
-                    );
-                } else {
-                    formState.value.weatherStationImageFile = [item];
-                }
-            });
-            console.log('====', formState.value.weatherStationFile);
-            
+            //     if (item.fileSuffix === 'xlsx' || item.fileSuffix === 'xls') {
+            //         formState.value.weatherStationFile = formState.value.weatherStationFile.splice(
+            //             index,
+            //             1,
+            //         );
+            //     } else {
+            //         formState.value.weatherStationImageFile = [item];
+            //     }
+            // });    
             let result1 = cloneDeep(formState.value.weatherStationImageFile);
             result1&&result1.forEach((item,index) => {
                 getObsImgPath2(item,index,'weather');
@@ -913,7 +969,7 @@
                     });
                 }
             });
-            console.log('详情---',formState.value);
+            console.log(pointList.value,'详情---',formState.value);
             
             // formState.value.weatherStationImageFile =
             //     formState.value.weatherStationFile.length > 1
@@ -936,8 +992,12 @@
             return {
                 ...item,
                 filePath: pathDetail && pathDetail[1],
+                fileType: '12'
             }
         }):[];
+        formState.value.weatherStationFile.forEach(item=>{
+            item.fileType = '7'
+        });
         let data = {
             ...transformObjToString(formState.value),
             accessSubstationPoints:
@@ -951,9 +1011,10 @@
             id: sessionStorage.getItem('projectID'),
             weatherStationFile: formState.value.isWeatherStationData == 1 ? JSON.stringify([
                 formState.value.weatherStationFile[0],
-                ...checkweatherImg,
             ]): '[]',
-            obsPath: obsFilePath.value
+            weatherStationImageFile: JSON.stringify(checkweatherImg),
+            obsPath: obsFilePath.value,
+            cftPointList: JSON.stringify(pointList.value )
         };
         let anemometerTowerFile = data.anemometerTowerFile.map((item)=> {
             return {
@@ -970,7 +1031,7 @@
             data.projectId = sessionStorage.getItem('projectID');
             delete data.id;
         }
-        console.log( formState.value.weatherStationFile,'提交数据',data);
+        console.log( formState.value.weatherStationFile,'提交数据',data); 
         if(type ==='next'){
             isEdit=='edit'? updateFormDataSubmit(data,'next') :submitFormData(data, 'next');
         }else{
@@ -1009,7 +1070,7 @@
                 formState.value.weatherStationImageFile[index] = {
                     fileName:path.fileName,
                     filePath:path.filePath,
-                    suffix:path.suffix
+                    suffix:path.suffix || path.fileSuffix
                 }
                 return;
             }
@@ -1017,7 +1078,7 @@
                 formState.value.weatherStationImageFile[index] = {
                     fileName:path.fileName,
                     filePath:res,
-                    suffix:path.suffix
+                    suffix:path.suffix  || path.fileSuffix
                 }
             })
         }
