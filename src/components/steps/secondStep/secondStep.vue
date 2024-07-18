@@ -267,7 +267,7 @@
                 </a-form-item>
                 <a-form-item
                     label="气象图片"
-                    v-if="formState.isWeatherStationData == 1"
+                    v-if="formState.isWeatherStationData == 1 && weatherStationFileIsPass"
                     class="form-item-margin-zero"
                 >
                     <div class="weather-content">
@@ -396,10 +396,10 @@
                     >保存草稿</a-button
                 >
                 <a-button class="next-step" @click="nexThreetStep('next')" type="primary">下一步</a-button> -->
-                <a-button v-softDog="{callback: nexThreetStep, params: 'draft'}" class="save-btn" html-type="submit" v-if="isEditOrAdd"
+                <a-button :disabled="disabled" v-softDog="{callback: nexThreetStep, params: 'draft'}" class="save-btn" html-type="submit" v-if="isEditOrAdd"
                     >保存草稿</a-button
                 >
-                <a-button class="next-step" v-softDog="{callback: nexThreetStep, params: 'next'}" type="primary">下一步</a-button>
+                <a-button :disabled="disabled" class="next-step" v-softDog="{callback: nexThreetStep, params: 'next'}" type="primary">下一步</a-button>
             </a-form-item>
         </a-form>
     </div>
@@ -431,6 +431,7 @@
     });
     const anemometerTowerFileRef = ref(null);
     const pointList= ref([])
+    const weatherStationFileIsPass = ref(true)
     const obsUpload = useObsUpload();
     const formLoading = ref(false);
     const dataObj = ref({
@@ -448,6 +449,7 @@
         7: 'weatherStationFile',
         8: 'eiaReportFile',
         9: 'waterConservationReportFile',
+        12:'weatherStationImageFile'
     };
     const formRef = ref();
     const labelCol = {
@@ -787,9 +789,17 @@
             result.forEach((item,index) => {
                 getObsImgPath2(item,index,'weather');
             });
-        }else{
-            formState.value[type] = [val];
+            formRef.value.validateFields([type]);
+            return false;
         }
+        if(type =='weatherStationFile') {
+            // 校验文件，联调接口
+
+            formState.value[type] = [val];
+            // formRef.value.validateFields([type]);
+            return false
+        }
+        formState.value[type] = [val];
         formRef.value.validateFields([type]);
     };
     // 校验表单数据
@@ -805,26 +815,30 @@
                     }
                     let res = await checkRadius(params)
                     console.log(formState.value.anemometerTowerFile,'校验半径',res);
-                    if(res.data && res.data.length > 0) {
+                    if(res.code == 200) {
+                        if(res.data && res.data.length > 0) {
                         // 根据数组里面的下标值，拼接字符串
                         res.data.forEach((item,index) => {
                             formState.value.anemometerTowerFile[item]['msg'] = "该塔位置导致场区计算面积超过系统计算阈值，请删除或联系客服处理"
                         })
-                        // 存在测风塔位置偏离场区过远，导致场区计算面积超过系统计算阈值，请删除该塔或联系客服处理
                         Modal.warning({
-                        title: '温馨提示',
-                        content: h('div', {class: 'modal-content-div'}, [h('p', `存在测风塔位置偏离场区过远，导致场区计算面积超过系统计算阈值，请删除该塔或联系客服处理`), h('p',{class: 'modal-content-desc'}, `您的客户经理：${customInfos.value?.name} ${customInfos.value?.phone}`), h('p',{class: 'modal-content-desc'}, `平台客服：155-6259-8617 / 133-3115-8355`)]),
-                        okText: '去查看测风塔',
-                        onOk: () => {
-                            anemometerTowerFileRef.value.scrollToSpecificItem(res.data[0])
-                        },
-                    });
-                        return flag = false;
+                            title: '温馨提示',
+                            content: h('div', {class: 'modal-content-div'}, [h('p', `存在测风塔位置偏离场区过远，导致场区计算面积超过系统计算阈值，请删除该塔或联系客服处理`), h('p',{class: 'modal-content-desc'}, `您的客户经理：${customInfos.value?.name} ${customInfos.value?.phone}`), h('p',{class: 'modal-content-desc'}, `平台客服：155-6259-8617 / 133-3115-8355`)]),
+                            okText: '去查看测风塔',
+                            onOk: () => {
+                                anemometerTowerFileRef.value.scrollToSpecificItem(res.data[0])
+                            },
+                        });
+                            return flag
+                        }else {
+                            return flag = true;
+                        }
                     }else {
-                        return flag = true;
+                        message.error(res.msg)
+                        return flag
                     }
                 }catch(err) {
-                    return flag = false;
+                    return flag
                 }
             })
             .catch((error) => {
@@ -924,19 +938,19 @@
                 formState.value.anemometerTowerFile.length > 0
                     ? JSON.parse(formState.value.anemometerTowerFile[0]['filePath'])
                     : [];
-            let weatherFile = [...formState.value.weatherStationFile];
-            weatherFile.forEach((item, index) => {
-                console.log(item,'item.fileSuffi',item.fileSuffi);
+            // let weatherFile = [...formState.value.weatherStationFile];
+            // weatherFile.forEach((item, index) => {
+            //     console.log(item,'item.fileSuffi',item.fileSuffi);
                 
-                if (item.fileSuffix === 'xlsx' || item.fileSuffix === 'xls') {
-                    formState.value.weatherStationFile = formState.value.weatherStationFile.splice(
-                        index,
-                        1,
-                    );
-                } else {
-                    formState.value.weatherStationImageFile = [item];
-                }
-            });    
+            //     if (item.fileSuffix === 'xlsx' || item.fileSuffix === 'xls') {
+            //         formState.value.weatherStationFile = formState.value.weatherStationFile.splice(
+            //             index,
+            //             1,
+            //         );
+            //     } else {
+            //         formState.value.weatherStationImageFile = [item];
+            //     }
+            // });    
             let result1 = cloneDeep(formState.value.weatherStationImageFile);
             result1&&result1.forEach((item,index) => {
                 getObsImgPath2(item,index,'weather');
@@ -972,8 +986,12 @@
             return {
                 ...item,
                 filePath: pathDetail && pathDetail[1],
+                fileType: '12'
             }
         }):[];
+        formState.value.weatherStationFile.forEach(item=>{
+            item.fileType = '7'
+        });
         let data = {
             ...transformObjToString(formState.value),
             accessSubstationPoints:
@@ -987,8 +1005,8 @@
             id: sessionStorage.getItem('projectID'),
             weatherStationFile: formState.value.isWeatherStationData == 1 ? JSON.stringify([
                 formState.value.weatherStationFile[0],
-                ...checkweatherImg,
             ]): '[]',
+            weatherStationImageData: JSON.stringify(checkweatherImg),
             obsPath: obsFilePath.value,
             cftPointList: JSON.stringify(pointList.value )
         };
@@ -1007,7 +1025,7 @@
             data.projectId = sessionStorage.getItem('projectID');
             delete data.id;
         }
-        console.log( formState.value.weatherStationFile,'提交数据',data);
+        console.log( formState.value.weatherStationFile,'提交数据',data); 
         if(type ==='next'){
             isEdit=='edit'? updateFormDataSubmit(data,'next') :submitFormData(data, 'next');
         }else{
