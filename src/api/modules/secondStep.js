@@ -7,3 +7,7 @@ export async function checkWindTowerFileData(data) {
 export async function checkRadius(data) {
     return await publicService.post('/web/project/checkRadius', data);
 }
+// 校验气候文件
+export async function checkClimateFile(data) {
+    return await publicService.post('/web/project/file/check-weather', data);
+}

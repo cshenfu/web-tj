@@ -77,6 +77,14 @@
                             </div>
                         </div>
                     </div>
+                    <div class="upload-error" v-if="item.msg">
+                    <iconpark-icon
+                        name="jinggao"
+                        size="14px"
+                        class="upload-error-icon"
+                    ></iconpark-icon
+                    >{{ item.msg }}
+                </div>
                 </li>
             </ul>
         </div>
@@ -143,7 +151,7 @@
             default: true,
         },
     });
-    const emit = defineEmits(['upFileList', 'update:defaultFiles']);
+    const emit = defineEmits(['upFileList', 'update:defaultFiles','deleteFile']);
     const indicator = h(LoadingOutlined, {
         style: {
             fontSize: '18px',
@@ -273,6 +281,7 @@
             obsUpload.abortUpload();
         }
         emit('update:defaultFiles', fileList.value);
+        emit('deleteFile')
     };
     // 回显文件
     const updateFileData = (data) => {
@@ -376,6 +385,13 @@
                     // text-align: center;
                     line-height: 18px;
                     color: #fff;
+                }
+                .upload-error {
+                    display: flex;
+                    .upload-error-icon {
+                        margin-right: 6px;
+                        color: #fe830f;
+                    }
                 }
             }
         }

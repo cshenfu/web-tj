@@ -254,6 +254,7 @@
                             :maxCount="1"
                             fileTypeMessage="文件类型只支持xlsx"
                             fileSizeMessage="文件最大200M"
+                            @deleteFile="changeWeatherImgShow"
                             @upFileList="(val) => getUploadFile(val, 'weatherStationFile')"
                         >
                             <template #tip>
@@ -402,6 +403,7 @@
                 <a-button :disabled="disabled" class="next-step" v-softDog="{callback: nexThreetStep, params: 'next'}" type="primary">下一步</a-button>
             </a-form-item>
         </a-form>
+        <!-- <uploadFolder></uploadFolder> -->
     </div>
 </template>
 
@@ -416,12 +418,13 @@
     import ClimateTip from '../components/ClimateTip.vue';
     import AnemometerTowerUpload from '../components/AnemometerTowerUpload.vue';
     import { message, Modal } from 'ant-design-vue';
-    import { checkWindTowerFileData,checkRadius } from '@/api/modules/secondStep';
+    import { checkWindTowerFileData,checkRadius,checkClimateFile } from '@/api/modules/secondStep';
     import { saveFormData, updateFormData } from '@/api/modules/firstStep';
     import { useObsUpload } from '../../obsClient/obsUpload';
     import { selectProjectInfoById } from '@/api/modules/firstStep';
     const { imgShowBtnIndex, showImgDelteBtn, hideImgDelteBtn } = useShowBtn();
     import { cloneDeep } from 'lodash-es';
+    import uploadFolder from '../components/UploadFolder.vue'
     const route = useRoute();
     const router = useRouter();
     const props = defineProps({
@@ -431,7 +434,7 @@
     });
     const anemometerTowerFileRef = ref(null);
     const pointList= ref([])
-    const weatherStationFileIsPass = ref(true)
+    const weatherStationFileIsPass = ref(false)
     const obsUpload = useObsUpload();
     const formLoading = ref(false);
     const dataObj = ref({
@@ -513,15 +516,14 @@
                 let isAllHasPassed = value.some(
                     (item) => item.isPassed && item.isPassed === 'false',
                 );
+                console.log(value,'我靠靠靠进来了',isAllHasPassed);
                 if (isAllHasPassed) {
-                    disabled.value = true;
-                    return reject('文件校验失败,请删除后重新上传');
+                    return reject('');
                 }
                 let isAllHasFilePath = value.every((item) => item.filePath);
                 if (!isAllHasFilePath) {
                     return reject('请等待文件全部上传成功后再提交');
                 } else {
-                    disabled.value = false;
                     resolve();
                 }
             });
@@ -743,7 +745,6 @@
     // 删除测风塔数据文件
     const deleteTowerUploadFileItem = (index) => {
         formState.value.anemometerTowerFile.splice(index, 1);
-        console.log('折旧额时间',pointList.value);
         if(pointList.value.length> 0){
             pointList.value.splice(index, 1);
         }
@@ -779,10 +780,11 @@
         formState.value[e] = [];
         if (e === 'weatherStationFile') {
             formState.value.weatherStationImageFile = [];
+            weatherStationFileIsPass.value = false
         }
     };
     // 获取上传文件
-    const getUploadFile = (val, type) => {
+    const getUploadFile = async(val, type) => {
        console.log('val',val)
         if(type == 'weatherStationImageFile'){
             let result = cloneDeep([val]);
@@ -794,9 +796,16 @@
         }
         if(type =='weatherStationFile') {
             // 校验文件，联调接口
-
+            let result = await checkWeatherFile(val)
             formState.value[type] = [val];
-            // formRef.value.validateFields([type]);
+            if(!result.data) {
+                formState.value[type][0]['isPassed'] = result.data ? `${result.data}` :'false';
+                formState.value[type][0]['msg'] =`${result.msg}`|| '文件校验失败';
+            }else{
+                weatherStationFileIsPass.value = true;
+            }
+            formRef.value.validateFields([type]);
+            // console.log(formState.value[type],'--校验文件---',result);
             return false
         }
         formState.value[type] = [val];
@@ -956,7 +965,8 @@
             //     } else {
             //         formState.value.weatherStationImageFile = [item];
             //     }
-            // });    
+            // });
+            formState.value.weatherStationFile.length > 0? weatherStationFileIsPass.value = true : weatherStationFileIsPass.value = false;    
             let result1 = cloneDeep(formState.value.weatherStationImageFile);
             result1&&result1.forEach((item,index) => {
                 getObsImgPath2(item,index,'weather');
@@ -1102,6 +1112,25 @@
             });
         } 
     }
+    // 删除文件之后
+    const changeWeatherImgShow =()=> {
+        weatherStationFileIsPass.value = false;
+        formState.value.weatherStationImageFile = [];
+        formRef.value.validateFields(['weatherStationFile']);
+    }
+    // 校验气象文件
+    const checkWeatherFile = async(val) => {
+        weatherStationFileIsPass.value = false;
+        try {
+            let params = {
+                objectKey: val.filePath
+            }
+            let res  = await checkClimateFile(params)
+            return res
+        }catch(err) {
+            
+        };
+    };
     onMounted(() => {
         if (sessionStorage.getItem('customerInfo')) {
             customInfos.value = JSON.parse(sessionStorage.getItem('customerInfo'));
