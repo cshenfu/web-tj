@@ -1274,6 +1274,7 @@
                 if (pointFile.length > 0) {
                     pointFile.forEach((element) => {
                         element.filePath = decodeURIComponent(element.filePath);
+                        element.suffix = element.fileSuffix ? element.fileSuffix : element.fileName.split('.')[1];
                     });
                     formState.value.pointFile.push(pointFile);
                     pointFileInfo.value = pointFile;
