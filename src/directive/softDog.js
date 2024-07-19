@@ -147,6 +147,7 @@ export default {
                 checkEffectiveness(callback, params);
                 return;
             }
+            // 如果用户是试用套餐也要放行执行callback
             const isTry = await checkPackage();
             if (isTry) {
                 checkEffectiveness(callback, params);
