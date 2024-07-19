@@ -136,7 +136,6 @@
                 </p>
             </div>
             <div class="left-indent" v-if="formState.pointType == 0 && formState.pointFile.length">
-                <!-- <txMap :sourceData="txMapPointData" :markerData="fanPointFileData"></txMap> -->
                 <txMap :sourceData="txMapPointData" :markerData="fanPointFileData"></txMap>
             </div>
             <div class="line-break"></div>
@@ -460,13 +459,17 @@
         // 目前暂不支持港澳台、海南地区的项目，请调整场区坐标或联系平台客服
     });
     watch(
-        () => formState.value.pointFile,
-        (newValue, oldValue) => {
+       () => [ formState.value.pointFile, formState.value.fanFile ],
+        ([newValue, oldValue], [newValue2, oldValue2]) => {
             if (oldValue.length && !newValue.length) {
                 // 用户删除场区文件，对应的风机文件也要删除
                 formState.value.fanFile = [];
                 fanPointFileList.value = [];
                 fanPointFileInfo.value = [];
+            }
+            if (!formState.value.fanFile.length) {
+                // 用户删除风机文件，对应的风机坐标数据也要删除
+                fanPointFileData.value = [];
             }
         },
         {
@@ -811,7 +814,7 @@
     // 风机点位文件变量
     const fanPointFileList = ref([]);
     // 风机校验过后解析出来的原始数据
-    const fanPointFileData = ref('[]');
+    const fanPointFileData = ref([]);
     // 风机点位文件信息
     const fanPointFileInfo = ref([]);
     // 更改场区坐标导入方式

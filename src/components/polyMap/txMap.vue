@@ -233,6 +233,8 @@
                         },
                     });
                 });
+            } else {
+                marker && marker.setGeometries([]);
             }
         },
         { deep: true, immediate: true },
