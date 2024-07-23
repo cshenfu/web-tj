@@ -152,8 +152,14 @@
                 >
                     {{ getProjectState(record.projectStatus) }}
                 </div>
+                <div
+                    v-if="record.projectStatus == 7"
+                    class="status-tag finish-icon status-content"
+                >
+                    {{ getProjectState(record.projectStatus) }}
+                </div>
                 <!-- Todo 需要增加字段 -->
-                <div class="status-tag finish-icon status-content" v-if="record.projectStatus == 9" @click.stop="goToResult(record)">计算完成</div>
+                <div class="status-tag finish-icon status-content" v-if="record.projectStatus == 9" @click.stop="goToResult(record)">{{ getProjectState(record.projectStatus) }}</div>
                 <div
                     class="status-tag default-icon"
                     v-if="record.projectStatus == 1 || record.projectStatus == 2"

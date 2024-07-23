@@ -195,7 +195,7 @@ const PROJECT_STATUS = [
         value:6
     },
     {
-        label:'计算完成',
+        label:'待审核',
         value:7
     },
     {
@@ -203,8 +203,8 @@ const PROJECT_STATUS = [
         value:8
     },
     {
-        label:'审核完成',
-        value:8
+        label:'计算完成',
+        value:9
     }
 ]
 // 获取省市区数据
