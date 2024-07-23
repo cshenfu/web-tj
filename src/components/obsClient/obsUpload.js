@@ -10,7 +10,7 @@ import {
 } from '@/api/modules/base.js';
 import { useRoute } from 'vue-router';
 export function useObsUpload() {
-    const route = useRoute();
+    // const route = useRoute();
     let obsClient = null;
     // const bucketname = 'test-dt';
     const bucketname = obsClientInfo.bucketname;

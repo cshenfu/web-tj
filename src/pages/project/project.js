@@ -201,6 +201,10 @@ const PROJECT_STATUS = [
     {
         label:'文件待解析',
         value:8
+    },
+    {
+        label:'审核完成',
+        value:8
     }
 ]
 // 获取省市区数据

@@ -34,7 +34,7 @@ export async function responseInterceptor(response, val) {
             }
             return false;
         }
-        if(response.data.code === 400) {
+        if(response.data.code === 400 || response.data.code === 100300002 ) {
             return response.data;
         }
         if (!(response.data.code === 200 || response.data.code === 1)) {

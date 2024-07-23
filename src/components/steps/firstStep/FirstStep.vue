@@ -881,8 +881,8 @@
                 // 接口失败情况下
                 pointLocationRef.value.deleteItem();
                 // 存在校验信息情况下
-                if (data.data) {
-                    pointErrorInfos.value = data.data.split('/n');
+                if (data.msg) {
+                    pointErrorInfos.value = data.msg.split('/n');
                 }
             }
         } catch (error) {
