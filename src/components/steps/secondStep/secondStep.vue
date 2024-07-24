@@ -319,6 +319,23 @@
             </a-flex>
 
             <template v-if="showContent">
+                <!-- <a-form-item label="避让区域" name="avoidAreasReport">
+                    <a-radio-group
+                        v-model:value="formState.avoidAreasReport"
+                        @change="changeEmptyData('avoidAreasReportFile')"
+                        :class="formState.avoidAreasReport == 1 ? 'position-margin' : ''"
+                    >
+                        <a-radio :value="1">有</a-radio>
+                        <a-radio :value="0">暂无</a-radio>
+                    </a-radio-group>
+                    <a-form-item
+                        label=""
+                        name="avoidAreasReportFile"
+                        v-if="formState.avoidAreasReport == 1"
+                    >
+                        <uploadFolder ref="avoidAreasReportRef" @getCheckData="getCheckAvoidData"></uploadFolder>
+                    </a-form-item>
+                </a-form-item> -->
                 <a-form-item label="环评报告" name="isEiaReport" class="form-item-margin">
                     <a-radio-group
                         v-model:value="formState.isEiaReport"
@@ -403,7 +420,7 @@
                 <a-button :disabled="disabled" class="next-step" v-softDog="{callback: nexThreetStep, params: 'next'}" type="primary">下一步</a-button>
             </a-form-item>
         </a-form>
-        <!-- <uploadFolder></uploadFolder> -->
+       
     </div>
 </template>
 
@@ -498,6 +515,8 @@
         eiaReportFile: [],
         isWaterConservationReport: 0,
         waterConservationReportFile: [],
+        avoidAreasReport: 0, // 避让区域
+        isAvoidAreasReport:[], // 避让区域
     });
     const waitHandle = [
         // 'anemometerTowerFile',
@@ -509,6 +528,7 @@
         // 'weatherStationImageFile',
         'eiaReportFile',
         'waterConservationReportFile',
+        'avoidAreasReport',
     ];
     const checkFilePathUpload = (rule, value, callback) => {
         if (value.length > 0) {
@@ -516,7 +536,6 @@
                 let isAllHasPassed = value.some(
                     (item) => item.isPassed && item.isPassed === 'false',
                 );
-                console.log(value,'我靠靠靠进来了',isAllHasPassed);
                 if (isAllHasPassed) {
                     return reject('');
                 }
@@ -525,6 +544,29 @@
                     return reject('请等待文件全部上传成功后再提交');
                 } else {
                     resolve();
+                }
+            });
+        } else {
+            return Promise.reject(`${rule.fieldMessage}`);
+        }
+    };
+    const checkAvoidAreasFilePath = (rule, value, callback) => {
+        if (value.length > 0) {
+            return new Promise((resolve, reject) => {
+                let isAllHasPassed = value.some(
+                    (item) => item.errorMessage
+                );
+                if (isAllHasPassed) {
+                    return reject('');
+                }
+                const isAllHasFilePath = value.every(obj =>
+                    obj.files.every(file => file.filePath)
+                );
+
+                if (!isAllHasFilePath) {
+                    return reject('请等待文件全部上传成功后再提交');
+                } else {
+                    return resolve();
                 }
             });
         } else {
@@ -660,7 +702,24 @@
                 validator: checkFilePathUpload,
             },
         ],
+        avoidAreasReport: [
+            {
+                required: true,
+                trigger: ['change'],
+                message: '请选择避让区域',
+            },
+        ],
+        avoidAreasReportFile: [
+            {
+                required: true,
+                trigger: ['blur'],
+                fieldMessage: '请上传避让区域',
+                validator: checkAvoidAreasFilePath,
+            }
+        ]
     };
+    // 避让区域文件上传Ref
+    const avoidAreasReportRef = ref(null)
     const processSelf = ref(0);
     // obs上传文件路径
     const obsFilePath = ref('');
@@ -953,19 +1012,6 @@
                 formState.value.anemometerTowerFile.length > 0
                     ? JSON.parse(formState.value.anemometerTowerFile[0]['filePath'])
                     : [];
-            // let weatherFile = [...formState.value.weatherStationFile];
-            // weatherFile.forEach((item, index) => {
-            //     console.log(item,'item.fileSuffi',item.fileSuffi);
-                
-            //     if (item.fileSuffix === 'xlsx' || item.fileSuffix === 'xls') {
-            //         formState.value.weatherStationFile = formState.value.weatherStationFile.splice(
-            //             index,
-            //             1,
-            //         );
-            //     } else {
-            //         formState.value.weatherStationImageFile = [item];
-            //     }
-            // });
             formState.value.weatherStationFile.length > 0? weatherStationFileIsPass.value = true : weatherStationFileIsPass.value = false;    
             let result1 = cloneDeep(formState.value.weatherStationImageFile);
             result1&&result1.forEach((item,index) => {
@@ -979,16 +1025,10 @@
                     });
                 }
             });
+            // Todo 回显避让区域
+            // avoidAreasReportRef.value.loadExistingData()
+
             console.log(pointList.value,'详情---',formState.value);
-            
-            // formState.value.weatherStationImageFile =
-            //     formState.value.weatherStationFile.length > 1
-            //         ? [formState.value.weatherStationFile[1]]
-            //         : [];
-            // formState.value.weatherStationFile =
-            //     formState.value.weatherStationFile.length > 0
-            //         ? [formState.value.weatherStationFile[0]]
-            //         : [];
         }
     };
     // 进入第三步
@@ -1131,6 +1171,11 @@
             
         };
     };
+    // 获取避让区域数据
+    const getCheckAvoidData = (val)=>{
+        formState.value.avoidAreasReportFile = val;
+        console.log('获取避让区域',val);
+    }
     onMounted(() => {
         if (sessionStorage.getItem('customerInfo')) {
             customInfos.value = JSON.parse(sessionStorage.getItem('customerInfo'));

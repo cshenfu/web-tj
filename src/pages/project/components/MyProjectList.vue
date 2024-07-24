@@ -152,8 +152,14 @@
                 >
                     {{ getProjectState(record.projectStatus) }}
                 </div>
+                <div
+                    v-if="record.projectStatus == 7"
+                    class="status-tag finish-icon status-content"
+                >
+                    {{ getProjectState(record.projectStatus) }}
+                </div>
                 <!-- Todo 需要增加字段 -->
-                <div class="status-tag finish-icon status-content" v-if="record.projectStatus == 7" @click.stop="goToResult(record)">计算完成</div>
+                <div class="status-tag finish-icon status-content" v-if="record.projectStatus == 9" @click.stop="goToResult(record)">{{ getProjectState(record.projectStatus) }}</div>
                 <div
                     class="status-tag default-icon"
                     v-if="record.projectStatus == 1 || record.projectStatus == 2"
@@ -245,13 +251,13 @@
                     <span
                         class="operation-btn-item"
                         v-softDog="{ callback: checkFile, params: record }"
-                        v-if="record.projectStatus == 7"
+                        v-if="record.projectStatus == 9"
                         >预览</span
                     >
                     <span
                         class="operation-btn-item"
                         v-softDog="{ callback: printFile, params: record }"
-                        v-if="record.projectStatus == 7"
+                        v-if="record.projectStatus == 9"
                         >打印</span
                     >
                     <span
@@ -263,11 +269,11 @@
                     <span
                         class="operation-btn-item"
                         v-softDog="{ callback: handleDeleteFile, params: record }"
-                        v-if="record.projectStatus !== 7"
+                        v-if="record.projectStatus !== 9"
                     >
                         删除
                     </span>
-                    <DropDownList class="operation-btn-item" v-if="record.projectStatus == 7">
+                    <DropDownList class="operation-btn-item" v-if="record.projectStatus == 9">
                         <template #dropDownContent>
                             <ul class="operation-btn-more">
                                 <li
