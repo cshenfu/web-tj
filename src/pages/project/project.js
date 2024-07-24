@@ -195,7 +195,7 @@ const PROJECT_STATUS = [
         value:6
     },
     {
-        label:'待审核',
+        label:'完成待审核',
         value:7
     },
     {
