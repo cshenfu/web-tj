@@ -26,6 +26,7 @@
         nextTick(() => {
             init();
             document.getElementsByClassName('logo-text')[0].parentNode.style.display = 'none';
+            document.getElementsByClassName('rotate-circle')[0].parentNode.parentNode.style.transform='scale(0.8)';
         });
     });
     onUnmounted(() => {
@@ -197,7 +198,6 @@
     const checkMarkerData = async (data) => {
         let key = true;
         const paths = formatPolygonData(props.sourceData);
-        console.log(data);
         data &&
             data.length &&
             data.map((item) => {
