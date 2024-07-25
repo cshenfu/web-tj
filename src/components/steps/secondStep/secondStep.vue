@@ -1104,7 +1104,7 @@
             delete data.id;
         }
         console.log( formState.value.weatherStationFile,'提交数据',data); 
-        return 
+        // return 
         if(type ==='next'){
             isEdit=='edit'? updateFormDataSubmit(data,'next') :submitFormData(data, 'next');
         }else{
