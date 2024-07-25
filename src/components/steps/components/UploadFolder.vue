@@ -302,6 +302,7 @@
 
     // 回显数据
     const loadExistingData = (existingData) => {
+        // if(existingData.length < 1) return 
         fileGroups.value = existingData.map((data) => ({
         baseName: data.fileName,
         files: data.files.map((file) => ({

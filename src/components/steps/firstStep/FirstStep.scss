@@ -9,6 +9,10 @@ $illustrate-color: #7C8294;
         display: none;
     }
 
+    :deep(.self-input-width .ant-form-item-control-input) {
+        width: 100% !important;
+    }
+    
     :deep(.ant-form-item .ant-form-item-control-input) {
         width: 340px;
     }
@@ -19,7 +23,6 @@ $illustrate-color: #7C8294;
         font-size: 14px;
     }
     
-
     .flex-horizontal {
         display: flex;
         align-items: center;

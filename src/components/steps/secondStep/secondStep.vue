@@ -333,9 +333,26 @@
                         name="avoidAreasDataJson"
                         v-if="formState.isAvoidAreasData == 1"
                     >
-                        <uploadFolder  ref="avoidAreasReportRef" @getCheckData="getCheckAvoidData"></uploadFolder>
+                        <uploadFolder  ref="avoidAreasReportRef" @getCheckData="(val)=>getCheckAvoidData(val,'avoidAreasDataJson')"></uploadFolder>
                     </a-form-item>
                 </a-form-item>
+                <!-- <a-form-item label="可布机区域" name="isDistributedMachineAreaData">
+                    <a-radio-group
+                        v-model:value="formState.isDistributedMachineAreaData"
+                        @change="changeEmptyData('distributedMachineAreaDataJson')"
+                        :class="formState.isDistributedMachineAreaData == 1 ? 'position-margin' : ''"
+                    >
+                        <a-radio :value="1">有</a-radio>
+                        <a-radio :value="0">暂无</a-radio>
+                    </a-radio-group>
+                    <a-form-item
+                        label=""
+                        name="distributedMachineAreaDataJson"
+                        v-if="formState.isDistributedMachineAreaData == 1"
+                    >
+                        <uploadFolder  ref="distributedMachineAreaRef"  @getCheckData="(val)=>getCheckAvoidData(val,'distributedMachineAreaDataJson')"></uploadFolder>
+                    </a-form-item>
+                </a-form-item> -->
                 <a-form-item label="环评报告" name="isEiaReport" class="form-item-margin">
                     <a-radio-group
                         v-model:value="formState.isEiaReport"
@@ -517,6 +534,8 @@
         waterConservationReportFile: [],
         isAvoidAreasData: 0, // 避让区域
         avoidAreasDataJson:[], // 避让区域
+        isDistributedMachineAreaData: 0, // 可布机区域
+        distributedMachineAreaDataJson: [], // 可布机区域
     });
     const waitHandle = [
         // 'anemometerTowerFile',
@@ -715,10 +734,27 @@
                 fieldMessage: '请上传避让区域',
                 validator: checkAvoidAreasFilePath,
             }
+        ],
+        isDistributedMachineAreaData: [
+            {
+                required: true,
+                trigger: ['change'],
+                message: '请选择可布机区域',
+            },
+        ],
+        distributedMachineAreaDataJson: [
+            {
+                required: true,
+                trigger: ['blur'],
+                fieldMessage: '请上传可布机区域',
+                validator: checkAvoidAreasFilePath,
+            }
         ]
     };
     // 避让区域文件上传Ref
     const avoidAreasReportRef = ref(null)
+    // 可选风机区域文件上传Ref
+    const distributedMachineAreaRef= ref(null)
     const processSelf = ref(0);
     // obs上传文件路径
     const obsFilePath = ref('');
@@ -980,6 +1016,7 @@
                 isEiaReport,
                 isWaterConservationReport,
                 id,
+                isAvoidAreasData,
             } = result.data;
             formState.value = {
                 substationRatedVoltage: !substationRatedVoltage? 1 : substationRatedVoltage ==110?1:2,
@@ -992,6 +1029,7 @@
                 isWeatherStationData: isWeatherStationData || 0,
                 isEiaReport: isEiaReport || 0,
                 isWaterConservationReport: isWaterConservationReport || 0,
+                isAvoidAreasData:isAvoidAreasData || 0,
                 id,
             };
             for (let key in detailObj) {
@@ -1026,13 +1064,13 @@
                     });
                 }
             });
-            formState.value.avoidAreasDataJson = result.data.avoidAreaFileGroupList
-            formState.value.isAvoidAreasData = 1
+            formState.value.avoidAreasDataJson = result.data.avoidAreaFileGroupList?result.data.avoidAreaFileGroupList : []
             isShowContentFn()
             // Todo 回显避让区域
             nextTick(()=>{
-                console.log('数据呢', avoidAreasReportRef.value);
-                avoidAreasReportRef.value.loadExistingData(formState.value.avoidAreasDataJson) 
+                if(formState.value.isAvoidAreasData) {
+                    avoidAreasReportRef.value.loadExistingData(formState.value.avoidAreasDataJson) 
+                }
             })
             console.log(pointList.value,'详情---',formState.value);
         }
@@ -1195,10 +1233,10 @@
         };
     };
     // 获取避让区域数据
-    const getCheckAvoidData = (val)=>{
-        formState.value.avoidAreasDataJson = val;
+    const getCheckAvoidData = (val,type)=>{
+        formState.value[type] = val;
         if(val.length.length) {
-            formRef.value.validateFields(['avoidAreasDataJson']);
+            formRef.value.validateFields([type]);
         }
         console.log('获取避让区域',val);
     }
