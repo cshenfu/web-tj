@@ -1084,6 +1084,7 @@
             }
         })
         data.anemometerTowerFile = JSON.stringify(anemometerTowerFile);
+        console.log("避让区域",formState.value.avoidAreasDataJson)
         // 避让区域
         const avoidAreasDataJson = formState.value.avoidAreasDataJson.map((item)=> {
             return {
@@ -1103,7 +1104,7 @@
             delete data.id;
         }
         console.log( formState.value.weatherStationFile,'提交数据',data); 
-        // return 
+        return 
         if(type ==='next'){
             isEdit=='edit'? updateFormDataSubmit(data,'next') :submitFormData(data, 'next');
         }else{

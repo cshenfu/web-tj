@@ -207,13 +207,13 @@
             fileGroups.value.push({
                 baseName,
                 files: groupFiles,
-                errorMessage: null, // Initialize errorMessage
+                errorMessage: null, 
             });
         });
-        console.log('分组之后',fileGroups.value);
+        // console.log('分组之后',fileGroups.value);
     };
 
-    // Custom request for uploading files
+    // 准备自定义上传
     const customRequest = ({ file, onSuccess, onError }) => {
         uploadAllFiles();
     };
@@ -294,7 +294,6 @@
 
     // 删除组中的数据
     const removeGroup = (index) => {
-    //   console.log(fileGroups.value,'删除',index,);
         const baseName = fileGroups.value[index].baseName;
         delete tempFileGroups[baseName];
         organizeFiles();
@@ -323,9 +322,9 @@
             uploadProgress: { percent: 100, status: 'success' },
         }));
     });
-        console.log(existingData,'数据处理完成',tempFileGroups);
+        console.log(fileGroups.value,'数据处理完成',tempFileGroups);
         organizeFiles();
-        // fileList.value = val.flatMap((group) => group.files.map((file) => file.file));
+        emits('getCheckData', fileGroups.value);
     };
     defineExpose({
         loadExistingData,
