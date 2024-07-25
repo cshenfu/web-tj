@@ -51,6 +51,7 @@ const checkEffectiveness = (callback, params, HashData, randomStr) => {
                     //         onClick: () => window.open(path[CPU])
                     //     }, '下载加密驱动程序')]),
                     // });
+                    eventBus.emit('loginResult', false);
                     Modal.error({
                         title: '安全提示',
                         content: h('div', {
@@ -64,6 +65,8 @@ const checkEffectiveness = (callback, params, HashData, randomStr) => {
                         }, '下载加密驱动程序')]),
                     });
                 }
+            } else {
+                eventBus.emit('loginResult', false);
             }
         }).catch(err => {
             console.log(err);
@@ -77,6 +80,7 @@ const checkEffectiveness = (callback, params, HashData, randomStr) => {
             //         onClick: () => window.open(path[CPU])
             //     }, '下载加密驱动程序')]),
             // });
+            eventBus.emit('loginResult', false);
             Modal.error({
                 title: '安全提示',
                 content: h('div', {
