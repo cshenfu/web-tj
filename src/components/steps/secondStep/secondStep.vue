@@ -319,23 +319,23 @@
             </a-flex>
 
             <template v-if="showContent">
-                <!-- <a-form-item label="避让区域" name="avoidAreasReport">
+                <a-form-item label="避让区域" name="isAvoidAreasData">
                     <a-radio-group
-                        v-model:value="formState.avoidAreasReport"
-                        @change="changeEmptyData('avoidAreasReportFile')"
-                        :class="formState.avoidAreasReport == 1 ? 'position-margin' : ''"
+                        v-model:value="formState.isAvoidAreasData"
+                        @change="changeEmptyData('avoidAreasDataJson')"
+                        :class="formState.isAvoidAreasData == 1 ? 'position-margin' : ''"
                     >
                         <a-radio :value="1">有</a-radio>
                         <a-radio :value="0">暂无</a-radio>
                     </a-radio-group>
                     <a-form-item
                         label=""
-                        name="avoidAreasReportFile"
-                        v-if="formState.avoidAreasReport == 1"
+                        name="avoidAreasDataJson"
+                        v-if="formState.isAvoidAreasData == 1"
                     >
-                        <uploadFolder ref="avoidAreasReportRef" @getCheckData="getCheckAvoidData"></uploadFolder>
+                        <uploadFolder  ref="avoidAreasReportRef" @getCheckData="getCheckAvoidData"></uploadFolder>
                     </a-form-item>
-                </a-form-item> -->
+                </a-form-item>
                 <a-form-item label="环评报告" name="isEiaReport" class="form-item-margin">
                     <a-radio-group
                         v-model:value="formState.isEiaReport"
@@ -426,7 +426,7 @@
 
 <script setup>
     import { useDebounceFn } from '@vueuse/core';
-    import { reactive, ref, toRaw, onBeforeMount, onMounted, watch, h } from 'vue';
+    import { reactive, ref, toRaw, nextTick, onMounted, watch, h } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import eventBus from '../../../utils/eventBus';
     import { FILE_TYPES } from './secondStep';
@@ -469,7 +469,7 @@
         7: 'weatherStationFile',
         8: 'eiaReportFile',
         9: 'waterConservationReportFile',
-        12:'weatherStationImageFile'
+        12:'weatherStationImageFile',
     };
     const formRef = ref();
     const labelCol = {
@@ -515,8 +515,8 @@
         eiaReportFile: [],
         isWaterConservationReport: 0,
         waterConservationReportFile: [],
-        avoidAreasReport: 0, // 避让区域
-        isAvoidAreasReport:[], // 避让区域
+        isAvoidAreasData: 0, // 避让区域
+        avoidAreasDataJson:[], // 避让区域
     });
     const waitHandle = [
         // 'anemometerTowerFile',
@@ -528,7 +528,6 @@
         // 'weatherStationImageFile',
         'eiaReportFile',
         'waterConservationReportFile',
-        'avoidAreasReport',
     ];
     const checkFilePathUpload = (rule, value, callback) => {
         if (value.length > 0) {
@@ -702,14 +701,14 @@
                 validator: checkFilePathUpload,
             },
         ],
-        avoidAreasReport: [
+        isAvoidAreasData: [
             {
                 required: true,
                 trigger: ['change'],
                 message: '请选择避让区域',
             },
         ],
-        avoidAreasReportFile: [
+        avoidAreasDataJson: [
             {
                 required: true,
                 trigger: ['blur'],
@@ -942,6 +941,8 @@
                 if(type ==='next') {
                     eventBus.emit('validateStep', 3);
                 }
+            }else{
+                message.error(res.msg);
             }
         });
     };
@@ -1025,11 +1026,17 @@
                     });
                 }
             });
+            formState.value.avoidAreasDataJson = result.data.avoidAreaFileGroupList
+            formState.value.isAvoidAreasData = 1
+            isShowContentFn()
             // Todo 回显避让区域
-            // avoidAreasReportRef.value.loadExistingData()
-
+            nextTick(()=>{
+                console.log('数据呢', avoidAreasReportRef.value);
+                avoidAreasReportRef.value.loadExistingData(formState.value.avoidAreasDataJson) 
+            })
             console.log(pointList.value,'详情---',formState.value);
         }
+
     };
     // 进入第三步
     const nexThreetStep = useDebounceFn(async (type) => {
@@ -1077,11 +1084,26 @@
             }
         })
         data.anemometerTowerFile = JSON.stringify(anemometerTowerFile);
+        // 避让区域
+        const avoidAreasDataJson = formState.value.avoidAreasDataJson.map((item)=> {
+            return {
+                "fileName":item.baseName,
+                "files":item.files.map((m)=> {
+                    return {
+                        "fileName":m.file.name,
+                        "filePath":m.filePath,
+                        "fileSuffix":m.ext
+                    }
+                })
+            }
+        })
+        data.avoidAreasDataJson = JSON.stringify(avoidAreasDataJson);
         if (isEdit==='edit') {
             data.projectId = sessionStorage.getItem('projectID');
             delete data.id;
         }
         console.log( formState.value.weatherStationFile,'提交数据',data); 
+        // return 
         if(type ==='next'){
             isEdit=='edit'? updateFormDataSubmit(data,'next') :submitFormData(data, 'next');
         }else{
@@ -1173,8 +1195,23 @@
     };
     // 获取避让区域数据
     const getCheckAvoidData = (val)=>{
-        formState.value.avoidAreasReportFile = val;
+        formState.value.avoidAreasDataJson = val;
+        if(val.length.length) {
+            formRef.value.validateFields(['avoidAreasDataJson']);
+        }
         console.log('获取避让区域',val);
+    }
+    // 判断内容是否为空，显示 showContent
+    const isShowContentFn = ()=> {
+        let result
+        let flagArr = ['isAvoidAreasData','isEiaReport','isWaterConservationReport'];
+        result = flagArr.find(element => {
+            console.log('-----', formState.value[element]);
+            return formState.value[element] == 1
+        });
+        showContent.value = result? true :false
+        console.log('数据呢',showContent.value);
+        
     }
     onMounted(() => {
         if (sessionStorage.getItem('customerInfo')) {

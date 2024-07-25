@@ -2,7 +2,7 @@
     <div class="upload-folder">
         <div class="folder-upload">
             <a-upload
-                :disabled="disabled"
+                :disabled="isHasUploading"
                 :file-list="fileList"
                 :before-upload="beforeUpload"
                 :custom-request="customRequest"
@@ -19,8 +19,7 @@
                 </div>
             </a-upload>
             <div class="tip"
-                >目前支持 doc、docx、pdf 格式<br />
-                pdf需非拍摄、扫描的纯照片/图片格式，最多上传1个文件，文件最大200M
+                >支持shp文件，一个shp通常有.shp/.shx/.prj/.dbf（这4个格式必须有）等文件格式组成。最多上传5个shp文件，最大支持50M。场区范围不能包含在避让区域内
             </div>
         </div>
         <div v-if="fileGroups.length > 0" class="up-list">
@@ -78,29 +77,30 @@
 </template>
 
 <script setup>
-    import { ref, reactive, onMounted } from 'vue';
+    import { ref, reactive, onMounted,computed } from 'vue';
     import { message} from 'ant-design-vue';
     import { useObsUpload } from '../../obsClient/obsUpload';
     const emits = defineEmits(['getCheckData']);
     // 文件list与展示的数据
     const fileList = ref([]);
     const fileGroups = ref([]);
-    const disabled = ref(false);
 
     // 必须得文件类型以及部分文件类型
     const requiredTypes = ['shp', 'shx', 'dbf', 'prj'];
     const optionalTypes = ['xml', 'sbx', 'cpg', 'sbn'];
-
+    const isHasUploading = computed(() => {
+        let flag = false
+        fileGroups.value.forEach((group) => {
+            group.files.forEach((file) => {
+                if(file.uploadProgress.percent!== 100) {
+                    flag = true
+                }
+            })
+        })
+        return flag;
+    }) 
     // 临时文件存储，用于分组数据
     const tempFileGroups = reactive({});
-
-    // 初始化obs,封装方法
-    // const obsClient = new OBS({
-    //   endpoint: 'https://your-obs-endpoint', // 替换为你的 OBS 终端节点
-    //   accessKeyId: 'your-access-key-id', // 替换为你的 Access Key ID
-    //   secretAccessKey: 'your-secret-access-key', // 替换为你的 Secret Access Key
-    //   apiVersion: '2018-04-08' // API 版本号
-    // });
 
     // 上传前文件校验
     const beforeUpload = (file) => {
@@ -210,6 +210,7 @@
                 errorMessage: null, // Initialize errorMessage
             });
         });
+        console.log('分组之后',fileGroups.value);
     };
 
     // Custom request for uploading files
@@ -219,34 +220,29 @@
 
     //  将所有文件上传到obs
     const uploadAllFiles = async() => {
-      disabled.value = true;
-      let uploadPromises = await collectAllUploads()
-        Promise.all(uploadPromises)
-            .then(() => {
-                console.log('所有文件上传成功',fileGroups.value);
-                emits('getCheckData',fileGroups.value)
-                disabled.value = false;
-            })
-            .catch((err) => {
-                console.error('文件上传失败', err);
-                disabled.value = true;
-            });
-      // try {
-      //     const uploadPromises = await collectAllUploads();
-      //     await Promise.all(uploadPromises);
-      //     emits('getCheckData', fileGroups.value);
-      // } catch (err) {
-      //     console.error('文件上传失败', err);
-      // }
+        // const uploadPromises = await collectAllUploads();
+        collectAllUploads().then(async(res)=> {
+            try {
+            await Promise.all(res);
+                // console.log(res,'所有文件上传成功', fileGroups.value);
+                emits('getCheckData', fileGroups.value);
+            } catch (err) {
+                // console.error('上传失败', err);
+            }
+        })
+        // console.log('这是什么',uploadPromises);
+      
     };
     // 收集所有的上传
-    const collectAllUploads = async()=> {
+    const collectAllUploads = ()=> {
       const uploadPromises = [];
       return new Promise((resolve,reject) => {
         fileGroups.value.forEach((group) => {
             group.files.forEach(async (fileObj) => {
-                const uploadPromise = await uploadAllFile(fileObj.file, group.baseName);
-                uploadPromises.push(uploadPromise);
+                if(!fileObj.filePath){
+                    const uploadPromise = await uploadAllFile(fileObj.file, group.baseName);
+                    uploadPromises.push(uploadPromise);
+                }
             });
         });
         resolve(uploadPromises)
@@ -255,7 +251,6 @@
     }
     // 初始化上传obs方法
     const uploadAllFile = async(file, baseName) => {
-        disabled.value = true
         let obsUpload = useObsUpload();
         return new Promise(async (resolve, reject) => {
             updateUploadProgress(file.name, {percent:obsUpload.processSize});
@@ -273,28 +268,7 @@
               updateUploadProgress(file.name, { percent:0 , status: 'exception' });
               reject(error)
             }
-            // let upObsPath = sessionStorage.getItem('obsFilePath') + baseName
 
-            // obsClient
-            //     .putObject(uploadParams)
-            //     .on('httpUploadProgress', (event) => {
-            //         const progress = {
-            //             percent: Math.round((event.loaded / event.total) * 100),
-            //             status: 'active',
-            //         };
-            //         updateUploadProgress(file.name, progress);
-            //     })
-            //     .send((err, data) => {
-            //         if (err) {
-            //             updateUploadProgress(file.name, { percent: 100, status: 'exception' });
-            //             reject(err);
-            //         } else {
-            //             const filePath = `https://your-obs-endpoint/your-bucket-name/uploads/${baseName}/${file.name}`;
-            //             updateFilePath(file.name, filePath);
-            //             updateUploadProgress(file.name, { percent: 100, status: 'success' });
-            //             resolve(data);
-            //         }
-            //     });
         });
     };
 
@@ -320,7 +294,7 @@
 
     // 删除组中的数据
     const removeGroup = (index) => {
-      console.log(fileGroups.value,'删除',index,);
+    //   console.log(fileGroups.value,'删除',index,);
         const baseName = fileGroups.value[index].baseName;
         delete tempFileGroups[baseName];
         organizeFiles();
@@ -328,18 +302,30 @@
     };
 
     // 回显数据
-    const loadExistingData = (val) => {
-        val.forEach((group) => {
-            const { baseName, files } = group;
-            tempFileGroups[baseName] = files.map((file) => ({
-                file,
-                ext: file.name.split('.').pop(),
-                uploadProgress: { percent: 0, status: 'active' }, // Initialize upload progress
-                filePath: null, // Initialize file path
-            }));
-        });
+    const loadExistingData = (existingData) => {
+        fileGroups.value = existingData.map((data) => ({
+        baseName: data.fileName,
+        files: data.files.map((file) => ({
+            file: { name: file.fileName },
+            ext: file.fileSuffix,
+            filePath: file.filePath,
+            uploadProgress: { percent: 100, status: 'success' },
+        })),
+        errorMessage: null,
+    }));
+
+    // 更新 tempFileGroups
+    existingData.forEach((data) => {
+        tempFileGroups[data.fileName] = data.files.map((file) => ({
+            file: { name: file.fileName },
+            ext: file.fileSuffix,
+            filePath: file.filePath,
+            uploadProgress: { percent: 100, status: 'success' },
+        }));
+    });
+        console.log(existingData,'数据处理完成',tempFileGroups);
         organizeFiles();
-        fileList.value = val.flatMap((group) => group.files.map((file) => file.file));
+        // fileList.value = val.flatMap((group) => group.files.map((file) => file.file));
     };
     defineExpose({
         loadExistingData,
