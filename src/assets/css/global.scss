@@ -325,3 +325,11 @@ $primary-color:#036B64;
   color: #363B4D;
   // font-weight:bold
 }
+.upload-error {
+  display: flex;
+ 
+  .upload-error-icon {
+      margin-right: 6px;
+      color: #fe830f;
+  }
+}

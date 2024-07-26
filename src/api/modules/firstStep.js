@@ -24,3 +24,7 @@ export async function updateFormData(data) {
  export async function selectProjectInfoById(data) {
     return await publicService.post('/web/project/selectProjectInfoById', data);
 }
+// 获取所有的风机容量列表
+export async function getSimpleCapacityList() {
+    return await publicService.get('/web/device/simple-capacity-list');
+}

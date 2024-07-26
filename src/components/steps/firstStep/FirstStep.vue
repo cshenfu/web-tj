@@ -141,7 +141,7 @@
             <div class="line-break"></div>
             <!-- 高级参数设置 -->
             <div v-show="showMoreKey">
-                <a-form-item label="倾向使用的风机类型" name="fanClassify">
+                <a-form-item label="倾向使用的风机类型" name="fanClassify" class="self-input-width">
                     <fanClassify @checkValue="validateFanClassify()" ref="fanClassifyRef" />
                     <!-- <fanClassify ref="fanClassifyRef"></fanClassify> -->
                 </a-form-item>
@@ -564,6 +564,10 @@
         } else {
             let errorKey = false;
             const data = fanClassifyRef.value.getData();
+            let messgFlag = data.some((m)=> m.errorMsg)
+            if(messgFlag) {
+                return Promise.reject('');
+            }
             data.map((ele) => {
                 const filterResult = data.filter(
                     (item) => item.classify === ele.classify && item.power === ele.power,
@@ -884,8 +888,8 @@
                 // 接口失败情况下
                 pointLocationRef.value.deleteItem();
                 // 存在校验信息情况下
-                if (data.data) {
-                    pointErrorInfos.value = data.data.split('/n');
+                if (data.msg) {
+                    pointErrorInfos.value = data.msg.split('/n');
                 }
             }
         } catch (error) {

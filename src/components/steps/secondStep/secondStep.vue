@@ -319,6 +319,40 @@
             </a-flex>
 
             <template v-if="showContent">
+                <a-form-item label="避让区域" name="isAvoidAreasData">
+                    <a-radio-group
+                        v-model:value="formState.isAvoidAreasData"
+                        @change="changeEmptyData('avoidAreasDataJson')"
+                        :class="formState.isAvoidAreasData == 1 ? 'position-margin' : ''"
+                    >
+                        <a-radio :value="1">有</a-radio>
+                        <a-radio :value="0">暂无</a-radio>
+                    </a-radio-group>
+                    <a-form-item
+                        label=""
+                        name="avoidAreasDataJson"
+                        v-if="formState.isAvoidAreasData == 1"
+                    >
+                        <uploadFolder  ref="avoidAreasReportRef" @getCheckData="(val)=>getCheckAvoidData(val,'avoidAreasDataJson')"></uploadFolder>
+                    </a-form-item>
+                </a-form-item>
+                <a-form-item label="可布机区域" name="isCanDeployableAreaData">
+                    <a-radio-group
+                        v-model:value="formState.isCanDeployableAreaData"
+                        @change="changeEmptyData('canDeployableAreaDataJson')"
+                        :class="formState.isCanDeployableAreaData == 1 ? 'position-margin' : ''"
+                    >
+                        <a-radio :value="1">有</a-radio>
+                        <a-radio :value="0">暂无</a-radio>
+                    </a-radio-group>
+                    <a-form-item
+                        label=""
+                        name="canDeployableAreaDataJson"
+                        v-if="formState.isCanDeployableAreaData == 1"
+                    >
+                        <uploadFolder  ref="distributedMachineAreaRef"  @getCheckData="(val)=>getCheckAvoidData(val,'canDeployableAreaDataJson')"></uploadFolder>
+                    </a-form-item>
+                </a-form-item>
                 <a-form-item label="环评报告" name="isEiaReport" class="form-item-margin">
                     <a-radio-group
                         v-model:value="formState.isEiaReport"
@@ -403,13 +437,13 @@
                 <a-button :disabled="disabled" class="next-step" v-softDog="{callback: nexThreetStep, params: 'next'}" type="primary">下一步</a-button>
             </a-form-item>
         </a-form>
-        <!-- <uploadFolder></uploadFolder> -->
+       
     </div>
 </template>
 
 <script setup>
     import { useDebounceFn } from '@vueuse/core';
-    import { reactive, ref, toRaw, onBeforeMount, onMounted, watch, h } from 'vue';
+    import { reactive, ref, toRaw, nextTick, onMounted, watch, h } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import eventBus from '../../../utils/eventBus';
     import { FILE_TYPES } from './secondStep';
@@ -452,7 +486,7 @@
         7: 'weatherStationFile',
         8: 'eiaReportFile',
         9: 'waterConservationReportFile',
-        12:'weatherStationImageFile'
+        12:'weatherStationImageFile',
     };
     const formRef = ref();
     const labelCol = {
@@ -498,6 +532,10 @@
         eiaReportFile: [],
         isWaterConservationReport: 0,
         waterConservationReportFile: [],
+        isAvoidAreasData: 0, // 避让区域
+        avoidAreasDataJson:[], // 避让区域
+        isCanDeployableAreaData: 0, // 可布机区域
+        canDeployableAreaDataJson: [], // 可布机区域
     });
     const waitHandle = [
         // 'anemometerTowerFile',
@@ -516,7 +554,6 @@
                 let isAllHasPassed = value.some(
                     (item) => item.isPassed && item.isPassed === 'false',
                 );
-                console.log(value,'我靠靠靠进来了',isAllHasPassed);
                 if (isAllHasPassed) {
                     return reject('');
                 }
@@ -525,6 +562,29 @@
                     return reject('请等待文件全部上传成功后再提交');
                 } else {
                     resolve();
+                }
+            });
+        } else {
+            return Promise.reject(`${rule.fieldMessage}`);
+        }
+    };
+    const checkAvoidAreasFilePath = (rule, value, callback) => {
+        if (value.length > 0) {
+            return new Promise((resolve, reject) => {
+                let isAllHasPassed = value.some(
+                    (item) => item.errorMessage
+                );
+                if (isAllHasPassed) {
+                    return reject('');
+                }
+                const isAllHasFilePath = value.every(obj =>
+                    obj.files.every(file => file.filePath)
+                );
+
+                if (!isAllHasFilePath) {
+                    return reject('请等待文件全部上传成功后再提交');
+                } else {
+                    return resolve();
                 }
             });
         } else {
@@ -660,7 +720,41 @@
                 validator: checkFilePathUpload,
             },
         ],
+        isAvoidAreasData: [
+            {
+                required: true,
+                trigger: ['change'],
+                message: '请选择避让区域',
+            },
+        ],
+        avoidAreasDataJson: [
+            {
+                required: true,
+                trigger: ['blur'],
+                fieldMessage: '请上传避让区域',
+                validator: checkAvoidAreasFilePath,
+            }
+        ],
+        isCanDeployableAreaData: [
+            {
+                required: true,
+                trigger: ['change'],
+                message: '请选择可布机区域',
+            },
+        ],
+        canDeployableAreaDataJson: [
+            {
+                required: true,
+                trigger: ['blur'],
+                fieldMessage: '请上传可布机区域',
+                validator: checkAvoidAreasFilePath,
+            }
+        ]
     };
+    // 避让区域文件上传Ref
+    const avoidAreasReportRef = ref(null)
+    // 可选风机区域文件上传Ref
+    const distributedMachineAreaRef= ref(null)
     const processSelf = ref(0);
     // obs上传文件路径
     const obsFilePath = ref('');
@@ -883,6 +977,8 @@
                 if(type ==='next') {
                     eventBus.emit('validateStep', 3);
                 }
+            }else{
+                message.error(res.msg);
             }
         });
     };
@@ -920,6 +1016,8 @@
                 isEiaReport,
                 isWaterConservationReport,
                 id,
+                isAvoidAreasData,
+                isCanDeployableAreaData,
             } = result.data;
             formState.value = {
                 substationRatedVoltage: !substationRatedVoltage? 1 : substationRatedVoltage ==110?1:2,
@@ -932,6 +1030,8 @@
                 isWeatherStationData: isWeatherStationData || 0,
                 isEiaReport: isEiaReport || 0,
                 isWaterConservationReport: isWaterConservationReport || 0,
+                isAvoidAreasData:isAvoidAreasData || 0,
+                isCanDeployableAreaData:isCanDeployableAreaData || 0,
                 id,
             };
             for (let key in detailObj) {
@@ -953,19 +1053,6 @@
                 formState.value.anemometerTowerFile.length > 0
                     ? JSON.parse(formState.value.anemometerTowerFile[0]['filePath'])
                     : [];
-            // let weatherFile = [...formState.value.weatherStationFile];
-            // weatherFile.forEach((item, index) => {
-            //     console.log(item,'item.fileSuffi',item.fileSuffi);
-                
-            //     if (item.fileSuffix === 'xlsx' || item.fileSuffix === 'xls') {
-            //         formState.value.weatherStationFile = formState.value.weatherStationFile.splice(
-            //             index,
-            //             1,
-            //         );
-            //     } else {
-            //         formState.value.weatherStationImageFile = [item];
-            //     }
-            // });
             formState.value.weatherStationFile.length > 0? weatherStationFileIsPass.value = true : weatherStationFileIsPass.value = false;    
             let result1 = cloneDeep(formState.value.weatherStationImageFile);
             result1&&result1.forEach((item,index) => {
@@ -979,17 +1066,21 @@
                     });
                 }
             });
+            formState.value.avoidAreasDataJson = result.data.avoidAreaFileGroupList?result.data.avoidAreaFileGroupList : []
+            formState.value.canDeployableAreaDataJson = result.data.canDeployableAreaGroupList?result.data.canDeployableAreaGroupList : []
+            isShowContentFn()
+            // Todo 回显避让区域
+            nextTick(()=>{
+                if(formState.value.isAvoidAreasData) {
+                    avoidAreasReportRef.value.loadExistingData(formState.value.avoidAreasDataJson) 
+                }
+                if(formState.value.isCanDeployableAreaData) {
+                    distributedMachineAreaRef.value.loadExistingData(formState.value.canDeployableAreaDataJson) 
+                }
+            })
             console.log(pointList.value,'详情---',formState.value);
-            
-            // formState.value.weatherStationImageFile =
-            //     formState.value.weatherStationFile.length > 1
-            //         ? [formState.value.weatherStationFile[1]]
-            //         : [];
-            // formState.value.weatherStationFile =
-            //     formState.value.weatherStationFile.length > 0
-            //         ? [formState.value.weatherStationFile[0]]
-            //         : [];
         }
+
     };
     // 进入第三步
     const nexThreetStep = useDebounceFn(async (type) => {
@@ -1037,11 +1128,19 @@
             }
         })
         data.anemometerTowerFile = JSON.stringify(anemometerTowerFile);
+        console.log("避让区域",formState.value.avoidAreasDataJson)
+        // 避让区域
+        const avoidAreasDataJson = changeDataFormat(formState.value.avoidAreasDataJson,"avoidAreasDataJson")
+        // 可布机区域
+        const canDeployableAreaDataJson = changeDataFormat(formState.value.canDeployableAreaDataJson,"canDeployableAreaDataJson")
+        data.avoidAreasDataJson = JSON.stringify(avoidAreasDataJson);
+        data.canDeployableAreaDataJson = JSON.stringify(canDeployableAreaDataJson);
         if (isEdit==='edit') {
             data.projectId = sessionStorage.getItem('projectID');
             delete data.id;
         }
         console.log( formState.value.weatherStationFile,'提交数据',data); 
+        // return 
         if(type ==='next'){
             isEdit=='edit'? updateFormDataSubmit(data,'next') :submitFormData(data, 'next');
         }else{
@@ -1131,6 +1230,44 @@
             
         };
     };
+    // 获取避让区域数据
+    const getCheckAvoidData = (val,type)=>{
+        formState.value[type] = val;
+        if(val.length.length) {
+            formRef.value.validateFields([type]);
+        }
+        console.log('获取避让区域',val);
+    }
+    // 转换避让区域与可布机风机区域
+    const changeDataFormat= (data,type) => {
+        let result =[]
+        if(!data.length > 0) {
+            return result;
+        }
+        result = formState.value[type].map((item)=> {
+            return {
+                "fileName":item.baseName,
+                "files":item.files.map((m)=> {
+                    return {
+                        "fileName":m.file.name,
+                        "filePath":m.filePath,
+                        "fileSuffix":m.ext
+                    }
+                })
+            }
+        })
+        return result;
+    }
+    // 判断内容是否为空，显示 showContent
+    const isShowContentFn = ()=> {
+        let result
+        let flagArr = ['isCanDeployableAreaData','isAvoidAreasData','isEiaReport','isWaterConservationReport'];
+        result = flagArr.find(element => {
+            return formState.value[element] == 1
+        });
+        showContent.value = result? true :false
+        
+    }
     onMounted(() => {
         if (sessionStorage.getItem('customerInfo')) {
             customInfos.value = JSON.parse(sessionStorage.getItem('customerInfo'));

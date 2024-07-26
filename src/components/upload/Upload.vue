@@ -386,13 +386,6 @@
                     line-height: 18px;
                     color: #fff;
                 }
-                .upload-error {
-                    display: flex;
-                    .upload-error-icon {
-                        margin-right: 6px;
-                        color: #fe830f;
-                    }
-                }
             }
         }
     }
