@@ -461,15 +461,18 @@
     watch(
        () => [ formState.value.pointFile, formState.value.fanFile ],
         ([newValue, oldValue], [newValue2, oldValue2]) => {
+            console.log(newValue, oldValue);
             if (oldValue.length && !newValue.length) {
                 // 用户删除场区文件，对应的风机文件也要删除
                 formState.value.fanFile = [];
                 fanPointFileList.value = [];
                 fanPointFileInfo.value = [];
+                pointErrorInfos.value = []; // 风机点位错误信息重置
             }
             if (!formState.value.fanFile.length) {
                 // 用户删除风机文件，对应的风机坐标数据也要删除
                 fanPointFileData.value = [];
+                pointErrorInfos.value = []; // 风机点位错误信息重置
             }
         },
         {
@@ -854,12 +857,13 @@
         pointFileInfo.value = [];
         formState.value.pointFile = [];
         fanPointFileData.value = []; // 风机点位数据置空
+        pointErrorInfos.value = []; // 风机点位错误信息重置
         const formData = new FormData();
         formData.append('file', file);
         formData.append('uniqueIdentification', uniqueIdentificationUUID.value);
         try {
             const data = await checkAreaPointData(formData);
-            if (data && data.code === 200) {
+            if (data && (data.code === 200 || data.code === 10030006)) {
                 pointAreaLoading.value = false;
                 pointFileList.value = [file];
                 pointErrorInfos.value = [];
@@ -882,6 +886,10 @@
                         filePath: uploadResult.obsPath,
                         suffix: '.' + file.name.split('.')[file.name.split('.').length - 1],
                     });
+                }
+                // 存在校验信息情况下
+                if (data.msg) {
+                    pointErrorInfos.value = data.msg.split('/n');
                 }
             } else {
                 pointAreaLoading.value = false;
@@ -988,6 +996,10 @@
     };
     // 手动提交表单
     const onSubmitForm = useDebounceFn((type) => {
+        // 场区坐标存在交叉点还要渲染出来的情况下，需要拦截不让用户进行下一步
+        if (pointErrorInfos.value.length) {
+            return false;
+        }
         formRef.value
             .validate()
             .then(() => {
@@ -1138,7 +1150,6 @@
     ];
     // 升压站坐标点数据变量
     const handlePointCount = ref(1);
-    // const boosterStationLocations = ref([{}]);
     // 切换拐点类型事const
     const changePointCount = (count) => {
         handlePointCount.value = count;
@@ -1149,10 +1160,6 @@
     };
     // 切换配置容量占本期比例事件
     const onChangeSelectStorageRatio = () => {
-        // 10% 1
-        // 10% 2
-        // 20% 1
-        // 20% 2
         switch (formState.value.select) {
             case 0:
                 formState.value.capacityProportion = 10;
