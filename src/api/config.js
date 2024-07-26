@@ -9,7 +9,7 @@ const requestConfig = {
         publicServiceUrl: 'https://testapi.wh-ge.com/',
     },
     production: {
-        publicServiceUrl: 'https://testapi.wh-ge.com/',
+        publicServiceUrl: 'https://api.wh-ge.com/',
     },
     'k8s-test': {
         publicServiceUrl: 'https://devk8sapi.enableai.cn',
