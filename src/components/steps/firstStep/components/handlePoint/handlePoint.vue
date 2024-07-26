@@ -79,8 +79,6 @@
     const getData = () => {
         let result = true;
         handlePointData.value.every((item) => {
-            console.log(/^\d{8}$/.test(parseInt(item.lng)));
-            console.log(/^\d{6}$/.test(parseInt(item.lat)));
             // result =
             //     (item.lng >= 73.33 && item.lng <= 135.05 && item.lat >= 3.51 && item.lat <= 53.33) || (/^\d{8}$/.test(parseInt(item.lng)) && /^\d{6}$/.test(parseInt(item.lat)));
                 result =
