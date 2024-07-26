@@ -90,6 +90,8 @@
     const optionalTypes = ['xml', 'sbx', 'cpg', 'sbn'];
     const isHasUploading = computed(() => {
         let flag = false
+        let result = fileGroups.value.filter(m =>m.errorMessage)
+        if(result.length>0) return flag
         fileGroups.value.forEach((group) => {
             group.files.forEach((file) => {
                 if(file.uploadProgress.percent!== 100) {
