@@ -336,23 +336,23 @@
                         <uploadFolder  ref="avoidAreasReportRef" @getCheckData="(val)=>getCheckAvoidData(val,'avoidAreasDataJson')"></uploadFolder>
                     </a-form-item>
                 </a-form-item>
-                <!-- <a-form-item label="可布机区域" name="isDistributedMachineAreaData">
+                <a-form-item label="可布机区域" name="isCanDeployableAreaData">
                     <a-radio-group
-                        v-model:value="formState.isDistributedMachineAreaData"
-                        @change="changeEmptyData('distributedMachineAreaDataJson')"
-                        :class="formState.isDistributedMachineAreaData == 1 ? 'position-margin' : ''"
+                        v-model:value="formState.isCanDeployableAreaData"
+                        @change="changeEmptyData('canDeployableAreaDataJson')"
+                        :class="formState.isCanDeployableAreaData == 1 ? 'position-margin' : ''"
                     >
                         <a-radio :value="1">有</a-radio>
                         <a-radio :value="0">暂无</a-radio>
                     </a-radio-group>
                     <a-form-item
                         label=""
-                        name="distributedMachineAreaDataJson"
-                        v-if="formState.isDistributedMachineAreaData == 1"
+                        name="canDeployableAreaDataJson"
+                        v-if="formState.isCanDeployableAreaData == 1"
                     >
-                        <uploadFolder  ref="distributedMachineAreaRef"  @getCheckData="(val)=>getCheckAvoidData(val,'distributedMachineAreaDataJson')"></uploadFolder>
+                        <uploadFolder  ref="distributedMachineAreaRef"  @getCheckData="(val)=>getCheckAvoidData(val,'canDeployableAreaDataJson')"></uploadFolder>
                     </a-form-item>
-                </a-form-item> -->
+                </a-form-item>
                 <a-form-item label="环评报告" name="isEiaReport" class="form-item-margin">
                     <a-radio-group
                         v-model:value="formState.isEiaReport"
@@ -534,8 +534,8 @@
         waterConservationReportFile: [],
         isAvoidAreasData: 0, // 避让区域
         avoidAreasDataJson:[], // 避让区域
-        isDistributedMachineAreaData: 0, // 可布机区域
-        distributedMachineAreaDataJson: [], // 可布机区域
+        isCanDeployableAreaData: 0, // 可布机区域
+        canDeployableAreaDataJson: [], // 可布机区域
     });
     const waitHandle = [
         // 'anemometerTowerFile',
@@ -735,14 +735,14 @@
                 validator: checkAvoidAreasFilePath,
             }
         ],
-        isDistributedMachineAreaData: [
+        isCanDeployableAreaData: [
             {
                 required: true,
                 trigger: ['change'],
                 message: '请选择可布机区域',
             },
         ],
-        distributedMachineAreaDataJson: [
+        canDeployableAreaDataJson: [
             {
                 required: true,
                 trigger: ['blur'],
@@ -1017,6 +1017,7 @@
                 isWaterConservationReport,
                 id,
                 isAvoidAreasData,
+                isCanDeployableAreaData,
             } = result.data;
             formState.value = {
                 substationRatedVoltage: !substationRatedVoltage? 1 : substationRatedVoltage ==110?1:2,
@@ -1030,6 +1031,7 @@
                 isEiaReport: isEiaReport || 0,
                 isWaterConservationReport: isWaterConservationReport || 0,
                 isAvoidAreasData:isAvoidAreasData || 0,
+                isCanDeployableAreaData:isCanDeployableAreaData || 0,
                 id,
             };
             for (let key in detailObj) {
@@ -1065,11 +1067,15 @@
                 }
             });
             formState.value.avoidAreasDataJson = result.data.avoidAreaFileGroupList?result.data.avoidAreaFileGroupList : []
+            formState.value.canDeployableAreaDataJson = result.data.canDeployableAreaGroupList?result.data.canDeployableAreaGroupList : []
             isShowContentFn()
             // Todo 回显避让区域
             nextTick(()=>{
                 if(formState.value.isAvoidAreasData) {
                     avoidAreasReportRef.value.loadExistingData(formState.value.avoidAreasDataJson) 
+                }
+                if(formState.value.isCanDeployableAreaData) {
+                    distributedMachineAreaRef.value.loadExistingData(formState.value.canDeployableAreaDataJson) 
                 }
             })
             console.log(pointList.value,'详情---',formState.value);
@@ -1124,19 +1130,11 @@
         data.anemometerTowerFile = JSON.stringify(anemometerTowerFile);
         console.log("避让区域",formState.value.avoidAreasDataJson)
         // 避让区域
-        const avoidAreasDataJson = formState.value.avoidAreasDataJson.map((item)=> {
-            return {
-                "fileName":item.baseName,
-                "files":item.files.map((m)=> {
-                    return {
-                        "fileName":m.file.name,
-                        "filePath":m.filePath,
-                        "fileSuffix":m.ext
-                    }
-                })
-            }
-        })
+        const avoidAreasDataJson = changeDataFormat(formState.value.avoidAreasDataJson,"avoidAreasDataJson")
+        // 可布机区域
+        const canDeployableAreaDataJson = changeDataFormat(formState.value.canDeployableAreaDataJson,"canDeployableAreaDataJson")
         data.avoidAreasDataJson = JSON.stringify(avoidAreasDataJson);
+        data.canDeployableAreaDataJson = JSON.stringify(canDeployableAreaDataJson);
         if (isEdit==='edit') {
             data.projectId = sessionStorage.getItem('projectID');
             delete data.id;
@@ -1240,16 +1238,34 @@
         }
         console.log('获取避让区域',val);
     }
+    // 转换避让区域与可布机风机区域
+    const changeDataFormat= (data,type) => {
+        let result =[]
+        if(!data.length > 0) {
+            return result;
+        }
+        result = formState.value[type].map((item)=> {
+            return {
+                "fileName":item.baseName,
+                "files":item.files.map((m)=> {
+                    return {
+                        "fileName":m.file.name,
+                        "filePath":m.filePath,
+                        "fileSuffix":m.ext
+                    }
+                })
+            }
+        })
+        return result;
+    }
     // 判断内容是否为空，显示 showContent
     const isShowContentFn = ()=> {
         let result
-        let flagArr = ['isAvoidAreasData','isEiaReport','isWaterConservationReport'];
+        let flagArr = ['isCanDeployableAreaData','isAvoidAreasData','isEiaReport','isWaterConservationReport'];
         result = flagArr.find(element => {
-            console.log('-----', formState.value[element]);
             return formState.value[element] == 1
         });
         showContent.value = result? true :false
-        console.log('数据呢',showContent.value);
         
     }
     onMounted(() => {

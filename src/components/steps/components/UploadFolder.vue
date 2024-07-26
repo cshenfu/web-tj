@@ -116,13 +116,15 @@
         // 文件类型校验
         const isValidFileType = [...requiredTypes, ...optionalTypes].includes(ext);
         if (!isValidFileType) {
-          message.error(`文件类型 ${ext} 不被支持`);
+            message.error(`文件类型 ${ext} 不被支持`);
+            delete tempFileGroups[baseName];
             return false;
         }
 
         const isLt50M = file.size / 1024 / 1024 < 50;
         if (!isLt50M) {
-          message.warning('文件大小不能超过 50MB');
+            delete tempFileGroups[baseName];
+            message.warning('文件大小不能超过 50MB');
             return false;
         }
 
@@ -133,7 +135,6 @@
             uploadProgress: { percent: 0, status: 'active' }, //上传进度条
             filePath: null, // obs 文件存储路径
         });
-
         organizeFiles();
 
         return validateGroups();
@@ -142,9 +143,8 @@
     // 分组数据校验必须文件以及名称是否重复，分组数量
     const validateGroups = () => {
         const tempFileGroupsKeys = Object.keys(tempFileGroups);
-
         if (tempFileGroupsKeys.length > 5) {
-            alert('最多上传五组数据');
+            message.warning('最多上传五组数据');
             return false;
         }
 
@@ -210,7 +210,7 @@
                 errorMessage: null, 
             });
         });
-        // console.log('分组之后',fileGroups.value);
+        console.log('分组之后',fileGroups.value);
     };
 
     // 准备自定义上传
