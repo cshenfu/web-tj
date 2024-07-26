@@ -1,0 +1,1143 @@
+<template>
+    <div class="second-step" v-loading="[formLoading, true]">
+        <a-form
+            class="second-step-form"
+            ref="formRef"
+            :colon="false"
+            :model="formState"
+            :rules="rules"
+            :label-col="labelCol"
+            :wrapper-col="wrapperCol"
+            :scrollToFirstError="true"
+        >
+            <a-form-item
+                label="拟接入变电站额定电压"
+                name="substationRatedVoltage"
+                class="form-item-margin"
+            >
+                <a-radio-group @change="checkCurrentProjectCapacity" v-model:value="formState.substationRatedVoltage">
+                    <a-radio :value="1">110kV</a-radio>
+                    <a-radio :value="2">220kV</a-radio>
+                </a-radio-group>
+            </a-form-item>
+            <a-form-item label="测风塔数据" name="isAnemometerTowerData" class="form-item-margin">
+                <a-radio-group
+                    v-model:value="formState.isAnemometerTowerData"
+                    :class="formState.isAnemometerTowerData == 1 ? 'position-margin' : ''"
+                    @change="changeEmptyData('anemometerTowerFile')"
+                >
+                    <a-radio :value="1">有</a-radio>
+                    <a-radio :value="0">暂无</a-radio>
+                </a-radio-group>
+                <a-form-item
+                    label=""
+                    name="anemometerTowerFile"
+                    v-if="formState.isAnemometerTowerData == 1"
+                    class="input-margin"
+                >
+                    <div class="upload-tower-content">
+                        <Upload
+                            :disabled="disabled"
+                            :isImmediatelyUpload="false"
+                            :showUploadList="false"
+                            v-model:defaultFiles="formState.anemometerTowerFile"
+                            :fileTypes="'txt'"
+                            :fileSize="100"
+                            :dataObj="dataObj"
+                            :maxCount="1"
+                            :fileTypeMessage="'请选择正确的文件类型'"
+                            fileSizeMessage="请选择大小限制的"
+                            @upFileList="getTowerUploadFileList"
+                        >
+                            <template #tip>
+                                <div class="tip"
+                                    >可上传多个文件。目前支持NRG导出 txt格式的测风塔数据。1个txt仅含1个测风塔数据，单个文件最大支持100M。
+如有其他格式的测风塔数据，可联系客服处理
+                                </div>
+                            </template>
+                        </Upload>
+                        <anemometer-tower-upload
+                            ref="anemometerTowerFileRef"
+                            :filesList="formState.anemometerTowerFile"
+                            @upImgLists="uploadTowerImgList"
+                            @deleteTowerUploadFileItem="deleteTowerUploadFileItem"
+                            @deleteTowerImgItem="deleteTowerImgItem"
+                        ></anemometer-tower-upload>
+                    </div>
+                </a-form-item>
+            </a-form-item>
+            <a-form-item
+                label="地质勘查报告"
+                name="isGeologicalSurveyReport"
+                class="form-item-margin"
+            >
+                <a-radio-group
+                    v-model:value="formState.isGeologicalSurveyReport"
+                    @change="changeEmptyData('geologicalReportFile')"
+                    :class="
+                        formState.isGeologicalSurveyReport == 1
+                            ? 'position-margin form-item-margin'
+                            : ''
+                    "
+                >
+                    <a-radio :value="1">有</a-radio>
+                    <a-radio :value="0">暂无</a-radio>
+                </a-radio-group>
+
+                <template v-if="formState.isGeologicalSurveyReport == 1">
+                    <a-form-item
+                        label="是否本场区"
+                        name="geologicalReportType"
+                        class="input-margin"
+                    >
+                        <a-radio-group v-model:value="formState.geologicalReportType">
+                            <a-radio :value="1">是本场区</a-radio>
+                            <a-radio :value="2">临近场区</a-radio>
+                        </a-radio-group>
+                    </a-form-item>
+                    <a-form-item label="" name="geologicalReportFile" class="input-margin">
+                        <Upload
+                            v-model:defaultFiles="formState.geologicalReportFile"
+                            :fileTypes="FILE_TYPES"
+                            :fileSize="500"
+                            :dataObj="dataObj"
+                            :maxCount="1"
+                            :fileTypeMessage="'文件类型只支持doc、docx、pdf'"
+                            fileSizeMessage="文件最大200M"
+                            @upFileList="(val) => getUploadFile(val, 'geologicalReportFile')"
+                        >
+                            <template #tip>
+                                <div class="tip"
+                                    >目前支持 doc、docx、pdf 格式<br />
+                                    pdf需非拍摄、扫描照片/图片，最多上传1个文件
+                                </div>
+                            </template>
+                        </Upload>
+                    </a-form-item>
+                </template>
+            </a-form-item>
+            <a-form-item label="地形图" name="isTopographicMap" class="form-item-margin">
+                <a-radio-group
+                    v-model:value="formState.isTopographicMap"
+                    @change="changeEmptyData('topographicMapFile')"
+                    :class="formState.isTopographicMap == 1 ? 'position-margin' : ''"
+                >
+                    <a-radio :value="1">有</a-radio>
+                    <a-radio :value="0">暂无</a-radio>
+                </a-radio-group>
+                <a-form-item
+                    label=""
+                    name="topographicMapFile"
+                    v-if="formState.isTopographicMap == 1"
+                    class="input-margin"
+                >
+                    <Upload
+                        v-model:defaultFiles="formState.topographicMapFile"
+                        :fileTypes="'tif,dwg'"
+                        :fileSize="500"
+                        :dataObj="dataObj"
+                        :maxCount="1"
+                        fileTypeMessage="请选择正确的文件类型"
+                        fileSizeMessage="请选择大小限制的"
+                        @upFileList="(val) => getUploadFile(val, 'topographicMapFile')"
+                    >
+                        <template #tip>
+                            <div class="tip"
+                                >目前支持 tif、dwg 格式，<br />
+                                最多上传一个文件，文件最大500M。如有更大文件请联系客服处理</div
+                            >
+                        </template>
+                    </Upload>
+                </a-form-item>
+            </a-form-item>
+            <a-form-item label="接入系统报告" name="isSystemReport" class="form-item-margin">
+                <a-radio-group
+                    v-model:value="formState.isSystemReport"
+                    class="position-margin position-margin-bottom"
+                    @change="changeEmptyData('systemReportFile')"
+                >
+                    <a-radio :value="1">有</a-radio>
+                    <a-radio :value="0">暂无</a-radio>
+                </a-radio-group>
+                <a-form-item label="拟接入变电站名称" name="accessSubstationName">
+                    <a-input
+                        v-model:value="formState.accessSubstationName"
+                        placeholder="请输入拟接入变电站名称"
+                        class="public-input-large"
+                    />
+                </a-form-item>
+                <a-form-item label="拟接入变电站位置" class="form-item-margin-zero">
+                    <a-input-group compact>
+                        <a-input-number
+                            placeholder="请输入经度坐标"
+                            max="135.05"
+                            min="73.33"
+                            :step="0.000001"
+                            :controls="false"
+                            v-model:value="formState.accessSubstationLat"
+                            style="width: 138px"
+                        />
+                        <a-input-number
+                            placeholder="请输入纬度坐标"
+                            max="53.33"
+                            min="3.51"
+                            :step="0.000001"
+                            :controls="false"
+                            v-model:value="formState.accessSubstationLng"
+                            style="width: 138px"
+                        />
+                    </a-input-group>
+                </a-form-item>
+
+                <template v-if="formState.isSystemReport == 1">
+                    <a-form-item label="" name="systemReportFile">
+                        <Upload
+                            v-model:defaultFiles="formState.systemReportFile"
+                            :fileTypes="FILE_TYPES"
+                            :fileSize="200"
+                            :dataObj="dataObj"
+                            :maxCount="1"
+                            fileTypeMessage="文件类型只支持doc、docx、pdf"
+                            fileSizeMessage="文件最大200M"
+                            @upFileList="(val) => getUploadFile(val, 'systemReportFile')"
+                        >
+                            <template #tip>
+                                <div class="tip"
+                                    >目前支持 doc、docx、pdf 格式，<br />
+                                    pdf需非拍摄、扫描的纯照片/图片格式，最多上传1个文件，文件最大200M
+                                </div>
+                            </template>
+                        </Upload>
+                    </a-form-item>
+                </template>
+            </a-form-item>
+            <a-form-item ref="name" name="isWeatherStationData">
+                <template v-slot:label>
+                    <div class="custom-bable">
+                        <span>气象站相关数据 </span>
+                        <a-popover trigger="hover" style="width: 400px">
+                            <template #content>
+                                <ClimateTip></ClimateTip>
+                            </template>
+                            <iconpark-icon
+                                name="bangzhu"
+                                size="14"
+                                class="tip-data"
+                            ></iconpark-icon>
+                        </a-popover>
+                    </div>
+                </template>
+                <a-radio-group
+                    v-model:value="formState.isWeatherStationData"
+                    @change="changeEmptyData('weatherStationFile')"
+                    :class="formState.isWeatherStationData == 1 ? 'position-margin' : ''"
+                >
+                    <a-radio :value="1">有</a-radio>
+                    <a-radio :value="0">暂无</a-radio>
+                </a-radio-group>
+                <a-form-item
+                    label=""
+                    name="weatherStationFile"
+                    v-if="formState.isWeatherStationData == 1"
+                >
+                    <div class="custom-content">
+                        <div class="custom-btn">
+                            <a href="javascript:;">点击这里先</a
+                            ><span @click="downTemplate">下载导入模版.xlsx</span>
+                        </div>
+                        <Upload
+                            v-model:defaultFiles="formState.weatherStationFile"
+                            class="weather-file-content"
+                            fileTypes="xlsx,xls"
+                            :fileSize="200"
+                            :dataObj="dataObj"
+                            :maxCount="1"
+                            fileTypeMessage="文件类型只支持xlsx"
+                            fileSizeMessage="文件最大200M"
+                            @deleteFile="changeWeatherImgShow"
+                            @upFileList="(val) => getUploadFile(val, 'weatherStationFile')"
+                        >
+                            <template #tip>
+                                <div class="tip"
+                                    >目前支持 xlsx,xls格式<br />
+                                    最多上传1个文件，文件最大200M
+                                </div>
+                            </template>
+                        </Upload>
+                    </div>
+                </a-form-item>
+                <a-form-item
+                    label="气象图片"
+                    v-if="formState.isWeatherStationData == 1 && weatherStationFileIsPass"
+                    class="form-item-margin-zero"
+                >
+                    <div class="weather-content">
+                        <Upload
+                            v-model:defaultFiles="formState.weatherStationImageFile"
+                            name="pic"
+                            :showUploadList="false"
+                            class="input-margin-top"
+                            fileTypes="jpg,jpeg,png"
+                            :fileSize="5"
+                            :dataObj="dataObj"
+                            :maxCount="1"
+                            fileTypeMessage="文件类型只支持jpg,jpeg,png"
+                            fileSizeMessage="文件最大5M"
+                            @upFileList="(val) => getUploadFile(val, 'weatherStationImageFile')"
+                        >
+                        </Upload>
+                        <ul class="img-list">
+                            <li
+                                v-for="(item, childrenIndex) in formState.weatherStationImageFile"
+                                :key="childrenIndex"
+                            >
+                                <img :src="item.filePath" alt="" />
+                                <iconpark-icon
+                                    name="guanbi"
+                                    size="14"
+                                    class="upload-img-shanchu"
+                                    @click="changeEmptyData('weatherStationImageFile')"
+                                ></iconpark-icon>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="tip weather-tip"
+                        >目前支持jpg、jpeg、png 格式，最多上传1个文件，文件最大5M</div
+                    >
+                </a-form-item>
+            </a-form-item>
+            <a-divider />
+            <a-flex :justify="'center'" :align="'center'" v-if="!showContent">
+                <div class="show-more" v-show="!showContent" @click="changeAdvanced">
+                    <span>高级参数设置</span>
+                    <iconpark-icon :size="10" name="shuangjiantoushouqi"></iconpark-icon>
+                    <div class="show-more-illustrate">
+                        <i>!</i>
+                        <span>点击这里可进行更详细数据参数设置</span>
+                    </div>
+                </div>
+            </a-flex>
+
+            <template v-if="showContent">
+                <a-form-item label="环评报告" name="isEiaReport" class="form-item-margin">
+                    <a-radio-group
+                        v-model:value="formState.isEiaReport"
+                        @change="changeEmptyData('eiaReportFile')"
+                        :class="formState.isEiaReport == 1 ? 'position-margin' : ''"
+                    >
+                        <a-radio :value="1">有</a-radio>
+                        <a-radio :value="0">暂无</a-radio>
+                    </a-radio-group>
+                    <a-form-item label="" name="eiaReportFile" v-if="formState.isEiaReport == 1">
+                        <Upload
+                            v-model:defaultFiles="formState.eiaReportFile"
+                            :fileTypes="FILE_TYPES"
+                            :fileSize="200"
+                            :dataObj="dataObj"
+                            :maxCount="1"
+                            fileTypeMessage="目前支持 doc、docx、pdf 格式"
+                            fileSizeMessage="文件最大200M"
+                            @upFileList="(val) => getUploadFile(val, 'eiaReportFile')"
+                        >
+                            <template #tip>
+                                <div class="tip"
+                                    >目前支持 doc、docx、pdf 格式<br />
+                                    pdf需非拍摄、扫描的纯照片/图片格式，最多上传1个文件，文件最大200M
+                                </div>
+                            </template>
+                        </Upload>
+                    </a-form-item>
+                </a-form-item>
+                <a-form-item label="水保报告" name="isWaterConservationReport">
+                    <a-radio-group
+                        v-model:value="formState.isWaterConservationReport"
+                        @change="changeEmptyData('waterConservationReportFile')"
+                        :class="formState.isWaterConservationReport == 1 ? 'position-margin' : ''"
+                    >
+                        <a-radio :value="1">有</a-radio>
+                        <a-radio :value="0">暂无</a-radio>
+                    </a-radio-group>
+                    <a-form-item
+                        label=""
+                        name="waterConservationReportFile"
+                        v-if="formState.isWaterConservationReport == 1"
+                    >
+                        <Upload
+                            v-model:defaultFiles="formState.waterConservationReportFile"
+                            :fileTypes="FILE_TYPES"
+                            :fileSize="200"
+                            :dataObj="dataObj"
+                            :maxCount="1"
+                            fileTypeMessage="目前支持 doc、docx、pdf 格式"
+                            fileSizeMessage="文件最大200M"
+                            @upFileList="(val) => getUploadFile(val, 'waterConservationReportFile')"
+                        >
+                            <template #tip>
+                                <div class="tip"
+                                    >目前支持 doc、docx、pdf 格式<br />
+                                    pdf需非拍摄、扫描的纯照片/图片格式，最多上传1个文件，文件最大200M
+                                </div>
+                            </template>
+                        </Upload>
+                    </a-form-item>
+                </a-form-item>
+            </template>
+            <a-flex :justify="'center'" :align="'center'" v-if="showContent">
+                <div class="put-away-btn" @click="changeAdvanced"
+                    >收起
+                    <iconpark-icon
+                        name="shuangjiantoushouqi"
+                        size="12"
+                        class="advanced-icon put-away-icon"
+                    ></iconpark-icon>
+                </div>
+            </a-flex>
+            <a-form-item class="form-btn-footer" :wrapperCol="{ style: { width: '100%' } }">
+                <!-- <a-button @click="nexThreetStep('draft')" class="save-btn" html-type="submit" v-if="isEditOrAdd"
+                    >保存草稿</a-button
+                >
+                <a-button class="next-step" @click="nexThreetStep('next')" type="primary">下一步</a-button> -->
+                <a-button :disabled="disabled" v-softDog="{callback: nexThreetStep, params: 'draft'}" class="save-btn" html-type="submit" v-if="isEditOrAdd"
+                    >保存草稿</a-button
+                >
+                <a-button :disabled="disabled" class="next-step" v-softDog="{callback: nexThreetStep, params: 'next'}" type="primary">下一步</a-button>
+            </a-form-item>
+        </a-form>
+        <!-- <uploadFolder></uploadFolder> -->
+    </div>
+</template>
+
+<script setup>
+    import { useDebounceFn } from '@vueuse/core';
+    import { reactive, ref, toRaw, onBeforeMount, onMounted, watch, h } from 'vue';
+    import { useRoute, useRouter } from 'vue-router';
+    import eventBus from '../../../utils/eventBus';
+    import { FILE_TYPES } from './secondStep';
+    import { useShowBtn } from '../step';
+    import Upload from '../../upload/Upload.vue';
+    import ClimateTip from '../components/ClimateTip.vue';
+    import AnemometerTowerUpload from '../components/AnemometerTowerUpload.vue';
+    import { message, Modal } from 'ant-design-vue';
+    import { checkWindTowerFileData,checkRadius,checkClimateFile } from '@/api/modules/secondStep';
+    import { saveFormData, updateFormData } from '@/api/modules/firstStep';
+    import { useObsUpload } from '../../obsClient/obsUpload';
+    import { selectProjectInfoById } from '@/api/modules/firstStep';
+    const { imgShowBtnIndex, showImgDelteBtn, hideImgDelteBtn } = useShowBtn();
+    import { cloneDeep } from 'lodash-es';
+    import uploadFolder from '../components/UploadFolder.vue'
+    const route = useRoute();
+    const router = useRouter();
+    const props = defineProps({
+        stepProps: {
+            type: Number,
+        },
+    });
+    const anemometerTowerFileRef = ref(null);
+    const pointList= ref([])
+    const weatherStationFileIsPass = ref(false)
+    const obsUpload = useObsUpload();
+    const formLoading = ref(false);
+    const dataObj = ref({
+        id: 1,
+        val: 2,
+    });
+    // 本期容量超过140或者等于100能选择220V，未超过只能选110V
+    const currentProjectCapacity = ref(0) 
+    // 对象字段对应的值
+    const detailObj = {
+        3: 'anemometerTowerFile',
+        4: 'geologicalReportFile',
+        5: 'topographicMapFile',
+        6: 'systemReportFile',
+        7: 'weatherStationFile',
+        8: 'eiaReportFile',
+        9: 'waterConservationReportFile',
+        12:'weatherStationImageFile'
+    };
+    const formRef = ref();
+    const labelCol = {
+        style: {
+            width: '270px',
+            marginRight: '6px',
+        },
+    };
+    const disabled = ref(false);
+    const wrapperCol = {
+        style: {
+            width: '534px',
+        },
+    };
+    // 客服信息
+    const customInfos = ref();
+    const isEditOrAdd = ref(route.query.type=='edit' ? false : true);
+    // 展开收起
+    const showContent = ref(false);
+    const changeAdvanced = () => {
+        showContent.value = !showContent.value;
+    };
+    //form表单字段
+    const formState = ref({
+        substationRatedVoltage: 1,
+        isAnemometerTowerData: 0,
+        anemometerTowerFile: [],
+        isGeologicalSurveyReport: 0,
+        geologicalReportType: 1,
+        geologicalReportFile: [],
+        isTopographicMap: 0,
+        topographicMapFile: [],
+        isSystemReport: 0,
+        accessSubstationName: '',
+        accessSubstationLat: '',
+        accessSubstationLng: '',
+        accessSubstationPoints: [],
+        systemReportFile: [],
+        isWeatherStationData: 0,
+        weatherStationFile: [],
+        weatherStationImageFile: [],
+        isEiaReport: 0,
+        eiaReportFile: [],
+        isWaterConservationReport: 0,
+        waterConservationReportFile: [],
+    });
+    const waitHandle = [
+        // 'anemometerTowerFile',
+        'geologicalReportFile',
+        'accessSubstationPoints',
+        'topographicMapFile',
+        'systemReportFile',
+        // 'weatherStationFile',
+        // 'weatherStationImageFile',
+        'eiaReportFile',
+        'waterConservationReportFile',
+    ];
+    const checkFilePathUpload = (rule, value, callback) => {
+        if (value.length > 0) {
+            return new Promise((resolve, reject) => {
+                let isAllHasPassed = value.some(
+                    (item) => item.isPassed && item.isPassed === 'false',
+                );
+                console.log(value,'我靠靠靠进来了',isAllHasPassed);
+                if (isAllHasPassed) {
+                    return reject('');
+                }
+                let isAllHasFilePath = value.every((item) => item.filePath);
+                if (!isAllHasFilePath) {
+                    return reject('请等待文件全部上传成功后再提交');
+                } else {
+                    resolve();
+                }
+            });
+        } else {
+            return Promise.reject(`${rule.fieldMessage}`);
+        }
+    };
+    // 表单校验规则
+    const rules = {
+        substationRatedVoltage: [
+            {
+                required: true,
+                message: '请选择拟接入变电站额定电压',
+                trigger: 'change',
+            },
+        ],
+        isAnemometerTowerData: [
+            {
+                required: true,
+                message: '请选择测风塔数据',
+                trigger: 'change',
+            },
+        ],
+        anemometerTowerFile: [
+            {
+                required: true,
+                trigger: ['blur'],
+                fieldMessage: '请上传测风塔文件',
+                validator: checkFilePathUpload,
+            },
+        ],
+        isGeologicalSurveyReport: [
+            {
+                required: true,
+                trigger: ['change'],
+                message: '请选择地质勘查报告',
+            },
+        ],
+        geologicalReportType: [
+            {
+                required: true,
+                trigger: ['change'],
+                message: '请选择是否本场区',
+            },
+        ],
+        geologicalReportFile: [
+            {
+                required: true,
+                trigger: ['blur'],
+                fieldMessage: '请上传地址勘察报告',
+                validator: checkFilePathUpload,
+            },
+        ],
+        isTopographicMap: [
+            {
+                required: true,
+                trigger: ['change'],
+                message: '请选择地形图',
+            },
+        ],
+        topographicMapFile: [
+            {
+                required: true,
+                trigger: ['blur'],
+                fieldMessage: '请上传地形图',
+                validator: checkFilePathUpload,
+            },
+        ],
+        isSystemReport: [
+            {
+                required: true,
+                trigger: ['change'],
+                message: '请选择接入系统报告',
+            },
+        ],
+        accessSubstationName: [
+            {
+                trigger: ['change'],
+                message: '请选择拟接入变电站名称',
+            },
+        ],
+        accessSubstationLat: [],
+        accessSubstationLng: [],
+        systemReportFile: [
+            {
+                required: true,
+                trigger: ['blur'],
+                fieldMessage: '请上传接入系统报告',
+                validator: checkFilePathUpload,
+            },
+        ],
+        isWeatherStationData: [
+            {
+                required: true,
+                trigger: ['change'],
+                message: '请选择气象站相关数据',
+            },
+        ],
+        weatherStationFile: [
+            {
+                required: true,
+                trigger: ['blur'],
+                fieldMessage: '请上传气象站文件',
+                validator: checkFilePathUpload,
+            },
+        ],
+        isEiaReport: [
+            {
+                required: true,
+                trigger: ['change'],
+                message: '请选择环评报告',
+            },
+        ],
+        eiaReportFile: [
+            {
+                required: true,
+                trigger: ['blur'],
+                fieldMessage: '请上传环评报告',
+                validator: checkFilePathUpload,
+            },
+        ],
+        isWaterConservationReport: [
+            {
+                required: true,
+                trigger: ['change'],
+                message: '请选择水保报告',
+            },
+        ],
+        waterConservationReportFile: [
+            {
+                required: true,
+                trigger: ['blur'],
+                fieldMessage: '请上传水保报告',
+                validator: checkFilePathUpload,
+            },
+        ],
+    };
+    const processSelf = ref(0);
+    // obs上传文件路径
+    const obsFilePath = ref('');
+    // 获取测风塔数据文件
+    const getTowerUploadFileList = async (val) => {
+        let { name } = val;
+        const formData = new FormData();
+        formData.append('file', val);
+        // 判断测风塔中是否存在数据
+        let isExist = formState.value.anemometerTowerFile.some(
+            (item) => item.fileName === name,
+        );
+        if(isExist){
+            message.warn('文件已存在')
+            return;
+        
+        };
+        disabled.value = true;
+        formState.value.anemometerTowerFile.push({
+            fileName: name,
+            processSelf: processSelf.value,
+            isCheckData: true,
+            isPassed: 'false',
+        });
+        let obj = {};
+        await checkWindTowerFileData(formData)
+            .then(async (res) => {
+                if (res.data) {
+                    pointList.value.push({
+                        latitude: res.data.latitude,
+                        longitude: res.data.longitude
+                    })
+                    processSelf.value = Math.floor(obsUpload.processSize);
+                    formState.value.anemometerTowerFile.forEach((item, index) => {
+                        if (item.fileName === val.name) {
+                            item.processSelf = obsUpload.processSize;
+                        }
+                    });
+                    let uploadResult = await obsUpload.uploadFile(val, sessionStorage.getItem('obsFilePath') || '');
+                    disabled.value = false;
+                    obj = Object.assign(
+                        {},
+                        {
+                            fileName:name,
+                            msg: res.msg,
+                            filePath: uploadResult.obsPath,
+                            isCheckData: false,
+                            isPassed: 'true'
+                        },
+                    );
+                } else {
+                    obj = Object.assign(
+                        {},
+                        {
+                            fileName:name,
+                            msg: res.msg || '文件校验失败',
+                            filePath: '',
+                            isCheckData: false,
+                            isPassed: 'false',
+                        },
+                    );
+                }
+            })
+            .catch(async (err) => {
+                obj = {
+                    msg: err.msg,
+                    filePath: '',
+                    fileName: val.name,
+                    isCheckData: false,
+                    isPassed: ''
+                };
+            });
+        formState.value.anemometerTowerFile.forEach((item, index) => {
+            obj.children = item.children ? item.children : [];
+            if (item.fileName === val.name) {
+                formState.value.anemometerTowerFile.splice(index, 1, obj);
+            }
+        });
+        formRef.value.validateFields(['anemometerTowerFile']);
+        // disabled.value = false;
+    };
+    // 删除测风塔数据文件
+    const deleteTowerUploadFileItem = (index) => {
+        formState.value.anemometerTowerFile.splice(index, 1);
+        if(pointList.value.length> 0){
+            pointList.value.splice(index, 1);
+        }
+        disabled.value = false;
+        formRef.value.clearValidate(['anemometerTowerFile']);
+        formRef.value.validateFields(['anemometerTowerFile']);
+    };
+
+    // 获取测风塔图片数据
+    const uploadTowerImgList = (val) => {
+        // 需要拼接数据
+        if (formState.value.anemometerTowerFile[val.index]['children'].length < 2) {
+            formState.value.anemometerTowerFile[val.index]['children'].push(val.result.filePath);
+        } else {
+            message.warning('最多上传两张图片,请删除后再上传');
+        }
+        let result2 = cloneDeep(formState.value.anemometerTowerFile);
+        result2.forEach((item,index) => {
+                if(item.children.length > 0) {
+                    item.children.forEach((child,childIndex) => {
+                        getObsImgPath2(child,index,childIndex,'anemometerTowerFile');
+                    });
+                }
+            });
+        // formState.value.anemometerTowerFile = formState.value.anemometerTowerFile.splice(0);
+    };
+    // 删除测风塔图片数据
+    const deleteTowerImgItem = (index, childrenIndex) => {
+        formState.value.anemometerTowerFile[index]['children'].splice(childrenIndex, 1);
+    };
+    // 单选按钮更改时，需要变更数据
+    const changeEmptyData = (e) => {
+        formState.value[e] = [];
+        if (e === 'weatherStationFile') {
+            formState.value.weatherStationImageFile = [];
+            weatherStationFileIsPass.value = false
+        }
+    };
+    // 获取上传文件
+    const getUploadFile = async(val, type) => {
+       console.log('val',val)
+        if(type == 'weatherStationImageFile'){
+            let result = cloneDeep([val]);
+            result.forEach((item,index) => {
+                getObsImgPath2(item,index,'weather');
+            });
+            formRef.value.validateFields([type]);
+            return false;
+        }
+        if(type =='weatherStationFile') {
+            // 校验文件，联调接口
+            let result = await checkWeatherFile(val)
+            formState.value[type] = [val];
+            if(!result.data) {
+                formState.value[type][0]['isPassed'] = result.data ? `${result.data}` :'false';
+                formState.value[type][0]['msg'] =`${result.msg}`|| '文件校验失败';
+            }else{
+                weatherStationFileIsPass.value = true;
+            }
+            formRef.value.validateFields([type]);
+            // console.log(formState.value[type],'--校验文件---',result);
+            return false
+        }
+        formState.value[type] = [val];
+        formRef.value.validateFields([type]);
+    };
+    // 校验表单数据
+    const validateForm = async () => {
+        let flag = false;
+        return formRef.value
+            .validate()
+            .then(async() => {
+                try {
+                    let params = {
+                        cftPointList: pointList.value,
+                        projectId: sessionStorage.getItem('projectID'),
+                    }
+                    let res = await checkRadius(params)
+                    // console.log(formState.value.anemometerTowerFile,'校验半径',res);
+                    if(res.code == 200) {
+                        if(res.data && res.data.length > 0) {
+                        // 根据数组里面的下标值，拼接字符串
+                        res.data.forEach((item,index) => {
+                            formState.value.anemometerTowerFile[item]['msg'] = "该塔位置导致场区计算面积超过系统计算阈值，请删除或联系客服处理"
+                        })
+                        Modal.warning({
+                            title: '温馨提示',
+                            content: h('div', {class: 'modal-content-div'}, [h('p', `存在测风塔位置偏离场区过远，导致场区计算面积超过系统计算阈值，请删除该塔或联系客服处理`), h('p',{class: 'modal-content-desc'}, `您的客户经理：${customInfos.value?.name} ${customInfos.value?.phone}`), h('p',{class: 'modal-content-desc'}, `平台客服：155-6259-8617 / 133-3115-8355`)]),
+                            okText: '去查看测风塔',
+                            onOk: () => {
+                                anemometerTowerFileRef.value.scrollToSpecificItem(res.data[0])
+                            },
+                        });
+                            return flag
+                        }else {
+                            return flag = true;
+                        }
+                    }else {
+                        message.error(res.msg)
+                        return flag
+                    }
+                }catch(err) {
+                    return flag
+                }
+            })
+            .catch((error) => {
+                formRef.value.scrollToField(error.errorFields[0].name); // 滚动到对应字段位置
+                console.log('error', error);
+                return flag = false;;
+            });
+    };
+    // 保存数据
+    const submitFormData = (data, type) => {
+        formLoading.value = true;
+        saveFormData(data)
+            .then((res) => {
+                formLoading.value = false;
+                if (res.code === 200) {
+                    message.success('保存成功');
+                    if (type === 'next') {
+                        eventBus.emit('validateStep', 3);
+                    }
+                }
+            })
+            .catch((err) => {
+                formLoading.value = false;
+            });
+    };
+    // 更新接口
+    const updateFormDataSubmit = (data,type) => {
+        formLoading.value = true;
+        updateFormData(data).then((res) => {
+            if (res.code === 200) {
+                formLoading.value = false;
+                message.success('更新成功');
+                if(type ==='next') {
+                    eventBus.emit('validateStep', 3);
+                }
+            }
+        });
+    };
+
+    const transformObjToString = (obj) => {
+        let newObj = {};
+        for (let key in obj) {
+            if (waitHandle.includes(key)) {
+                newObj[key] = JSON.stringify(obj[key]);
+            } else {
+                newObj[key] = obj[key];
+            }
+        }
+        delete newObj.weatherStationImageFile;
+        delete newObj.accessSubstationLat;
+        delete newObj.accessSubstationLng;
+        return newObj;
+    };
+    // 获取项目详情
+    const getProjectInfo = async () => {
+        let id = sessionStorage.getItem('projectID');
+        let result = await selectProjectInfoById({ id });
+        if (result.code === 200) {
+            console.log(result.data);
+            pointList.value =result.data.cftPointList? JSON.parse(result.data.cftPointList):[]
+            let {
+                substationRatedVoltage,
+                isAnemometerTowerData,
+                isGeologicalSurveyReport,
+                geologicalReportType,
+                isTopographicMap,
+                isSystemReport,
+                accessSubstationName,
+                isWeatherStationData,
+                isEiaReport,
+                isWaterConservationReport,
+                id,
+            } = result.data;
+            formState.value = {
+                substationRatedVoltage: !substationRatedVoltage? 1 : substationRatedVoltage ==110?1:2,
+                isAnemometerTowerData: isAnemometerTowerData || 0,
+                isGeologicalSurveyReport: isGeologicalSurveyReport || 0,
+                geologicalReportType: geologicalReportType || 1 ,
+                isTopographicMap: isTopographicMap || 0,
+                isSystemReport: isSystemReport || 0,
+                accessSubstationName: accessSubstationName || '',
+                isWeatherStationData: isWeatherStationData || 0,
+                isEiaReport: isEiaReport || 0,
+                isWaterConservationReport: isWaterConservationReport || 0,
+                id,
+            };
+            for (let key in detailObj) {
+                let dataKey = result.data.projectFileList?.filter((item) => item.fileType == key);
+                let checkData = dataKey.map((item)=>{
+                    let {fileName,filePath,fileSuffix:suffix,id,uid,projectId} = item;
+                    return {
+                        fileName,filePath,suffix,id,uid,projectId
+                    }
+                })
+                formState.value[detailObj[key]] = dataKey ? checkData : [];
+            }
+            let points = result.data.accessSubstationPoints
+                ? JSON.parse(result.data.accessSubstationPoints)
+                : [];
+            formState.value.accessSubstationLat = points?.length > 0 ? points[0] : '';
+            formState.value.accessSubstationLng = points?.length > 1 ? points[1] : '';
+            formState.value.anemometerTowerFile =
+                formState.value.anemometerTowerFile.length > 0
+                    ? JSON.parse(formState.value.anemometerTowerFile[0]['filePath'])
+                    : [];
+            // let weatherFile = [...formState.value.weatherStationFile];
+            // weatherFile.forEach((item, index) => {
+            //     console.log(item,'item.fileSuffi',item.fileSuffi);
+                
+            //     if (item.fileSuffix === 'xlsx' || item.fileSuffix === 'xls') {
+            //         formState.value.weatherStationFile = formState.value.weatherStationFile.splice(
+            //             index,
+            //             1,
+            //         );
+            //     } else {
+            //         formState.value.weatherStationImageFile = [item];
+            //     }
+            // });
+            formState.value.weatherStationFile.length > 0? weatherStationFileIsPass.value = true : weatherStationFileIsPass.value = false;    
+            let result1 = cloneDeep(formState.value.weatherStationImageFile);
+            result1&&result1.forEach((item,index) => {
+                getObsImgPath2(item,index,'weather');
+            });
+            let result2 = cloneDeep(formState.value.anemometerTowerFile);
+            result2.forEach((item,index) => {
+                if(item.children.length > 0) {
+                    item.children.forEach((child,childIndex) => {
+                        getObsImgPath2(child,index,childIndex,'anemometerTowerFile');
+                    });
+                }
+            });
+            console.log(pointList.value,'详情---',formState.value);
+            
+            // formState.value.weatherStationImageFile =
+            //     formState.value.weatherStationFile.length > 1
+            //         ? [formState.value.weatherStationFile[1]]
+            //         : [];
+            // formState.value.weatherStationFile =
+            //     formState.value.weatherStationFile.length > 0
+            //         ? [formState.value.weatherStationFile[0]]
+            //         : [];
+        }
+    };
+    // 进入第三步
+    const nexThreetStep = useDebounceFn(async (type) => {
+        const regex = /:443\/(.*?)\?/;
+        let isEdit = route.query.type;
+        let result = await validateForm();
+        if (!result) return;
+        let checkweatherImg = formState.value.weatherStationImageFile && formState.value.weatherStationImageFile.length> 0?formState.value.weatherStationImageFile.map((item) => {
+            let pathDetail = item.filePath.match(regex);
+            return {
+                ...item,
+                filePath: pathDetail && pathDetail[1],
+                fileType: '12'
+            }
+        }):[];
+        formState.value.weatherStationFile.forEach(item=>{
+            item.fileType = '7'
+        });
+        let data = {
+            ...transformObjToString(formState.value),
+            accessSubstationPoints:
+                formState.value.accessSubstationLat && formState.value.accessSubstationLng
+                    ? JSON.stringify([
+                          formState.value.accessSubstationLat,
+                          formState.value.accessSubstationLng,
+                      ])
+                    : '',
+            step: 2,
+            id: sessionStorage.getItem('projectID'),
+            weatherStationFile: formState.value.isWeatherStationData == 1 ? JSON.stringify([
+                formState.value.weatherStationFile[0],
+            ]): '[]',
+            weatherStationImageFile: JSON.stringify(checkweatherImg),
+            obsPath: obsFilePath.value,
+            cftPointList: JSON.stringify(pointList.value )
+        };
+        let anemometerTowerFile = data.anemometerTowerFile.map((item)=> {
+            return {
+                fileName: item.fileName,
+                filePath: item.filePath,
+                children: item?.children.map((child) => {
+                    let pathDetail = child.match(regex);
+                    return pathDetail && pathDetail[1]
+                }),
+            }
+        })
+        data.anemometerTowerFile = JSON.stringify(anemometerTowerFile);
+        if (isEdit==='edit') {
+            data.projectId = sessionStorage.getItem('projectID');
+            delete data.id;
+        }
+        console.log( formState.value.weatherStationFile,'提交数据',data); 
+        if(type ==='next'){
+            isEdit=='edit'? updateFormDataSubmit(data,'next') :submitFormData(data, 'next');
+        }else{
+            submitFormData(data, 'draft');
+        }
+    });
+    watch(
+        () => props.stepProps,
+        (val) => {    
+            if (val === 1) {
+                obsFilePath.value = sessionStorage.getItem('obsFilePath');
+                if(sessionStorage.getItem('currentProjectCapacity')) {
+                    currentProjectCapacity.value = sessionStorage.getItem('currentProjectCapacity');
+                    formState.value.substationRatedVoltage = currentProjectCapacity.value > 140 ? 2 : 1;
+                }
+                if (route.query.type) {
+                    getProjectInfo();
+                }
+            }
+        },
+        { immediate: true },
+    );
+    const getObsImgPath2 = (path,index,childIndex,type) => {
+        if(type=='anemometerTowerFile') {
+            // 测风塔
+            if(path.includes('http')) {
+                formState.value.anemometerTowerFile[index].children[childIndex] = path;
+                return;
+            }
+            obsUpload.getFileUrl(decodeURIComponent(path), sessionStorage.getItem('obsFilePath') || '').then((res) => {
+                formState.value.anemometerTowerFile[index].children[childIndex] = res;
+            })
+        }else{
+            // 气象站图片
+            if(path.filePath.includes('http')) {
+                formState.value.weatherStationImageFile[index] = {
+                    fileName:path.fileName,
+                    filePath:path.filePath,
+                    suffix:path.suffix || path.fileSuffix
+                }
+                return;
+            }
+            obsUpload.getFileUrl(decodeURIComponent(path.filePath), sessionStorage.getItem('obsFilePath') || '').then((res) => {
+                formState.value.weatherStationImageFile[index] = {
+                    fileName:path.fileName,
+                    filePath:res,
+                    suffix:path.suffix  || path.fileSuffix
+                }
+            })
+        }
+    };
+    const downTemplate = () => {
+        window.open(
+            'https://whln-public.obs.cn-north-4.myhuaweicloud.com/template/%E6%B0%94%E8%B1%A1%E6%95%B0%E6%8D%AE%E5%AF%BC%E5%85%A5%E6%A8%A1%E6%9D%BF.xlsx',
+        );
+    };
+    // 检测本期容量140MW临界逻辑
+    const checkCurrentProjectCapacity = (val) => {
+        if (val.target.value == 1 && currentProjectCapacity.value > 140 || val.target.value == 2 && currentProjectCapacity.value * 1 !== 100 && currentProjectCapacity.value * 1 <= 140) {
+            Modal.warning({
+                title: '温馨提示',
+                // content: h('div', {class: 'modal-content-div'}, [h('p', '目前系统支持110kv规划50~140MW容量，220kv规划100MW、140~200MW（不含140），如有问题可联系平台客服处理'),h('p',{class: 'modal-content-desc'}, `您的客户经理：${customInfos.value?.name} ${customInfos.value?.phone}`), h('p',{class: 'modal-content-desc'}, `平台客服：155-6259-8617 / 133-3115-8355`)]),
+                content: h('div', {class: 'modal-content-div'}, [h('p', '目前系统支持110kv规划50~140MW容量，220kv规划100MW、140~200MW（不含140），如有问题可联系平台客服处理'), h('p',{class: 'modal-content-desc'}, `平台客服：155-6259-8617 / 133-3115-8355`)]),
+                okText: '知道了',
+                onOk: () => {
+                    formState.value.substationRatedVoltage = val.target.value == 1 ? 2 : 1;
+                },
+            });
+        } 
+    }
+    // 删除文件之后
+    const changeWeatherImgShow =()=> {
+        weatherStationFileIsPass.value = false;
+        formState.value.weatherStationImageFile = [];
+        formRef.value.validateFields(['weatherStationFile']);
+    }
+    // 校验气象文件
+    const checkWeatherFile = async(val) => {
+        weatherStationFileIsPass.value = false;
+        try {
+            let params = {
+                objectKey: val.filePath
+            }
+            let res  = await checkClimateFile(params)
+            return res
+        }catch(err) {
+            
+        };
+    };
+    onMounted(() => {
+        if (sessionStorage.getItem('customerInfo')) {
+            customInfos.value = JSON.parse(sessionStorage.getItem('customerInfo'));
+        }
+    });
+</script>
+
+<style scoped lang="scss">
+    @import './second.scss';
+</style>
