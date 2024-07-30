@@ -2,10 +2,28 @@
     <div id="tianditu" style="width: 100%; height: calc(100vh - 60px)"></div>
     <div class="tiandituInfo">
         <a-input-group compact>
-            <a-input-number :controls="false" placeholder="输入经度" v-model:value="formLngLat.lng"></a-input-number>
-            <a-input-number :controls="false" placeholder="输入纬度" v-model:value="formLngLat.lat"></a-input-number>
+            <a-input-number
+                :controls="false"
+                placeholder="输入经度"
+                v-model:value="formLngLat.lng"
+            ></a-input-number>
+            <a-input-number
+                :controls="false"
+                placeholder="输入纬度"
+                v-model:value="formLngLat.lat"
+            ></a-input-number>
         </a-input-group>
-        <a-button class="tiandituSearchBtn" type="primary" @click="searchMapFromLngLat">查询</a-button>
+        <a-button class="tiandituSearchBtn" type="primary" @click="searchMapFromLngLat"
+            >查询</a-button
+        >
+    </div>
+    <div class="gradientInfo">
+        <ul>
+            <li v-for="item in Object.keys(gradient) " :style="{'background': gradient[item]}">
+                <!-- {{ maxNum * item }} -->
+                {{ (item * 100).toFixed(0) }} %
+            </li>
+        </ul>
     </div>
 </template>
 <script setup>
@@ -388,13 +406,21 @@
         武汉: [114.31, 30.52],
     };
     let map;
-    let zoom = 4.5;
+    let zoom = 4;
     let heatmapOverlay;
     let marker;
     let formLngLat = ref({
         lng: '',
         lat: '',
     });
+    let maxNum = 250
+    let gradient = {
+        0.25: 'rgb(0,0,255)',
+        0.55: 'rgb(0,255,0)',
+        0.75: 'yellow',
+        0.85: 'orange',
+        1.0: 'rgb(255,0,0)',
+    };
     const convertData = function (data) {
         let res = [];
         for (let i = 0; i < data.length; i++) {
@@ -410,39 +436,30 @@
         }
         return res;
     };
-    const setWinInfo = (address) => {
+    const setWinInfo = (address, marker) => {
         let htmls = `<p>位置：${address}</p>
         <p>坐标：${formLngLat.value.lng}, ${formLngLat.value.lat}</p>
         <p>平均风速：6.3m/s</p>
         <p>风功率密度：15W/m<sup>2</sup></p>
         `;
-        const config = {
-            // offset: new T.Pixel(3, -60),
-            position: new T.LngLat(formLngLat.value.lng, formLngLat.value.lat)
-        }
-        let customerWinInfo = new T.Label(config);
-        customerWinInfo.setLabel(htmls);  
-        // customerWinInfo.setAnchorPer([0.5,0]);//偏移量  
-        // customerWinInfo.getObject().style.zIndex = 10000;  
-        map.addOverLay(customerWinInfo); 
 
+        const infoWin = new T.InfoWindow();
+        infoWin.setLngLat([formLngLat.value.lng, formLngLat.value.lat]);
+        infoWin.setContent(htmls);
+        marker.openInfoWindow(infoWin);
     };
     const getGeocoderFun = (lng, lat) => {
         let T = window.T;
         let geoCoder = new T.Geocoder();
-        geoCoder.getLocation(new T.LngLat(lng, lat), result => {
+        geoCoder.getLocation(new T.LngLat(lng, lat), (result) => {
             console.log(result.getAddress());
             console.log(lng, lat);
             formLngLat.value = {
                 lng: lng,
                 lat: lat,
-            }
-            setWinInfo(result.getAddress())
-        })
-        
-    }
-
-    
+            };
+        });
+    };
 
     const getLngLat = (lnglat) => {
         let T = window.T;
@@ -450,42 +467,54 @@
         const y = lnglat.lat.toFixed(6);
         if (marker) {
             const allMarkers = map.getOverlays();
-            allMarkers.length && allMarkers.forEach(item => {
-                if (item.options && item.options.type === 'point') {
-                    map.removeOverLay(item);
-                }
-            })
+            allMarkers.length &&
+                allMarkers.forEach((item) => {
+                    if (item.options && item.options.type === 'point') {
+                        map.removeOverLay(item);
+                    }
+                });
             console.log(allMarkers);
             // map.clearOverLays(marker);
         }
         // map.clearOverLays(); // 清空原来的标注点
         let point = new T.LngLat(x, y);
         marker = new T.Marker(point, {
-            type: 'point'
+            type: 'point',
         });
         map.addOverLay(marker); // 添加标注点
-        getGeocoderFun(x, y);
-    }
+        let geoCoder = new T.Geocoder();
+        geoCoder.getLocation(new T.LngLat(x, y), (result) => {
+            console.log(result.getAddress());
+            console.log(x, y);
+            formLngLat.value = {
+                lng: x,
+                lat: y,
+            };
+            setWinInfo(result.getAddress(), marker);
+        });
+
+        // getGeocoderFun(x, y);
+    };
     const initMap = () => {
         let T = window.T;
         map = new T.Map('tianditu');
-        map.setMapType(window.TMAP_NORMAL_MAP);
-        map.centerAndZoom(new T.LngLat(116.40769, 39.89945), zoom);
+        // map.setMapType(window.TMAP_NORMAL_MAP);
+        map.centerAndZoom(new T.LngLat(104.40769, 37.19945), 4.5);
         map.enableScrollWheelZoom();
 
-
         let cp = new T.CoordinatePickup(map, {
-            callback: getLngLat
+            callback: getLngLat,
         });
         cp.addEvent();
 
         let points = convertData(data);
         console.log(points);
         heatmapOverlay = new T.HeatmapOverlay({
-            radius: 10,
+            radius: 20,
+            gradient: gradient,
         });
         map.addOverLay(heatmapOverlay);
-        heatmapOverlay.setDataSet({ data: points, max: 300 });
+        heatmapOverlay.setDataSet({ data: points, max: maxNum });
 
         // let imageURL = "http://t0.tianditu.gov.cn/img_w/wmts?" +
         //         "SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=img&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles" +
@@ -497,16 +526,20 @@
     const searchMapFromLngLat = () => {
         if (formLngLat.value.lng && formLngLat.value.lat) {
             getGeocoderFun(formLngLat.value.lng, formLngLat.value.lat);
+            console.log({
+                lng: formLngLat.value.lng * 1,
+                lat: formLngLat.value.lat * 1,
+            });
             getLngLat({
-                lng: formLngLat.value.lng,
-                lat: formLngLat.value.lat
-            })
+                lng: formLngLat.value.lng * 1,
+                lat: formLngLat.value.lat * 1,
+            });
         }
-    }
+    };
     onMounted(() => {
         console.log(gtag);
         gtag('event', 'create_project', {
-            'create_project': 1
+            create_project: 1,
         });
         nextTick(() => {
             initMap();
@@ -514,16 +547,24 @@
     });
 </script>
 <style scoped lang="scss">
-.tiandituInfo{
-    position: fixed;
-    right: 40px;
-    top: 80px;
-    z-index: 999;
-    display: flex;
-    justify-content: flex-end;
-    .tiandituSearchBtn{
-        margin-left: 8px;
-        box-shadow: none;
+    .tiandituInfo {
+        position: fixed;
+        right: 40px;
+        top: 80px;
+        z-index: 999;
+        display: flex;
+        justify-content: flex-end;
+        .tiandituSearchBtn {
+            margin-left: 8px;
+            box-shadow: none;
+        }
+        
     }
-}
+    .gradientInfo{
+        position: fixed;
+        right: 40px;
+        bottom: 20px;
+        width: 50px;   
+        z-index: 999;     
+    }
 </style>
