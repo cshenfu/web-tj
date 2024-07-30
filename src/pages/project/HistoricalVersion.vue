@@ -330,7 +330,7 @@
         getAreaName,
     } from './project';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
-    import { message } from 'ant-design-vue';
+    import { message, Modal } from 'ant-design-vue';
     import { useRouter, useRoute } from 'vue-router';
     import printJS from 'print-js';
     import { getHistoryList, detaleProject, optimize, getYieldByProjectId, saveYieldByProjectId } from '@/api/modules/project';

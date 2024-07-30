@@ -360,7 +360,7 @@
         getProjectState,
         PROJECT_STATUS,
     } from '../project';
-    import { message } from 'ant-design-vue';
+    import { message, Modal } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import printJS from 'print-js';
     import { optimize, detaleProject, getYieldByProjectId, saveYieldByProjectId } from '@/api/modules/project';
