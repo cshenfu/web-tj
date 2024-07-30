@@ -60,6 +60,13 @@ export const routes = [
                 meta: {
                     title: '项目生成中',
                 },
+            },{
+                path: '/resourceMap',
+                name: 'resourceMap',
+                component: () => import('@/pages/resourceMap/ResourceMap.vue'),
+                meta: {
+                    title: '项目生成中',
+                },
             },
         ]
     },

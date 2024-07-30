@@ -137,6 +137,7 @@
             </div>
             <div class="left-indent" v-if="formState.pointType == 0 && formState.pointFile.length">
                 <txMap :sourceData="txMapPointData" :markerData="fanPointFileData"></txMap>
+                <!-- <tdMap style="height: 400px" :sourceData="txMapPointData" :markerData="fanPointFileData"></tdMap> -->
             </div>
             <div class="line-break"></div>
             <!-- 高级参数设置 -->
@@ -354,6 +355,7 @@
     import { reactive, ref, toRaw, onMounted, watch, h } from 'vue';
     import { routerKey, useRoute, useRouter } from 'vue-router';
     import txMap from '../../polyMap/txMap.vue';
+    import tdMap from '../../polyMap/tdMap.vue';
     import handlePoint from './components/handlePoint/handlePoint.vue';
     import fanClassify from './components/fanClassify/fanClassify.vue';
     import uploadImg from './components/uploadImg/uploadImg.vue';
