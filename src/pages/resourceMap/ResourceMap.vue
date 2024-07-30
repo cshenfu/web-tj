@@ -504,6 +504,10 @@
         }
     }
     onMounted(() => {
+        console.log(gtag);
+        gtag('event', 'create_project', {
+            'create_project': 1
+        });
         nextTick(() => {
             initMap();
         });
