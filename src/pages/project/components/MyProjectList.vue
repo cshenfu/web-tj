@@ -360,7 +360,7 @@
         getProjectState,
         PROJECT_STATUS,
     } from '../project';
-    import { message } from 'ant-design-vue';
+    import { message, Modal } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import printJS from 'print-js';
     import { optimize, detaleProject, getYieldByProjectId, saveYieldByProjectId } from '@/api/modules/project';
@@ -410,7 +410,7 @@
     };
     let areaDataStore = useAreaDataStore();
     const areaCodeOptions = ref([]);
-    const searchKey = reactive({
+    const searchKey = ref({
         areaCode: [],
         projectStatus: null,
         minCurrentProjectCapacity: '',
@@ -468,13 +468,13 @@
     const resetSearch = () => {
         page.value.pageNo = 1;
         page.value.pageSize = 10;
-        for (const key in searchKey) {
-            if (Object.hasOwnProperty.call(searchKey, key)) {
-                searchKey[key] = null;
+        for (const key in searchKey.value) {
+            if (Object.hasOwnProperty.call(searchKey.value, key)) {
+                searchKey.value[key] = null;
             }
         }
-        searchKey.areaCode = [];
-        searchKey.dataTime = [];
+        searchKey.value.areaCode = [];
+        searchKey.value.dataTime = [];
         handleSearch(searchKey.value, 1);
     };
     // 预览文件
@@ -516,11 +516,6 @@
     };
     // 调整
     const handleChangeFile = (file) => {
-        // 计鹏账号暂不允许使用调整和一键优化功能；
-        if (sessionStorage.getItem('userId') == 19) {
-            message.error('该功能暂未开放使用');
-            return false;
-        }
         checkPackage().then((res) => {
             if (res) {
                 sessionStorage.setItem('projectID', file.id);
@@ -538,11 +533,6 @@
     // 一键优化--打开弹窗
     const openTuningModal = ref(false);
     const handleChangeAllFile = (file) => {
-        // 计鹏账号暂不允许使用调整和一键优化功能；
-        if (sessionStorage.getItem('userId') == 19) {
-            message.error('该功能暂未开放使用');
-            return false;
-        }
         checkPackage().then((res) => {
             if (res) {
                 // 获取项目一键优化收益范围值
@@ -643,6 +633,14 @@
                 if (res.data.isInitiate) {
                     // 可以去创建模板
                     isEffective = true;
+                    // 试用服务不允许使用调整和一键优化功能，计鹏除外
+                    if (res.data.isTry && sessionStorage.getItem('userId') !== 19) {
+                        Modal.warning({
+                            title: '操作提示',
+                            content: '该功能暂未对试用服务开放，如需使用可联系客服开通正式服务',
+                        });
+                        isEffective = false;
+                    }
                 } else {
                     if (res.data.notInitiateType) {
                         messageType.value = res.data.notInitiateType;

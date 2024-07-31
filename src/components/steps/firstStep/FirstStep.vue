@@ -137,6 +137,7 @@
             </div>
             <div class="left-indent" v-if="formState.pointType == 0 && formState.pointFile.length">
                 <txMap :sourceData="txMapPointData" :markerData="fanPointFileData"></txMap>
+                <!-- <tdMap style="height: 400px" :sourceData="txMapPointData" :markerData="fanPointFileData"></tdMap> -->
             </div>
             <div class="line-break"></div>
             <!-- 高级参数设置 -->
@@ -354,6 +355,7 @@
     import { reactive, ref, toRaw, onMounted, watch, h } from 'vue';
     import { routerKey, useRoute, useRouter } from 'vue-router';
     import txMap from '../../polyMap/txMap.vue';
+    import tdMap from '../../polyMap/tdMap.vue';
     import handlePoint from './components/handlePoint/handlePoint.vue';
     import fanClassify from './components/fanClassify/fanClassify.vue';
     import uploadImg from './components/uploadImg/uploadImg.vue';
@@ -628,10 +630,11 @@
         if (value) {
             // :min="73.33"
             // :max="135.05"
-            if (value <= 135.05 && value >= 73.33) {
+            // if ((value <= 135.05 && value >= 73.33) || /^\d{8}$/.test(parseInt(value)) ) {
+            if ((value <= 135.05 && value >= 73.33) || (value <= 45503314.048 && value >= 20727653.648) ) {
                 return Promise.resolve();
             } else {
-                return Promise.reject('中国内陆经度坐标在73.33~135.05区间，请重新输入！');
+                return Promise.reject('经度坐标格式错误，请重新填写！');
             }
         } else {
             return Promise.reject('请录入升压站经度坐标！');
@@ -641,10 +644,11 @@
     let validateCheckLat = async (_rule, value) => {
         console.log(value);
         if (value) {
-            if (value <= 53.33 && value >= 3.51) {
+            // if ((value <= 53.33 && value >= 3.51) || /^\d{6}$/.test(parseInt(value))) {
+            if ((value <= 53.33 && value >= 3.51) || (value <= 5935831.830 && value >= 453351.689)) {
                 return Promise.resolve();
             } else {
-                return Promise.reject('中国内陆纬度坐标在3.51~53.33区间，请重新输入！');
+                return Promise.reject('纬度坐标格式错误，请重新填写！');
             }
         } else {
             return Promise.reject('请录入升压站纬度坐标！');

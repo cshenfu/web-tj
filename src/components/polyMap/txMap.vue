@@ -4,6 +4,8 @@
 </template>
 <script setup>
     import { nextTick, onMounted, reactive, onUnmounted, watch, ref } from 'vue';
+    import GeoJson from './JBNT.json';
+    console.log(GeoJson);
     const props = defineProps({
         height: {
             type: Number,
@@ -87,7 +89,8 @@
         }
         map = new TMap.Map(document.getElementById('container'), {
             center: new TMap.LatLng(centerLat, centerLng),
-            // zoom: 4.2,
+            // center: new TMap.LatLng(40.1796137674, 112.9253221222),
+            // zoom: 15,
             baseMap: [
                 {
                     type: 'vector', // 设置成矢量底图
@@ -125,6 +128,19 @@
         console.log(area);
         //初始化marker
         markerFormatData.value = [];
+
+    //    const geoAdd = new TMap.vector.GeoJSONLayer({
+    //         map: map,
+    //         data: GeoJson,
+    //         zIndex: 99,
+    //         polygonStyle: new TMap.PolygonStyle({
+    //             'color': 'rgba(0,255,255,0.3)', //面填充色
+    //             'showBorder': true, //是否显示边线
+    //             'borderColor': '#ff0000', //边线颜色
+    //             'borderWidth': 1 //边线宽度
+    //         })
+    //     })
+
         if (typeof props.markerData !== 'string' && props.markerData.length) {
             props.markerData.forEach((ele, eleIndex) => {
                 markerFormatData.value.push({
