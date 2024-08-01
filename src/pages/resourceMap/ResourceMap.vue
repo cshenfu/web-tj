@@ -405,21 +405,27 @@
         合肥: [117.27, 31.86],
         武汉: [114.31, 30.52],
     };
+    let customData = ref([]);
     let map;
     let zoom = 4;
     let heatmapOverlay;
     let marker;
+    let timer = null;
+    let num = ref(0);
     let formLngLat = ref({
         lng: '',
         lat: '',
     });
-    let maxNum = 250
+    let maxNum = 300
     let gradient = {
-        0.25: 'rgb(0,0,255)',
-        0.55: 'rgb(0,255,0)',
-        0.75: 'yellow',
-        0.85: 'orange',
-        1.0: 'rgb(255,0,0)',
+        0.15: 'rgba(232, 244, 253, 1)',
+        0.35: 'rgba(123, 170, 215, 1)',
+        0.45: 'rgba(106, 172, 98, 1)',
+        0.55: 'rgba(245, 194, 104, 1)',
+        0.65: 'rgba(220, 95, 60, 1)',
+        0.75: 'rgba(210, 76, 58, 1)',
+        0.85: 'rgba(185, 53, 50, 1)',
+        1.0: 'rgba(179, 7, 7, 1)',
     };
     const convertData = function (data) {
         let res = [];
@@ -508,13 +514,29 @@
         cp.addEvent();
 
         let points = convertData(data);
+        // let points = customData.value;
         console.log(points);
+        // let cloud = new T.CloudMarkerCollection(points)
         heatmapOverlay = new T.HeatmapOverlay({
             radius: 20,
             gradient: gradient,
         });
         map.addOverLay(heatmapOverlay);
         heatmapOverlay.setDataSet({ data: points, max: maxNum });
+
+        const localSearchResult = (result) => {
+            console.log(result.getPois());
+        }
+
+        const localsearch = new T.LocalSearch(map, {
+            pageCapacity: 10,
+            onSearchComplete: localSearchResult
+        })
+
+
+        localsearch.search('中国', 1);
+
+        // getTime(true);
 
         // let imageURL = "http://t0.tianditu.gov.cn/img_w/wmts?" +
         //         "SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=img&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles" +
@@ -536,6 +558,34 @@
             });
         }
     };
+    const createRandom = (min, max) => {
+        return Math.random() * (max - min) + min;
+    }
+    const createCustomData = () => {
+        customData.value = [];
+        for (let index = 0; index < 1000000; index++) {
+            const randomValue = createRandom(1, 300);
+            const randomLng = createRandom(73.33, 135.05);
+            const randomLat = createRandom(3.51, 53.33);
+            customData.value.push({
+                name: index + '地区',
+                count: randomValue,
+                lng: randomLng,
+                lat: randomLat,
+            })
+        }
+        initMap();
+    }
+    const getTime = (key) => {
+        if (key) {
+            clearInterval(timer);
+            return ;
+        } 
+            timer = setInterval(() => {
+                num.value = num.value + 1;
+                console.log(num.value);
+            }, 1000);
+    }
     onMounted(() => {
         console.log(gtag);
         gtag('event', 'create_project', {
@@ -543,6 +593,8 @@
         });
         nextTick(() => {
             initMap();
+            // createCustomData();
+
         });
     });
 </script>
