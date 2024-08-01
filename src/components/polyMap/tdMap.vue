@@ -4,7 +4,7 @@
     </div>
 </template>
 <script setup>
-    import { ref, onMounted, nextTick, watch, onUnmounted, reactive } from 'vue';
+    import { ref, onMounted, nextTick, watch, onBeforeUnmount, reactive } from 'vue';
     import iconImg from '@/assets/img/address.png';
     // import iconImg from '@/assets/img/fan.png';
     let map = ref(null);
@@ -109,7 +109,7 @@
             document.getElementsByClassName('tdt-control-container')[0].style.display = 'none';
         });
     });
-    onUnmounted(() => {
+    onBeforeUnmount(() => {
         if (map.value) {
             map.value = null;
             const parentEle = document.getElementsByClassName('tdMap-template')[0];
