@@ -410,7 +410,7 @@
     };
     let areaDataStore = useAreaDataStore();
     const areaCodeOptions = ref([]);
-    const searchKey = reactive({
+    const searchKey = ref({
         areaCode: [],
         projectStatus: null,
         minCurrentProjectCapacity: '',
@@ -468,13 +468,13 @@
     const resetSearch = () => {
         page.value.pageNo = 1;
         page.value.pageSize = 10;
-        for (const key in searchKey) {
-            if (Object.hasOwnProperty.call(searchKey, key)) {
-                searchKey[key] = null;
+        for (const key in searchKey.value) {
+            if (Object.hasOwnProperty.call(searchKey.value, key)) {
+                searchKey.value[key] = null;
             }
         }
-        searchKey.areaCode = [];
-        searchKey.dataTime = [];
+        searchKey.value.areaCode = [];
+        searchKey.value.dataTime = [];
         handleSearch(searchKey.value, 1);
     };
     // 预览文件
