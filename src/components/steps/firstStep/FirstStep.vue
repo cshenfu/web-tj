@@ -464,6 +464,7 @@
        () => [ formState.value.pointFile, formState.value.fanFile ],
         ([newValue, oldValue], [newValue2, oldValue2]) => {
             console.log(newValue, oldValue);
+            console.log(formState.value.pointFile, formState.value.fanFile);
             if (oldValue.length && !newValue.length) {
                 // 用户删除场区文件，对应的风机文件也要删除
                 formState.value.fanFile = [];
