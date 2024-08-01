@@ -167,7 +167,7 @@
     const TipsDialogVisible = ref(false);
     let areaDataStore = useAreaDataStore();
     const  areaCodeOptions = ref([]);
-    const searchKey = reactive({
+    const searchKey = ref({
         areaCode: [],
         minCurrentProjectCapacity:'',
         maxCurrentProjectCapacity:'',
@@ -222,13 +222,13 @@
     const resetSearch = () => {
         page.value.pageNo = 1;
         page.value.pageSize = 10;
-        for (const key in searchKey) {
-            if (Object.hasOwnProperty.call(searchKey, key)) {
+        for (const key in searchKey.value) {
+            if (Object.hasOwnProperty.call(searchKey.value, key)) {
                 searchKey[key] = null;
             }
         }
-        searchKey.areaCode = [];
-        searchKey.dataTime = [];
+        searchKey.value.areaCode = [];
+        searchKey.value.dataTime = [];
         handleSearch(searchKey.value,1);
     };
 

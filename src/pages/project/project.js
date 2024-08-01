@@ -194,10 +194,10 @@ const PROJECT_STATUS = [
         label:'计算终止',
         value:6
     },
-    {
-        label:'完成待审核',
-        value:7
-    },
+    // {
+    //     label:'完成待审核',
+    //     value:7
+    // },
     {
         label:'文件待解析',
         value:8
