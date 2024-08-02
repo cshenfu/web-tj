@@ -170,43 +170,61 @@ const HISTORY_TABLE_LIST_CLOUMN = [
     },
 ];
 const PROJECT_STATUS = [
-    // {
-    //     label:'草稿',
-    //     value:1
-    // },
-    {
-        label:'初始化',
-        value:2
-    },
     {
         label:'排队中',
-        value:3
+        value: 2
     },
     {
         label:'计算中',
-        value:4
+        value: 3
     },
     {
-        label:'异常暂停',
-        value:5
+        label:'计算停止',
+        value: 4
     },
     {
-        label:'计算终止',
-        value:6
-    },
-    // {
-    //     label:'完成待审核',
-    //     value:7
-    // },
-    {
-        label:'文件待解析',
-        value:8
-    },
-    {
-        label:'计算完成',
-        value:9
+        label:'已完成',
+        value: 5
     }
 ]
+// const PROJECT_STATUS = [
+//     // {
+//     //     label:'草稿',
+//     //     value:1
+//     // },
+//     {
+//         label:'初始化',
+//         value:2
+//     },
+//     {
+//         label:'排队中',
+//         value:3
+//     },
+//     {
+//         label:'计算中',
+//         value:4
+//     },
+//     {
+//         label:'异常暂停',
+//         value:5
+//     },
+//     {
+//         label:'计算终止',
+//         value:6
+//     },
+//     // {
+//     //     label:'完成待审核',
+//     //     value:7
+//     // },
+//     {
+//         label:'文件待解析',
+//         value:8
+//     },
+//     {
+//         label:'计算完成',
+//         value:9
+//     }
+// ]
 // 获取省市区数据
 const getAreaData = async () => {
     let  areaData =[] 

@@ -207,8 +207,7 @@
         initData('search');
     };
     // 初始化数据
-    const initData = async(type) => {
-        // searchKey.projectStatus = 1;
+    const initData = async() => {
         searchCont.value.projectStatus = 1;
         let {initDataList} = await useProjectHandle();
         await initDataList(searchCont.value,page).then((res)=> {

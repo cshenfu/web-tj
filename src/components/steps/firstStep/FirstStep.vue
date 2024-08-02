@@ -464,18 +464,24 @@
        () => [ formState.value.pointFile, formState.value.fanFile ],
         ([newValue, oldValue], [newValue2, oldValue2]) => {
             console.log(newValue, oldValue);
-            if (oldValue.length && !newValue.length) {
+            console.log(formState.value.pointFile, formState.value.fanFile);
+            if (!formState.value.pointFile.length) {
                 // 用户删除场区文件，对应的风机文件也要删除
+                pointErrorInfos.value = []; // 风机点位错误信息重置
                 formState.value.fanFile = [];
                 fanPointFileList.value = [];
                 fanPointFileInfo.value = [];
-                pointErrorInfos.value = []; // 风机点位错误信息重置
+                fanPointFileData.value = [];
+                formState.value.pointFile = [];
+                fanLocationErrorInfos.value = [];
+                formRef.value.clearValidate('fanLocation');
             }
             if (!formState.value.fanFile.length) {
                 // 用户删除风机文件，对应的风机坐标数据也要删除
                 fanPointFileData.value = [];
-                pointErrorInfos.value = []; // 风机点位错误信息重置
             }
+
+            console.log(pointErrorInfos.value);
         },
         {
             deep: true,
@@ -850,6 +856,7 @@
     };
     // 场区坐标文件上传
     const upPointFileList = async (file) => {
+        console.log(999999)
         pointAreaLoading.value = true;
         // 腾讯地图数据重置
         txMapPointData.value = [];
