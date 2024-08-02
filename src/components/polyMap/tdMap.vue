@@ -6,11 +6,9 @@
 <script setup>
     import { ref, onMounted, nextTick, watch, onBeforeUnmount, reactive } from 'vue';
     import iconImg from '@/assets/img/address.png';
-    // import iconImg from '@/assets/img/fan.png';
     let map = ref(null);
     let marker;
     let T = window.T;
-    const LatLngData = reactive([]);
     const props = defineProps({
         height: {
             type: Number,
