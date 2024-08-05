@@ -31,7 +31,11 @@
                             {{ percentage }}%
                         </div>
                     </div>
-                    <div :style="barIconStyle" class="progress-icon-content" v-if="!projectStatusIsError">
+                    <div
+                        :style="barIconStyle"
+                        class="progress-icon-content"
+                        v-if="!projectStatusIsError"
+                    >
                         <iconpark-icon
                             v-if="percentage !== 100"
                             name="huojian"
@@ -147,6 +151,10 @@
 
     const dayLong = ref(18);
     const goMyItem = () => {
+        // 用户行为日志--项目列表查看
+        gtag('event', 'view_project_list', {
+            user_info_id: sessionStorage.getItem('userId'),
+        });
         router.push({ path: '/project' });
     };
     // 手机号规则校验
@@ -169,6 +177,11 @@
         }
     };
     const saveTel = async () => {
+        // 用户行为日志--项目创建手机号提交
+        gtag('event', 'submit_phone', {
+            user_info_id: sessionStorage.getItem('userId'),
+            project_info_id: sessionStorage.getItem('projectID'),
+        });
         if (isError.value) return;
         try {
             let data = {
@@ -183,9 +196,11 @@
         } catch (error) {}
     };
     const saveTips = async () => {
-        // if (!version.value.length) {
-        //     return false
-        // }
+        // 用户行为日志--项目版本信息提交
+        gtag('event', 'submit_version', {
+            user_info_id: sessionStorage.getItem('userId'),
+            project_info_id: sessionStorage.getItem('projectID'),
+        });
         try {
             let data = {
                 projectId: sessionStorage.getItem('projectID'),
@@ -226,6 +241,11 @@
     onBeforeMount(() => {
         getProjectStatusData();
         getProjectInfoById();
+        // 用户行为日志--项目状态查看
+        gtag('event', 'view_project_states', {
+            user_info_id: sessionStorage.getItem('userId'),
+            project_info_id: sessionStorage.getItem('projectID'),
+        });
     });
     onBeforeUnmount(() => {
         // sessionStorage.removeItem('projectID');

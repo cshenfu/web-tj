@@ -466,6 +466,11 @@
     const checkFile = (file) => {
         chooseListDetil.value = file;
         console.log('预览', file);
+        // 用户行为日志--预览报告
+        gtag('event', 'report_preview', {
+            user_info_id: sessionStorage.getItem('userId'),
+            project_info_id: file.id
+        });
         if (!file.pdfReportObjectKey) {
             message.error('暂无生成报告');
             return;
@@ -477,6 +482,11 @@
     const printFile = (file) => {
         chooseListDetil.value = file;
         console.log('预览', file);
+        // 用户行为日志--打印报告
+        gtag('event', 'report_print', {
+            user_info_id: sessionStorage.getItem('userId'),
+            project_info_id: file.id
+        });
         if (!file.pdfReportObjectKey) {
             message.error('暂无生成报告');
             return;
@@ -500,6 +510,11 @@
     };
     // 调整
     const handleChangeFile = (file) => {
+        // 用户行为日志--调整
+        gtag('event', 'adjust_project', {
+            user_info_id: sessionStorage.getItem('userId'),
+            project_info_id: file.id,
+        });
         checkPackage().then((res) => {
             if (res) {
                 eventBus.emit('activeRoute', 1);
@@ -516,6 +531,11 @@
     // 一键调整--打开弹窗
     const openTuningModal = ref(false);
     const handleChangeAllFile = (file) => {
+        // 用户行为日志--项目一键优化
+        gtag('event', 'optimize_project', {
+            user_info_id: sessionStorage.getItem('userId'),
+            project_info_id: file.id
+        });
         checkPackage().then((res) => {
             if (res) {
                 // 获取项目一键优化收益范围值

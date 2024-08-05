@@ -155,6 +155,10 @@
 
     const dayLong = ref(18);
     const goMyItem = () => {
+        // 用户行为日志--项目列表查看
+        gtag('event', 'view_project_list', {
+            user_info_id: sessionStorage.getItem('userId'),
+        });
         router.push({ path: '/project' });
     };
     // 手机号规则校验

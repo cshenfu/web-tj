@@ -1108,6 +1108,11 @@
                     message.success('保存成功');
                     if (type === 'next') {
                         eventBus.emit('validateStep', 3);
+                    } else {
+                        gtag('event', 'save_draft', {
+                            user_info_id: sessionStorage.getItem('userId'),
+                            project_info_id: sessionStorage.getItem('projectID')
+                        })
                     }
                 }
             })

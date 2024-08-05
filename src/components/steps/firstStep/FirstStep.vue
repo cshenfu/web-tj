@@ -1128,6 +1128,10 @@
                 // 接口保存成功
                 if (type == 1) {
                     // 保存成草稿，停留在当前页面(添加草稿标识参数)
+                    gtag('event', 'save_draft', {
+                        user_info_id: sessionStorage.getItem('userId'),
+                        project_info_id: sessionStorage.getItem('projectID')
+                    })
                 } else {
                     // 点击下一步才会往下走
                     eventBus.emit('validateStep', 2);

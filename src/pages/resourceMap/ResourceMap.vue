@@ -593,13 +593,6 @@
     };
     onMounted(() => {
         console.log(gtag);
-        gtag('event', 'create_project', {
-            create_project: 1,
-        });
-        gtag('event', 'custom_event', {
-            'app_id': 12,
-            'app_name': '测试应用',
-        })
         nextTick(() => {
             // initMap();
             createCustomData();

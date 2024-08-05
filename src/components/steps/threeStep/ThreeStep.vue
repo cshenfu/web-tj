@@ -302,7 +302,6 @@
             });
             // 如果是调整，需要渲染新的特殊字段（名称为动态）
             if (route.query.type == 'edit') {
-
             }
         }
     };
@@ -311,9 +310,9 @@
     };
     // 根据字段名称查找对应的index
     const getIndex = (dataIndex) => {
-        const index = dataSource.value.findIndex(ele => ele.dataIndex == dataIndex);
+        const index = dataSource.value.findIndex((ele) => ele.dataIndex == dataIndex);
         return index;
-    }
+    };
     // 调整报错数据回显
     const echoData = async () => {
         const data = await selectProjectInfoById({ id: sessionStorage.getItem('projectID') });
@@ -324,13 +323,13 @@
                     ele.price = projectDetail[ele.dataIndex];
                 }
             });
-            
+
             // 特殊字段（风电机组、塔筒、变压器、svg）数据处理
-            const formatSpeParData = (sourceData,dataIndexArr) => {
-                dataIndexArr.map(ele => {
+            const formatSpeParData = (sourceData, dataIndexArr) => {
+                dataIndexArr.map((ele) => {
                     const index = getIndex(ele);
                     if (sourceData[ele]) {
-                        const jsons = JSON.parse(sourceData[ele])
+                        const jsons = JSON.parse(sourceData[ele]);
                         if (index > -1) {
                             dataSource.value[index].isEdit = true;
                             dataSource.value[index].default = jsons.equipmentFee;
@@ -347,10 +346,15 @@
                         // 没有字段的，需要删除这条字段数据
                         dataSource.value.splice(index, 1);
                     }
-                })
-            }  
+                });
+            };
             if (route.query.type == 'edit') {
-                formatSpeParData(projectDetail, ['windGroupJson','towerJson','boosterJson','svgGroupJson'])
+                formatSpeParData(projectDetail, [
+                    'windGroupJson',
+                    'towerJson',
+                    'boosterJson',
+                    'svgGroupJson',
+                ]);
             }
             projectDetailID.value = projectDetail.id || '';
         }
@@ -382,6 +386,18 @@
     };
     // 提交数据操作
     const onSubmitForm = async (type) => {
+        // 用户行为日志--草稿,生成项目
+        if (type == 1) {
+            gtag('event', 'save_draft', {
+                user_info_id: sessionStorage.getItem('userId'),
+                project_info_id: sessionStorage.getItem('projectID'),
+            });
+        } else {
+            gtag('event', 'build_project', {
+                user_info_id: sessionStorage.getItem('userId'),
+                project_info_id: sessionStorage.getItem('projectID'),
+            });
+        }
         checkPackage().then(async (res) => {
             // 套餐有效才能提交创建任务
             if (res) {
@@ -391,7 +407,7 @@
                 };
                 dataSource.value.map((ele) => {
                     formateResult[ele.dataIndex] =
-                        (ele.price || ele.price == 0) ? ele.price : ele.default;
+                        ele.price || ele.price == 0 ? ele.price : ele.default;
                 });
                 const params = {
                     id: sessionStorage.getItem('projectID'),
@@ -411,24 +427,31 @@
                     params.projectDetail.id = projectDetailID.value;
                     params.projectAdjustId = sessionStorage.getItem('originProjectID');
                     const formatSpeParParams = (parsArr) => {
-                        parsArr.map(ele => {
+                        parsArr.map((ele) => {
                             const index = getIndex(ele);
                             if (index > -1) {
                                 params.projectDetail[ele] = JSON.stringify({
                                     name: dataSource.value[index].name,
-                                    equipmentFee: dataSource.value[index].price || dataSource.value[index].default,
+                                    equipmentFee:
+                                        dataSource.value[index].price ||
+                                        dataSource.value[index].default,
                                     unit: dataSource.value[index].unit,
                                 });
-                           }
-                        })
-                    }
+                            }
+                        });
+                    };
                     // 四个字段特殊处理
-                    formatSpeParParams(['windGroupJson','towerJson','boosterJson','svgGroupJson']);
+                    formatSpeParParams([
+                        'windGroupJson',
+                        'towerJson',
+                        'boosterJson',
+                        'svgGroupJson',
+                    ]);
                 } else {
                     // 新增创建、草稿编辑不传这几个特殊字段数据
-                    ['windGroupJson','towerJson','boosterJson','svgGroupJson'].forEach(ele => {
+                    ['windGroupJson', 'towerJson', 'boosterJson', 'svgGroupJson'].forEach((ele) => {
                         delete params.projectDetail[ele];
-                    })
+                    });
                 }
                 params.obsPath = sessionStorage.getItem('obsFilePath');
                 console.log(params);
