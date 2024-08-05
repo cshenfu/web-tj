@@ -18,7 +18,12 @@
                 <h4>风电场</h4>
                 <h6>可行性研究报告</h6>
                 <p>陆上</p>
-                <a-button v-softDog="{callback: reporting, params: 1}" type="primary" shape="round" size="large">
+                <a-button
+                    v-softDog="{ callback: reporting, params: 1 }"
+                    type="primary"
+                    shape="round"
+                    size="large"
+                >
                     一键生成报告
                     <img src="../../assets/img/index/beta.png" alt="" />
                 </a-button>
@@ -43,7 +48,11 @@
             </div> -->
         </div>
     </div>
-    <projectPackage :TipsDialogVisible="TipsDialogVisible" :messageType="messageType" @changeShowKey="TipsDialogVisible = false"></projectPackage>
+    <projectPackage
+        :TipsDialogVisible="TipsDialogVisible"
+        :messageType="messageType"
+        @changeShowKey="TipsDialogVisible = false"
+    ></projectPackage>
 </template>
 <style scoped lang="scss">
     @import './Index.scss';
@@ -61,6 +70,10 @@
     const isShowLoading = ref(false);
     const TipsDialogVisible = ref(false);
     const reporting = useDebounceFn(async (type) => {
+        // 用户行为日志--创建项目
+        gtag('event', 'create_project', {
+            user_info_id: sessionStorage.getItem('userId'),
+        });
         isShowLoading.value = true;
         // 进入前验证用户服务是否失效，失效给出相应提示
         const params = {
@@ -95,5 +108,5 @@
         if (sessionStorage.getItem('customerInfo')) {
             customInfos.value = JSON.parse(sessionStorage.getItem('customerInfo'));
         }
-    })
+    });
 </script>
