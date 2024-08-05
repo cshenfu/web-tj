@@ -199,6 +199,9 @@
                         sessionStorage.setItem('userName', loginForm.username);
                         formLoading.value = false;
                         if (res.code === 200) {
+                            gtag('event', 'user_login', {
+                                user_id: res.data?.userId,
+                            })
                             // 获取用户OBS的临时token
                             getCertificate().then((res) => {
                                 if (res && res.data) {
