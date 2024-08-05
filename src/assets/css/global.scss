@@ -333,3 +333,6 @@ $primary-color:#036B64;
       color: #fe830f;
   }
 }
+.ant-modal div[aria-hidden="true"] {
+  display: none !important;
+}
