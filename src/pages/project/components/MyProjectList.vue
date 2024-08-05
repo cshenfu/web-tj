@@ -123,47 +123,55 @@
             :page="page"
             @changePage="changePage"
         >
+        <!-- DRAFT(1, "草稿", List.of(1)),
+        QUEUE(2, "排队中", List.of(3)),
+        ING(3, "计算中", List.of(2, 4, 7, 8)),
+        STOP(4, "计算停止", List.of(5, 6)),
+        FINISH(5, "已完成", List.of(9)); -->
             <template #projectStatus="record">
-                <!-- <div
-                    v-if="record.projectStatus == 4"
-                    class="status-content"
-                    v-softDog="{ callback: goToResult, params: record }"
-                >
-                    <div class="status-tag pending-icon">计算中</div>
-                    <div class="long-time">( 预计还剩18个小时 )</div>
-                </div> -->
+                <!-- 状态为1的草稿数据 -->
                 <div
-                    v-if="record.projectStatus == 4"
+                    class="status-tag default-icon"
+                    v-if="record.projectStatus == 1"
+                    >草稿</div
+                >
+                <!-- 计算中（包含： 初始化、计算中、文件待解析、计算完成） -->
+                <div
+                    v-if="
+                        record.projectStatus == 3 
+                    "
                     class="status-content"
                     @click.stop="goToResult(record)"
                 >
-                    <div class="status-tag pending-icon">计算中</div>
-                    <div class="long-time">( 预计还剩 {{record.unDoneHours}} 个小时 )</div>
+                    <div class="status-tag compute-icon">计算中</div>
+                    <div class="long-time">( 预计还剩 {{ record.unDoneHours }} 个小时 )</div>
                 </div>
-                <div v-if="record.projectStatus == 3" class="status-tag pending-icon status-content" @click.stop="goToResult(record)">
-                    排队中 
-                </div>
-                <div v-if="record.projectStatus == 8" class="status-tag pending-icon">
-                    文件待解析
-                </div>
+                <!-- 排队中 -->
                 <div
-                    v-if="record.projectStatus == 5 || record.projectStatus == 6"
-                    class="status-tag error-icon"
+                    v-if="record.projectStatus == 2"
+                    class="status-tag pending-icon status-content"
+                    @click.stop="goToResult(record)"
                 >
-                    {{ getProjectState(record.projectStatus) }}
+                    排队中
                 </div>
+                <!-- 计算停止（包含：异常暂停、计算终止） -->
+                <div style="display: flex;align-item:center" v-if="record.projectStatus == 4">
+                    <div class="status-content status-tag error-icon" @click.stop="goToResult(record)" style="margin-right: 8px;">
+                        计算停止
+                    </div>
+                    <a-popover placement="topRight" v-if="record.reason">
+                        <template #content>
+                            <p class="error-reason">{{ record.reason }}</p>
+                        </template>
+                        <iconpark-icon name="bangzhu" style="color: #036b64"></iconpark-icon>
+                    </a-popover>
+                </div>
+                <!-- 审核计算已完成 -->
                 <div
-                    v-if="record.projectStatus == 7"
                     class="status-tag finish-icon status-content"
-                >
-                    {{ getProjectState(record.projectStatus) }}
-                </div>
-                <!-- Todo 需要增加字段 -->
-                <div class="status-tag finish-icon status-content" v-if="record.projectStatus == 9" @click.stop="goToResult(record)">{{ getProjectState(record.projectStatus) }}</div>
-                <div
-                    class="status-tag default-icon"
-                    v-if="record.projectStatus == 1 || record.projectStatus == 2"
-                    >{{ getProjectState(record.projectStatus) }}</div
+                    v-if="record.projectStatus == 5"
+                    @click.stop="goToResult(record)"
+                    >已完成</div
                 >
             </template>
             <template #projectName="record">
@@ -212,7 +220,7 @@
                 <div>
                     <span v-if="!record.version">--</span>
                     <div v-else>
-                       <span v-if="record.version.length <= 10"> {{ record.version }}</span>
+                        <span v-if="record.version.length <= 10"> {{ record.version }}</span>
                         <a-popover title="" v-else>
                             <template #content>
                                 <p>{{ record.version }}</p>
@@ -224,12 +232,16 @@
             </template>
             <template #reportFinishTime="record">
                 <div>{{
-                    record.reportFinishTime ? dayjs(record.reportFinishTime).format('YYYY-MM-DD HH:mm:ss') : '--'
+                    record.reportFinishTime
+                        ? dayjs(record.reportFinishTime).format('YYYY-MM-DD HH:mm:ss')
+                        : '--'
                 }}</div>
             </template>
             <template #createTime="record">
                 <div>{{
-                    record.createTime ? dayjs(record.createTime).format('YYYY-MM-DD HH:mm:ss') : '--'
+                    record.createTime
+                        ? dayjs(record.createTime).format('YYYY-MM-DD HH:mm:ss')
+                        : '--'
                 }}</div>
             </template>
             <template #historyCount="record">
@@ -244,24 +256,21 @@
                 ></div>
             </template>
             <template #operation="record">
-                <div
-                    class="operation-btn"
-                    v-if="record.projectStatus !== 3 && record.projectStatus !== 4 && record.projectStatus !== 8"
-                >
+                <!-- 只有审核计算完成、计算停止状态才显示按钮 -->
+                <div class="operation-btn" v-if="record.projectStatus == 5 || record.projectStatus == 4">
                     <span
                         class="operation-btn-item"
                         v-softDog="{ callback: checkFile, params: record }"
-                        v-if="record.projectStatus == 9"
+                        v-if="record.projectStatus == 5"
                         >预览</span
                     >
                     <span
                         class="operation-btn-item"
                         v-softDog="{ callback: printFile, params: record }"
-                        v-if="record.projectStatus == 9"
+                        v-if="record.projectStatus == 5"
                         >打印</span
                     >
                     <span
-                        v-if="record.projectStatus !== 5 && record.projectStatus !== 1"
                         class="operation-btn-item"
                         v-softDog="{ callback: handleChangeFile, params: record }"
                         >调整</span
@@ -269,11 +278,11 @@
                     <span
                         class="operation-btn-item"
                         v-softDog="{ callback: handleDeleteFile, params: record }"
-                        v-if="record.projectStatus !== 9"
+                        v-if="record.projectStatus !== 5"
                     >
                         删除
                     </span>
-                    <DropDownList class="operation-btn-item" v-if="record.projectStatus == 9">
+                    <DropDownList class="operation-btn-item" v-if="record.projectStatus == 5">
                         <template #dropDownContent>
                             <ul class="operation-btn-more">
                                 <li
@@ -312,15 +321,16 @@
             <div class="tuning-tip">
                 <iconpark-icon name="jinggao" size="22" class="success"></iconpark-icon>
                 <span class="tuning-tip-title"
-                    >当前项目 <b>资本金财务内部收益率</b> 为 {{ tuningTips?.nowYield }}%，根据系统预计算，最大的可调整值为
-                    <i>{{tuningTips?.minYield}}%~{{tuningTips?.maxYield}}%</i>。
-                    </span>
+                    >当前项目 <b>资本金财务内部收益率</b> 为
+                    {{ tuningTips?.nowYield }}%，根据系统预计算，最大的可调整值为
+                    <i>{{ tuningTips?.minYield }}%~{{ tuningTips?.maxYield }}%</i>。
+                </span>
             </div>
             <p class="tuning-tip-tips">如需个性化调整，可咨询平台客服</p>
             <a-form class="tuning-form" ref="tuningFormRef" :model="formState" :rules="rules">
                 <a-form-item label="调整为" name="optimizeIncome">
                     <a-input-number
-                        style="width: 100%" 
+                        style="width: 100%"
                         :controls="false"
                         autocomplete="off"
                         placeholder="请输入"
@@ -339,15 +349,7 @@
 </template>
 
 <script setup>
-    import {
-        ref,
-        reactive,
-        toRefs,
-        onBeforeMount,
-        onMounted,
-        watch,
-        computed,
-    } from 'vue';
+    import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed } from 'vue';
     import SearchBar from '@/components/searchBar/SearchBar.vue';
     import TableList from '../../../components/tableList/TableList.vue';
     import DropDownList from '../../../components/tableList/components/DropDownList.vue';
@@ -363,14 +365,19 @@
     import { message, Modal } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import printJS from 'print-js';
-    import { optimize, detaleProject, getYieldByProjectId, saveYieldByProjectId } from '@/api/modules/project';
+    import {
+        optimize,
+        detaleProject,
+        getYieldByProjectId,
+        saveYieldByProjectId,
+    } from '@/api/modules/project';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     import dayjs from 'dayjs';
     import { useProjectHandle } from '../useProject.js';
     import useAreaDataStore from '@/pinia/modules/areaData';
     import eventBus from '../../../utils/eventBus';
     import projectPackage from '../../../components/projectPackage/projectPackage.vue';
-    import {useObsUpload} from '@/components/obsClient/obsUpload.js';
+    import { useObsUpload } from '@/components/obsClient/obsUpload.js';
 
     const obsUpload = useObsUpload();
     const props = defineProps({
@@ -391,8 +398,13 @@
         } else {
             // 检查
             if (tuningTips.value) {
-                if (Number(value) > tuningTips.value.maxYield || Number(value) < tuningTips.value.minYield) {
-                    return Promise.reject(`收益率值需在${tuningTips.value.minYield}%~${tuningTips.value.maxYield}%范围内，请重新合理调整～`);
+                if (
+                    Number(value) > tuningTips.value.maxYield ||
+                    Number(value) < tuningTips.value.minYield
+                ) {
+                    return Promise.reject(
+                        `收益率值需在${tuningTips.value.minYield}%~${tuningTips.value.maxYield}%范围内，请重新合理调整～`,
+                    );
                 } else if (Number(value) == tuningTips.value.nowYield) {
                     return Promise.reject('输入收益率值与原收益率值相同，请重新合理调整～');
                 } else {
@@ -479,6 +491,11 @@
     };
     // 预览文件
     const checkFile = (data) => {
+        // 用户行为日志--预览报告
+        gtag('event', 'report_preview', {
+            user_info_id: sessionStorage.getItem('userId'),
+            project_info_id: data.id
+        });
         chooseListDetil.value = data;
         console.log('预览', data);
         if (!data.pdfReportObjectKey) {
@@ -492,12 +509,18 @@
     const printFile = (file) => {
         chooseListDetil.value = file;
         console.log(file);
+        // 用户行为日志--打印报告
+        gtag('event', 'report_print', {
+            user_info_id: sessionStorage.getItem('userId'),
+            project_info_id: data.id
+        });
         if (!file.pdfReportObjectKey) {
             message.error('暂无生成报告');
             return;
         }
-        file.pdfReportObjectKey && obsUpload.getFileUrl(file.pdfReportObjectKey).then(res=> {
-            printJS({
+        file.pdfReportObjectKey &&
+            obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
+                printJS({
                     // printable:
                     //     'https://test-dt.obs.cn-east-3.myhuaweicloud.com/c1/Final-%E5%8D%97%E5%B1%B1%E5%BE%AE%E8%AF%BE%E9%A1%B9%E7%9B%AE%E6%96%B0%E9%97%BB%E7%A8%BF-1211.pdf',
                     printable: res,
@@ -507,15 +530,19 @@
                     modalMessage: '打印加载中，请稍后...',
                     targetStyles: ['*'],
                     style: '@page {margin:0 10mm}',
-                    onLoadingEnd: function() {
+                    onLoadingEnd: function () {
                         console.log('打印加载完成');
-                    }
+                    },
                 });
-        }) 
-        
+            });
     };
     // 调整
     const handleChangeFile = (file) => {
+        // 用户行为日志--调整
+        gtag('event', 'adjust_project', {
+            user_info_id: sessionStorage.getItem('userId'),
+            project_info_id: file.id,
+        });
         checkPackage().then((res) => {
             if (res) {
                 sessionStorage.setItem('projectID', file.id);
@@ -533,17 +560,22 @@
     // 一键优化--打开弹窗
     const openTuningModal = ref(false);
     const handleChangeAllFile = (file) => {
+        // 用户行为日志--项目一键优化
+        gtag('event', 'optimize_project', {
+            user_info_id: sessionStorage.getItem('userId'),
+            project_info_id: file.id
+        });
         checkPackage().then((res) => {
             if (res) {
                 // 获取项目一键优化收益范围值
-                getYieldByProjectId({projectId: file.id}).then(res => {
+                getYieldByProjectId({ projectId: file.id }).then((res) => {
                     console.log(res);
                     if (res.code == 200) {
                         tuningTips.value = res.data;
                         chooseListDetil.value = file;
                         openTuningModal.value = !openTuningModal.value;
                     }
-                })
+                });
             }
         });
     };
@@ -606,8 +638,8 @@
     };
     // 查看报告结果生成页
     const goToResult = (record) => {
-        sessionStorage.setItem('projectID',record.id);
-        router.push({ 
+        sessionStorage.setItem('projectID', record.id);
+        router.push({
             path: '/reportResult',
         });
     };
@@ -665,8 +697,10 @@
         { deep: true },
     );
     onBeforeMount(() => {});
-    onMounted(async() => {
-        await obsUpload.getFileUrl('test/fd/pro-485688/20240612183702886673/od/绥宁实测2000图-0715.dwg');
+    onMounted(async () => {
+        await obsUpload.getFileUrl(
+            'test/fd/pro-485688/20240612183702886673/od/绥宁实测2000图-0715.dwg',
+        );
         console.log(obsUpload.urlPath);
     });
 </script>
@@ -690,5 +724,9 @@
         .green {
             color: #036b64;
         }
+    }
+    .error-reason{
+        display: inline-block;
+        width: 200px;
     }
 </style>

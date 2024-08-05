@@ -365,6 +365,42 @@
                         ></uploadFolder>
                     </a-form-item>
                 </a-form-item>
+                <a-form-item class="auto-form-item" label="线路铺设方式" name="cableLayingMethod">
+                    <a-select
+                        class="special-select"
+                        v-model:value="formState.cableLayingMethod"
+                    >
+                        <a-select-option
+                            v-for="item in LAYING_METHOD_OPTIONS"
+                            :value="item['value']"
+                            >{{ item['label'] }}</a-select-option
+                        >
+                    </a-select>
+                </a-form-item>
+                <a-form-item class="auto-form-item" label="覆冰厚度" name="iceThickness">
+                    <a-select
+                        class="special-select"
+                        v-model:value="formState.iceThickness "
+                    >
+                        <a-select-option
+                            v-for="item in ICE_THICKNESS_OPTIONS"
+                            :value="item['value']"
+                            >{{ item['label'] }}</a-select-option
+                        >
+                    </a-select>
+                </a-form-item>
+                <a-form-item class="auto-form-item" label="电网污秽等级" name="dirtyLevel">
+                    <a-select
+                        class="special-select"
+                        v-model:value="formState.dirtyLevel"
+                    >
+                        <a-select-option
+                            v-for="item in POWER_GRID_OPTIONS"
+                            :value="item['value']"
+                            >{{ item['label'] }}</a-select-option
+                        >
+                    </a-select>
+                </a-form-item>
                 <a-form-item label="环评报告" name="isEiaReport" class="form-item-margin">
                     <a-radio-group
                         v-model:value="formState.isEiaReport"
@@ -468,7 +504,7 @@
     import { reactive, ref, toRaw, nextTick, onMounted, watch, h } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import eventBus from '../../../utils/eventBus';
-    import { FILE_TYPES } from './secondStep';
+    import { FILE_TYPES,LAYING_METHOD_OPTIONS, ICE_THICKNESS_OPTIONS, POWER_GRID_OPTIONS } from './secondStep';
     import { useShowBtn } from '../step';
     import Upload from '../../upload/Upload.vue';
     import ClimateTip from '../components/ClimateTip.vue';
@@ -562,6 +598,9 @@
         avoidAreasDataJson: [], // 避让区域
         isCanDeployableAreaData: 0, // 可布机区域
         canDeployableAreaDataJson: [], // 可布机区域
+        cableLayingMethod: 0, //线路铺设方式
+        iceThickness: 999, //覆冰厚度
+        dirtyLevel: 0, //电网污秽等级
     });
     const waitHandle = [
         // 'anemometerTowerFile',
@@ -652,6 +691,11 @@
             }
         } else {
             return Promise.reject('请录入变电站经度坐标！');
+        }
+    };
+    const checkValueIsHas = (rule, value, callback) => {
+        if (!value ) {
+            return Promise.resolve();
         }
     };
     // 表单校验规则
@@ -818,6 +862,27 @@
                 validator: checkAvoidAreasFilePath,
             },
         ],
+        cableLayingMethod: [
+            {
+                required: true,
+                trigger: ['change'],
+                message: '请选择线路铺设方式',
+            },
+        ],
+        iceThickness: [
+            {
+                required: true,
+                trigger: ['change'],
+                message: '请选择覆冰厚度',
+            },
+        ],
+        dirtyLevel: [
+            {
+                required: true,
+                trigger: ['change'],
+                message: '请选择电网污秽等级',
+            }
+        ]
     };
     // 避让区域文件上传Ref
     const avoidAreasReportRef = ref(null);
@@ -985,7 +1050,6 @@
                         projectId: sessionStorage.getItem('projectID'),
                     };
                     let res = await checkRadius(params);
-                    // console.log(formState.value.anemometerTowerFile,'校验半径',res);
                     if (res.code == 200) {
                         if (res.data && res.data.length > 0) {
                             // 根据数组里面的下标值，拼接字符串
@@ -1044,6 +1108,11 @@
                     message.success('保存成功');
                     if (type === 'next') {
                         eventBus.emit('validateStep', 3);
+                    } else {
+                        gtag('event', 'save_draft', {
+                            user_info_id: sessionStorage.getItem('userId'),
+                            project_info_id: sessionStorage.getItem('projectID')
+                        })
                     }
                 }
             })
@@ -1102,6 +1171,9 @@
                 id,
                 isAvoidAreasData,
                 isCanDeployableAreaData,
+                cableLayingMethod,
+                iceThickness,
+                dirtyLevel
             } = result.data;
             formState.value = {
                 substationRatedVoltage: !substationRatedVoltage
@@ -1120,6 +1192,9 @@
                 isWaterConservationReport: isWaterConservationReport || 0,
                 isAvoidAreasData: isAvoidAreasData || 0,
                 isCanDeployableAreaData: isCanDeployableAreaData || 0,
+                cableLayingMethod,
+                iceThickness,
+                dirtyLevel,
                 id,
             };
             for (let key in detailObj) {
@@ -1180,7 +1255,7 @@
                     );
                 }
             });
-            console.log(pointList.value, '详情---', formState.value);
+            // console.log(pointList.value, '详情---', formState.value);
         }
     };
     // 进入第三步

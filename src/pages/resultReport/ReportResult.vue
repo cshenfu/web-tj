@@ -1,18 +1,41 @@
 <template>
     <div class="report-result">
         <div class="result-logo">
-            <img v-if="percentage !== 100" src="@/assets/img/GIF2.gif" alt="" class="report-gif" />
-            <iconpark-icon v-else name="wancheng" :size="32"></iconpark-icon>
+            <!-- 如果项目过程异常状态 -->
+            <template v-if="projectStatusIsError">
+                <iconpark-icon :size="32" name="tingzhi"></iconpark-icon>
+            </template>
+            <!-- 项目计算过程正常状态 -->
+            <template v-else>
+                <img
+                    v-if="percentage !== 100"
+                    src="@/assets/img/GIF2.gif"
+                    alt=""
+                    class="report-gif"
+                />
+                <iconpark-icon v-else name="wancheng" :size="32"></iconpark-icon>
+            </template>
         </div>
         <div class="report-progress">
             <div class="progress-bar">
                 <div class="progress-bar__outer">
-                    <div class="progress-bar__inner" :style="barStyle">
-                        <div class="progress__text" :style="{ '--border-color': fontSizeMargin }">
+                    <div
+                        class="progress-bar__inner"
+                        :style="projectStatusIsError ? errorBarStyle : barStyle"
+                    >
+                        <div
+                            class="progress__text"
+                            :style="{ '--border-color': fontSizeMargin }"
+                            v-if="!projectStatusIsError"
+                        >
                             {{ percentage }}%
                         </div>
                     </div>
-                    <div :style="barIconStyle" class="progress-icon-content">
+                    <div
+                        :style="barIconStyle"
+                        class="progress-icon-content"
+                        v-if="!projectStatusIsError"
+                    >
                         <iconpark-icon
                             v-if="percentage !== 100"
                             name="huojian"
@@ -22,73 +45,81 @@
                 </div>
             </div>
         </div>
-
-
-        <div class="report-title" v-if="percentage !== 100">报告生成中…</div>
-        <div class="report-title" v-else>报告已生成</div>
-
-
-        <div class="report-content" v-if="percentage !== 100">
-            预计<span class="report-content-time">{{ dayLong }}</span
-            >个小时可完成报告生成，会以短信方式推送您报告生成结果 您也可到<span
-                class="report-content-item"
-                @click="goMyItem"
-                >【我的项目】</span
-            >中查看报告生成状态及报告文件
-        </div>
-        <div class="report-content" v-else>
-            可到<span class="report-content-item" @click="goMyItem">【我的项目】</span
-            >中查看报告生成状态及报告文件
-        </div>
-
-
-
-        <div class="report-tel" v-if="percentage !== 100">
-            <div class="report-tel-title">推送报告结果的手机号</div>
-            <a-input
-                placeholder="请输入手机号"
-                @blur="blurChange"
-                :class="isError ? 'is-error' : ''"
-                :maxlength="11"
-                v-model:value="tel"
-                style="width: 158px; height: 32px; margin: 0 12px 0 16px"
-            ></a-input>
-            <span
-                style="color: #036b64; font-weight: bold; margin-left: 8px; cursor: pointer"
-                type="text"
-                @click="saveTel"
-                >提交</span
-            >
-        </div>
-        
-        <a-divider class="report-line" />
-        <div class="report-version" style="text-align: center">
-            <div style="display: flex;">
-                <label style="margin-top: 8px;font-weight: 500;">
-                    版本说明：
-                </label>
-                <a-textarea
-                    style="width: 300px"
-                    v-model:value="version"
-                    placeholder="可输入此次版本的说明"
-                    :rows="4"
-                />
+        <template v-if="projectStatusIsError">
+            <div class="report-title">计算停止</div>
+            <div class="report-reason" v-html="projectStatusIsErrorReason"></div>
+        </template>
+        <template v-else>
+            <div class="report-title" v-if="percentage !== 100">报告生成中…</div>
+            <div class="report-title" v-else>报告已生成</div>
+            <div class="report-content" v-if="percentage !== 100">
+                预计<span class="report-content-time">{{ dayLong }}</span
+                >个小时可完成报告生成，会以短信方式推送您报告生成结果 您也可到<span
+                    class="report-content-item"
+                    @click="goMyItem"
+                    >【我的项目】</span
+                >中查看报告生成状态及报告文件
             </div>
-            
-            <a-button type="primary" @click="saveTips">提交</a-button>
-        </div>
-        <div class="report-tip">温馨提示：您可关闭该页面，不会影响报告生成</div>
+            <div class="report-content" v-else>
+                可到<span class="report-content-item" @click="goMyItem">【我的项目】</span
+                >中查看报告生成状态及报告文件
+            </div>
+
+            <div class="report-tel" v-if="percentage !== 100">
+                <div class="report-tel-title">推送报告结果的手机号</div>
+                <a-input
+                    placeholder="请输入手机号"
+                    @blur="blurChange"
+                    :class="isError ? 'is-error' : ''"
+                    :maxlength="11"
+                    v-model:value="tel"
+                    style="width: 158px; height: 32px; margin: 0 12px 0 16px"
+                ></a-input>
+                <span
+                    style="color: #036b64; font-weight: bold; margin-left: 8px; cursor: pointer"
+                    type="text"
+                    @click="saveTel"
+                    >提交</span
+                >
+            </div>
+            <a-divider class="report-line" />
+            <div class="report-version" style="text-align: center">
+                <div style="display: flex">
+                    <label style="margin-top: 8px; font-weight: 500"> 版本说明： </label>
+                    <a-textarea
+                        style="width: 300px"
+                        v-model:value="version"
+                        placeholder="可输入此次版本的说明"
+                        :rows="4"
+                    />
+                </div>
+
+                <a-button type="primary" @click="saveTips">提交</a-button>
+            </div>
+            <div class="report-tip">温馨提示：您可关闭该页面，不会影响报告生成</div>
+        </template>
     </div>
 </template>
 
 <script setup>
-    import { ref, reactive, toRefs, onBeforeMount,onBeforeUnmount, onMounted, watchEffect, computed } from 'vue';
+    import {
+        ref,
+        reactive,
+        toRefs,
+        onBeforeMount,
+        onBeforeUnmount,
+        onMounted,
+        watchEffect,
+        computed,
+    } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import { message } from 'ant-design-vue';
     import { submitPhone, getProjectStatus, submitVersion } from '@/api/modules/threeStep';
     import { selectProjectInfoById } from '@/api/modules/firstStep';
     const router = useRouter();
     const percentage = ref(0);
+    const projectStatusIsError = ref(false);
+    const projectStatusIsErrorReason = ref('');
     /**
      * 路由对象
      */
@@ -105,6 +136,11 @@
             background: 'linear-gradient(90deg, #3FAFA8 0%, #049087 100%)',
         };
     });
+    const errorBarStyle = {
+        width: '100%',
+        height: '26px',
+        background: 'rgba(255, 193, 135, 1)',
+    };
     const barIconWidth = computed(() => {
         return num > 426 ? 102 : percentage.value < 10 ? 12 : percentage.value + 2;
     });
@@ -115,6 +151,10 @@
 
     const dayLong = ref(18);
     const goMyItem = () => {
+        // 用户行为日志--项目列表查看
+        gtag('event', 'view_project_list', {
+            user_info_id: sessionStorage.getItem('userId'),
+        });
         router.push({ path: '/project' });
     };
     // 手机号规则校验
@@ -137,6 +177,11 @@
         }
     };
     const saveTel = async () => {
+        // 用户行为日志--项目创建手机号提交
+        gtag('event', 'submit_phone', {
+            user_info_id: sessionStorage.getItem('userId'),
+            project_info_id: sessionStorage.getItem('projectID'),
+        });
         if (isError.value) return;
         try {
             let data = {
@@ -151,9 +196,11 @@
         } catch (error) {}
     };
     const saveTips = async () => {
-        // if (!version.value.length) {
-        //     return false
-        // }
+        // 用户行为日志--项目版本信息提交
+        gtag('event', 'submit_version', {
+            user_info_id: sessionStorage.getItem('userId'),
+            project_info_id: sessionStorage.getItem('projectID'),
+        });
         try {
             let data = {
                 projectId: sessionStorage.getItem('projectID'),
@@ -166,14 +213,17 @@
                 message.success('版本说明提交成功');
             }
         } catch (error) {}
-    }
+    };
     // 查询项目状态
     const getProjectStatusData = async () => {
-        let id= sessionStorage.getItem('projectID');
+        let id = sessionStorage.getItem('projectID');
         try {
             let res = await getProjectStatus(id);
             if (res.code === 200) {
                 percentage.value = res.data.doneRate * 100;
+                projectStatusIsError.value = res.data.status == 4;
+                // projectStatusIsError.value = true;
+                projectStatusIsErrorReason.value = res.data.reason;
                 tel.value = res.data.notifyPhone;
                 dayLong.value = res.data.preDoneDuration;
             }
@@ -182,19 +232,24 @@
     // 根据ID查详情，获取版本说明信息
     const getProjectInfoById = async () => {
         try {
-            let res = await selectProjectInfoById({'id':sessionStorage.getItem('projectID')});
+            let res = await selectProjectInfoById({ id: sessionStorage.getItem('projectID') });
             if (res.code === 200) {
                 version.value = res.data.version || '新建项目';
             }
         } catch (error) {}
     };
-    onBeforeMount(()=>{
+    onBeforeMount(() => {
         getProjectStatusData();
         getProjectInfoById();
-    })
+        // 用户行为日志--项目状态查看
+        gtag('event', 'view_project_states', {
+            user_info_id: sessionStorage.getItem('userId'),
+            project_info_id: sessionStorage.getItem('projectID'),
+        });
+    });
     onBeforeUnmount(() => {
-        sessionStorage.removeItem('projectID');
-    })
+        // sessionStorage.removeItem('projectID');
+    });
 </script>
 <style scoped lang="scss">
     .report-result {
@@ -322,6 +377,13 @@
                 margin: 16px auto 40px auto;
                 box-shadow: none;
             }
+        }
+        .report-reason {
+            text-align: center;
+            font-size: 14px;
+            color: rgba(54, 59, 77, 1);
+            line-height: 26px;
+            padding: 0 16px;
         }
     }
 </style>
