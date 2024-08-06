@@ -21,7 +21,6 @@
         <div class="gradientInfo">
             <ul>
                 <li v-for="item in Object.keys(gradient)" :style="{ background: gradient[item] }">
-                    <!-- {{ maxNum * item }} -->
                     {{ (item * 100).toFixed(0) }} %
                 </li>
             </ul>
@@ -409,7 +408,7 @@
     };
     let customData = ref([]);
     let map;
-    let zoom = 4;
+    let zoom = ref(4.5);
     let heatmapOverlay;
     let marker;
     let timer = null;
@@ -418,7 +417,7 @@
         lng: '',
         lat: '',
     });
-    let maxNum = 600;
+    let maxNum = 300;
     let gradient = {
         0.15: 'rgba(232, 244, 253, 1)',
         0.35: 'rgba(123, 170, 215, 1)',
@@ -506,7 +505,7 @@
     const initMap = () => {
         let T = window.T;
         map = new T.Map('tianditu');
-        map.centerAndZoom(new T.LngLat(104.40769, 37.19945), 4.5);
+        map.centerAndZoom(new T.LngLat(104.40769, 37.19945), zoom.value);
         map.enableScrollWheelZoom();
 
         let cp = new T.CoordinatePickup(map, {
@@ -514,8 +513,8 @@
         });
         cp.addEvent();
 
-        // let points = convertData(data);
-        let points = customData.value;
+        let points = convertData(data);
+        // let points = customData.value;
         console.log(points);
         // let cloud = new T.CloudMarkerCollection(points)
         heatmapOverlay = new T.HeatmapOverlay({
@@ -524,6 +523,31 @@
         });
         map.addOverLay(heatmapOverlay);
         heatmapOverlay.setDataSet({ data: points, max: maxNum });
+
+        map.addEventListener('zoomend', ({type, target}) => {
+            // 监听缩放等级
+            zoom.value = target['KW'][Object.keys(target['KW'])[0]]['Ce']['zoom'];
+            console.log('zoom:', zoom.value);
+            console.log(target);
+            const sw = new T.LngLatBounds();
+            console.log(sw);
+            const bs = map.getBounds();
+            const bsSW = bs.getSouthWest(); // 可视区左下角
+            const bsNE = bs.getNorthEast(); // 可视区右上角
+            console.log('坐标范围：', bsSW, bsNE);
+            console.log('中心点：', map.getCenter().getLng(), map.getCenter().getLat());
+        });
+        map.addEventListener('moveend', ({type, target}) => {
+            console.log(type);
+            console.log(target);
+            zoom.value = target['KW'][Object.keys(target['KW'])[0]]['Ce']['zoom'];
+            const bs = map.getBounds();
+            const bsSW = bs.getSouthWest(); // 可视区左下角
+            const bsNE = bs.getNorthEast(); // 可视区右上角
+            console.log('坐标范围：', bsSW, bsNE);
+            console.log('中心点：', map.getCenter().getLng(), map.getCenter().getLat());
+        })
+
 
         const localSearchResult = (result) => {
             console.log(result.getPois());
@@ -535,8 +559,6 @@
         });
 
         localsearch.search('中国', 1);
-
-        // getTime(true);
 
         let imageURL =
             'http://t0.tianditu.gov.cn/ter_w/wmts?' +
@@ -580,16 +602,6 @@
             });
         }
         initMap();
-    };
-    const getTime = (key) => {
-        if (key) {
-            clearInterval(timer);
-            return;
-        }
-        timer = setInterval(() => {
-            num.value = num.value + 1;
-            console.log(num.value);
-        }, 1000);
     };
     onMounted(() => {
         console.log(gtag);
