@@ -136,8 +136,7 @@
                 </p>
             </div>
             <div class="left-indent" v-if="formState.pointType == 0 && formState.pointFile.length">
-                <!-- <txMap :sourceData="txMapPointData" :markerData="fanPointFileData"></txMap> -->
-                <tdMap style="height: 400px" :sourceData="txMapPointData" :markerData="fanPointFileData"></tdMap>
+                <tdMap style="height: 400px" :sourceData="tdMapPointData" :markerData="fanPointFileData"></tdMap>
             </div>
             <div class="line-break"></div>
             <!-- 高级参数设置 -->
@@ -354,7 +353,6 @@
     import { useDebounceFn } from '@vueuse/core';
     import { reactive, ref, toRaw, onMounted, watch, h } from 'vue';
     import { routerKey, useRoute, useRouter } from 'vue-router';
-    import txMap from '../../polyMap/txMap.vue';
     import tdMap from '../../polyMap/tdMap.vue';
     import handlePoint from './components/handlePoint/handlePoint.vue';
     import fanClassify from './components/fanClassify/fanClassify.vue';
@@ -797,7 +795,7 @@
         handleDisabled.value = data && data.length > 0;
     };
     // 场区对应的腾讯地图数据变量
-    const txMapPointData = ref([]);
+    const tdMapPointData = ref([]);
     // 风机点位常量
     const fanLocationOptions = [
         {
@@ -856,7 +854,7 @@
     const upPointFileList = async (file) => {
         pointAreaLoading.value = true;
         // 腾讯地图数据重置
-        txMapPointData.value = [];
+        tdMapPointData.value = [];
         // 场区坐标文件重置
         pointFileList.value = [];
         // 场区坐标文件解析数据重置
@@ -885,7 +883,7 @@
                         }
                         pointDataObj[ele.regionCode].push([ele.latitude, ele.longitude]);
                     });
-                    txMapPointData.value = Object.values(pointDataObj);
+                    tdMapPointData.value = Object.values(pointDataObj);
                     formState.value.pointFile.push(file);
                     // 上传至华为云获取文件线上路径
                     let uploadResult = await obsUpload.uploadFile(file, obsFilePath.value);
@@ -1317,7 +1315,7 @@
                         }
                         pointDataObj[ele.regionCode].push([ele.latitude, ele.longitude]);
                     });
-                    txMapPointData.value = Object.values(pointDataObj);
+                    tdMapPointData.value = Object.values(pointDataObj);
                     setTimeout(() => {
                         fanPointFileData.value = JSON.parse(infos.devicePoints).length ? JSON.parse(infos.devicePoints) : []
                     }, 200)

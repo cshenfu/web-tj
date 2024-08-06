@@ -124,8 +124,8 @@
             @changePage="changePage"
         >
         <!-- DRAFT(1, "草稿", List.of(1)),
-        QUEUE(2, "排队中", List.of(3)),
-        ING(3, "计算中", List.of(2, 4, 7, 8)),
+        QUEUE(2, "排队中", List.of(2，3，8)),
+        ING(3, "计算中", List.of(4, 7)),
         STOP(4, "计算停止", List.of(5, 6)),
         FINISH(5, "已完成", List.of(9)); -->
             <template #projectStatus="record">
