@@ -7,13 +7,14 @@ const LAYING_METHOD_OPTIONS = [
         value: 0,
     },
     {
-        label: '电缆铺设',
+        label: '架空线路',
         value: 1,
     },
     {
-        label: '架空线路',
+        label: '电缆铺设',
         value: 2,
     },
+
 ];
 const ICE_THICKNESS_OPTIONS = [
     {
