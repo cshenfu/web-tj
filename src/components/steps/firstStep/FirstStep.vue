@@ -351,7 +351,7 @@
 <script setup>
     import dayjs from 'dayjs';
     import { useDebounceFn } from '@vueuse/core';
-    import { reactive, ref, toRaw, onMounted, watch, h } from 'vue';
+    import { reactive, ref, toRaw, onMounted, watch, h, nextTick } from 'vue';
     import { routerKey, useRoute, useRouter } from 'vue-router';
     import tdMap from '../../polyMap/tdMap.vue';
     import handlePoint from './components/handlePoint/handlePoint.vue';
@@ -1044,8 +1044,13 @@
             })
             .catch((err) => {
                 // 表单验证没通过
-                formRef.value.scrollToField(err.errorFields[0].name);
+                console.log(err);
+                // formRef.value.scrollToField(err.errorFields[0].name);
                 console.log('错误', err);
+                setTimeout(() => {
+                    const errorDiv = document.getElementsByClassName('ant-form-item-explain-error');
+                    errorDiv.length && errorDiv[0].scrollIntoView({ behavior: "smooth", block: "center" }) 
+                }, 50);
             });
     }, 500);
     // 提交时，表单数据格式整理
