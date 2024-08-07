@@ -194,7 +194,7 @@
                             href="javascript:;"
                             @click.stop="
                                 downLoadFile(
-                                    'https://whln-public.obs.cn-north-4.myhuaweicloud.com/template/%E9%A3%8E%E6%9C%BA%E5%9D%90%E6%A0%87%E6%A8%A1%E6%9D%BF%20.xlsx',
+                                    'https://whln-public.obs.cn-north-4.myhuaweicloud.com/template/%E9%A3%8E%E6%9C%BA%E5%9D%90%E6%A0%87%E6%A8%A1%E6%9D%BF.xlsx',
                                 )
                             "
                             >下载导入模板.xlsx</a
