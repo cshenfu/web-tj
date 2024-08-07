@@ -10,7 +10,7 @@
     "build:development": "cross-env NODE_ENV=development vite build --config vite.config.build.js --mode development",
     "build:test": "cross-env NODE_ENV=development vite build --config vite.config.build.js --mode development",
     "build:k8s-test": "cross-env NODE_ENV=k8s-test vite build --config vite.config.build.js --mode k8s-test",
-    "build": "vite build --config vite.config.build.js",
+    "build": "cross-env NODE_ENV=pro vite build --config vite.config.build.js",
     "postversion": "git push && git push --tags"
   },
   "dependencies": {
