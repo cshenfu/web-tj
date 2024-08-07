@@ -69,7 +69,6 @@
                 <div class="report-tel-title">推送报告结果的手机号</div>
                 <a-input
                     placeholder="请输入手机号"
-                    @blur="blurChange"
                     :class="isError ? 'is-error' : ''"
                     :maxlength="11"
                     v-model:value="tel"
@@ -108,8 +107,6 @@
         toRefs,
         onBeforeMount,
         onBeforeUnmount,
-        onMounted,
-        watchEffect,
         computed,
     } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
@@ -182,6 +179,8 @@
             user_info_id: sessionStorage.getItem('userId'),
             project_info_id: sessionStorage.getItem('projectID'),
         });
+        // 验证手机号输入情况
+        blurChange();
         if (isError.value) return;
         try {
             let data = {

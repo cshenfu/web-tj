@@ -19,11 +19,12 @@ const mount = (el, value) => {
         parent = document.createElement('div')
         parent.style.position = 'relative'
         if (value[1]) {
-            parent.style.position = 'absolute'
+            parent.style.position = 'fixed'
             parent.style.left = '0'
             parent.style.top = '0'
-            parent.style.width = '100vw'
-            parent.style.height = '100vh'
+            parent.style.bottom = '0'
+            parent.style.right = '0'
+            parent.style.zIndex = '1002'
         }
         parent.id = '__LOADING_PARENT__'
         if (el.firstChild) {

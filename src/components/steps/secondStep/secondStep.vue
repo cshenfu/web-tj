@@ -570,6 +570,20 @@
     const showContent = ref(false);
     const changeAdvanced = () => {
         showContent.value = !showContent.value;
+        if(showContent.value){
+            nextTick(() => {
+                if (formState.value.isAvoidAreasData) {
+                    avoidAreasReportRef.value.loadExistingData(formState.value.avoidAreasDataJson);
+                }
+                if (formState.value.isCanDeployableAreaData) {
+                    distributedMachineAreaRef.value.loadExistingData(
+                        formState.value.canDeployableAreaDataJson,
+                    );
+                }
+            });
+            
+        }
+        console.log('战术数据',formState.value);
     };
     //form表单字段
     const formState = ref({

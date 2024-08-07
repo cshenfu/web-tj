@@ -25,16 +25,21 @@
     });
     // 添加多边形拐点
     const addPolygon = () => {
+        console.log(123456789);
         const points = formatPolygonData(props.sourceData);
-        const polygon = new T.Polygon(points, {
-            color: 'red',
-            weight: 2,
-            opacity: 0.8,
-            fillColor: '#fff',
-            fillOpacity: 0,
+        console.log(points);
+        points.length && points.map(ele => {
+            const polygon = new T.Polygon([ele], {
+                color: 'red',
+                weight: 2,
+                opacity: 0.8,
+                fillColor: '#fff',
+                fillOpacity: 0,
+            });
+            map.value.addOverLay(polygon);
         });
-        map.value.addOverLay(polygon);
-        map.value.setViewport(points[0]);
+        // 多维数组情况下需要转换成一维数组
+        map.value.setViewport(points.flat(Infinity));
     };
     // 添加风机标注点
     const addMarkerFan = () => {
@@ -68,6 +73,7 @@
         addPolygon();
     };
     const formatPolygonData = (data) => {
+        console.log(data);
         const result = [];
         data &&
             data.length &&
