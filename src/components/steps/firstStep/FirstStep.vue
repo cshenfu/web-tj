@@ -136,8 +136,7 @@
                 </p>
             </div>
             <div class="left-indent" v-if="formState.pointType == 0 && formState.pointFile.length">
-                <!-- <txMap :sourceData="txMapPointData" :markerData="fanPointFileData"></txMap> -->
-                <tdMap style="height: 400px" :sourceData="txMapPointData" :markerData="fanPointFileData"></tdMap>
+                <tdMap style="height: 400px" :sourceData="tdMapPointData" :markerData="fanPointFileData"></tdMap>
             </div>
             <div class="line-break"></div>
             <!-- 高级参数设置 -->
@@ -195,7 +194,7 @@
                             href="javascript:;"
                             @click.stop="
                                 downLoadFile(
-                                    'https://whln-public.obs.cn-north-4.myhuaweicloud.com/template/%E9%A3%8E%E6%9C%BA%E5%9D%90%E6%A0%87%E6%A8%A1%E6%9D%BF%20.xlsx',
+                                    'https://whln-public.obs.cn-north-4.myhuaweicloud.com/template/%E9%A3%8E%E6%9C%BA%E5%9D%90%E6%A0%87%E6%A8%A1%E6%9D%BF.xlsx',
                                 )
                             "
                             >下载导入模板.xlsx</a
@@ -354,7 +353,6 @@
     import { useDebounceFn } from '@vueuse/core';
     import { reactive, ref, toRaw, onMounted, watch, h } from 'vue';
     import { routerKey, useRoute, useRouter } from 'vue-router';
-    import txMap from '../../polyMap/txMap.vue';
     import tdMap from '../../polyMap/tdMap.vue';
     import handlePoint from './components/handlePoint/handlePoint.vue';
     import fanClassify from './components/fanClassify/fanClassify.vue';
@@ -376,6 +374,8 @@
 
     import ObsClient from 'esdk-obs-browserjs/src/obs';
     import axios from 'axios';
+    import {templatePath} from '../../../assets/js/static.js';
+    console.log(templatePath, '-----模板地址');
 
     const obsUpload = useObsUpload('fd/');
     const route = useRoute();
@@ -460,27 +460,54 @@
         // });
         // 目前暂不支持港澳台、海南地区的项目，请调整场区坐标或联系平台客服
     });
-    watch(
-       () => [ formState.value.pointFile, formState.value.fanFile ],
-        ([newValue, oldValue], [newValue2, oldValue2]) => {
-            console.log(newValue, oldValue);
-            if (oldValue.length && !newValue.length) {
+    // watch(
+    //    () => [ formState.value.pointFile, formState.value.fanFile ],
+    //     ([newValue, oldValue], [newValue2, oldValue2]) => {
+    //         // console.log(formState.value.pointFile, formState.value.fanFile);
+    //         if (!formState.value.pointFile.length) {
+    //             console.log('监听1');
+    //             // 用户删除场区文件，对应的风机文件也要删除
+    //             // pointErrorInfos.value = []; // 场区点位错误信息重置
+    //             formState.value.fanFile = [];
+    //             fanPointFileList.value = [];
+    //             fanPointFileInfo.value = [];
+    //             fanPointFileData.value = [];
+    //             formState.value.pointFile = [];
+    //             fanLocationErrorInfos.value = [];
+    //             formRef.value.clearValidate('fanLocation');
+    //         }
+    //         if (!formState.value.fanFile.length) {
+    //             console.log('监听2');
+    //             // 用户删除风机文件，对应的风机坐标数据也要删除
+    //             fanPointFileData.value = [];
+    //         }
+    //         // console.log(pointErrorInfos.value);
+    //     },
+    //     {
+    //         deep: true,
+    //     },
+    // );
+    watch(() => formState.value.pointFile.length, () => {
+        if (!formState.value.pointFile.length) {
+                console.log('监听1');
                 // 用户删除场区文件，对应的风机文件也要删除
+                // pointErrorInfos.value = []; // 场区点位错误信息重置
                 formState.value.fanFile = [];
                 fanPointFileList.value = [];
                 fanPointFileInfo.value = [];
-                pointErrorInfos.value = []; // 风机点位错误信息重置
+                fanPointFileData.value = [];
+                formState.value.pointFile = [];
+                fanLocationErrorInfos.value = [];
+                formRef.value.clearValidate('fanLocation');
             }
-            if (!formState.value.fanFile.length) {
+    })
+    watch(() => formState.value.fanFile.length, () => {
+        if (!formState.value.fanFile.length) {
+                console.log('监听2');
                 // 用户删除风机文件，对应的风机坐标数据也要删除
                 fanPointFileData.value = [];
-                pointErrorInfos.value = []; // 风机点位错误信息重置
             }
-        },
-        {
-            deep: true,
-        },
-    );
+    })
     // 验证反馈
     let validateName = async (_rult, value) => {
         if (!value) {
@@ -793,7 +820,7 @@
         handleDisabled.value = data && data.length > 0;
     };
     // 场区对应的腾讯地图数据变量
-    const txMapPointData = ref([]);
+    const tdMapPointData = ref([]);
     // 风机点位常量
     const fanLocationOptions = [
         {
@@ -852,7 +879,7 @@
     const upPointFileList = async (file) => {
         pointAreaLoading.value = true;
         // 腾讯地图数据重置
-        txMapPointData.value = [];
+        tdMapPointData.value = [];
         // 场区坐标文件重置
         pointFileList.value = [];
         // 场区坐标文件解析数据重置
@@ -881,7 +908,7 @@
                         }
                         pointDataObj[ele.regionCode].push([ele.latitude, ele.longitude]);
                     });
-                    txMapPointData.value = Object.values(pointDataObj);
+                    tdMapPointData.value = Object.values(pointDataObj);
                     formState.value.pointFile.push(file);
                     // 上传至华为云获取文件线上路径
                     let uploadResult = await obsUpload.uploadFile(file, obsFilePath.value);
@@ -902,6 +929,7 @@
                 // 存在校验信息情况下
                 if (data.msg) {
                     pointErrorInfos.value = data.msg.split('/n');
+                    console.log(pointErrorInfos.value);
                 }
             }
         } catch (error) {
@@ -1121,6 +1149,10 @@
                 // 接口保存成功
                 if (type == 1) {
                     // 保存成草稿，停留在当前页面(添加草稿标识参数)
+                    gtag('event', 'save_draft', {
+                        user_info_id: sessionStorage.getItem('userId'),
+                        project_info_id: sessionStorage.getItem('projectID')
+                    })
                 } else {
                     // 点击下一步才会往下走
                     eventBus.emit('validateStep', 2);
@@ -1308,7 +1340,7 @@
                         }
                         pointDataObj[ele.regionCode].push([ele.latitude, ele.longitude]);
                     });
-                    txMapPointData.value = Object.values(pointDataObj);
+                    tdMapPointData.value = Object.values(pointDataObj);
                     setTimeout(() => {
                         fanPointFileData.value = JSON.parse(infos.devicePoints).length ? JSON.parse(infos.devicePoints) : []
                     }, 200)

@@ -12,21 +12,33 @@
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
 
-      gtag('config', 'G-WMS6C8SKP0');
+      gtag('config', 'G-WMS6C8SKP0', {
+        'user_id': sessionStorage.getItem('userId') ? sessionStorage.getItem('userId') : ''
+      });
     </script>
+    <!-- Google Tag Manager -->
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+      new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+      j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+      'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+      })(window,document,'script','dataLayer','GTM-NKBXWTJX');</script>
+      <!-- End Google Tag Manager -->
   </head>
   <body>
     <div id="app"></div>
     <script type="module" src="/src/main.js"></script>
     <!-- 天地图 -->
-    <!-- <script src="http://api.tianditu.gov.cn/api?v=4.0&tk=bab41127cab528c9581bde04ecb4b614" type="text/javascript"></script> -->
     <script src="/js/tianditu.js"></script>
     <script src="/js/heatmapOverlay.js"></script>
-    <!-- <script src="/js/esdk-obs-browserjs-without-polyfill.3.23.5.min.js"></script> -->
-    <script src="https://lf1-cdn-tos.bytegoofy.com/obj/iconpark/icons_29694_36.f39196eb64cd9a6540772b80a5c47579.es5.js"></script>
+    <!-- iconpark -->
+    <script src="https://lf1-cdn-tos.bytegoofy.com/obj/iconpark/icons_29694_37.70e46d8f4f8c58f7a8cd5c69b9501c42.es5.js"></script>
     <!-- 腾讯地图 -->
-    <script src="https://mapapi.qq.com/web/jsapi/jsapi-gl/js/dom-to-image.min.js"></script>
+    <!-- <script src="https://mapapi.qq.com/web/jsapi/jsapi-gl/js/dom-to-image.min.js"></script>
     <script charset="utf-8" src="https://map.qq.com/api/gljs?v=1.exp&key=VBJBZ-FLWKZ-LAIX6-TH3BB-E6LWS-H4BIN&libraries=service,geometry,vector"></script>
-    <script charset="utf-8" src="https://mapapi.qq.com/web/jsapi/jsapi-gl/assets/polygonGeoJSON.js"></script>
+    <script charset="utf-8" src="https://mapapi.qq.com/web/jsapi/jsapi-gl/assets/polygonGeoJSON.js"></script> -->
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NKBXWTJX"
+      height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
   </body>
 </html>

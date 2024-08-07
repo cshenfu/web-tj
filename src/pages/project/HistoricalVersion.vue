@@ -131,41 +131,53 @@
                 <div>{{ record.areaName }}</div>
             </template>
             <template #projectStatus="record">
-                <!-- <div
-                    v-if="record.projectStatus == 4"
-                    class="status-content"
-                    v-softDog="{ callback: goToResult, params: record }"
-                > -->
+                <!-- 状态为1的草稿数据 -->
                 <div
-                    v-if="record.projectStatus == 4"
+                    class="status-tag default-icon"
+                    v-if="record.projectStatus == 1"
+                    >{{ getProjectState(record.projectStatus) }}</div
+                >
+                <!-- 计算中（包含： 初始化、计算中、文件待解析、计算完成） -->
+                <div
+                    v-if="
+                        record.projectStatus == 3
+                    "
                     class="status-content"
                     @click.stop="goToResult(record)"
                 >
-                    <div class="status-tag pending-icon">计算中</div>
-                    <div class="long-time">( 预计还剩 {{record.unDoneHours}} 个小时 )</div>
+                    <div class="status-tag compute-icon">计算中</div>
+                    <div class="long-time">( 预计还剩 {{ record.unDoneHours }} 个小时 )</div>
                 </div>
-                <div v-if="record.projectStatus == 3" class="status-tag pending-icon status-content" @click.stop="goToResult(record)">
+                <!-- 排队中 -->
+                <div
+                    v-if="record.projectStatus == 2"
+                    class="status-tag pending-icon status-content"
+                    @click.stop="goToResult(record)"
+                >
                     排队中
                 </div>
-                <div v-if="record.projectStatus == 8" class="status-tag pending-icon">
-                    文件待解析
+                <!-- 计算停止（包含：异常暂停、计算终止） -->
+                <div style="display: flex;align-item:center" v-if="record.projectStatus == 4">
+                    <div class="status-content status-tag error-icon" @click.stop="goToResult(record)" style="margin-right: 8px;">
+                        计算停止
+                    </div>
+                    <a-popover placement="topRight" v-if="record.reason">
+                        <template #content>
+                            <p class="error-reason">{{record.reason}}</p>
+                        </template>
+                        <iconpark-icon name="bangzhu" style="color: #036b64"></iconpark-icon>
+                    </a-popover>
                 </div>
+                <!-- 审核计算已完成 -->
                 <div
-                    v-if="record.projectStatus == 5 || record.projectStatus == 6"
-                    class="status-tag error-icon"
-                >
-                    {{ getProjectState(record.projectStatus) }}
-                </div>
-                <!-- Todo 需要增加字段 -->
-                <div class="status-tag finish-icon status-content" v-if="record.projectStatus == 7" @click.stop="goToResult(record)">计算完成</div>
-                <div
-                    class="status-tag default-icon"
-                    v-if="record.projectStatus == 1 || record.projectStatus == 2"
+                    class="status-tag finish-icon status-content"
+                    v-if="record.projectStatus == 5"
+                    @click.stop="goToResult(record)"
                     >{{ getProjectState(record.projectStatus) }}</div
                 >
             </template>
             <template #capacity="record">
-                <div>{{ record.totalProjectCapacity }} /{{ record.currentProjectCapacity }}</div>
+                <div>{{ record.totalProjectCapacity }} / {{ record.currentProjectCapacity }}</div>
             </template>
             <template #totalInvestmentAmount="record">
                 <div>{{ record.totalInvestmentAmount }}</div>
@@ -211,28 +223,20 @@
                 }}</div>
             </template>
             <template #operation="record">
-                <div
-                    class="operation-btn"
-                    v-if="
-                        record.projectStatus !== 3 &&
-                        record.projectStatus !== 4 &&
-                        record.projectStatus !== 8
-                    "
-                >
+                <div class="operation-btn" v-if="record.projectStatus == 4 || record.projectStatus == 5">
                     <span
                         class="operation-btn-item"
                         v-softDog="{ callback: checkFile, params: record }"
-                        v-if="record.projectStatus == 7"
+                        v-if="record.projectStatus == 5"
                         >预览</span
                     >
                     <span
                         class="operation-btn-item"
                         v-softDog="{ callback: printFile, params: record }"
-                        v-if="record.projectStatus == 7"
+                        v-if="record.projectStatus == 5"
                         >打印</span
                     >
                     <span
-                        v-if="record.projectStatus !== 5&&record.projectStatus !== 1"
                         class="operation-btn-item"
                         v-softDog="{ callback: handleChangeFile, params: record }"
                         >调整</span
@@ -240,11 +244,11 @@
                     <span
                         class="operation-btn-item"
                         v-softDog="{ callback: handleDeleteFile, params: record }"
-                        v-if="record.projectStatus !== 7"
+                        v-if="record.projectStatus !== 5"
                     >
                         删除
                     </span>
-                    <DropDownList class="operation-btn-item" v-if="record.projectStatus == 7">
+                    <DropDownList class="operation-btn-item" v-if="record.projectStatus == 5">
                         <template #dropDownContent>
                             <ul class="operation-btn-more">
                                 <li
@@ -462,6 +466,11 @@
     const checkFile = (file) => {
         chooseListDetil.value = file;
         console.log('预览', file);
+        // 用户行为日志--预览报告
+        gtag('event', 'report_preview', {
+            user_info_id: sessionStorage.getItem('userId'),
+            project_info_id: file.id
+        });
         if (!file.pdfReportObjectKey) {
             message.error('暂无生成报告');
             return;
@@ -473,6 +482,11 @@
     const printFile = (file) => {
         chooseListDetil.value = file;
         console.log('预览', file);
+        // 用户行为日志--打印报告
+        gtag('event', 'report_print', {
+            user_info_id: sessionStorage.getItem('userId'),
+            project_info_id: file.id
+        });
         if (!file.pdfReportObjectKey) {
             message.error('暂无生成报告');
             return;
@@ -496,6 +510,11 @@
     };
     // 调整
     const handleChangeFile = (file) => {
+        // 用户行为日志--调整
+        gtag('event', 'adjust_project', {
+            user_info_id: sessionStorage.getItem('userId'),
+            project_info_id: file.id,
+        });
         checkPackage().then((res) => {
             if (res) {
                 eventBus.emit('activeRoute', 1);
@@ -512,6 +531,11 @@
     // 一键调整--打开弹窗
     const openTuningModal = ref(false);
     const handleChangeAllFile = (file) => {
+        // 用户行为日志--项目一键优化
+        gtag('event', 'optimize_project', {
+            user_info_id: sessionStorage.getItem('userId'),
+            project_info_id: file.id
+        });
         checkPackage().then((res) => {
             if (res) {
                 // 获取项目一键优化收益范围值
@@ -662,5 +686,9 @@
             align-items: flex-start;
         }
         padding: 0 25px;
+    }
+    .error-reason{
+        display: inline-block;
+        width: 200px;
     }
 </style>

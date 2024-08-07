@@ -1,29 +1,30 @@
 <template>
-    <div id="tianditu" style="width: 100%; height: calc(100vh - 60px)"></div>
-    <div class="tiandituInfo">
-        <a-input-group compact>
-            <a-input-number
-                :controls="false"
-                placeholder="输入经度"
-                v-model:value="formLngLat.lng"
-            ></a-input-number>
-            <a-input-number
-                :controls="false"
-                placeholder="输入纬度"
-                v-model:value="formLngLat.lat"
-            ></a-input-number>
-        </a-input-group>
-        <a-button class="tiandituSearchBtn" type="primary" @click="searchMapFromLngLat"
-            >查询</a-button
-        >
-    </div>
-    <div class="gradientInfo">
-        <ul>
-            <li v-for="item in Object.keys(gradient) " :style="{'background': gradient[item]}">
-                <!-- {{ maxNum * item }} -->
-                {{ (item * 100).toFixed(0) }} %
-            </li>
-        </ul>
+    <div class="resourceMap-template">
+        <div id="tianditu" style="width: 100%; height: calc(100vh - 60px)"></div>
+        <div class="tiandituInfo">
+            <a-input-group compact>
+                <a-input-number
+                    :controls="false"
+                    placeholder="输入经度"
+                    v-model:value="formLngLat.lng"
+                ></a-input-number>
+                <a-input-number
+                    :controls="false"
+                    placeholder="输入纬度"
+                    v-model:value="formLngLat.lat"
+                ></a-input-number>
+            </a-input-group>
+            <a-button class="tiandituSearchBtn" type="primary" @click="searchMapFromLngLat"
+                >查询</a-button
+            >
+        </div>
+        <div class="gradientInfo">
+            <ul>
+                <li v-for="item in Object.keys(gradient)" :style="{ background: gradient[item] }">
+                    {{ (item * 100).toFixed(0) }} %
+                </li>
+            </ul>
+        </div>
     </div>
 </template>
 <script setup>
@@ -407,7 +408,7 @@
     };
     let customData = ref([]);
     let map;
-    let zoom = 4;
+    let zoom = ref(4.5);
     let heatmapOverlay;
     let marker;
     let timer = null;
@@ -416,7 +417,7 @@
         lng: '',
         lat: '',
     });
-    let maxNum = 300
+    let maxNum = 300;
     let gradient = {
         0.15: 'rgba(232, 244, 253, 1)',
         0.35: 'rgba(123, 170, 215, 1)',
@@ -504,8 +505,7 @@
     const initMap = () => {
         let T = window.T;
         map = new T.Map('tianditu');
-        // map.setMapType(window.TMAP_NORMAL_MAP);
-        map.centerAndZoom(new T.LngLat(104.40769, 37.19945), 4.5);
+        map.centerAndZoom(new T.LngLat(104.40769, 37.19945), zoom.value);
         map.enableScrollWheelZoom();
 
         let cp = new T.CoordinatePickup(map, {
@@ -518,31 +518,58 @@
         console.log(points);
         // let cloud = new T.CloudMarkerCollection(points)
         heatmapOverlay = new T.HeatmapOverlay({
-            radius: 20,
+            radius: 10,
             gradient: gradient,
         });
         map.addOverLay(heatmapOverlay);
         heatmapOverlay.setDataSet({ data: points, max: maxNum });
 
-        const localSearchResult = (result) => {
-            console.log(result.getPois());
-        }
-
-        const localsearch = new T.LocalSearch(map, {
-            pageCapacity: 10,
-            onSearchComplete: localSearchResult
+        map.addEventListener('zoomend', ({type, target}) => {
+            // 监听缩放等级
+            zoom.value = target['KW'][Object.keys(target['KW'])[0]]['Ce']['zoom'];
+            console.log('zoom:', zoom.value);
+            console.log(target);
+            const sw = new T.LngLatBounds();
+            console.log(sw);
+            const bs = map.getBounds();
+            const bsSW = bs.getSouthWest(); // 可视区左下角
+            const bsNE = bs.getNorthEast(); // 可视区右上角
+            console.log('坐标范围：', bsSW, bsNE);
+            console.log('中心点：', map.getCenter().getLng(), map.getCenter().getLat());
+        });
+        map.addEventListener('moveend', ({type, target}) => {
+            console.log(type);
+            console.log(target);
+            zoom.value = target['KW'][Object.keys(target['KW'])[0]]['Ce']['zoom'];
+            const bs = map.getBounds();
+            const bsSW = bs.getSouthWest(); // 可视区左下角
+            const bsNE = bs.getNorthEast(); // 可视区右上角
+            console.log('坐标范围：', bsSW, bsNE);
+            console.log('中心点：', map.getCenter().getLng(), map.getCenter().getLat());
         })
 
 
+        const localSearchResult = (result) => {
+            console.log(result.getPois());
+        };
+
+        const localsearch = new T.LocalSearch(map, {
+            pageCapacity: 10,
+            onSearchComplete: localSearchResult,
+        });
+
         localsearch.search('中国', 1);
 
-        // getTime(true);
-
-        // let imageURL = "http://t0.tianditu.gov.cn/img_w/wmts?" +
-        //         "SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=img&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles" +
-        //         "&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=bab41127cab528c9581bde04ecb4b614";
-        // let lay = new T.TileLayer(imageURL, {minZoom: 1, maxZoom: 18});
+        let imageURL =
+            'http://t0.tianditu.gov.cn/ter_w/wmts?' +
+            'SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=img&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles' +
+            '&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=bab41127cab528c9581bde04ecb4b614';
+        let lay = new T.TileLayer(imageURL, { minZoom: 1, maxZoom: 18 });
+        let imageURL2 =
+            'http://t0.tianditu.gov.cn/cia_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=cia&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=429657aadca28e2e467243852a0b388d';
+        let lay2 = new T.TileLayer.TDT(imageURL2, { minZoom: 1, maxZoom: 18 });
         // map.addLayer(lay);
+        // map.addLayer(lay2);
     };
 
     const searchMapFromLngLat = () => {
@@ -560,11 +587,11 @@
     };
     const createRandom = (min, max) => {
         return Math.random() * (max - min) + min;
-    }
+    };
     const createCustomData = () => {
         customData.value = [];
-        for (let index = 0; index < 1000000; index++) {
-            const randomValue = createRandom(1, 300);
+        for (let index = 0; index < 1000; index++) {
+            const randomValue = createRandom(1, 1000);
             const randomLng = createRandom(73.33, 135.05);
             const randomLat = createRandom(3.51, 53.33);
             customData.value.push({
@@ -572,29 +599,15 @@
                 count: randomValue,
                 lng: randomLng,
                 lat: randomLat,
-            })
+            });
         }
         initMap();
-    }
-    const getTime = (key) => {
-        if (key) {
-            clearInterval(timer);
-            return ;
-        } 
-            timer = setInterval(() => {
-                num.value = num.value + 1;
-                console.log(num.value);
-            }, 1000);
-    }
+    };
     onMounted(() => {
         console.log(gtag);
-        gtag('event', 'create_project', {
-            create_project: 1,
-        });
         nextTick(() => {
-            initMap();
-            // createCustomData();
-
+            // initMap();
+            createCustomData();
         });
     });
 </script>
@@ -610,13 +623,12 @@
             margin-left: 8px;
             box-shadow: none;
         }
-        
     }
-    .gradientInfo{
+    .gradientInfo {
         position: fixed;
         right: 40px;
         bottom: 20px;
-        width: 50px;   
-        z-index: 999;     
+        width: 50px;
+        z-index: 999;
     }
 </style>
