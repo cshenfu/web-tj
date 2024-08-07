@@ -458,11 +458,36 @@
         // });
         // 目前暂不支持港澳台、海南地区的项目，请调整场区坐标或联系平台客服
     });
-    watch(
-       () => [ formState.value.pointFile, formState.value.fanFile ],
-        ([newValue, oldValue], [newValue2, oldValue2]) => {
-            // console.log(formState.value.pointFile, formState.value.fanFile);
-            if (!formState.value.pointFile.length) {
+    // watch(
+    //    () => [ formState.value.pointFile, formState.value.fanFile ],
+    //     ([newValue, oldValue], [newValue2, oldValue2]) => {
+    //         // console.log(formState.value.pointFile, formState.value.fanFile);
+    //         if (!formState.value.pointFile.length) {
+    //             console.log('监听1');
+    //             // 用户删除场区文件，对应的风机文件也要删除
+    //             // pointErrorInfos.value = []; // 场区点位错误信息重置
+    //             formState.value.fanFile = [];
+    //             fanPointFileList.value = [];
+    //             fanPointFileInfo.value = [];
+    //             fanPointFileData.value = [];
+    //             formState.value.pointFile = [];
+    //             fanLocationErrorInfos.value = [];
+    //             formRef.value.clearValidate('fanLocation');
+    //         }
+    //         if (!formState.value.fanFile.length) {
+    //             console.log('监听2');
+    //             // 用户删除风机文件，对应的风机坐标数据也要删除
+    //             fanPointFileData.value = [];
+    //         }
+    //         // console.log(pointErrorInfos.value);
+    //     },
+    //     {
+    //         deep: true,
+    //     },
+    // );
+    watch(() => formState.value.pointFile.length, () => {
+        if (!formState.value.pointFile.length) {
+                console.log('监听1');
                 // 用户删除场区文件，对应的风机文件也要删除
                 // pointErrorInfos.value = []; // 场区点位错误信息重置
                 formState.value.fanFile = [];
@@ -473,16 +498,14 @@
                 fanLocationErrorInfos.value = [];
                 formRef.value.clearValidate('fanLocation');
             }
-            if (!formState.value.fanFile.length) {
+    })
+    watch(() => formState.value.fanFile.length, () => {
+        if (!formState.value.fanFile.length) {
+                console.log('监听2');
                 // 用户删除风机文件，对应的风机坐标数据也要删除
                 fanPointFileData.value = [];
             }
-            // console.log(pointErrorInfos.value);
-        },
-        {
-            deep: true,
-        },
-    );
+    })
     // 验证反馈
     let validateName = async (_rult, value) => {
         if (!value) {

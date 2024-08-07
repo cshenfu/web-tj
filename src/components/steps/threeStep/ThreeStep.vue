@@ -311,7 +311,7 @@
         const index = dataSource.value.findIndex((ele) => ele.dataIndex == dataIndex);
         return index;
     };
-    // 调整报错数据回显
+    // 调整数据回显
     const echoData = async () => {
         const data = await selectProjectInfoById({ id: sessionStorage.getItem('projectID') });
         if (data && data.code == 200) {
@@ -469,7 +469,7 @@
                         }
                     } else {
                         formLoading.value = false;
-                        message.error('操作失败！');
+                        message.error(data.msg);
                     }
                 } catch (error) {
                     formLoading.value = false;
