@@ -374,6 +374,8 @@
 
     import ObsClient from 'esdk-obs-browserjs/src/obs';
     import axios from 'axios';
+    import {templatePath} from '../../../assets/js/static.js';
+    console.log(templatePath, '-----模板地址');
 
     const obsUpload = useObsUpload('fd/');
     const route = useRoute();
