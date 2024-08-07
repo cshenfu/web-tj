@@ -1107,8 +1107,12 @@
                 }
             })
             .catch((error) => {
-                formRef.value.scrollToField(error.errorFields[0].name); // 滚动到对应字段位置
+                // formRef.value.scrollToField(error.errorFields[0].name); // 滚动到对应字段位置
                 console.log('error', error);
+                setTimeout(() => {
+                    const errorDiv = document.getElementsByClassName('ant-form-item-explain-error');
+                    errorDiv.length && errorDiv[0].scrollIntoView({ behavior: "smooth", block: "center" }) 
+                }, 20);
                 return (flag = false);
             });
     };
@@ -1206,9 +1210,9 @@
                 isWaterConservationReport: isWaterConservationReport || 0,
                 isAvoidAreasData: isAvoidAreasData || 0,
                 isCanDeployableAreaData: isCanDeployableAreaData || 0,
-                cableLayingMethod,
-                iceThickness,
-                dirtyLevel,
+                cableLayingMethod: cableLayingMethod || 0,
+                iceThickness: iceThickness || 999,
+                dirtyLevel: dirtyLevel || 0,
                 id,
             };
             for (let key in detailObj) {
