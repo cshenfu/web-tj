@@ -304,12 +304,11 @@
 
     // 回显数据
     const loadExistingData = (existingData) => {
-        // if(existingData.length < 1) return 
         fileGroups.value = existingData.map((data) => ({
-        baseName: data.fileName,
+        baseName: data.fileName ? data.fileName : data.baseName,
         files: data.files.map((file) => ({
-            file: { name: file.fileName },
-            ext: file.fileSuffix,
+            file: { name: file.fileName ? file.fileName:file.name },
+            ext: file.fileSuffix ? file.fileSuffix:file.ext,
             filePath: file.filePath,
             uploadProgress: { percent: 100, status: 'success' },
         })),
@@ -318,14 +317,16 @@
 
     // 更新 tempFileGroups
     existingData.forEach((data) => {
-        tempFileGroups[data.fileName] = data.files.map((file) => ({
-            file: { name: file.fileName },
-            ext: file.fileSuffix,
-            filePath: file.filePath,
-            uploadProgress: { percent: 100, status: 'success' },
-        }));
+        tempFileGroups[data.fileName?data.fileName :data.baseName] = data.files.map((file) => {
+            return {
+                file: { name: file.fileName?file.fileName:file.file.name },
+                ext: file.fileSuffix?file.fileSuffix:file.ext,
+                filePath: file.filePath,
+                uploadProgress: { percent: 100, status: 'success' },
+            }
+        });
     });
-        console.log(fileGroups.value,'数据处理完成',tempFileGroups);
+        // console.log(fileGroups.value,'数据处理完成',tempFileGroups);
         organizeFiles();
         emits('getCheckData', fileGroups.value);
     };
