@@ -469,7 +469,7 @@
                         }
                     } else {
                         formLoading.value = false;
-                        message.error('操作失败！');
+                        message.error(data.msg);
                     }
                 } catch (error) {
                     formLoading.value = false;
