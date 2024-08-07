@@ -5,7 +5,8 @@
 </template>
 <script setup>
     import { ref, onMounted, nextTick, watch, onBeforeUnmount, reactive } from 'vue';
-    import iconImg from '@/assets/img/address.png';
+    // import iconImg from '@/assets/img/address.png';
+    import iconImg from '@/assets/img/fan.png';
     let map = ref(null);
     let marker;
     let T = window.T;
@@ -30,11 +31,11 @@
         console.log(points);
         points.length && points.map(ele => {
             const polygon = new T.Polygon([ele], {
-                color: 'red',
+                color: '#FF3E3E',
                 weight: 2,
-                opacity: 0.8,
-                fillColor: '#fff',
-                fillOpacity: 0,
+                opacity: 1,
+                fillColor: '#FF3E3E',
+                fillOpacity: 0.15,
             });
             map.value.addOverLay(polygon);
         });
@@ -45,13 +46,14 @@
     const addMarkerFan = () => {
         const icon = new T.Icon({
             iconUrl: iconImg,
-            iconSize: new T.Point(20, 20),
+            iconSize: new T.Point(20, 22),
         });
         props.markerData.forEach((ele, eleIndex) => {
             const point = new T.LngLat(ele.longitude, ele.latitude);
             marker = new T.Marker(point, {
                 type: 'point',
                 icon: icon,
+                zIndexOffset: 100,
             });
             map.value.addOverLay(marker);
         });
