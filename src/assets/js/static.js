@@ -19,7 +19,7 @@ const fileIconList = {
     'ak': 'XBZBISJOUET2SPCEAU2M',
     'sk': 'omiyFXdQaMTBwykLRxoPHP2bkJezIgPE0z0MCAK2',
     // 'bucketname': 'whln',
-    'bucketname':  process.env.NODE_ENV == "production" ? 'whln-prod-private': 'whln',
+    'bucketname':  process.env.NODE_ENV == "pro" ? 'whln-prod-private': 'whln',
     'endPoint': 'https://obs.cn-north-4.myhuaweicloud.com', // https://obs.cn-north-4.myhuaweicloud.com 北京四
     'domain': 'whln.obs.cn-north-4.myhuaweicloud.com'
   }
