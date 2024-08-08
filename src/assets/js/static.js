@@ -25,19 +25,30 @@ const fileIconList = {
   }
 
   const dogKey = 1;
-  const path = {
-    1: 'https://whln-public.obs.cn-north-4.myhuaweicloud.com/public/%E8%BF%90%E8%A1%8C%E7%A8%8B%E5%BA%8F%28x86%29.rar',
-    2: 'https://whln-public.obs.cn-north-4.myhuaweicloud.com/public/%E8%BF%90%E8%A1%8C%E7%A8%8B%E5%BA%8F%28x64%29.rar',
-    3: 'https://whln-public.obs.cn-north-4.myhuaweicloud.com/public/%E8%BF%90%E8%A1%8C%E7%A8%8B%E5%BA%8F%28x64%29.rar'
+  // 机密狗配置环境文件
+  const configurationPath = {
+    1: 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/configuration/%E8%BF%90%E8%A1%8C%E7%A8%8B%E5%BA%8F%28x86%29.rar',
+    2: 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/configuration/%E8%BF%90%E8%A1%8C%E7%A8%8B%E5%BA%8F%28x64%29.rar',
+    3: 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/configuration/%E8%BF%90%E8%A1%8C%E7%A8%8B%E5%BA%8F%28x64%29.rar'
   }
   const templatePath = {
-    point: '',
-    fan: ''
+    // 场区点位模板
+    point: 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/template/%E5%9C%BA%E5%8C%BA%E5%9D%90%E6%A0%87%E6%A8%A1%E6%9D%BF.xlsx',
+    // 风机点位模板
+    fan: 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/template/%E9%A3%8E%E6%9C%BA%E5%9D%90%E6%A0%87%E6%A8%A1%E6%9D%BF.xlsx',
+    // 气象数据导入模板
+    weather: 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/template/%E6%B0%94%E8%B1%A1%E6%95%B0%E6%8D%AE%E5%AF%BC%E5%85%A5%E6%A8%A1%E6%9D%BF.xlsx'
   }
+  // 用户操作指南文件
+  const guideReportPath = 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/configuration/%E4%B8%80%E9%94%AE%E9%A3%8E%E7%94%B5%E5%8F%AF%E7%A0%94%E4%BA%A7%E5%93%81%E6%93%8D%E4%BD%9C%E8%AF%B4%E6%98%8E%E6%89%8B%E5%86%8C.pdf';
+  // pdfview插件配置文件
+  const pdfViewConfigurationPath = 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/configuration/viewer.properties';
 export {
     fileIconList,
     obsClientInfo,
     dogKey,
-    path,
-    templatePath
+    configurationPath,
+    templatePath,
+    guideReportPath,
+    pdfViewConfigurationPath
 }

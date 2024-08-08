@@ -521,6 +521,7 @@
     const { imgShowBtnIndex, showImgDelteBtn, hideImgDelteBtn } = useShowBtn();
     import { cloneDeep } from 'lodash-es';
     import uploadFolder from '../components/UploadFolder.vue';
+    import {templatePath} from '@/assets/js/static.js';
     const route = useRoute();
     const router = useRouter();
     const props = defineProps({
@@ -1406,9 +1407,7 @@
         }
     };
     const downTemplate = () => {
-        window.open(
-            'https://whln-public.obs.cn-north-4.myhuaweicloud.com/template/%E6%B0%94%E8%B1%A1%E6%95%B0%E6%8D%AE%E5%AF%BC%E5%85%A5%E6%A8%A1%E6%9D%BF.xlsx',
-        );
+        window.open(templatePath['weather']);
     };
     // 检测本期容量140MW临界逻辑
     const checkCurrentProjectCapacity = (val) => {

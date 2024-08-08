@@ -466,6 +466,15 @@
                 lat: lat,
             };
         });
+        zoom.value = 9.5
+        map.centerAndZoom(new T.LngLat(lng, lat), zoom.value);
+        const sw = new T.LngLatBounds();
+            console.log(sw);
+            const bs = map.getBounds();
+            const bsSW = bs.getSouthWest(); // 可视区左下角
+            const bsNE = bs.getNorthEast(); // 可视区右上角
+            console.log('坐标范围：', bsSW, bsNE);
+            console.log('中心点：', map.getCenter().getLng(), map.getCenter().getLat());
     };
 
     const getLngLat = (lnglat) => {

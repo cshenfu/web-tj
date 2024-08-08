@@ -4,7 +4,7 @@
     import VuePdfApp from 'vue3-pdf-app';
     import 'vue3-pdf-app/dist/icons/main.css';
     import { useObsUpload } from '@/components/obsClient/obsUpload.js';
-
+    import { guideReportPath, pdfViewConfigurationPath } from '@/assets/js/static.js';
     const props = reactive({
         width: '100%',
         height: '100vh',
@@ -37,8 +37,7 @@
                 pdfUrl.value = res;
             });
         } else {
-            pdfUrl.value =
-                'https://whln-public.obs.cn-north-4.myhuaweicloud.com/public/%E4%B8%80%E9%94%AE%E9%A3%8E%E7%94%B5%E5%8F%AF%E7%A0%94%E4%BA%A7%E5%93%81%E6%93%8D%E4%BD%9C%E8%AF%B4%E6%98%8E%E6%89%8B%E5%86%8C.pdf';
+            pdfUrl.value = guideReportPath;
         }
     });
     onMounted(() => {
@@ -46,7 +45,7 @@
         setTimeout(() => {
             for (let index = 0; index < eles.length; index++) {
                 const element = eles[index];
-                element.className = 'outlineItemToggler'
+                element.className = 'outlineItemToggler';
             }
         }, 600);
     });
@@ -71,11 +70,7 @@
 <template>
     <!-- viewer.properties: 该文件已放置本地，使用相对路径引入，亦可放置cdn上，使用网络路径引入 -->
     <!-- <link rel="resource" type="application/l10n" href="/assets/viewer.properties" /> -->
-    <link
-        rel="resource"
-        type="application/l10n"
-        href="https://whln.obs.cn-north-4.myhuaweicloud.com/template/viewer.properties"
-    />
+    <link rel="resource" type="application/l10n" :href="pdfViewConfigurationPath" />
     <header class="pdf-header">
         <div class="head-logo">
             <img src="@/assets/img/login/login-logo-new.png" alt="" />
