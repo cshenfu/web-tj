@@ -47,7 +47,7 @@
         </div>
         <template v-if="projectStatusIsError">
             <div class="report-title">计算停止</div>
-            <div class="report-reason" v-html="projectStatusIsErrorReason"></div>
+            <div class="report-reason" v-html="'原因：' + projectStatusIsErrorReason + '<br/>如有疑问可联系平台客服'"></div>
         </template>
         <template v-else>
             <div class="report-title" v-if="percentage !== 100">报告生成中…</div>
