@@ -82,45 +82,33 @@
     import { verifyPhone, verifyPwd } from '@/utils/verify';
     import CopyRight from '../../components/copyRight/CopyRight.vue';
     import { message } from 'ant-design-vue';
-    import { getSerialNumber, errorCode, getECCSignData } from '@/api/modules/deviceAuthentication';
     import { getCertificate, getCustomer } from '@/api/modules/base.js';
-    import { obsClientInfo, dogKey, path } from '@/assets/js/static.js';
-    import { h } from 'vue';
-    import { Modal } from 'ant-design-vue';
+    import { obsClientInfo, dogKey } from '@/assets/js/static.js';
     import softDog from '../../directive/softDog';
     import eventBus from '../../utils/eventBus';
     const btnDisabled = ref(false);
-    const errorMsg = {
-        9001: 'Ukey设备未认证',
-        9002: '未检测到UKey设备插入，请插入UKey设备。',
-        9003: '参数长度有误，超出范围',
-        9004: '验证用户PIN失败',
-        9005: '输入的参数名称pbData有误',
-        9006: 'PSA签名失败',
-        9007: '检测到UKey设备与当前账号未能有效匹配，请重新插入与账号匹配的UKey设备。',
-    };
-    let CPU = 1;
+    // let CPU = 1;
 
-    const checkCPU = () => {
-        const agent = navigator.userAgent.toLowerCase();
-        const isMac = (function () {
-            return /macintosh|mac os x/i.test(navigator.userAgent);
-        })();
-        if (agent.indexOf('win32') >= 0 || agent.indexOf('wow32') >= 0) {
-            // console("32位");
-            CPU = 1;
-        } else if (agent.indexOf('win64') >= 0 || agent.indexOf('wow64') >= 0) {
-            // console("64位");
-            CPU = 2;
-        }
-        if (isMac) {
-            CPU = 3;
-            // console("这是mac系统");
-        }
-        sessionStorage.setItem('userCpu', CPU);
-    };
+    // const checkCPU = () => {
+    //     const agent = navigator.userAgent.toLowerCase();
+    //     const isMac = (function () {
+    //         return /macintosh|mac os x/i.test(navigator.userAgent);
+    //     })();
+    //     if (agent.indexOf('win32') >= 0 || agent.indexOf('wow32') >= 0) {
+    //         // console("32位");
+    //         CPU = 1;
+    //     } else if (agent.indexOf('win64') >= 0 || agent.indexOf('wow64') >= 0) {
+    //         // console("64位");
+    //         CPU = 2;
+    //     }
+    //     if (isMac) {
+    //         CPU = 3;
+    //         // console("这是mac系统");
+    //     }
+    //     sessionStorage.setItem('userCpu', CPU);
+    // };
 
-    checkCPU();
+    // checkCPU();
     const formLoading = ref(false);
     /**
      * 登录信息

@@ -83,13 +83,7 @@
             >
                 <p class="line-download">
                     <span>点击这里先</span>
-                    <a
-                        href="javascript:;"
-                        @click.stop="
-                            downLoadFile(
-                                'https://whln-public.obs.cn-north-4.myhuaweicloud.com/template/%E5%9C%BA%E5%8C%BA%E5%9D%90%E6%A0%87%E6%A8%A1%E6%9D%BF.xlsx',
-                            )
-                        "
+                    <a href="javascript:;" @click.stop="downLoadFile(templatePath['point'])"
                         >下载导入模板.xlsx</a
                     >
                 </p>
@@ -136,7 +130,11 @@
                 </p>
             </div>
             <div class="left-indent" v-if="formState.pointType == 0 && formState.pointFile.length">
-                <tdMap style="height: 400px" :sourceData="tdMapPointData" :markerData="fanPointFileData"></tdMap>
+                <tdMap
+                    style="height: 400px"
+                    :sourceData="tdMapPointData"
+                    :markerData="fanPointFileData"
+                ></tdMap>
             </div>
             <div class="line-break"></div>
             <!-- 高级参数设置 -->
@@ -152,25 +150,32 @@
                         placeholder=""
                     >
                         <a-select-option
-                            v-for="item in [{
-                                label: '100m',
-                                value: 100
-                            },{
-                                label: '105m',
-                                value: 105
-                            },{
-                                label: '110m',
-                                value: 110
-                            },{
-                                label: '120m',
-                                value: 120
-                            },{
-                                label: '130m',
-                                value: 130
-                            },{
-                                label: '140m',
-                                value: 140
-                            }]"
+                            v-for="item in [
+                                {
+                                    label: '100m',
+                                    value: 100,
+                                },
+                                {
+                                    label: '105m',
+                                    value: 105,
+                                },
+                                {
+                                    label: '110m',
+                                    value: 110,
+                                },
+                                {
+                                    label: '120m',
+                                    value: 120,
+                                },
+                                {
+                                    label: '130m',
+                                    value: 130,
+                                },
+                                {
+                                    label: '140m',
+                                    value: 140,
+                                },
+                            ]"
                             :value="item['value']"
                             >{{ item['label'] }}</a-select-option
                         >
@@ -190,15 +195,9 @@
                 >
                     <p class="line-download">
                         <span>点击这里先</span>
-                        <a
-                            href="javascript:;"
-                            @click.stop="
-                                downLoadFile(
-                                    'https://whln-public.obs.cn-north-4.myhuaweicloud.com/template/%E9%A3%8E%E6%9C%BA%E5%9D%90%E6%A0%87%E6%A8%A1%E6%9D%BF.xlsx',
-                                )
-                            "
-                            >下载导入模板.xlsx</a
-                        >
+                        <a href="javascript:;" @click.stop="downLoadFile(templatePath['fan'])">
+                            下载导入模板.xlsx
+                        </a>
                     </p>
                     <Upload
                         ref="fanLocationRef"
@@ -259,7 +258,11 @@
                         >
                             <a-form-item
                                 :rules="[
-                                    { required: true, trigger: 'blur', validator: validateCheckLng },
+                                    {
+                                        required: true,
+                                        trigger: 'blur',
+                                        validator: validateCheckLng,
+                                    },
                                 ]"
                                 has-feedback
                                 label=""
@@ -276,7 +279,11 @@
                             </a-form-item>
                             <a-form-item
                                 :rules="[
-                                    { required: true, trigger: 'blur', validator: validateCheckLat },
+                                    {
+                                        required: true,
+                                        trigger: 'blur',
+                                        validator: validateCheckLat,
+                                    },
                                 ]"
                                 has-feedback
                                 label=""
@@ -341,9 +348,14 @@
                     >保存草稿</a-button
                 >
                 <a-button class="step-next" @click.prevent="onSubmitForm(2)">下一步</a-button> -->
-                <a-button v-softDog="{callback: onSubmitForm, params: 1}" v-if="route.query.type !== 'edit'">保存草稿</a-button
+                <a-button
+                    v-softDog="{ callback: onSubmitForm, params: 1 }"
+                    v-if="route.query.type !== 'edit'"
+                    >保存草稿</a-button
                 >
-                <a-button v-softDog="{callback: onSubmitForm, params: 2}" class="step-next">下一步</a-button>
+                <a-button v-softDog="{ callback: onSubmitForm, params: 2 }" class="step-next"
+                    >下一步</a-button
+                >
             </div>
         </a-form>
     </div>
@@ -351,7 +363,7 @@
 <script setup>
     import dayjs from 'dayjs';
     import { useDebounceFn } from '@vueuse/core';
-    import { reactive, ref, toRaw, onMounted, watch, h } from 'vue';
+    import { reactive, ref, toRaw, onMounted, watch, h, nextTick } from 'vue';
     import { routerKey, useRoute, useRouter } from 'vue-router';
     import tdMap from '../../polyMap/tdMap.vue';
     import handlePoint from './components/handlePoint/handlePoint.vue';
@@ -374,8 +386,7 @@
 
     import ObsClient from 'esdk-obs-browserjs/src/obs';
     import axios from 'axios';
-    import {templatePath} from '../../../assets/js/static.js';
-    console.log(templatePath, '-----模板地址');
+    import { templatePath } from '../../../assets/js/static.js';
 
     const obsUpload = useObsUpload('fd/');
     const route = useRoute();
@@ -406,7 +417,7 @@
         boosterStationLocations: [{}],
         pointFile: [], // 场区文件
         fanFile: [], // 风机文件
-        preferHubHeight: 120 // 倾向轮毂高度
+        preferHubHeight: 120, // 倾向轮毂高度
     });
     // 项目ID
     const projectId = ref('');
@@ -487,8 +498,10 @@
     //         deep: true,
     //     },
     // );
-    watch(() => formState.value.pointFile.length, () => {
-        if (!formState.value.pointFile.length) {
+    watch(
+        () => formState.value.pointFile.length,
+        () => {
+            if (!formState.value.pointFile.length) {
                 console.log('监听1');
                 // 用户删除场区文件，对应的风机文件也要删除
                 // pointErrorInfos.value = []; // 场区点位错误信息重置
@@ -500,14 +513,18 @@
                 fanLocationErrorInfos.value = [];
                 formRef.value.clearValidate('fanLocation');
             }
-    })
-    watch(() => formState.value.fanFile.length, () => {
-        if (!formState.value.fanFile.length) {
+        },
+    );
+    watch(
+        () => formState.value.fanFile.length,
+        () => {
+            if (!formState.value.fanFile.length) {
                 console.log('监听2');
                 // 用户删除风机文件，对应的风机坐标数据也要删除
                 fanPointFileData.value = [];
             }
-    })
+        },
+    );
     // 验证反馈
     let validateName = async (_rult, value) => {
         if (!value) {
@@ -596,8 +613,8 @@
         } else {
             let errorKey = false;
             const data = fanClassifyRef.value.getData();
-            let messgFlag = data.some((m)=> m.errorMsg)
-            if(messgFlag) {
+            let messgFlag = data.some((m) => m.errorMsg);
+            if (messgFlag) {
                 return Promise.reject('');
             }
             data.map((ele) => {
@@ -658,7 +675,10 @@
             // :min="73.33"
             // :max="135.05"
             // if ((value <= 135.05 && value >= 73.33) || /^\d{8}$/.test(parseInt(value)) ) {
-            if ((value <= 135.05 && value >= 73.33) || (value <= 45503314.048 && value >= 20727653.648) ) {
+            if (
+                (value <= 135.05 && value >= 73.33) ||
+                (value <= 45503314.048 && value >= 20727653.648)
+            ) {
                 return Promise.resolve();
             } else {
                 return Promise.reject('经度坐标格式错误，请重新填写！');
@@ -666,13 +686,13 @@
         } else {
             return Promise.reject('请录入升压站经度坐标！');
         }
-    }
+    };
     // 验证纬度坐标
     let validateCheckLat = async (_rule, value) => {
         console.log(value);
         if (value) {
             // if ((value <= 53.33 && value >= 3.51) || /^\d{6}$/.test(parseInt(value))) {
-            if ((value <= 53.33 && value >= 3.51) || (value <= 5935831.830 && value >= 453351.689)) {
+            if ((value <= 53.33 && value >= 3.51) || (value <= 5935831.83 && value >= 453351.689)) {
                 return Promise.resolve();
             } else {
                 return Promise.reject('纬度坐标格式错误，请重新填写！');
@@ -680,7 +700,7 @@
         } else {
             return Promise.reject('请录入升压站纬度坐标！');
         }
-    }
+    };
     const rules = reactive({
         projectName: [
             {
@@ -979,7 +999,8 @@
                 fanPointLoading.value = false;
                 // 校验成功！
                 if (data.data) {
-                    fanPointFileData.value = typeof(data.data) === "string" ? JSON.parse( data.data ) : data.data;
+                    fanPointFileData.value =
+                        typeof data.data === 'string' ? JSON.parse(data.data) : data.data;
                     formState.value.fanFile.push(file);
                     // 上传至华为云获取文件线上路径
                     let uploadResult = await obsUpload.uploadFile(file, obsFilePath.value);
@@ -1044,8 +1065,14 @@
             })
             .catch((err) => {
                 // 表单验证没通过
-                formRef.value.scrollToField(err.errorFields[0].name);
+                console.log(err);
+                // formRef.value.scrollToField(err.errorFields[0].name);
                 console.log('错误', err);
+                setTimeout(() => {
+                    const errorDiv = document.getElementsByClassName('ant-form-item-explain-error');
+                    errorDiv.length &&
+                        errorDiv[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 50);
             });
     }, 500);
     // 提交时，表单数据格式整理
@@ -1077,7 +1104,10 @@
             isTerrainImage: uploadImgLandformRef.value.getData().length ? 1 : 0, // 是否存在地形现场图片 0不存在 1存在
             terrainImageFile: JSON.stringify(uploadImgLandformRef.value.getData()), // 地形现场图片文件
             isHaveDevicePoints: 0, // 是否存在风机点位文件 0不存在 1存在
-            devicePoints: typeof(fanPointFileData.value) === 'string' ? fanPointFileData.value : JSON.stringify(fanPointFileData.value), // 风机点位数据
+            devicePoints:
+                typeof fanPointFileData.value === 'string'
+                    ? fanPointFileData.value
+                    : JSON.stringify(fanPointFileData.value), // 风机点位数据
             deviceWindFilePath: formState.value.fanFile.length
                 ? JSON.stringify(fanPointFileInfo.value)
                 : '[]', // 风机点位文件
@@ -1145,14 +1175,17 @@
                 // 临时存储唯一标识和项目id
                 sessionStorage.setItem('uniqueIdentification', uniqueIdentificationUUID.value);
                 sessionStorage.setItem('projectID', data.data);
-                sessionStorage.setItem('currentProjectCapacity', formState.value.currentProjectCapacity)
+                sessionStorage.setItem(
+                    'currentProjectCapacity',
+                    formState.value.currentProjectCapacity,
+                );
                 // 接口保存成功
                 if (type == 1) {
                     // 保存成草稿，停留在当前页面(添加草稿标识参数)
                     gtag('event', 'save_draft', {
                         user_info_id: sessionStorage.getItem('userId'),
-                        project_info_id: sessionStorage.getItem('projectID')
-                    })
+                        project_info_id: sessionStorage.getItem('projectID'),
+                    });
                 } else {
                     // 点击下一步才会往下走
                     eventBus.emit('validateStep', 2);
@@ -1161,10 +1194,21 @@
                 if (data && data.code == 400) {
                     Modal.warning({
                         title: '温馨提示',
-                        content: h('div', {class: 'modal-content-div'}, [h('p', `${data.msg}`), h('p',{class: 'modal-content-desc'}, `您的客户经理：${customInfos.value?.name} ${customInfos.value?.phone}`), h('p',{class: 'modal-content-desc'}, `平台客服：155-6259-8617 / 133-3115-8355`)]),
+                        content: h('div', { class: 'modal-content-div' }, [
+                            h('p', `${data.msg}`),
+                            h(
+                                'p',
+                                { class: 'modal-content-desc' },
+                                `您的客户经理：${customInfos.value?.name} ${customInfos.value?.phone}`,
+                            ),
+                            h(
+                                'p',
+                                { class: 'modal-content-desc' },
+                                `平台客服：155-6259-8617 / 133-3115-8355`,
+                            ),
+                        ]),
                         okText: '知道了',
-                        onOk: () => {
-                        },
+                        onOk: () => {},
                     });
                 }
                 checkFormLoading.value = false;
@@ -1236,7 +1280,7 @@
                     fanLocation: JSON.parse(infos.devicePoints).length ? 1 : 0, // 风机点位单选
                     boosterLocation: JSON.parse(infos.boosterStationLocations).length ? 1 : 0, // 升压站点位单选
                     boosterStationLocations: JSON.parse(infos.boosterStationLocations), // 升压站点位数据
-                    preferHubHeight: infos.preferHubHeight || 120 // 轮毂高度
+                    preferHubHeight: infos.preferHubHeight || 120, // 轮毂高度
                 },
                 {},
             );
@@ -1324,7 +1368,9 @@
                 if (pointFile.length > 0) {
                     pointFile.forEach((element) => {
                         element.filePath = decodeURIComponent(element.filePath);
-                        element.suffix = element.fileSuffix ? element.fileSuffix : element.fileName.split('.')[1];
+                        element.suffix = element.fileSuffix
+                            ? element.fileSuffix
+                            : element.fileName.split('.')[1];
                     });
                     formState.value.pointFile.push(pointFile);
                     pointFileInfo.value = pointFile;
@@ -1342,8 +1388,10 @@
                     });
                     tdMapPointData.value = Object.values(pointDataObj);
                     setTimeout(() => {
-                        fanPointFileData.value = JSON.parse(infos.devicePoints).length ? JSON.parse(infos.devicePoints) : []
-                    }, 200)
+                        fanPointFileData.value = JSON.parse(infos.devicePoints).length
+                            ? JSON.parse(infos.devicePoints)
+                            : [];
+                    }, 200);
                 } else if (infos.coordinate && pointFile.length == 0) {
                     formState.value.pointType = 1;
                     const formateResult = [];
@@ -1385,12 +1433,12 @@
     @import './components/handlePoint/handlePoint.scss';
 </style>
 <style>
-.modal-content-div p:first-child{
-    margin: 8px 0 12px 0;
-}
-.modal-content-desc{
-    margin-bottom: 5px;
-    font-size: 12px;
-    color: #7C8294;
-}
+    .modal-content-div p:first-child {
+        margin: 8px 0 12px 0;
+    }
+    .modal-content-desc {
+        margin-bottom: 5px;
+        font-size: 12px;
+        color: #7c8294;
+    }
 </style>

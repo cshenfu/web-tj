@@ -1,6 +1,6 @@
 import axios from "axios";
 import {
-    path
+    configurationPath
 } from '@/assets/js/static.js';
 import {
     h
@@ -26,7 +26,27 @@ const errorMsg = {
     '9007': '检测到UKey设备与当前账号未能有效匹配，请重新插入与账号匹配的UKey设备。'
 }
 let infos = null;
-let CPU = sessionStorage.getItem('userCpu', )
+const checkCPU = () => {
+    let result = 1;
+    const agent = navigator.userAgent.toLowerCase();
+    const isMac = function () {
+        return /macintosh|mac os x/i.test(navigator.userAgent);
+    }();
+    if (agent.indexOf("win32") >= 0 || agent.indexOf("wow32") >= 0) {
+        // console("32位");
+        result = 1;
+    } else if (agent.indexOf("win64") >= 0 || agent.indexOf("wow64") >= 0) {
+        // console("64位");
+        result = 2;
+    }
+    if (isMac) {
+        result = 3;
+        // console("这是mac系统");
+    }
+    sessionStorage.setItem('userCpu', result);
+    return result;
+}
+let CPU = sessionStorage.getItem('userCpu') ? sessionStorage.getItem('userCpu') : checkCPU();
 if (sessionStorage.getItem('customerInfo')) {
     infos = JSON.parse(sessionStorage.getItem('customerInfo'));
 }
@@ -48,7 +68,7 @@ const checkEffectiveness = (callback, params, HashData, randomStr) => {
                     //     }, [h('p', errorMsg['9007']), h('p', {
                     //         class: 'softdog-modal-description'
                     //     }, ['如有问题可联系您的客户经理：' + infos.name + ' ' + infos.phone,h('div',['或平台客服：', h('span',{ class: 'self-bar' }, '155-6259-8617 / 133-3115-8355')])]), h('span', '点击此处可'), h('a', {
-                    //         onClick: () => window.open(path[CPU])
+                    //         onClick: () => window.open(configurationPath[CPU])
                     //     }, '下载加密驱动程序')]),
                     // });
                     eventBus.emit('loginResult', false);
@@ -61,7 +81,7 @@ const checkEffectiveness = (callback, params, HashData, randomStr) => {
                         }, ['如有问题可联系', h('div', ['平台客服：', h('span', {
                             class: 'self-bar'
                         }, '155-6259-8617 / 133-3115-8355')])]), h('span', '点击此处可'), h('a', {
-                            onClick: () => window.open(path[CPU])
+                            onClick: () => window.open(configurationPath[CPU])
                         }, '下载加密驱动程序')]),
                     });
                 }
@@ -77,7 +97,7 @@ const checkEffectiveness = (callback, params, HashData, randomStr) => {
             //     }, [h('p', errorMsg['9007']), h('p', {
             //         class: 'softdog-modal-description'
             //     }, ['如有问题可联系您的客户经理：' + infos.name + ' ' + infos.phone,h('div',['或平台客服：', h('span',{ class: 'self-bar' }, '155-6259-8617 / 133-3115-8355')])]), h('span', '点击此处可'), h('a', {
-            //         onClick: () => window.open(path[CPU])
+            //         onClick: () => window.open(configurationPath[CPU])
             //     }, '下载加密驱动程序')]),
             // });
             eventBus.emit('loginResult', false);
@@ -90,7 +110,7 @@ const checkEffectiveness = (callback, params, HashData, randomStr) => {
                 }, ['如有问题可联系', h('div', ['平台客服：', h('span', {
                     class: 'self-bar'
                 }, '155-6259-8617 / 133-3115-8355')])]), h('span', '点击此处可'), h('a', {
-                    onClick: () => window.open(path[CPU])
+                    onClick: () => window.open(configurationPath[CPU])
                 }, '下载加密驱动程序')]),
             });
         })
@@ -116,23 +136,7 @@ const checkPackage = async () => {
 
 // let CPU = 1;
 
-// const checkCPU = () => {
-//     const agent = navigator.userAgent.toLowerCase();
-//     const isMac = function () {
-//         return /macintosh|mac os x/i.test(navigator.userAgent);
-//     }();
-//     if (agent.indexOf("win32") >= 0 || agent.indexOf("wow32") >= 0) {
-//         // console("32位");
-//         CPU = 1;
-//     } else if (agent.indexOf("win64") >= 0 || agent.indexOf("wow64") >= 0) {
-//         // console("64位");
-//         CPU = 2;
-//     }
-//     if (isMac) {
-//         CPU = 3;
-//         // console("这是mac系统");
-//     }
-// }
+
 
 // checkCPU();
 
@@ -182,7 +186,7 @@ export default {
                                         }, ['如有问题可联系', h('div', [h('span', {}, '平台客服：'), h('span', {
                                             class: 'self-bar'
                                         }, '155-6259-8617 / 133-3115-8355')])]), h('span', '点击此处可'), h('a', {
-                                            onClick: () => window.open(path[CPU])
+                                            onClick: () => window.open(configurationPath[CPU])
                                         }, '下载加密驱动程序')]),
                                     });
                                     
@@ -199,7 +203,7 @@ export default {
                             //     }, [h('p', '未检测到UKey设备驱动程序运行，请打开UKey驱动程序，保持正常运行。'), h('p', {
                             //         class: 'softdog-modal-description'
                             //     }, ['如有问题可联系您的客户经理：' + infos.name + ' ' + infos.phone,h('div',['或平台客服：', h('span',{ class: 'self-bar' }, '155-6259-8617 / 133-3115-8355')])]), h('span', '点击此处可'), h('a', {
-                            //         onClick: () => window.open(path[CPU])
+                            //         onClick: () => window.open(configurationPath[CPU])
                             //     }, '下载加密驱动程序')]),
                             // });
                             // Modal.error({
@@ -209,7 +213,7 @@ export default {
                             //     }, [h('p', '未检测到UKey设备驱动程序运行，请打开UKey驱动程序，保持正常运行。'), h('p', {
                             //         class: 'softdog-modal-description'
                             //     }, ['如有问题可联系',h('div',['平台客服：', h('span',{ class: 'self-bar' }, '155-6259-8617 / 133-3115-8355')])]), h('span', '点击此处可'), h('a', {
-                            //         onClick: () => window.open(path[CPU])
+                            //         onClick: () => window.open(configurationPath[CPU])
                             //     }, '下载加密驱动程序')]),
                             // });
                             Modal.error({
@@ -219,6 +223,7 @@ export default {
                         })
                     } else {
                         eventBus.emit('loginResult', false);
+                        // console.log('================', CPU,  configurationPath[CPU]);
                         // Modal.error({
                         //     title: '安全提示',
                         //     content: h('div', {
@@ -226,7 +231,7 @@ export default {
                         //     }, [h('p', errorMsg[req.data.code]), h('p', {
                         //         class: 'softdog-modal-description'
                         //     }, ['如有问题可联系您的客户经理：' + infos.name + ' ' + infos.phone,h('div',['或平台客服：', h('span',{ class: 'self-bar' }, '155-6259-8617 / 133-3115-8355')])]), h('span', '点击此处可'), h('a', {
-                        //         onClick: () => window.open(path[CPU])
+                        //         onClick: () => window.open(configurationPath[CPU])
                         //     }, '下载加密驱动程序')]),
                         // });
                         Modal.error({
@@ -238,7 +243,7 @@ export default {
                             }, ['如有问题可联系', h('div', [h('span', {}, '平台客服：'), h('span', {
                                 class: 'self-bar'
                             }, '155-6259-8617 / 133-3115-8355')])]), h('span', '点击此处可'), h('a', {
-                                onClick: () => window.open(path[CPU])
+                                onClick: () => window.open(configurationPath[CPU])
                             }, '下载加密驱动程序')]),
                         });
                         
@@ -257,7 +262,7 @@ export default {
                     }, ['如有问题可联系您的客户经理：' + infos.name + ' ' + infos.phone, h('div', ['或平台客服：', h('span', {
                         class: 'self-bar'
                     }, '155-6259-8617 / 133-3115-8355')])]), h('span', '点击此处可'), h('a', {
-                        onClick: () => window.open(path[CPU])
+                        onClick: () => window.open(configurationPath[CPU])
                     }, '下载加密驱动程序')]),
                 });
                 
