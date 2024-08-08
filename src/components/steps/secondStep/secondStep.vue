@@ -1211,9 +1211,9 @@
                 isWaterConservationReport: isWaterConservationReport || 0,
                 isAvoidAreasData: isAvoidAreasData || 0,
                 isCanDeployableAreaData: isCanDeployableAreaData || 0,
-                cableLayingMethod,
-                iceThickness,
-                dirtyLevel,
+                cableLayingMethod: cableLayingMethod || 0,
+                iceThickness: iceThickness || 999,
+                dirtyLevel: dirtyLevel || 0,
                 id,
             };
             for (let key in detailObj) {
