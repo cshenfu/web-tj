@@ -522,6 +522,7 @@
     import { cloneDeep } from 'lodash-es';
     import uploadFolder from '../components/UploadFolder.vue';
     import {templatePath} from '@/assets/js/static.js';
+    import { coverPoints } from '@/api/modules/base.js';
     const route = useRoute();
     const router = useRouter();
     const props = defineProps({
@@ -1277,6 +1278,41 @@
             // console.log(pointList.value, '详情---', formState.value);
         }
     };
+    // 经纬度格式化处理，大地坐标转十进制经纬度
+    const formatLatLng = async (data, lngStr, latStr) => {
+        const formatData = [];
+        const result = [];
+        data.length &&
+            data.map((ele) => {
+                formatData.push({
+                    longitude: ele[lngStr] + '',
+                    latitude: ele[latStr] + '',
+                });
+            });
+        console.log({ points: formatData });
+
+        try {
+            const res = await coverPoints({ points: formatData });
+            console.log(res);
+            if (res.code == 200) {
+                if (res.data && JSON.parse(res.data).length) {
+                    JSON.parse(res.data).map((item) => {
+                        const objItem = {};
+                        objItem[lngStr] = item.longitude;
+                        objItem[latStr] = item.latitude;
+                        result.push(objItem);
+                    });
+                    console.log(result, '转完的结果');
+                    return result;
+                }
+            } else {
+                return [];
+            }
+        } catch (error) {
+            console.log(error);
+            return [];
+        }
+    };
     // 进入第三步
     const nexThreetStep = useDebounceFn(async (type) => {
         const regex = /:443\/(.*?)\?/;
@@ -1298,14 +1334,23 @@
         formState.value.weatherStationFile.forEach((item) => {
             item.fileType = '7';
         });
+        // 如果存在变电站位置需要转换经纬度坐标
+        let stationLocationData = [];
+        if (formState.value.accessSubstationLat && formState.value.accessSubstationLng) {
+            const res = await formatLatLng([{
+                lng: formState.value.accessSubstationLng,
+                lat: formState.value.accessSubstationLat
+            }],'lng', 'lat')
+            stationLocationData = res;
+        }
         let data = {
             ...transformObjToString(formState.value),
             accessSubstationPoints:
                 formState.value.accessSubstationLat && formState.value.accessSubstationLng
-                    ? JSON.stringify([
-                          formState.value.accessSubstationLng,
-                          formState.value.accessSubstationLat,
-                      ])
+                    ? JSON.stringify(stationLocationData.length ? [
+                    stationLocationData[0]['lng'],
+                    stationLocationData[0]['lat'],
+                      ] : [])
                     : '',
             step: 2,
             id: sessionStorage.getItem('projectID'),
@@ -1341,6 +1386,8 @@
         );
         data.avoidAreasDataJson = JSON.stringify(avoidAreasDataJson);
         data.canDeployableAreaDataJson = JSON.stringify(canDeployableAreaDataJson);
+        // 变电站位置经纬度数据转换
+
         if (isEdit === 'edit') {
             data.projectId = sessionStorage.getItem('projectID');
             delete data.id;

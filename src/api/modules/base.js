@@ -28,3 +28,7 @@ export async function getCertificate(data) {
 export async function verifySign(data) {
     return await publicService.post('/web/user/verify-sign',data);
 }
+// 大地坐标转换成十进制经纬度
+export async function coverPoints(data) {
+    return await publicService.post('/web/project/coverPoints',data);
+}
