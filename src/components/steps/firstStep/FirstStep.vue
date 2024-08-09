@@ -382,7 +382,7 @@
         selectProjectInfoById, //根据项目ID进行信息回显
     } from '@/api/modules/firstStep';
     import { useObsUpload } from '../../obsClient/obsUpload';
-    import { createObjectKey, getTempUrl } from '@/api/modules/base.js';
+    import { createObjectKey, getTempUrl, coverPoints } from '@/api/modules/base.js';
 
     import ObsClient from 'esdk-obs-browserjs/src/obs';
     import axios from 'axios';
@@ -502,7 +502,6 @@
         () => formState.value.pointFile.length,
         () => {
             if (!formState.value.pointFile.length) {
-                console.log('监听1');
                 // 用户删除场区文件，对应的风机文件也要删除
                 // pointErrorInfos.value = []; // 场区点位错误信息重置
                 formState.value.fanFile = [];
@@ -519,7 +518,6 @@
         () => formState.value.fanFile.length,
         () => {
             if (!formState.value.fanFile.length) {
-                console.log('监听2');
                 // 用户删除风机文件，对应的风机坐标数据也要删除
                 fanPointFileData.value = [];
             }
@@ -1075,6 +1073,41 @@
                 }, 50);
             });
     }, 500);
+    // 经纬度格式化处理，大地坐标转十进制经纬度
+    const formatLatLng = async (data, lngStr, latStr) => {
+        const formatData = [];
+        const result = [];
+        data.length &&
+            data.map((ele) => {
+                formatData.push({
+                    longitude: ele[lngStr] + '',
+                    latitude: ele[latStr] + '',
+                });
+            });
+        console.log({ points: formatData });
+
+        try {
+            const res = await coverPoints({ points: formatData });
+            console.log(res);
+            if (res.code == 200) {
+                if (res.data && JSON.parse(res.data).length) {
+                    JSON.parse(res.data).map((item) => {
+                        const objItem = {};
+                        objItem[lngStr] = item.longitude;
+                        objItem[latStr] = item.latitude;
+                        result.push(objItem);
+                    });
+                    console.log(result, '转完的结果');
+                    return result;
+                }
+            } else {
+                return [];
+            }
+        } catch (error) {
+            console.log(error);
+            return [];
+        }
+    };
     // 提交时，表单数据格式整理
     const formateSubmitFormData = async (type) => {
         // 项目名称格式处理，结尾没有工程、项目两个字要拼接“工程”
@@ -1086,6 +1119,15 @@
                 return name + '工程';
             }
         };
+        // 如果有升压站数据,需要转坐标
+        let formatBoosterLocationData = [];
+        if (formState.value.boosterLocation) {
+            const res = await formatLatLng(formState.value.boosterStationLocations, 'lng', 'lat');
+            formatBoosterLocationData = res;
+            formatBoosterLocationData.length && formatBoosterLocationData.map((ele, eleIndex) =>  {
+                ele['isBest'] = formState.value.boosterStationLocations[eleIndex]['isBest']
+            })
+        }
         // 基础没有高级参数设置情况下
         const params = {
             step: 1, // 当前步骤
@@ -1112,7 +1154,7 @@
                 ? JSON.stringify(fanPointFileInfo.value)
                 : '[]', // 风机点位文件
             boosterStationLocations: formState.value.boosterLocation
-                ? JSON.stringify(formState.value.boosterStationLocations)
+                ? JSON.stringify(formatBoosterLocationData)
                 : JSON.stringify([]), // 升压站点位数据
             preferDeviceCodes: '',
             obsPath: obsFilePath.value,
@@ -1125,7 +1167,10 @@
             params.regionFilePath = JSON.stringify(pointFileInfo.value);
         } else {
             // 手动录入情况
-            const pointData = handlePointRef.value.getData();
+            // const pointData = handlePointRef.value.getData();
+            let pointData = [];
+            const res = await formatLatLng(handlePointRef.value.getData(), 'lng', 'lat');
+            pointData = res;
             const resultPointData = [];
             pointData &&
                 pointData.map((ele) => {
@@ -1160,6 +1205,8 @@
             // 把旧的项目ID存到临时缓存里面
             sessionStorage.setItem('originProjectID', sessionStorage.getItem('projectID'));
         }
+        // 坐标经纬度格式处理
+        // formatLatLng(formState.value.boosterStationLocations, 'lng', 'lat');
         // 将整理好的入参，通过接口传给后台
         console.log(params);
         // debugger;
