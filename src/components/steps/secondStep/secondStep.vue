@@ -32,7 +32,8 @@
                     <a-radio :value="1">有</a-radio>
                     <a-radio :value="0">暂无</a-radio>
                 </a-radio-group>
-                <a-form-item
+                <AnemometerTower  v-if="formState.isAnemometerTowerData == 1" ref="anemometerTowerFileRef" @upAnemomentTowerFiles="getAnemomentTowerFiles"></AnemometerTower>
+                <!-- <a-form-item
                     label=""
                     name="anemometerTowerFile"
                     v-if="formState.isAnemometerTowerData == 1"
@@ -68,7 +69,7 @@
                             @deleteTowerImgItem="deleteTowerImgItem"
                         ></anemometer-tower-upload>
                     </div>
-                </a-form-item>
+                </a-form-item> -->
             </a-form-item>
             <a-form-item
                 label="地质勘查报告"
@@ -250,6 +251,7 @@
                             ><span @click="downTemplate">下载导入模版.xlsx</span>
                         </div>
                         <Upload
+                            ref="weatherStationFileRef"
                             v-model:defaultFiles="formState.weatherStationFile"
                             class="weather-file-content"
                             fileTypes="xlsx,xls"
@@ -507,6 +509,7 @@
     import { FILE_TYPES,LAYING_METHOD_OPTIONS, ICE_THICKNESS_OPTIONS, POWER_GRID_OPTIONS } from './secondStep';
     import { useShowBtn } from '../step';
     import Upload from '../../upload/Upload.vue';
+    import AnemometerTower from '../../upload/AnemometerTower.vue';
     import ClimateTip from '../components/ClimateTip.vue';
     import AnemometerTowerUpload from '../components/AnemometerTowerUpload.vue';
     import { message, Modal } from 'ant-design-vue';
@@ -521,6 +524,7 @@
     const { imgShowBtnIndex, showImgDelteBtn, hideImgDelteBtn } = useShowBtn();
     import { cloneDeep } from 'lodash-es';
     import uploadFolder from '../components/UploadFolder.vue';
+
     const route = useRoute();
     const router = useRouter();
     const props = defineProps({
@@ -529,6 +533,7 @@
         },
     });
     const anemometerTowerFileRef = ref(null);
+    const weatherStationFileRef = ref(null)
     const pointList = ref([]);
     const weatherStationFileIsPass = ref(false);
     const obsUpload = useObsUpload();
@@ -905,6 +910,13 @@
     const processSelf = ref(0);
     // obs上传文件路径
     const obsFilePath = ref('');
+
+    // 获取测风塔数据
+    const getAnemomentTowerFiles = (val)=> {
+        formState.value.anemometerTowerFile = val.file
+        pointList.value = val.pointList
+        formRef.value.validateFields(['anemometerTowerFile']);
+    }
     // 获取测风塔数据文件
     const getTowerUploadFileList = async (val) => {
         let { name } = val;
@@ -1045,7 +1057,9 @@
             } else {
                 weatherStationFileIsPass.value = true;
             }
+            weatherStationFileRef.value.updateFileData(formState.value[type]);
             formRef.value.validateFields([type]);
+
             // console.log(formState.value[type],'--校验文件---',result);
             return false;
         }
@@ -1255,6 +1269,11 @@
                     });
                 }
             });
+            if(formState.value.isAnemometerTowerData) {
+              nextTick(()=>{
+                anemometerTowerFileRef.value.recordData(formState.value.anemometerTowerFile)
+              })
+            }
             formState.value.avoidAreasDataJson = result.data.avoidAreaFileGroupList
                 ? result.data.avoidAreaFileGroupList
                 : [];
