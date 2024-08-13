@@ -266,9 +266,9 @@
                     >
                     <span
                         class="operation-btn-item"
-                        v-softDog="{ callback: printFile, params: record }"
+                        v-softDog="{ callback: downLoadFile, params: record }"
                         v-if="record.projectStatus == 5"
-                        >打印</span
+                        >下载</span
                     >
                     <span
                         class="operation-btn-item"
@@ -289,6 +289,11 @@
                                     class="operation-btn-more-li"
                                     v-softDog="{ callback: handleChangeAllFile, params: record }"
                                     >一键优化</li
+                                >
+                    <li
+                                    class="operation-btn-more-li"
+                                    v-softDog="{ callback: printFile, params: record }"
+                                    >打印</li
                                 >
                                 <li
                                     class="operation-btn-more-li"
@@ -505,6 +510,21 @@
         sessionStorage.setItem('pdfReportObjectKey', data.pdfReportObjectKey || '');
         window.open(location.origin + '/pdfPreview');
     };
+    // 下载
+    const downLoadFile = (file) => {
+        gtag('event', 'report_download', {
+            user_info_id: sessionStorage.getItem('userId'),
+            project_info_id: file.id,
+        });
+        if (!file.pdfReportObjectKey) {
+            message.error('暂无生成报告');
+            return;
+        }
+        file.pdfReportObjectKey &&
+            obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
+                window.open(res);
+            });
+    }
     // 打印
     const printFile = (file) => {
         chooseListDetil.value = file;
