@@ -164,7 +164,7 @@
     const isError = ref(false);
     const blurChange = (e) => {
         // 手机号规则校验
-        if (!verifyPhone().test(e.target.value)) {
+        if (!verifyPhone().test(tel.value)) {
             isError.value = true;
             message.error(`请输入正确的手机号码`);
             return;
