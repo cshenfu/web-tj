@@ -8,11 +8,17 @@
                     :class="activeKey == 1 ? 'active' : ''"
                     >我的项目({{ projectListTotal }})</li
                 >
-                <li
+                <!-- <li
                     class="project-tabs-li"
                     @click="chooseTabs(2)"
                     :class="activeKey == 2 ? 'active' : ''"
                     >项目草稿({{ draftListTotal }})</li
+                > -->
+                <li
+                    class="project-tabs-li"
+                    @click="chooseTabs(2)"
+                    :class="activeKey == 2 ? 'active' : ''"
+                    >自动布机({{ automaticTotal }})</li
                 >
             </ul>
         </div>
@@ -21,10 +27,11 @@
                 v-show="activeKey == 1"
                 v-model:projectListTotal="projectListTotal"
             ></my-project-list>
-            <draft-project-list
+            <automatic-list   v-show="activeKey == 2" v-model:automaticTotal="automaticTotal"></automatic-list>
+            <!-- <draft-project-list
                 v-show="activeKey == 2"
                 v-model:draftListTotal="draftListTotal"
-            ></draft-project-list>
+            ></draft-project-list> -->
         </div>
     </div>
 </template>
@@ -32,6 +39,7 @@
     import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
     import MyProjectList from './components/MyProjectList.vue';
     import DraftProjectList from './components/DraftProjectList.vue';
+    import AutomaticList from './components/AutomaticList.vue';
     import { useRoute, useRouter } from 'vue-router';
     import { getProvince } from '@/api/modules/base';
     import useAreaDataStore from '@/pinia/modules/areaData';
@@ -53,8 +61,9 @@
 
         activeKey.value = index;
     };
-    const projectListTotal = ref(0);
+    const projectListTotal = ref(0); //一键可研
     const draftListTotal = ref(0);
+    const automaticTotal = ref(0); // 自动布机
     /**
      * 路由对象
      */

@@ -77,6 +77,31 @@ $primary-color: #036B64;
                     background: $primary-color;
                 }
             }
+            .wind-head,.pv-head {
+                width: 46px;
+                height: 14px;
+                img {
+                    width: 100%;
+                    height: 100%;
+                }
+            }
+            .pv-head {
+                width: 44px;
+                position: relative;
+                .light-pop {
+                    display: none;
+                    width: 279px;
+                    height: 168px;
+                    position: absolute;
+                    top: 26px;
+                    left: 0px;
+                }
+                &:hover {
+                    .light-pop {
+                        display: block;
+                    }
+                }
+            }
             .ment-icon{
                 position: absolute;
                 width: 28px;

@@ -32,7 +32,8 @@
                     <a-radio :value="1">有</a-radio>
                     <a-radio :value="0">暂无</a-radio>
                 </a-radio-group>
-                <a-form-item
+                <AnemometerTower  v-if="formState.isAnemometerTowerData == 1" ref="anemometerTowerFileRef" @upAnemomentTowerFiles="getAnemomentTowerFiles"></AnemometerTower>
+                <!-- <a-form-item
                     label=""
                     name="anemometerTowerFile"
                     v-if="formState.isAnemometerTowerData == 1"
@@ -68,7 +69,7 @@
                             @deleteTowerImgItem="deleteTowerImgItem"
                         ></anemometer-tower-upload>
                     </div>
-                </a-form-item>
+                </a-form-item> -->
             </a-form-item>
             <a-form-item
                 label="地质勘查报告"
@@ -250,6 +251,7 @@
                             ><span @click="downTemplate">下载导入模版.xlsx</span>
                         </div>
                         <Upload
+                            ref="weatherStationFileRef"
                             v-model:defaultFiles="formState.weatherStationFile"
                             class="weather-file-content"
                             fileTypes="xlsx,xls"
@@ -507,6 +509,7 @@
     import { FILE_TYPES,LAYING_METHOD_OPTIONS, ICE_THICKNESS_OPTIONS, POWER_GRID_OPTIONS } from './secondStep';
     import { useShowBtn } from '../step';
     import Upload from '../../upload/Upload.vue';
+    import AnemometerTower from '../../upload/AnemometerTower.vue';
     import ClimateTip from '../components/ClimateTip.vue';
     import AnemometerTowerUpload from '../components/AnemometerTowerUpload.vue';
     import { message, Modal } from 'ant-design-vue';
@@ -523,6 +526,7 @@
     import uploadFolder from '../components/UploadFolder.vue';
     import {templatePath} from '@/assets/js/static.js';
     import { coverPoints } from '@/api/modules/base.js';
+
     const route = useRoute();
     const router = useRouter();
     const props = defineProps({
@@ -531,6 +535,7 @@
         },
     });
     const anemometerTowerFileRef = ref(null);
+    const weatherStationFileRef = ref(null)
     const pointList = ref([]);
     const weatherStationFileIsPass = ref(false);
     const obsUpload = useObsUpload();
@@ -691,27 +696,6 @@
             return Promise.resolve();
         } else {
             return Promise.reject('请录入变电站经度纬度坐标！');
-        }
-    };
-    const checkLngData = (rule, value, callback) => {
-        if (formState.value.accessSubstationLng) {
-            if (
-                (formState.value.accessSubstationLng <= 135.05 &&
-                    formState.value.accessSubstationLng >= 73.33) ||
-                (formState.value.accessSubstationLng <= 45503314.048 &&
-                    formState.value.accessSubstationLng >= 20727653.648)
-            ) {
-                return Promise.resolve();
-            } else {
-                return Promise.reject('经度坐标格式错误，请重新填写！');
-            }
-        } else {
-            return Promise.reject('请录入变电站经度坐标！');
-        }
-    };
-    const checkValueIsHas = (rule, value, callback) => {
-        if (!value ) {
-            return Promise.resolve();
         }
     };
     // 表单校验规则
@@ -907,117 +891,13 @@
     const processSelf = ref(0);
     // obs上传文件路径
     const obsFilePath = ref('');
-    // 获取测风塔数据文件
-    const getTowerUploadFileList = async (val) => {
-        let { name } = val;
-        const formData = new FormData();
-        formData.append('file', val);
-        // 判断测风塔中是否存在数据
-        let isExist = formState.value.anemometerTowerFile.some((item) => item.fileName === name);
-        if (isExist) {
-            message.warn('文件已存在');
-            return;
-        }
-        disabled.value = true;
-        formState.value.anemometerTowerFile.push({
-            fileName: name,
-            processSelf: processSelf.value,
-            isCheckData: true,
-            isPassed: 'false',
-        });
-        let obj = {};
-        await checkWindTowerFileData(formData)
-            .then(async (res) => {
-                if (res.data) {
-                    pointList.value.push({
-                        latitude: res.data.latitude,
-                        longitude: res.data.longitude,
-                    });
-                    processSelf.value = Math.floor(obsUpload.processSize);
-                    formState.value.anemometerTowerFile.forEach((item, index) => {
-                        if (item.fileName === val.name) {
-                            item.processSelf = obsUpload.processSize;
-                        }
-                    });
-                    let uploadResult = await obsUpload.uploadFile(
-                        val,
-                        sessionStorage.getItem('obsFilePath') || '',
-                    );
-                    disabled.value = false;
-                    obj = Object.assign(
-                        {},
-                        {
-                            fileName: name,
-                            msg: res.msg,
-                            filePath: uploadResult.obsPath,
-                            isCheckData: false,
-                            isPassed: 'true',
-                        },
-                    );
-                } else {
-                    obj = Object.assign(
-                        {},
-                        {
-                            fileName: name,
-                            msg: res.msg || '文件校验失败',
-                            filePath: '',
-                            isCheckData: false,
-                            isPassed: 'false',
-                        },
-                    );
-                }
-            })
-            .catch(async (err) => {
-                obj = {
-                    msg: err.msg,
-                    filePath: '',
-                    fileName: val.name,
-                    isCheckData: false,
-                    isPassed: '',
-                };
-            });
-        formState.value.anemometerTowerFile.forEach((item, index) => {
-            obj.children = item.children ? item.children : [];
-            if (item.fileName === val.name) {
-                formState.value.anemometerTowerFile.splice(index, 1, obj);
-            }
-        });
-        formRef.value.validateFields(['anemometerTowerFile']);
-        // disabled.value = false;
-    };
-    // 删除测风塔数据文件
-    const deleteTowerUploadFileItem = (index) => {
-        formState.value.anemometerTowerFile.splice(index, 1);
-        if (pointList.value.length > 0) {
-            pointList.value.splice(index, 1);
-        }
-        disabled.value = false;
-        formRef.value.clearValidate(['anemometerTowerFile']);
-        formRef.value.validateFields(['anemometerTowerFile']);
-    };
 
-    // 获取测风塔图片数据
-    const uploadTowerImgList = (val) => {
-        // 需要拼接数据
-        if (formState.value.anemometerTowerFile[val.index]['children'].length < 2) {
-            formState.value.anemometerTowerFile[val.index]['children'].push(val.result.filePath);
-        } else {
-            message.warning('最多上传两张图片,请删除后再上传');
-        }
-        let result2 = cloneDeep(formState.value.anemometerTowerFile);
-        result2.forEach((item, index) => {
-            if (item.children.length > 0) {
-                item.children.forEach((child, childIndex) => {
-                    getObsImgPath2(child, index, childIndex, 'anemometerTowerFile');
-                });
-            }
-        });
-        // formState.value.anemometerTowerFile = formState.value.anemometerTowerFile.splice(0);
-    };
-    // 删除测风塔图片数据
-    const deleteTowerImgItem = (index, childrenIndex) => {
-        formState.value.anemometerTowerFile[index]['children'].splice(childrenIndex, 1);
-    };
+    // 获取测风塔数据
+    const getAnemomentTowerFiles = (val)=> {
+        formState.value.anemometerTowerFile = val.file
+        pointList.value = val.pointList
+        formRef.value.validateFields(['anemometerTowerFile']);
+    }
     // 单选按钮更改时，需要变更数据
     const changeEmptyData = (e) => {
         formState.value[e] = [];
@@ -1047,66 +927,77 @@
             } else {
                 weatherStationFileIsPass.value = true;
             }
+            weatherStationFileRef.value.updateFileData(formState.value[type]);
             formRef.value.validateFields([type]);
+
             // console.log(formState.value[type],'--校验文件---',result);
             return false;
         }
         formState.value[type] = [val];
         formRef.value.validateFields([type]);
     };
+    // 校验测风塔文件
+    const checkWindTowerFileIsPass = async()=> {
+        let result = false
+        try {
+            let params = {
+                cftPointList: pointList.value,
+                projectId: sessionStorage.getItem('projectID'),
+            };
+            let res = await checkRadius(params);
+            if (res.code == 200) {
+                if (res.data && res.data.length > 0) {
+                    // 根据数组里面的下标值，拼接字符串
+                    res.data.forEach((item, index) => {
+                        formState.value.anemometerTowerFile[item]['msg'] =
+                            '该塔位置导致场区计算面积超过系统计算阈值，请删除或联系客服处理';
+                    });
+                    anemometerTowerFileRef.value.recordData(formState.value.anemometerTowerFile)
+                    Modal.warning({
+                        title: '温馨提示',
+                        content: h('div', { class: 'modal-content-div' }, [
+                            h(
+                                'p',
+                                `存在测风塔位置偏离场区过远，导致场区计算面积超过系统计算阈值，请删除该塔或联系客服处理`,
+                            ),
+                            h(
+                                'p',
+                                { class: 'modal-content-desc' },
+                                `您的客户经理：${customInfos.value?.name} ${customInfos.value?.phone}`,
+                            ),
+                            h(
+                                'p',
+                                { class: 'modal-content-desc' },
+                                `平台客服：155-6259-8617 / 133-3115-8355`,
+                            ),
+                        ]),
+                        okText: '去查看测风塔',
+                        onOk: () => {
+                            anemometerTowerFileRef.value.scrollToSpecificItem(res.data[0]);
+                        },
+                    });
+                    return result;
+                } else {
+                    return result = true;
+                }
+            } else {
+                message.error(res.msg);
+                return result;
+            }
+        } catch (err) {
+            return result;
+        }
+
+    }
     // 校验表单数据
     const validateForm = async () => {
         let flag = false;
         return formRef.value
             .validate()
             .then(async () => {
-                try {
-                    let params = {
-                        cftPointList: pointList.value,
-                        projectId: sessionStorage.getItem('projectID'),
-                    };
-                    let res = await checkRadius(params);
-                    if (res.code == 200) {
-                        if (res.data && res.data.length > 0) {
-                            // 根据数组里面的下标值，拼接字符串
-                            res.data.forEach((item, index) => {
-                                formState.value.anemometerTowerFile[item]['msg'] =
-                                    '该塔位置导致场区计算面积超过系统计算阈值，请删除或联系客服处理';
-                            });
-                            Modal.warning({
-                                title: '温馨提示',
-                                content: h('div', { class: 'modal-content-div' }, [
-                                    h(
-                                        'p',
-                                        `存在测风塔位置偏离场区过远，导致场区计算面积超过系统计算阈值，请删除该塔或联系客服处理`,
-                                    ),
-                                    h(
-                                        'p',
-                                        { class: 'modal-content-desc' },
-                                        `您的客户经理：${customInfos.value?.name} ${customInfos.value?.phone}`,
-                                    ),
-                                    h(
-                                        'p',
-                                        { class: 'modal-content-desc' },
-                                        `平台客服：155-6259-8617 / 133-3115-8355`,
-                                    ),
-                                ]),
-                                okText: '去查看测风塔',
-                                onOk: () => {
-                                    anemometerTowerFileRef.value.scrollToSpecificItem(res.data[0]);
-                                },
-                            });
-                            return flag;
-                        } else {
-                            return (flag = true);
-                        }
-                    } else {
-                        message.error(res.msg);
-                        return flag;
-                    }
-                } catch (err) {
-                    return flag;
-                }
+                let result = checkWindTowerFileIsPass();
+                result?  flag = true :  flag = false;
+                return flag
             })
             .catch((error) => {
                 // formRef.value.scrollToField(error.errorFields[0].name); // 滚动到对应字段位置
@@ -1196,11 +1087,7 @@
                 dirtyLevel
             } = result.data;
             formState.value = {
-                substationRatedVoltage: !substationRatedVoltage
-                    ? 1
-                    : substationRatedVoltage == 110
-                      ? 1
-                      : 2,
+                substationRatedVoltage: !substationRatedVoltage? 1: substationRatedVoltage == 110? 1: 2,
                 isAnemometerTowerData: isAnemometerTowerData || 0,
                 isGeologicalSurveyReport: isGeologicalSurveyReport || 0,
                 geologicalReportType: geologicalReportType || 1,
@@ -1257,6 +1144,11 @@
                     });
                 }
             });
+            if(formState.value.isAnemometerTowerData) {
+              nextTick(()=>{
+                anemometerTowerFileRef.value.recordData(formState.value.anemometerTowerFile)
+              })
+            }
             formState.value.avoidAreasDataJson = result.data.avoidAreaFileGroupList
                 ? result.data.avoidAreaFileGroupList
                 : [];

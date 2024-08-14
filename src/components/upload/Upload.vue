@@ -60,7 +60,7 @@
                                     @click="deleteItem(index)"
                                 ></iconpark-icon>
                             </div>
-                            <div v-if="item.processSelf" class="loader-check">
+                            <div v-if="item.processSelf && item.processSelf !==100" class="loader-check">
                                 <!-- <div class="loader"></div> -->
                                 <!-- <span class="is-check-data">文件上传中…</span> -->
                                 <a-progress
@@ -157,7 +157,7 @@
             fontSize: '18px',
         },
     });
-    const fileList = ref([]);
+    const fileList = ref(props.defaultFiles);
     const uploadedFiles = new Set(); // 已上传文件集合
     const loading = ref(false);
     // 文件名称
@@ -168,13 +168,14 @@
     let processSelf = ref(0);
     let obsUpload = useObsUpload();
 
-    watch(
-        () => props.defaultFiles,
-        (nl) => {
-        fileList.value = nl;
-        },
-        { deep: true, immediate: true },
-    );
+    // watch(
+    //     () => props.defaultFiles,
+    //     (nl) => {
+    //         console.log('观察',nl);
+    //         fileList.value = nl;
+    //     },
+    //     { deep: true, immediate: true },
+    // );
     const accept = computed(() => {
         let arr = props.fileTypes.split(',');
         let str = '';
@@ -185,8 +186,7 @@
         return str;
     });
     // 文件校验
-    const beforeUpload = (file, fileList) => {
-        console.log(fileList);
+    const beforeUpload = (file, fileLists) => {
         const isFileUploaded = uploadedFiles.has(file.name);
         let flag = true;
         fileName.value = file.name;
@@ -207,16 +207,23 @@
         if (props.fileSize) {
             const isFileSize = (file.size / 1024 / 1024).toFixed(2) < props.fileSize;
             if (!isFileSize) {
-                flag = false;
                 message.error(props.fileSizeMessage);
+                return flag = false || Upload.LIST_IGNORE;
             }
         }
-        fileList.value = fileList.map((item) => {
-            return {
-                ...item,
-                processSelf: 0
+        fileList.value.push(file)
+        console.log(fileList.value,'长度',fileList.value.length > props.maxCount);
+        if(fileList.value.length > props.maxCount){
+            // 删除数组最后一项
+            if( props.maxCount > 1){
+                fileList.value.pop();
+                message.error('最多上传'+props.maxCount+'个文件');
+                return flag = false || Upload.LIST_IGNORE;
+            }else {
+                fileList.value.shift();
             }
-        });
+        }
+        console.log('数据呢',fileList.value);
         uploadedFiles.add(file.name);
         return flag || Upload.LIST_IGNORE;
     };
@@ -233,6 +240,9 @@
         // for (var pair of formData.entries()) {
         //     console.log(pair[0] + ', ' + pair[1]);
         // }
+        // fileList.value.forEach((item) => {
+        //     item.processSelf = 0
+        // })
         if (props.isImmediatelyUpload) {
             loading.value = true
             // let obsUpload = useObsUpload();
@@ -289,6 +299,7 @@
         console.log(data);
         data && data.length && data.map(ele => {
             fileList.value.push({
+                ...ele,
                 name: ele.fileName,
             })
             fileName.value = ele.fileName;

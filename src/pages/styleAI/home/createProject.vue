@@ -41,7 +41,7 @@
                     if (data.data.isInitiate) {
                         // 可以去创建模板
                         router.push({
-                            path: '/home',
+                            path: '/styleAI/home',
                         });
                     } else {
                         if (data.data.notInitiateType) {
@@ -53,14 +53,14 @@
                     // isShowLoading.value = false;
                     message.error('服务信息有误');
                     router.push({
-                        path: '/index',
+                        path: '/styleAI/create',
                     });
                 }
             } catch (error) {
                 // isShowLoading.value = false;
                 message.error('服务信息有误');
                 router.push({
-                    path: '/index',
+                    path: '/styleAI/create',
                 });
             }
         }

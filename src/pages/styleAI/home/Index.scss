@@ -1,14 +1,15 @@
 $primary-color: #036B64;
 
 .align-center {
+    width: 100%;
     text-align: center;
     color: #363B4D;
-    height: calc(100vh - 94px);
-    background: url(../../assets/img/index/index-bg.png) no-repeat;
-    background-position: center;
-    // background-size: 100%;
-    background-size: cover;
-    overflow: hidden;
+    // height: calc(100vh - 94px);
+    // background: url(../../assets/img/index/index-bg.png) no-repeat;
+    // background-position: center;
+    // // background-size: 100%;
+    // background-size: cover;
+    // overflow: hidden;
     >h2{
         font-size: 24px;
         font-weight: 600;
