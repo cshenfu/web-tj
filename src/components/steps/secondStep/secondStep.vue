@@ -49,7 +49,7 @@
                             :dataObj="dataObj"
                             :maxCount="1"
                             :fileTypeMessage="'请选择正确的文件类型'"
-                            fileSizeMessage="请选择大小限制的"
+                            fileSizeMessage="请选择大小限制范围内的文件进行操作"
                             @upFileList="getTowerUploadFileList"
                         >
                             <template #tip>
@@ -142,7 +142,7 @@
                         :dataObj="dataObj"
                         :maxCount="1"
                         fileTypeMessage="请选择正确的文件类型"
-                        fileSizeMessage="请选择大小限制的"
+                        fileSizeMessage="请选择大小限制范围内的文件进行操作"
                         @upFileList="(val) => getUploadFile(val, 'topographicMapFile')"
                     >
                         <template #tip>
