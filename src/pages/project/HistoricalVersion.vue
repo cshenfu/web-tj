@@ -508,11 +508,15 @@
             message.error('暂无生成报告');
             return;
         }
-        file.pdfReportObjectKey &&
-            obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
-                window.open(res);
-            });
-    }
+        checkPackage().then((res) => {
+            if (res) {
+                file.pdfReportObjectKey &&
+                    obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
+                        window.open(res);
+                    });
+            }
+        });
+    };
     // 打印
     const printFile = (file) => {
         chooseListDetil.value = file;
@@ -551,17 +555,13 @@
             user_info_id: sessionStorage.getItem('userId'),
             project_info_id: file.id,
         });
-        checkPackage().then((res) => {
-            if (res) {
-                eventBus.emit('activeRoute', 1);
-                sessionStorage.setItem('projectID', file.id);
-                router.push({
-                    path: '/home',
-                    query: {
-                        type: 'edit',
-                    },
-                });
-            }
+        eventBus.emit('activeRoute', 1);
+        sessionStorage.setItem('projectID', file.id);
+        router.push({
+            path: '/home',
+            query: {
+                type: 'edit',
+            },
         });
     };
     // 一键调整--打开弹窗
@@ -572,17 +572,13 @@
             user_info_id: sessionStorage.getItem('userId'),
             project_info_id: file.id,
         });
-        checkPackage().then((res) => {
-            if (res) {
-                // 获取项目一键优化收益范围值
-                getYieldByProjectId({ projectId: file.id }).then((res) => {
-                    console.log(res);
-                    if (res.code == 200) {
-                        tuningTips.value = res.data;
-                        chooseListDetil.value = file;
-                        openTuningModal.value = !openTuningModal.value;
-                    }
-                });
+        // 获取项目一键优化收益范围值
+        getYieldByProjectId({ projectId: file.id }).then((res) => {
+            console.log(res);
+            if (res.code == 200) {
+                tuningTips.value = res.data;
+                chooseListDetil.value = file;
+                openTuningModal.value = !openTuningModal.value;
             }
         });
     };
