@@ -233,7 +233,7 @@
                                 value: {
                                     callback: () => {
                                         router.push({
-                                            path: '/index',
+                                            path: '/styleAI',
                                         });
                                     },
                                 },

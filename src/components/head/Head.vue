@@ -1,8 +1,8 @@
 <template>
     <div class="head-component">
         <div class="head-logo">
-            <img src="@/assets/img/login/login-logo-new.png" alt="" />
-            <!-- <img src="@/assets/img/login/login-logo.png" alt="" /> -->
+            <!-- <img src="@/assets/img/login/login-logo-new.png" alt="" /> -->
+            <img src="@/assets/img/login/login-logo.png" alt="" />
             <!-- <span>风电可研Ai平台</span> -->
         </div>
         <div class="head-menu">
@@ -10,15 +10,23 @@
                 @click="goJump(item, itemIndex)"
                 v-for="(item, itemIndex) in menu"
                 :key="item.route"
-                :class="item.disabled ? 'disabled' : activeIndex == itemIndex ? 'active' : ''"
+                :class="item.meta?.disabled ? '' : activeIndex == item.meta.activeKey ? 'active' : ''"
             >
-                {{ item['title']}}
-                <img
-                    class="ment-icon"
-                    v-if="item.isBeta"
-                    src="../../assets/img/index/beta.png"
-                    alt=""
-                />
+            <template  v-if="!item.meta.isShowHeadMenu">
+                <div class="wind-head" v-if="item.meta.activeKey =='wind'">
+                    <img src="@/assets/img/head/wind.png" alt=""/>
+                    <img
+                        class="ment-icon"
+                        v-if="item.isBeta"
+                        src="@/assets/img/index/beta.png"
+                        alt=""
+                    />
+                </div>
+                <div class="pv-head" v-if="item.meta.activeKey =='light'">
+                    <img src="@/assets/img/head/light.png" alt=""/>
+                    <img src="@/assets/img/head/light-info.png" alt="" class="light-pop"/>
+                </div>
+            </template>
             </span>
         </div>
         <div class="head-user">
@@ -47,50 +55,29 @@
     @import './Head.scss';
 </style>
 <script setup>
-    import { reactive, ref, onMounted, onUnmounted,watch } from 'vue';
+    import { reactive, ref,onBeforeMount, onMounted, onUnmounted,watch } from 'vue';
     import { useRouter } from 'vue-router';
     import eventBus from '../../utils/eventBus';
+    import { routes } from '@/router/config';
+    import usePublicDataStore from '@/pinia/modules/public';
+    const publicDataStore = usePublicDataStore()
     const router = useRouter();
     const activeIndex = ref(-1);
     const isShow = ref(false);
-    const menu = reactive([
-        {
-            title: '资源图谱',
-            route: '/aaa',
-            disabled: true,
-        },
-        {
-            title: '一键生成报告',
-            route: '/index',
-            children: [
-                {
-                    route: '/home',
-                },
-            ],
-            isBeta: true,
-        },
-        {
-            title: '我的项目',
-            route: '/project',
-            children: [
-                {
-                    route: '/historical',
-                },
-            ],
-        },
-    ]);
+    const  menu = ref([])
     const userName = ref('');
     const goJump = (menu, index) => {
-        if (menu['route'] == '/project') {
-            // 用户行为日志--项目列表查看
-            gtag('event', 'view_project_list', {
-                user_info_id: sessionStorage.getItem('userId'),
-            });
-        }
-        if (!menu['disabled']) {
-            activeIndex.value = index;
+        // if (menu['route'] == '/project') {
+        //     // 用户行为日志--项目列表查看
+        //     gtag('event', 'view_project_list', {
+        //         user_info_id: sessionStorage.getItem('userId'),
+        //     });
+        // }
+        if (!menu.meta?.disabled) {
+            activeIndex.value = menu.meta.activeKey;
+            publicDataStore.headActiveKey = menu.meta.activeKey
             router.push({
-                path: menu['route'],
+                path: menu.children[0].path,
             });
         }
     };
@@ -98,7 +85,8 @@
         isShow.value = value;
     };
     const onClick = ({ key }) => {
-        console.log(key);
+        activeIndex.value = -1
+        publicDataStore.headActiveKey = -1
         if (key === 'logout') {
             gtag('event', 'user_logout', {
                 user_info_id: sessionStorage.getItem('userId')
@@ -120,41 +108,42 @@
         }
         isShow.value = false;
     };
+    onBeforeMount(()=> {
+        menu.value =routes[0]['children'].filter((item)=>!item.meta.isShowHeadMenu)
+    })
     onMounted(() => {
-        eventBus.on('activeRoute', onGetActiveRoute);
         // 获取用户信息
         userName.value = sessionStorage.getItem('userName') || '';
         // 获取当前路由
         const currentRoute = router.currentRoute.value.path;
-        filterRouter(currentRoute)
-        
+        findParentRoute(menu.value,currentRoute,null)
     });
     // 筛选路由
-    const  filterRouter = (currentRoute)=> {
-        activeIndex.value = -1;    
-        menu.forEach((item, index) => {
-            if (item.route === currentRoute) {
-                activeIndex.value = index;    
-            }
-            if (item.children) {
-                item.children.forEach((child, childIndex) => {
-                    if (child.route === currentRoute) {
-                        activeIndex.value = index;
-                    }
-                });
-            }
-        });
-    }
-    //监听路由
+    const findParentRoute =(routes, targetPath, parent = null)=>{
+        activeIndex.value = -1
+        publicDataStore.headActiveKey = -1
+    for (let route of routes) {
+        // 检查当前路由是否是目标路径
+        if (route.path === targetPath) {
+            activeIndex.value = parent?.meta?.activeKey
+            publicDataStore.headActiveKey = parent?.meta?.activeKey
+            return parent;
+        }
 
-    watch(()=>router.currentRoute.value.path,(nl)=> {
-        filterRouter(nl)
-    },{immediate:true,deep:true})
+        // 如果有子路由，递归查找
+        if (route.children && route.children.length > 0) {
+            const result = findParentRoute(route.children, targetPath, route);
+            if (result) {
+                return result;
+            }
+        }
+    }
+    return null; // 如果未找到匹配的路径，返回null
+}
+    //监听路由
+    // watch(()=>router.currentRoute.value.path,(nl)=> {
+    // },{immediate:true,deep:true})
     onUnmounted(() => {
         eventBus.off('activeRoute', onGetActiveRoute);
     })
-    const onGetActiveRoute = (index) => {
-        console.log(index);
-        activeIndex.value = index;
-    }
 </script>
