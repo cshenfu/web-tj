@@ -632,6 +632,11 @@
     };
     // 删除
     const handleDeleteFile = (file) => {
+        // 用户行为日志--项目删除
+        gtag('event', 'delete_project', {
+            user_info_id: sessionStorage.getItem('userId'),
+            project_info_id: file.id,
+        });
         chooseListDetil.value = file;
         openDeleteModal.value = !openDeleteModal.value;
     };
