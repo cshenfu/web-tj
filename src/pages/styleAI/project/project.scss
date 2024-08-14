@@ -1,7 +1,10 @@
 $primary-color: #036b64;
 $illustrate-color: #7C8294;
 .project-list {
-    background: #FFFFFF;
+    background: #fff;
+    margin: 16px 24px 0 16px;
+    height: calc(100vh - 66px);
+    // background: #FFFFFF;
     box-shadow: 0px 0px 6px 6px rgba(235,235,235,0.1);
     .project-tabs{
         padding: 16px 24px 0 24px;

@@ -119,15 +119,10 @@
             id="projectTable"
             :loading="loading"
             :tableData="dataList"
-            :tableColumn="MY_TABLE_LIST_CLOUMN"
+            :tableColumn="MY_AUTO_TABLE_LIST_CLOUMN"
             :page="page"
             @changePage="changePage"
         >
-        <!-- DRAFT(1, "草稿", List.of(1)),
-        QUEUE(2, "排队中", List.of(2，3，8)),
-        ING(3, "计算中", List.of(4, 7)),
-        STOP(4, "计算停止", List.of(5, 6)),
-        FINISH(5, "已完成", List.of(9)); -->
             <template #projectStatus="record">
                 <!-- 状态为1的草稿数据 -->
                 <div
@@ -186,28 +181,7 @@
                 <div>{{ record.areaName }}</div>
             </template>
             <template #capacity="record">
-                <div>{{ record.totalProjectCapacity }} / {{ record.currentProjectCapacity }}</div>
-            </template>
-            <template #totalInvestmentAmount="record">
-                <div>{{ record.totalInvestmentAmount }}</div>
-                <span v-if="!record.totalInvestmentAmount">--</span>
-            </template>
-            <template #fundingRatio="record">
-                <div>{{ record.fundingRatio }}</div>
-                <span v-if="!record.fundingRatio">--</span>
-            </template>
-            <template #internalRateReturnAfterTax="record">
-                <!-- <div>{{ record.internalRateReturnAfterTax }}</div>
-                <span v-if="!record.internalRateReturnAfterTax">--</span> -->
-                <!-- 收益率后端数据取反了，暂时显示 -->
-                <div>{{ record.internalRateReturnBeforeTax }}</div>
-                <span v-if="!record.internalRateReturnBeforeTax">--</span>
-            </template>
-            <template #internalRateReturnBeforeTax="record">
-                <!-- <div>{{ record.internalRateReturnBeforeTax }}</div>
-                <span v-if="!record.internalRateReturnBeforeTax">--</span> -->
-                <div>{{ record.internalRateReturnAfterTax }}</div>
-                <span v-if="!record.internalRateReturnAfterTax">--</span>
+                <div> {{ record.currentProjectCapacity }}</div>
             </template>
             <template #yieldRate="record">
                 <div
@@ -266,12 +240,6 @@
                     >
                     <span
                         class="operation-btn-item"
-                        v-softDog="{ callback: printFile, params: record }"
-                        v-if="record.projectStatus == 5"
-                        >打印</span
-                    >
-                    <span
-                        class="operation-btn-item"
                         v-softDog="{ callback: handleChangeFile, params: record }"
                         >调整</span
                     >
@@ -282,64 +250,13 @@
                     >
                         删除
                     </span>
-                    <DropDownList class="operation-btn-item" v-if="record.projectStatus == 5">
-                        <template #dropDownContent>
-                            <ul class="operation-btn-more">
-                                <li
-                                    class="operation-btn-more-li"
-                                    v-softDog="{ callback: handleChangeAllFile, params: record }"
-                                    >一键优化</li
-                                >
-                                <li
-                                    class="operation-btn-more-li"
-                                    v-softDog="{ callback: handleDeleteFile, params: record }"
-                                    >删除</li
-                                >
-                            </ul>
-                        </template>
-                    </DropDownList>
                 </div>
             </template>
         </table-list>
-        <tips-modal
-            title="删除提示"
-            okText="确认删除"
-            :openTipsModal.sync="openDeleteModal"
-            @handleChangeFileModal="handleDeleteFileModal"
-        >
-            <span class="modalTip"> 确定删除此项目及所有历史版本么？删除后不可恢复</span>
-        </tips-modal>
-        <tips-modal
-            tipType="success"
-            class="tip-content-modal"
-            okText="确认"
-            :openTipsModal.sync="openTuningModal"
-            @handleChangeFileModal="handleTuningFileModal"
-            :width="'490px'"
-        >
-            <template #customTitle>一键优化</template>
-            <div class="tuning-tip">
-                <iconpark-icon name="jinggao" size="22" class="success"></iconpark-icon>
-                <span class="tuning-tip-title"
-                    >当前项目 <b>资本金财务内部收益率</b> 为
-                    {{ tuningTips?.nowYield }}%，根据系统预计算，最大的可调整值为
-                    <i>{{ tuningTips?.minYield }}%~{{ tuningTips?.maxYield }}%</i>。
-                </span>
-            </div>
-            <p class="tuning-tip-tips">如需个性化调整，可咨询平台客服</p>
-            <a-form class="tuning-form" ref="tuningFormRef" :model="formState" :rules="rules">
-                <a-form-item label="调整为" name="optimizeIncome">
-                    <a-input-number
-                        style="width: 100%"
-                        :controls="false"
-                        autocomplete="off"
-                        placeholder="请输入"
-                        v-model:value="formState.optimizeIncome"
-                    />
-                    <i style="position: absolute; top: 5px; right: 10px">%</i>
-                </a-form-item>
-            </a-form>
-        </tips-modal>
+        <!-- 删除项目 -->
+        <delete-modal-project ref="openDeleteModalRef" msg="确定删除此项目及所有历史版本么？删除后不可恢复" @updateList="getUpdateList"
+            v-if="openDeleteModal">
+        </delete-modal-project>
         <projectPackage
             :TipsDialogVisible="TipsDialogVisible"
             :messageType="messageType"
@@ -351,75 +268,35 @@
 <script setup>
     import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed } from 'vue';
     import SearchBar from '@/components/searchBar/SearchBar.vue';
-    import TableList from '../../../components/tableList/TableList.vue';
-    import DropDownList from '../../../components/tableList/components/DropDownList.vue';
-    import TipsModal from './TipsModal.vue';
+    import TableList from '@/components/tableList/TableList.vue';
+    import DeleteModalProject from './DeleteModalProject.vue';
     import {
-        MY_TABLE_LIST_CLOUMN,
-        getAreaData,
-        removeEmpty,
-        getAreaName,
-        getProjectState,
+        MY_AUTO_TABLE_LIST_CLOUMN,
         PROJECT_STATUS,
     } from '../project';
     import { message, Modal } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import printJS from 'print-js';
-    import {
-        optimize,
-        detaleProject,
-        getYieldByProjectId,
-        saveYieldByProjectId,
-    } from '@/api/modules/project';
+    import {} from '@/api/modules/project';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     import dayjs from 'dayjs';
     import { useProjectHandle } from '../useProject.js';
     import useAreaDataStore from '@/pinia/modules/areaData';
-    import eventBus from '../../../utils/eventBus';
-    import projectPackage from '../../../components/projectPackage/projectPackage.vue';
+    import eventBus from '@/utils/eventBus';
+    import projectPackage from '@/components/projectPackage/projectPackage.vue';
     import { useObsUpload } from '@/components/obsClient/obsUpload.js';
 
     const obsUpload = useObsUpload();
     const props = defineProps({
-        projectListTotal: {
+        automaticTotal: {
             type: Number,
             default: 0,
         },
     });
-    const emits = defineEmits(['update:projectListTotal']);
+    const emits = defineEmits(['update:automaticTotal']);
     const router = useRouter();
     const TipsDialogVisible = ref(false);
     const messageType = ref(4);
-    // 一键优化参数变量
-    const tuningTips = ref(null);
-    let validateCheckAdjusting = async (_rule, value) => {
-        if (!value && value !== 0) {
-            return Promise.reject('请输入项目收益');
-        } else {
-            // 检查
-            if (tuningTips.value) {
-                if (
-                    Number(value) > tuningTips.value.maxYield ||
-                    Number(value) < tuningTips.value.minYield
-                ) {
-                    return Promise.reject(
-                        `收益率值需在${tuningTips.value.minYield}%~${tuningTips.value.maxYield}%范围内，请重新合理调整～`,
-                    );
-                } else if (Number(value) == tuningTips.value.nowYield) {
-                    return Promise.reject('输入收益率值与原收益率值相同，请重新合理调整～');
-                } else {
-                    return Promise.resolve();
-                }
-            } else {
-                return Promise.resolve();
-            }
-        }
-    };
-    const rules = {
-        optimizeIncome: [
-            { required: true, max: 100, trigger: ['blur'], validator: validateCheckAdjusting },
-        ],
-    };
     let areaDataStore = useAreaDataStore();
     const areaCodeOptions = ref([]);
     const searchKey = ref({
@@ -473,7 +350,7 @@
             dataList.value = res.dataLists.value;
             page.value.totalNum = res.total.value;
             loading.value = res.loading.value;
-            emits('update:projectListTotal', res.total.value);
+            emits('update:automaticTotal', res.total.value);
         });
     };
     // 重置
@@ -505,37 +382,6 @@
         sessionStorage.setItem('pdfReportObjectKey', data.pdfReportObjectKey || '');
         window.open(location.origin + '/pdfPreview');
     };
-    // 打印
-    const printFile = (file) => {
-        chooseListDetil.value = file;
-        console.log(file);
-        // 用户行为日志--打印报告
-        gtag('event', 'report_print', {
-            user_info_id: sessionStorage.getItem('userId'),
-            project_info_id: data.id
-        });
-        if (!file.pdfReportObjectKey) {
-            message.error('暂无生成报告');
-            return;
-        }
-        file.pdfReportObjectKey &&
-            obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
-                printJS({
-                    // printable:
-                    //     'https://test-dt.obs.cn-east-3.myhuaweicloud.com/c1/Final-%E5%8D%97%E5%B1%B1%E5%BE%AE%E8%AF%BE%E9%A1%B9%E7%9B%AE%E6%96%B0%E9%97%BB%E7%A8%BF-1211.pdf',
-                    printable: res,
-                    type: 'pdf',
-                    header: null,
-                    showModal: true,
-                    modalMessage: '打印加载中，请稍后...',
-                    targetStyles: ['*'],
-                    style: '@page {margin:0 10mm}',
-                    onLoadingEnd: function () {
-                        console.log('打印加载完成');
-                    },
-                });
-            });
-    };
     // 调整
     const handleChangeFile = (file) => {
         // 用户行为日志--调整
@@ -543,98 +389,36 @@
             user_info_id: sessionStorage.getItem('userId'),
             project_info_id: file.id,
         });
-        checkPackage().then((res) => {
-            if (res) {
-                sessionStorage.setItem('projectID', file.id);
-                console.log(eventBus);
-                eventBus.emit('activeRoute', 1);
-                router.push({
-                    path: '/home',
-                    query: {
-                        type: 'edit',
-                    },
-                });
-            }
+        sessionStorage.setItem('projectID', file.id);
+        router.push({
+            path: '/styleAI/create', // Todo
+            query: {
+                type: 'edit',
+            },
         });
-    };
-    // 一键优化--打开弹窗
-    const openTuningModal = ref(false);
-    const handleChangeAllFile = (file) => {
-        // 用户行为日志--项目一键优化
-        gtag('event', 'optimize_project', {
-            user_info_id: sessionStorage.getItem('userId'),
-            project_info_id: file.id
-        });
-        checkPackage().then((res) => {
-            if (res) {
-                // 获取项目一键优化收益范围值
-                getYieldByProjectId({ projectId: file.id }).then((res) => {
-                    console.log(res);
-                    if (res.code == 200) {
-                        tuningTips.value = res.data;
-                        chooseListDetil.value = file;
-                        openTuningModal.value = !openTuningModal.value;
-                    }
-                });
-            }
-        });
-    };
-    const tuningFormRef = ref(null);
-    const formState = reactive({
-        optimizeIncome: '',
-    });
-    // 校验数据并关闭
-    const handleTuningFileModal = (val) => {
-        if (val) {
-            tuningFormRef.value
-                .validate()
-                .then(async () => {
-                    let data = {
-                        baseProjectId: chooseListDetil.value.id,
-                        optimizeIncome: formState.optimizeIncome,
-                    };
-                    await saveYieldByProjectId(data).then((res) => {
-                        if (res.code === 200) {
-                            message.success('操作成功');
-                            tuningFormRef.value.resetFields();
-                            openTuningModal.value = !openTuningModal.value;
-                            handleSearch(searchKey.value, 1);
-                        }
-                    });
-                })
-                .catch((error) => {});
-            return false;
-        }
-        if (!val) {
-            tuningFormRef.value.resetFields();
-            openTuningModal.value = !openTuningModal.value;
-        }
     };
     // 删除
+    const openDeleteModal = ref(false);
+    const openDeleteModalRef = ref(null)
     const handleDeleteFile = (file) => {
-        chooseListDetil.value = file;
-        openDeleteModal.value = !openDeleteModal.value;
+        openDeleteModal.value = true;
+        nextTick(() => {
+            openDeleteModalRef.value.openDeleteModalFn(file)
+        })
     };
+    // 弹窗操作之后更新列表
+    const getUpdateList = (val) => {
+        openDeleteModal.value = false;
+        if (val) {
+            initData()
+        }
+    }
     // 获取页面分页
     const changePage = (val) => {
         let { pageNo, pageSize } = val;
         page.value.pageNo = pageNo;
         page.value.pageSize = pageSize;
         handleSearch(searchKey.value, pageNo);
-    };
-    const openDeleteModal = ref(false);
-    const handleDeleteFileModal = (val) => {
-        if (val) {
-            detaleProject(chooseListDetil.value.id).then((res) => {
-                if (res.code === 200) {
-                    initData();
-                    message.success('删除成功');
-                    openDeleteModal.value = !openDeleteModal.value;
-                }
-            });
-        } else {
-            openDeleteModal.value = !openDeleteModal.value;
-        }
     };
     // 查看报告结果生成页
     const goToResult = (record) => {
@@ -646,7 +430,7 @@
     // 查看历史版本
     const goToHistory = (record) => {
         router.push({
-            path: '/historical',
+            path: '/autoHistorical',
             query: {
                 id: record.id,
                 projectTitle: record.projectName,
@@ -698,10 +482,7 @@
     );
     onBeforeMount(() => {});
     onMounted(async () => {
-        await obsUpload.getFileUrl(
-            'test/fd/pro-485688/20240612183702886673/od/绥宁实测2000图-0715.dwg',
-        );
-        console.log(obsUpload.urlPath);
+        
     });
 </script>
 <style scoped lang="scss">
@@ -727,7 +508,6 @@
     }
     .error-reason{
         display: inline-block;
-        max-width: 200px;
-        word-break: break-all;
+        width: 200px;
     }
 </style>

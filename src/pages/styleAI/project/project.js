@@ -4,7 +4,6 @@ const MY_TABLE_LIST_CLOUMN = [
         title: '项目编号',
         dataIndex: 'projectCode',
         width: 150,
-        selfHeader: 'selfName',
     },
     {
         title: '项目名称',
@@ -106,6 +105,39 @@ const DRAFT_TABLE_LIST_CLOUMN = [
         fixed: 'right',
     },
 ];
+const DRAFT_AUTO_TABLE_LIST_CLOUMN = [
+    {
+        title: '项目编号',
+        width: 200,
+        dataIndex: 'projectCode',
+        selfHeader: 'selfName',
+    },
+    {
+        title: '项目名称',
+        width: 200,
+        scopedSlots: 'projectName',
+    },
+    {
+        title: '项目区域',
+        width: 200,
+        scopedSlots: 'areaCode',
+    },
+    {
+        title: '本期容量(MW)',
+        width: 200,
+        scopedSlots: 'capacity',
+    },
+
+    {
+        title: '创建时间',
+        scopedSlots: 'createTime',
+    },
+    {
+        title: '操作',
+        scopedSlots: 'operation',
+        fixed: 'right',
+    },
+];
 const HISTORY_TABLE_LIST_CLOUMN = [
     {
         title: '项目编号',
@@ -187,44 +219,84 @@ const PROJECT_STATUS = [
         value: 5
     }
 ]
-// const PROJECT_STATUS = [
-//     // {
-//     //     label:'草稿',
-//     //     value:1
-//     // },
-//     {
-//         label:'初始化',
-//         value:2
-//     },
-//     {
-//         label:'排队中',
-//         value:3
-//     },
-//     {
-//         label:'计算中',
-//         value:4
-//     },
-//     {
-//         label:'异常暂停',
-//         value:5
-//     },
-//     {
-//         label:'计算终止',
-//         value:6
-//     },
-//     // {
-//     //     label:'完成待审核',
-//     //     value:7
-//     // },
-//     {
-//         label:'文件待解析',
-//         value:8
-//     },
-//     {
-//         label:'计算完成',
-//         value:9
-//     }
-// ]
+// 自动布机列表表头
+const MY_AUTO_TABLE_LIST_CLOUMN = [
+    {
+        title: '项目编号',
+        dataIndex: 'projectCode',
+        width: 150,
+    },
+    {
+        title: '项目名称',
+        width: 200,
+        scopedSlots: 'projectName',
+    },
+    {
+        title: '项目区域',
+        width: 200,
+        scopedSlots: 'areaCode',
+    },
+    {
+        title: '状态',
+        width: 160,
+        scopedSlots: 'projectStatus',
+    },
+    {
+        title: '本期容量(MW)',
+        width: 180,
+        scopedSlots: 'capacity',
+    },
+    {
+        title: '机型/台数|MW/台',
+        dataIndex: 'projectCode1',
+        width: 150,
+        selfHeader: 'selfName',
+    },
+    {
+        title: '年上网电量|万kW·h',
+        dataIndex: 'projectCode2',
+        width: 150,
+        selfHeader: 'selfName2',
+    },
+    {
+        title: '等效满负荷h',
+        dataIndex: 'projectCode3',
+        width: 150,
+        selfHeader: 'selfName3',
+    },
+    {
+        title: '综合折减系数%',
+        dataIndex: 'projectCode4',
+        width: 150,
+        selfHeader: 'selfName4',
+    },
+    {
+        title: '版本说明',
+        width: 200,
+        scopedSlots: 'version',
+    },
+    {
+        title: '历史版本',
+        width: 100,
+        scopedSlots: 'historyCount',
+    },
+    {
+        title: '计算完成',
+        width: 170,
+        scopedSlots: 'reportFinishTime',
+    },
+    {
+        title: '创建时间',
+        width: 170,
+        scopedSlots: 'createTime',
+    },
+    {
+        title: '操作',
+        scopedSlots: 'operation',
+        width: 116,
+        fixed: 'right',
+    },
+];
 // 获取省市区数据
 const getAreaData = async () => {
     let  areaData =[] 
@@ -278,4 +350,15 @@ const getAreaName =  (codes, regions)=> {
     }
   }  
 
-export { MY_TABLE_LIST_CLOUMN, DRAFT_TABLE_LIST_CLOUMN, HISTORY_TABLE_LIST_CLOUMN,getAreaData,removeEmpty,getProjectState,getAreaName,PROJECT_STATUS };
+export { 
+    MY_TABLE_LIST_CLOUMN, 
+    DRAFT_TABLE_LIST_CLOUMN, 
+    HISTORY_TABLE_LIST_CLOUMN,
+    getAreaData,
+    removeEmpty,
+    getProjectState,
+    getAreaName,
+    PROJECT_STATUS,
+    MY_AUTO_TABLE_LIST_CLOUMN,
+    DRAFT_AUTO_TABLE_LIST_CLOUMN
+};

@@ -1,124 +1,9 @@
 <template>
-    <div class="my-project-list">
+    <div class="project-list history-list">
         <div class="my-project-header">
-            <span class="static-title" @click="goBackList">我的项目 / </span>
+            <span class="static-title" @click="goBackList">一键可研 / </span>
             <span class="auto-title">{{ projectTitle }}</span>
         </div>
-        <!-- 历史版本列表暂不加搜索功能 -->
-        <!-- <SearchBar
-            :searchKey="searchKey"
-            @handleSearch="handleSearchData"
-            @resetSearch="resetSearch"
-        >
-            <a-flex :vertical="false" wrap="wrap" class="my-project-list-search">
-                <a-cascader
-                    @dropdownVisibleChange="(e) => openDropDown(e, 'first')"
-                    v-model:value="searchKey.areaCode"
-                    style="width: 140px; margin-right: 10px; margin-bottom: 12px"
-                    placeholder="所属区域"
-                    allowClear
-                    :fieldNames="{
-                        label: 'regionName',
-                        value: 'regionCode',
-                        children: 'subList',
-                    }"
-                    :options="areaCodeOptions"
-                >
-                    <template #suffixIcon>
-                        <iconpark-icon name="xiala" v-if="!isSelectOpen.first"></iconpark-icon>
-                        <iconpark-icon
-                            name="shouqi"
-                            v-if="isSelectOpen.first"
-                            :class="isSelectOpen.first ? 'green' : ''"
-                        ></iconpark-icon>
-                    </template>
-                </a-cascader>
-                <a-select
-                    @dropdownVisibleChange="(e) => openDropDown(e, 'second')"
-                    v-model:value="searchKey.projectStatus"
-                    style="width: 140px; margin-right: 10px"
-                    placeholder="全部状态"
-                    allowClear
-                >
-                    <template #suffixIcon>
-                        <iconpark-icon name="xiala" v-if="!isSelectOpen.second"></iconpark-icon>
-                        <iconpark-icon
-                            name="shouqi"
-                            v-if="isSelectOpen.second"
-                            :class="isSelectOpen.second ? 'green' : ''"
-                        ></iconpark-icon>
-                    </template>
-                    <a-select-option
-                        v-for="(item, index) in PROJECT_STATUS"
-                        :value="item.value"
-                        :key="item.value"
-                        >{{ item.label }}</a-select-option
-                    >
-                </a-select>
-                <div class="search-item">
-                    <span class="search-label-self">本期容量</span>
-                    <div
-                        class="range-number-cont"
-                        :class="isError ? 'error' : isActive ? 'active' : 'unActive'"
-                    >
-                        <div class="range-number-input">
-                            <a-input-number
-                                style="width: 100%; height: 34px"
-                                @mouseover="mouseover"
-                                @mouseout="mouseout"
-                                @focus="(isActive = true), (isFocus = true)"
-                                @blur="blur"
-                                :controls="false"
-                                placeholder="最小值"
-                                :min="0"
-                                v-model:value="searchKey.minCurrentProjectCapacity"
-                            ></a-input-number>
-                        </div>
-                        <span class="custom-icon">~</span>
-                        <div class="range-number-input">
-                            <a-input-number
-                                style="width: 100%; height: 34px"
-                                @mouseover="mouseover"
-                                @mouseout="mouseout"
-                                @focus="(isActive = true), (isFocus = true)"
-                                @blur="blur"
-                                :controls="false"
-                                placeholder="最大值"
-                                v-model:value="searchKey.maxCurrentProjectCapacity"
-                            ></a-input-number>
-                        </div>
-                    </div>
-                </div>
-                <div class="search-item">
-                    <span class="search-label-self">创建时间</span>
-                    <a-range-picker
-                        inputReadOnly
-                        class="custom-time-picker"
-                        v-model:value="searchKey.dataTime"
-                        :format="dateFormat"
-                        :valueFormat="dateFormat"
-                        show-time
-                        allowClear
-                    >
-                        <template #suffixIcon>
-                            <iconpark-icon name="riqi"></iconpark-icon>
-                        </template>
-                    </a-range-picker>
-                </div>
-                <div class="search-item">
-                    <a-input
-                        v-model:value="searchKey.projectName"
-                        placeholder="项目名称"
-                        style="width: 220px; text-align: center"
-                        allowClear
-                    >
-                        <template #suffix>
-                            <iconpark-icon name="sousuo" size="12"></iconpark-icon>
-                        </template>
-                    </a-input>
-                </div>
-            </a-flex>
-        </SearchBar> -->
         <table-list
             class="project-table"
             :loading="loading"
@@ -267,50 +152,12 @@
                 </div>
             </template>
         </table-list>
-        <tips-modal
-            ref="tuningHistoricalDeleteFormRef"
-            title="删除提示"
-            okText="确认删除"
-            :openTipsModal.sync="openDeleteModal"
-            @handleChangeFileModal="handleDeleteFileModal"
-        >
-            <span class="modalTip"> 确定删除此项目及所有历史版本么？删除后不可恢复</span>
-        </tips-modal>
-        <tips-modal
-            tipType="success"
-            class="tip-content-modal"
-            okText="确认"
-            :openTipsModal.sync="openTuningModal"
-            @handleChangeFileModal="handleTuningFileModal"
-            :width="'490px'"
-        >
-            <template #customTitle>一键优化</template>
-            <div class="tuning-tip">
-                <iconpark-icon name="jinggao" size="22" class="success"></iconpark-icon>
-                <span class="tuning-tip-title"
-                    >当前项目 <b>资本金财务内部收益率</b> 为 {{ tuningTips?.nowYield }}%，根据系统预计算，最大的可调整值为
-                    <i>{{tuningTips?.minYield}}%~{{tuningTips?.maxYield}}%</i>。
-                    </span>
-            </div>
-            <p class="tuning-tip-tips">如需个性化调整，可咨询平台客服</p>
-            <a-form
-                class="tuning-form"
-                ref="tuningHistoricalFormRef"
-                :model="formState"
-                :rules="rules"
-            >
-                <a-form-item label="调整为" name="optimizeIncome">
-                    <a-input-number
-                        style="width: 100%"
-                        :controls="false"
-                        autocomplete="off"
-                        placeholder="请输入"
-                        v-model:value="formState.optimizeIncome"
-                    />
-                    <i style="position: absolute; top: 5px; right: 10px">%</i>
-                </a-form-item>
-            </a-form>
-        </tips-modal>
+        <!-- 删除项目 -->
+        <delete-modal-project ref="openDeleteModalRef" msg="确定删除此项目及所有历史版本么？删除后不可恢复" @updateList="getUpdateList"
+            v-if="openDeleteModal">
+        </delete-modal-project>
+        <!-- 一键优化 -->
+        <optimization-modal ref="openTuningModalRef" v-if="openTuningModal" @updateList="getUpdateList"></optimization-modal>
         <projectPackage
             :TipsDialogVisible="TipsDialogVisible"
             :messageType="messageType"
@@ -321,10 +168,10 @@
 
 <script setup>
     import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
-    import SearchBar from '@/components/searchBar/SearchBar.vue';
-    import TableList from '../../components/tableList/TableList.vue';
-    import DropDownList from '../../components/tableList/components/DropDownList.vue';
-    import TipsModal from './components/TipsModal.vue';
+    import TableList from '@/components/tableList/TableList.vue';
+    import DropDownList from '@/components/tableList/components/DropDownList.vue';
+    import DeleteModalProject from '../components/DeleteModalProject.vue';
+    import OptimizationModal from  '../components/OptimizationModal.vue';
     import {
         HISTORY_TABLE_LIST_CLOUMN,
         getAreaData,
@@ -332,14 +179,14 @@
         getProjectState,
         PROJECT_STATUS,
         getAreaName,
-    } from './project';
+    } from '../project';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     import { message, Modal } from 'ant-design-vue';
     import { useRouter, useRoute } from 'vue-router';
     import printJS from 'print-js';
     import { getHistoryList, detaleProject, optimize, getYieldByProjectId, saveYieldByProjectId } from '@/api/modules/project';
     import dayjs from 'dayjs';
-    import eventBus from '../../utils/eventBus';
+    import eventBus from '@/utils/eventBus';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
     import {useObsUpload} from '@/components/obsClient/obsUpload.js';
     const obsUpload = useObsUpload();
@@ -387,18 +234,8 @@
         first: false,
         second: false,
     });
-    const openDropDown = (open, type) => {
-        isSelectOpen.value[type] = open;
-    };
     const isActive = ref(false);
-    const isError = ref(false);
     const isFocus = ref(false);
-    const mouseover = () => {
-        isActive.value = true;
-    };
-    const mouseout = () => {
-        isActive.value = isFocus.value;
-    };
     const blur = () => {
         isActive.value = false;
         isFocus.value = false;
@@ -449,18 +286,6 @@
             page.value.totalNum = res.data?.total;
             loading.value = false;
         });
-    };
-    // 重置
-    const resetSearch = () => {
-        page.value.pageSize = 10;
-        for (const key in searchKey) {
-            if (Object.hasOwnProperty.call(searchKey, key)) {
-                searchKey[key] = null;
-            }
-        }
-        searchKey.areaCode = [];
-        searchKey.dataTime = [];
-        handleSearch(1);
     };
     // 预览文件
     const checkFile = (file) => {
@@ -515,112 +340,51 @@
             user_info_id: sessionStorage.getItem('userId'),
             project_info_id: file.id,
         });
-        checkPackage().then((res) => {
-            if (res) {
-                eventBus.emit('activeRoute', 1);
-                sessionStorage.setItem('projectID', file.id);
-                router.push({
-                    path: '/home',
-                    query: {
-                        type: 'edit',
-                    },
-                });
-            }
+        sessionStorage.setItem('projectID', file.id);
+        router.push({
+            path: '/styleAI/create',
+            query: {
+                type: 'edit',
+            },
         });
     };
-    // 一键调整--打开弹窗
+    // 一键优化--打开弹窗
     const openTuningModal = ref(false);
+    const openTuningModalRef = ref(null)
     const handleChangeAllFile = (file) => {
         // 用户行为日志--项目一键优化
         gtag('event', 'optimize_project', {
             user_info_id: sessionStorage.getItem('userId'),
             project_info_id: file.id
         });
-        checkPackage().then((res) => {
-            if (res) {
-                // 获取项目一键优化收益范围值
-                getYieldByProjectId({projectId: file.id}).then(res => {
-                    console.log(res);
-                    if (res.code == 200) {
-                        tuningTips.value = res.data;
-                        chooseListDetil.value = file;
-                        openTuningModal.value = !openTuningModal.value;
-                    }
-                })
-            }
-        });
-    };
-    const tuningHistoricalFormRef = ref(null);
-    const formState = reactive({
-        optimizeIncome: '',
-    });
-    // 一键调优校验数据
-    const onTuningSubmit = () => {
-        let falg = false;
-        tuningHistoricalFormRef.value
-            .validate()
-            .then(async () => {
-                falg = true;
-            })
-            .catch((error) => {
-                falg = false;
-            });
-        return falg;
-    };
-    // 校验数据并关闭
-    const handleTuningFileModal = (val) => {
-        if (val) {
-            tuningHistoricalFormRef.value
-                .validate()
-                .then(async () => {
-                    let data = {
-                        projectId: chooseListDetil.value.id,
-                        optimizeIncome: formState.optimizeIncome,
-                    };
-                    await saveYieldByProjectId(data).then((res) => {
-                        if (res.code === 200) {
-                            message.success('操作成功');
-                            tuningHistoricalFormRef.value.resetFields();
-                            openTuningModal.value = !openTuningModal.value;
-                            handleSearch(1);
-                        }
-                    });
-                })
-                .catch((error) => {
-                    console.log('error', error);
-                });
-            return false;
-        }
-        if (!val) {
-            tuningHistoricalFormRef.value.resetFields();
-            openTuningModal.value = !openTuningModal.value;
-        }
+        openTuningModal.value = true;
+        nextTick(()=> {
+            openTuningModalRef.value.openTuningModalFn(file)
+        })
     };
     // 删除
+    const openDeleteModal = ref(false)
+    const openDeleteModalRef = ref(null)
     const handleDeleteFile = (file) => {
-        chooseListDetil.value = file;
-        openDeleteModal.value = !openDeleteModal.value;
+        openDeleteModal.value = true;
+        nextTick(() => {
+            openDeleteModalRef.value.openDeleteModalFn(file)
+        })
     };
+    // 弹窗操作之后更新列表
+    const getUpdateList = (val) => {
+        openDeleteModal.value = false;
+        openTuningModal.value = false;
+        if (val) {
+            initData()
+        }
+    }
     // 获取页面分页
     const changePage = (val) => {
         let { pageNo, pageSize } = val;
         page.value.pageNo = pageNo;
         page.value.pageSize = pageSize;
         handleSearch(pageNo);
-    };
-    const openDeleteModal = ref(false);
-    const handleDeleteFileModal = (val) => {
-        if (val) {
-            detaleProject(chooseListDetil.value.id).then((res) => {
-                if (res.code === 200) {
-                    handleSearch(1);
-                    message.success('删除成功');
-                    openDeleteModal.value = !openDeleteModal.value;
-                }
-            });
-        } else {
-            openDeleteModal.value = !openDeleteModal.value;
-        }
     };
     const goToResult = (record) => {
         sessionStorage.setItem('projectID',record.id);
@@ -630,39 +394,6 @@
     };
     const goBackList = () => {
         router.go(-1);
-    };
-    // 验证服务的有效性
-    const checkPackage = async () => {
-        let isEffective = true;
-        await checkPackageEffective({
-            companyId: sessionStorage.getItem('userId'),
-            functionType: 1, // 字符串类型 1风电可研 2光伏可研
-        }).then((res) => {
-            if (res.code == 200) {
-                sessionStorage.setItem('isInitiate', res.data.isInitiate);
-                if (res.data.isInitiate) {
-                    // 可以去创建模板
-                    isEffective = true;
-                    // 试用服务不允许使用调整和一键优化功能，计鹏除外
-                    if (res.data.isTry && sessionStorage.getItem('userId') !== 19) {
-                        Modal.warning({
-                            title: '操作提示',
-                            content: '该功能暂未对试用服务开放，如需使用可联系客服开通正式服务',
-                        });
-                        isEffective = false;
-                    }
-                } else {
-                    if (res.data.notInitiateType) {
-                        messageType.value = res.data.notInitiateType;
-                        TipsDialogVisible.value = true;
-                    }
-                    isEffective = false;
-                }
-            } else {
-                // isShowLoading.value = false;
-            }
-        });
-        return isEffective;
     };
 
     onBeforeMount(() => {
@@ -676,7 +407,8 @@
     });
 </script>
 <style scoped lang="scss">
-    @import './project.scss';
+    @import '../project.scss';
+    @import './historyList.scss';
     .project-table {
         margin-top: 0;
     }
