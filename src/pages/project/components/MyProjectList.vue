@@ -532,7 +532,7 @@
         // 用户行为日志--打印报告
         gtag('event', 'report_print', {
             user_info_id: sessionStorage.getItem('userId'),
-            project_info_id: data.id
+            project_info_id: file.id
         });
         if (!file.pdfReportObjectKey) {
             message.error('暂无生成报告');
