@@ -684,7 +684,7 @@
                     if (res.data.isTry && sessionStorage.getItem('userId') !== 19) {
                         Modal.warning({
                             title: '操作提示',
-                            content: '该功能暂未对试用服务开放，如需使用可联系客服开通正式服务',
+                            content: '该功能暂未对试用服务开放，如需使用可联系客服：155-6259-8617 / 133-3115-8355',
                         });
                         isEffective = false;
                     }
