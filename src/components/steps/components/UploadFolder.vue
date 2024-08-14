@@ -19,7 +19,8 @@
                 </div>
             </a-upload>
             <div class="tip"
-                >支持shp文件，一个shp通常有.shp/.shx/.prj/.dbf（这4个格式必须有）等文件格式组成。最多上传5个shp文件，最大支持50M。场区范围不能包含在避让区域内
+                >
+                {{ props.descTip }}
             </div>
         </div>
         <div v-if="fileGroups.length > 0" class="up-list">
@@ -80,6 +81,16 @@
     import { ref, reactive, onMounted,computed } from 'vue';
     import { message} from 'ant-design-vue';
     import { useObsUpload } from '../../obsClient/obsUpload';
+    const props = defineProps({
+        maxGroupNum: {
+            type: Number,
+            default: 5,
+        },
+        descTip: {
+            type: String,
+            default: '支持shp文件，一个shp通常有.shp/.shx/.prj/.dbf（这4个格式必须有）等文件格式组成。最多上传5个shp文件，最大支持50M。场区范围不能包含在避让区域内'
+        }
+    })
     const emits = defineEmits(['getCheckData']);
     // 文件list与展示的数据
     const fileList = ref([]);
@@ -129,7 +140,11 @@
             message.warning('文件大小不能超过 50MB');
             return false;
         }
-
+        const tempFileGroupsKeys = Object.keys(tempFileGroups);
+        if (tempFileGroupsKeys.length > props.maxGroupNum) {
+            message.warning(`最多上传${props.maxGroupNum}组数据`);
+            return false;
+        }
         // 将文件添加到对应的组中
         tempFileGroups[baseName].push({
             file,
@@ -144,11 +159,7 @@
 
     // 分组数据校验必须文件以及名称是否重复，分组数量
     const validateGroups = () => {
-        const tempFileGroupsKeys = Object.keys(tempFileGroups);
-        if (tempFileGroupsKeys.length > 5) {
-            message.warning('最多上传五组数据');
-            return false;
-        }
+        
 
         let allValid = true;
 
