@@ -183,8 +183,8 @@
                 <div class="operation-btn" v-if="record.projectStatus == 5 || record.projectStatus == 4">
                     <span class="operation-btn-item" v-softDog="{ callback: checkFile, params: record }"
                         v-if="record.projectStatus == 5">预览</span>
-                    <span class="operation-btn-item" v-softDog="{ callback: printFile, params: record }"
-                        v-if="record.projectStatus == 5">打印</span>
+                    <span class="operation-btn-item" v-softDog="{ callback: downloadFile, params: record }"
+                        v-if="record.projectStatus == 5">下载</span>
                     <span class="operation-btn-item"
                         v-softDog="{ callback: handleChangeFile, params: record }">调整</span>
                     <span class="operation-btn-item" v-softDog="{ callback: handleDeleteFile, params: record }"
@@ -196,6 +196,8 @@
                             <ul class="operation-btn-more">
                                 <li class="operation-btn-more-li"
                                     v-softDog="{ callback: handleChangeAllFile, params: record }">一键优化</li>
+                                <li class="operation-btn-more-li"
+                                    v-softDog="{ callback: printFile, params: record }">打印</li>
                                 <li class="operation-btn-more-li"
                                     v-softDog="{ callback: handleDeleteFile, params: record }">删除</li>
                             </ul>
@@ -370,6 +372,29 @@ const checkFile = (data) => {
     sessionStorage.setItem('pdfReportObjectKey', data.pdfReportObjectKey || '');
     window.open(location.origin + '/pdfPreview');
 };
+// 下载
+const downloadFile = async(file) => {
+    let { checkPackage } = await useProjectHandle();
+    // 用户行为日志--下载报告
+    gtag('event', 'report_download', {
+        user_info_id: sessionStorage.getItem('userId'),
+        project_info_id: file.id
+    });
+    if (!file.pdfReportObjectKey) {
+        message.error('暂无生成报告');
+        return;
+    }
+    // 试用用户无法使用下载功能
+    checkPackage().then((res) => {
+        console.log(res);
+        if (res.isEffective) {
+            file.pdfReportObjectKey &&
+            obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
+                window.open(res);
+            });
+        }
+    })
+}
 // 打印
 const printFile = (file) => {
     chooseListDetil.value = file;
@@ -377,7 +402,7 @@ const printFile = (file) => {
     // 用户行为日志--打印报告
     gtag('event', 'report_print', {
         user_info_id: sessionStorage.getItem('userId'),
-        project_info_id: data.id
+        project_info_id: file.id
     });
     if (!file.pdfReportObjectKey) {
         message.error('暂无生成报告');
@@ -448,6 +473,11 @@ const handleChangeAllFile = async(file) => {
 const openDeleteModal = ref(false);
 const openDeleteModalRef = ref(null)
 const handleDeleteFile = (file) => {
+    // 用户行为日志--项目删除
+    gtag('event', 'delete_project', {
+            user_info_id: sessionStorage.getItem('userId'),
+            project_info_id: file.id,
+        });
     openDeleteModal.value = true;
     nextTick(() => {
         openDeleteModalRef.value.openDeleteModalFn(file)

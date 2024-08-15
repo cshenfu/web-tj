@@ -1,114 +1,185 @@
 <template>
     <div class="report-result">
-        <div class="result-logo">
-            <!-- 如果项目过程异常状态 -->
-            <template v-if="projectStatusIsError">
-                <iconpark-icon :size="32" name="tingzhi"></iconpark-icon>
-            </template>
-            <!-- 项目计算过程正常状态 -->
-            <template v-else>
-                <img
-                    v-if="percentage !== 100"
-                    src="@/assets/img/GIF2.gif"
-                    alt=""
-                    class="report-gif"
-                />
-                <iconpark-icon v-else name="wancheng" :size="32"></iconpark-icon>
-            </template>
-        </div>
-        <div class="report-progress">
-            <div class="progress-bar">
-                <div class="progress-bar__outer">
-                    <div
-                        class="progress-bar__inner"
-                        :style="projectStatusIsError ? errorBarStyle : barStyle"
-                    >
+        <div class="report-result-content">
+            <div class="result-logo">
+                <!-- 如果项目过程异常状态 -->
+                <template v-if="projectStatusIsError">
+                    <iconpark-icon :size="34" name="tingzhi"></iconpark-icon>
+                </template>
+                <!-- 项目计算过程正常状态 -->
+                <template v-else>
+                    <img
+                        v-if="percentage !== 100"
+                        src="@/assets/img/GIF2.gif"
+                        alt=""
+                        class="report-gif"
+                    />
+                    <iconpark-icon v-else name="wancheng" :size="34"></iconpark-icon>
+                </template>
+
+                <template v-if="projectStatusIsError">
+                    <div class="report-title">计算停止</div>
+                </template>
+                <template v-else>
+                    <div class="report-title" v-if="percentage !== 100">报告生成中…</div>
+                    <div class="report-title" v-else>报告已生成</div>
+                </template>
+            </div>
+            <div class="report-progress">
+                <div class="progress-bar">
+                    <div class="progress-bar__outer">
                         <div
-                            class="progress__text"
-                            :style="{ '--border-color': fontSizeMargin }"
+                            class="progress-bar__inner"
+                            :style="projectStatusIsError ? errorBarStyle : barStyle"
+                        >
+                            <div
+                                class="progress__text"
+                                :style="{ '--border-color': fontSizeMargin }"
+                                v-if="!projectStatusIsError"
+                            >
+                                {{ percentage }}%
+                            </div>
+                        </div>
+                        <div
+                            :style="barIconStyle"
+                            class="progress-icon-content"
                             v-if="!projectStatusIsError"
                         >
-                            {{ percentage }}%
+                            <iconpark-icon
+                                v-if="percentage !== 100"
+                                name="huojian"
+                                class="progress-icon"
+                            ></iconpark-icon>
                         </div>
                     </div>
-                    <div
-                        :style="barIconStyle"
-                        class="progress-icon-content"
-                        v-if="!projectStatusIsError"
-                    >
-                        <iconpark-icon
-                            v-if="percentage !== 100"
-                            name="huojian"
-                            class="progress-icon"
-                        ></iconpark-icon>
-                    </div>
                 </div>
+            </div>
+
+            <template v-if="projectStatusIsError">
+                <div
+                    class="report-reason"
+                    v-html="'原因：' + projectStatusIsErrorReason + '<br/>如有疑问可联系平台客服'"
+                ></div>
+            </template>
+            <template v-else>
+                <div class="report-content" v-if="percentage !== 100">
+                    预计<span class="report-content-time">{{ dayLong }}</span
+                    >个小时可完成<br />也可到<span class="report-content-item" @click="goMyItem"
+                        >【我的项目】</span
+                    >中查看报告生成信息
+                </div>
+                <div class="report-content" v-else>
+                    可到<span class="report-content-item" @click="goMyItem">【我的项目】</span
+                    >中查看报告生成状态及报告文件
+                </div>
+
+                <div class="report-tel" v-if="percentage !== 100">
+                    <div class="report-tel-title">推送报告结果的手机号</div>
+                    <a-input
+                        placeholder="请输入手机号"
+                        :class="isError ? 'is-error' : ''"
+                        :maxlength="11"
+                        :disabled="disabledTel"
+                        v-model:value="tel"
+                        style="width: 158px; height: 32px; margin: 0 12px 0 16px"
+                    ></a-input>
+                    <template v-if="disabledTel">
+                        <span class="pointer-span" @click="disabledTel = false">调整</span>
+                    </template>
+                    <template v-else>
+                        <span class="pointer-span" @click="disabledTel = true">
+                            <iconpark-icon
+                                style="color: #666"
+                                size="15"
+                                name="guanbi"
+                            ></iconpark-icon>
+                        </span>
+                        <span class="pointer-span" @click="saveTel">
+                            <iconpark-icon
+                                style="color: #036b64; margin-top: 1px; margin-left: 8px"
+                                size="14"
+                                name="wancheng"
+                            ></iconpark-icon>
+                        </span>
+                    </template>
+                </div>
+            </template>
+        </div>
+        <div class="report-tips" style="text-align: center">
+            <div>
+                <header>项目版本说明</header>
+                <p>您可自定义项目版本说明</p>
+                <a-textarea
+                    style="width: 386px"
+                    v-model:value="tips"
+                    :disabled="disabledTips"
+                    placeholder="可输入此次版本的说明"
+                    :rows="4"
+                />
+            </div>
+            <a-button v-if="disabledTips" type="primary" @click="disabledTips = false">
+                调整
+            </a-button>
+            <div v-else>
+                <a-button @click="disabledTips = true" style="margin-right: 12px;">取消</a-button>
+                <a-button type="primary" @click="saveTips">保存</a-button>
             </div>
         </div>
-        <template v-if="projectStatusIsError">
-            <div class="report-title">计算停止</div>
-            <div class="report-reason" v-html="'原因：' + projectStatusIsErrorReason + '<br/>如有疑问可联系平台客服'"></div>
-        </template>
-        <template v-else>
-            <div class="report-title" v-if="percentage !== 100">报告生成中…</div>
-            <div class="report-title" v-else>报告已生成</div>
-            <div class="report-content" v-if="percentage !== 100">
-                预计<span class="report-content-time">{{ dayLong }}</span
-                >个小时可完成报告生成，会以短信方式推送您报告生成结果 您也可到<span
-                    class="report-content-item"
-                    @click="goMyItem"
-                    >【我的项目】</span
-                >中查看报告生成状态及报告文件
-            </div>
-            <div class="report-content" v-else>
-                可到<span class="report-content-item" @click="goMyItem">【我的项目】</span
-                >中查看报告生成状态及报告文件
-            </div>
-
-            <div class="report-tel" v-if="percentage !== 100">
-                <div class="report-tel-title">推送报告结果的手机号</div>
-                <a-input
-                    placeholder="请输入手机号"
-                    :class="isError ? 'is-error' : ''"
-                    :maxlength="11"
-                    v-model:value="tel"
-                    style="width: 158px; height: 32px; margin: 0 12px 0 16px"
-                ></a-input>
-                <span
-                    style="color: #036b64; font-weight: bold; margin-left: 8px; cursor: pointer"
-                    type="text"
-                    @click="saveTel"
-                    >提交</span
-                >
-            </div>
-            <a-divider class="report-line" />
-            <div class="report-version" style="text-align: center">
-                <div style="display: flex">
-                    <label style="margin-top: 8px; font-weight: 500"> 版本说明： </label>
-                    <a-textarea
-                        style="width: 300px"
-                        v-model:value="version"
-                        placeholder="可输入此次版本的说明"
-                        :rows="4"
+    </div>
+    <div class="report-cover">
+        <!-- 报告封面 -->
+        <header>您可选择报告封面</header>
+        <div class="report-cover-content">
+            <a-row :gutter="[20, 20]" align="middle" justify="center">
+                <a-col :span="8">
+                    <img
+                        src="@/assets/img/index/index-bg.png"
+                        alt=""
+                        class="report-cover-img-main"
                     />
-                </div>
-
-                <a-button type="primary" @click="saveTips">提交</a-button>
-            </div>
-            <div class="report-tip">温馨提示：您可关闭该页面，不会影响报告生成</div>
-        </template>
+                </a-col>
+                <a-col :span="16">
+                    <a-row :gutter="[20, 20]" justify="start" :wrap="true">
+                        <a-col
+                            :span="6"
+                            v-for="(item, itemIndex) in 8"
+                            @mouseover="review(itemIndex)"
+                            :class="reportCoverIndex === itemIndex ? 'report-cover-item-box report-cover-item-box-active' : 'report-cover-item-box'"
+                        >
+                            <img
+                                src="@/assets/img/index/index-bg.png"
+                                alt=""
+                                class="report-cover-img"
+                            />
+                            <template v-if="reportCoverSelectIndex === itemIndex">
+                                <div class="cover-item-selected">
+                                    <img src="../../assets/img/select-icon.png" alt="">
+                                </div>
+                            </template>
+                            <template v-else>
+                                <div class="cover-item-handle">
+                                    <span @click.stop="reportCoverSelectIndex = itemIndex">设为封面</span>
+                                </div>
+                            </template>
+                            
+                        </a-col>
+                    </a-row>
+                </a-col>
+            </a-row>
+            <a-row :gutter="[20, 20]" justify="center">
+                <a-col :span="8" align="center">
+                    <span class="report-cover-desc">已选择封面预览</span>
+                </a-col>
+                <a-col :span="16" align="center">
+                    <span class="report-cover-desc">如需自定义封面，可联系平台客服</span>
+                </a-col>
+            </a-row>
+        </div>
     </div>
 </template>
 
 <script setup>
-    import {
-        ref,
-        reactive,
-        toRefs,
-        onBeforeMount,
-        onBeforeUnmount,
-        computed,
-    } from 'vue';
+    import { ref, onBeforeMount, onBeforeUnmount, computed } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import { message } from 'ant-design-vue';
     import { submitPhone, getProjectStatus, submitVersion } from '@/api/modules/threeStep';
@@ -120,7 +191,8 @@
     /**
      * 路由对象
      */
-    const route = useRoute();
+    const disabledTel = ref(true);
+    const disabledTips = ref(true);
     const num = Number(((427 / 100) * percentage.value).toFixed(2));
 
     const barWidth = computed(() => {
@@ -147,6 +219,8 @@
     });
 
     const dayLong = ref(18);
+    const reportCoverIndex = ref();
+    const reportCoverSelectIndex = ref();
     const goMyItem = () => {
         // 用户行为日志--项目列表查看
         gtag('event', 'view_project_list', {
@@ -164,7 +238,7 @@
     const isError = ref(false);
     const blurChange = (e) => {
         // 手机号规则校验
-        if (!verifyPhone().test(e.target.value)) {
+        if (!verifyPhone().test(tel.value)) {
             isError.value = true;
             message.error(`请输入正确的手机号码`);
             return;
@@ -237,6 +311,10 @@
             }
         } catch (error) {}
     };
+
+    const review = (index) => {
+        reportCoverIndex.value = index;
+    }
     onBeforeMount(() => {
         getProjectStatusData();
         getProjectInfoById();
@@ -252,27 +330,30 @@
 </script>
 <style scoped lang="scss">
     .report-result {
-        width: 429px;
-        margin: 120px auto 0 auto;
+        margin: 24px 32px;
         display: flex;
         justify-content: center;
-        flex-direction: column;
-        align-items: center;
+        align-items: stretch;
+        background: #f6fafa;
+        box-shadow: 0px 0px 6px 6px rgba(235, 235, 235, 0.1);
+        > div {
+            flex: 1;
+            text-align: center;
+            display: flex;
+            justify-content: flex-start;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px;
+        }
         .result-logo {
             position: relative;
-            width: 127px;
-            height: 106px;
-            background-image: url('@/assets/img/result-bg.png');
-            background-size: 100% 100%;
-            background-repeat: no-repeat;
+            display: flex;
+            align-items: center;
             .report-gif,
             iconpark-icon {
                 width: 34px;
                 height: 34px;
-                position: absolute;
-                top: 34px;
-                left: 53px;
-                // transform: translate(-50%,-48%);
+                margin-right: 8px;
             }
         }
         .report-progress {
@@ -285,7 +366,7 @@
             justify-content: center;
             box-sizing: border-box;
             height: 38px;
-            background: #f2f7f7;
+            background: #e5f0ef;
             border-radius: 19px;
             width: 427px;
             .progress-bar__outer {
@@ -325,7 +406,6 @@
             font-weight: bold;
             color: #363b4d;
             line-height: 28px;
-            margin-bottom: 12px;
         }
         .report-content {
             width: 427px;
@@ -338,6 +418,8 @@
             .report-content-time {
                 color: #fc5f55;
                 margin: 0 6px;
+                font-size: 20px;
+                font-weight: 500;
                 // cursor: pointer;
             }
             .report-content-item {
@@ -350,7 +432,7 @@
             display: flex;
             justify-content: flex-start;
             align-items: center;
-            margin: 40px 0 4px 0;
+            margin: 24px 0 4px 0;
             .report-tel-title {
                 font-size: 14px;
                 color: #5c6170;
@@ -360,29 +442,119 @@
                 width: 427px;
             }
         }
-        .report-tip {
-            font-size: 12px;
-            font-weight: 400;
-            color: #5c6170;
-            line-height: 12px;
-        }
+
         .is-error {
             border: 1px solid #fc5f55;
         }
-        .report-version {
-            margin-top: 8px;
+        .report-tips {
             text-align: center;
+            border-left: 1px solid #e8ebf6;
+            header {
+                font-size: 18px;
+                font-weight: bold;
+                margin-bottom: 24px;
+            }
+            p {
+                font-size: 12px;
+                color: #7c8294;
+                text-align: left;
+                margin-bottom: 14px;
+            }
             button {
-                margin: 16px auto 40px auto;
+                margin: 16px auto 0px auto;
                 box-shadow: none;
             }
         }
-        .report-reason {
-            text-align: center;
-            font-size: 14px;
-            color: rgba(54, 59, 77, 1);
-            line-height: 26px;
-            padding: 0 16px;
+    }
+    .report-cover {
+        width: 75%;
+        margin: 0 auto;
+        .report-cover-img-main {
+            width: 100%;
+            height: 276px;
         }
+        .report-cover-img {
+            width: 100%;
+            height: 128px;
+            transition: all 0.2s ease;
+            pointer-events: none;
+        }
+        header {
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .report-cover-content {
+            text-align: center;
+        }
+        .report-cover-desc {
+            font-size: 12px;
+            color: #7c8294;
+            display: inline-block;
+            margin: 16px 0;
+        }
+    }
+    .report-tip {
+        font-size: 12px;
+        font-weight: 400;
+        color: #5c6170;
+        line-height: 12px;
+        text-align: center;
+    }
+    .report-cover-item {
+        cursor: pointer;
+        border: 2px solid #fff;
+        position: relative;
+    }
+    .report-cover-item-active {
+        border-color: #036b64;
+        &::after {
+            content: '√';
+            border: 24px solid #036b64;
+            color: #fff;
+            position: absolute;
+            right: 0;
+        }
+    }
+    .report-cover-item-box, .report-cover-item-box-active{
+        position: relative;
+        .cover-item-handle{
+            position: absolute;
+            top: 0;right: 10px;bottom: 0;left: 10px;
+            background: rgba(54,59,77,0.28);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            span{
+                cursor: pointer;
+                display: inline-block;
+                width: 80px;
+                height: 32px;
+                line-height: 32px;
+                background: linear-gradient( 90deg, #0F9B90 0%, #34B280 100%);
+                color: #fff;
+                border-radius: 4px;
+            }
+        }
+        .cover-item-selected{
+            position: absolute;
+            top: 0;right: 10px;bottom: 0;left: 10px;
+            border: 2px solid #036b64;
+            img{ 
+                position: absolute;
+                right: 0px;
+            }
+        }
+    }
+    .report-cover-item-box-active{
+        .cover-item-handle{
+            display: flex;
+        }
+    }
+    .pointer-span {
+        color: #036b64;
+        cursor: pointer;
+        font-weight: 500;
     }
 </style>
