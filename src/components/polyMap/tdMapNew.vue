@@ -1,0 +1,344 @@
+<template>
+    <div class="tdMap-template">
+        <div id="tianditu" style="width: 100%; height: 100%"></div>
+        <slot></slot>
+    </div>
+</template>
+<script setup>
+    import { ref, onMounted, nextTick, watch, onBeforeUnmount, defineExpose } from 'vue';
+    import eventBus from '../../utils/eventBus';
+    import iconImg from '@/assets/img/fan.png';
+    import iconImg1 from '@/assets/img/police.png';
+    import iconImg2 from '@/assets/img/tip.png';
+    import iconImg3 from '@/assets/img/vertical.png';
+    import iconImg4 from '@/assets/img/customer-icon.png';
+    import geoJsonData from './JBNT.json';
+    // import geoJsonData from './aaa.json';
+    // import geoJsonData from './STHX.json';
+    let map = null;
+    let marker;
+    const zoom = ref(4);
+    let T = window.T;
+    const props = defineProps({
+        height: {
+            type: Number,
+            default: 400,
+        },
+        sourceData: {
+            type: Array,
+            default: () => [],
+        },
+        markerData: {
+            type: Array,
+            default: () => [],
+        },
+    });
+    // 标点类型
+    const markTypeOptions = {
+        fan: {
+            icon: iconImg,
+            iconSize: new T.Point(20, 22),
+        },
+        booster: {
+            icon: iconImg1,
+            iconSize: new T.Point(20, 22),
+        },
+        tower: {
+            icon: iconImg2,
+            iconSize: new T.Point(20, 22),
+        },
+        subStation: {
+            icon: iconImg3,
+            iconSize: new T.Point(20, 22),
+        },
+        other: {
+            icon: iconImg4,
+            iconSize: new T.Point(20, 22),
+        },
+        point: {
+            color: '#FF3E3E',
+            fillColor: '#FF3E3E',
+        },
+    };
+    // 渲染geoJsonData数据
+    const addGeoJsonData = (geoData, type) => {
+        let countries = geoData.features ? geoData.features : [];
+        console.log(geoJsonData, '数据');
+        const init = (sel, transform) => {
+            console.log(countries);
+            var upd = sel.selectAll('path.geojson').data(countries);
+            upd.enter()
+                .append('path')
+                .attr('class', 'geojson')
+                .attr('stroke', 'yellow')
+                .attr('opacity', '0.8')
+                .attr('fill', 'yellow')
+                .attr('fill-opacity', '0.2')
+                .attr('type', type);
+        };
+        const redraw = (sel, transform) => {
+            console.log(transform);
+            sel.selectAll('path.geojson').each(function (d, i) {
+                d3.select(this).attr('d', transform.pathFromGeojson);
+            });
+        };
+
+        let countriesOverlay = new T.D3Overlay(init, redraw);
+        map.addOverLay(countriesOverlay);
+        countriesOverlay.bringToFront();
+        // d3.json('/js/JBNT.json', function(data) {
+        //     console.log(data);
+        //     countries = data.features;
+        //     map.addOverLay(countriesOverlay);
+        //     countriesOverlay.bringToFront();
+        // })
+    };
+    // 添加多边形拐点
+    const addPolygon = async(pointData, type) => {
+        const points = formatPolygonData(pointData);
+        console.log(points);
+        if (!map) {
+           await onInitMap();
+        }
+        const allMarkers = map.getOverlays();
+        console.log(allMarkers, '获取所有的拐点');
+        allMarkers.length &&
+            allMarkers.forEach((item) => {
+                if (item.options && item.options.type === 'point') {
+                    map.removeOverLay(item);
+                }
+            });
+        points.length &&
+            points.map((ele) => {
+                console.log(ele);
+                const polygon = new T.Polygon([ele], {
+                    color: '#24D28F',
+                    weight: 2,
+                    opacity: 1,
+                    fillColor: '#24D28F',
+                    fillOpacity: 0.1,
+                    type: 'point',
+                });
+                map.addOverLay(polygon);
+            });
+        // 多维数组情况下需要转换成一维数组
+        map.setViewport(points.flat(Infinity));
+        zoom.value = map['KW'][Object.keys(target['KW'])[0]]['Ce']['zoom'];
+        console.log(zoom.value);
+    };
+    // 点位显示基本信息
+    const onShowWinInfo = (target) => {
+        console.log(target);
+        const htmls = `<div>
+            <p>${target.options.info.aaa}</p>
+            </div>`
+        const config = {
+            // offset: new TPixel(3, -60),
+            position: new T.LngLat(target.or.lng, target.or.lat)
+        }
+        const customerWinInfo = new TLabel(config);
+        customerWinInfo.setTitle('');
+        customerWinInfo.setLabel(htmls);
+        customerWinInfo.setAnchorPer([0.5,0]);//偏移量
+        customerWinInfo.getObject().style.zIndex = 10000;
+        map.addOverLay(customerWinInfo);
+    }
+    const setWinInfo = (target, marker) => {
+        console.log(target);
+        let htmls = `<p>${target.options.info.aaa}</p>
+        `;
+        const infoWin = new T.InfoWindow('<div class="info-win-template"></div>', {
+            closeButton: false
+        });
+        infoWin.setLngLat([target.or.lng, target.or.lat]);
+        infoWin.setContent(htmls);
+        marker.openInfoWindow(infoWin);
+    };
+    // 添加风机标注点
+    const addMarkerFan = async(fanData, type) => {
+        if (!map) {
+           await onInitMap();
+        }
+        console.log(fanData, '数据经纬度');
+        const icon = new T.Icon({
+            iconUrl: markTypeOptions[type]['icon'],
+            iconSize: markTypeOptions[type]['iconSize'],
+        });
+        const allMarkers = map.getOverlays();
+        console.log(allMarkers, '获取所有的风机');
+        allMarkers.length &&
+            allMarkers.forEach((item) => {
+                if (item.options && item.options.type === type) {
+                    map.removeOverLay(item);
+                }
+            });
+        // fanData.forEach((ele, eleIndex) => {
+        //     const point = new T.LngLat(ele.longitude, ele.latitude);
+        //     marker = new T.Marker(point, {
+        //         type: type,
+        //         icon: icon,
+        //         // zIndexOffset: 100,
+        //         info: ele.info ? ele.info : ''
+        //     });
+        //     marker.on('mouseover', function ({type,target,lnglat,containerPoint}) {
+        //         // console.log(type,target,lnglat,containerPoint);
+        //         console.log(target.options);
+        //         if (target.options.info) {
+        //             // onShowWinInfo(target);
+        //             setWinInfo(target, marker);
+        //         }
+        //     });
+        //     map.addOverLay(marker);
+        // });
+        for (let i = 0; i < fanData.length; i++) {
+            const point = new T.LngLat(fanData[i].longitude, fanData[i].latitude);
+            const marker = new T.Marker(point, {
+                type: type,
+                icon: icon,
+                // zIndexOffset: 100,
+                info: fanData[i].info ? fanData[i].info : ''
+            })
+            marker.on('mouseover', function ({type,target,lnglat,containerPoint}) {
+                // console.log(type,target,lnglat,containerPoint);
+                console.log(target.options);
+                if (target.options.info) {
+                    // onShowWinInfo(target);
+                    setWinInfo(target, marker);
+                }
+            });
+            map.addOverLay(marker);
+        }
+    };
+    
+    const onInitMap = async() => {
+        map = new T.Map('tianditu');
+        map.centerAndZoom(new T.LngLat(104.40769, 37.19945), zoom.value);
+        map.enableScrollWheelZoom();
+        // 矢量地形底图
+        let imageURL1 =
+            'http://t0.tianditu.gov.cn/img_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=img&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=429657aadca28e2e467243852a0b388d';
+        let lay1 = new T.TileLayer(imageURL1, { minZoom: 1, maxZoom: 30 });
+        // 矢量标注图
+        let imageURL2 =
+            'http://t0.tianditu.gov.cn/cia_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=cia&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=429657aadca28e2e467243852a0b388d';
+        let lay2 = new T.TileLayer.TDT(imageURL2, { minZoom: 1, maxZoom: 30 });
+        map.addLayer(lay1);
+        map.addLayer(lay2);
+        console.log('map', map);
+        if (map) {
+            zoom.value = map['KW'][Object.keys(map['KW'])[0]]['Ce']['zoom'];
+        }
+    };
+    const formatPolygonData = (data) => {
+        console.log(data);
+        const result = [];
+        data &&
+            data.length &&
+            data.map((ele, eleIndex) => {
+                result[eleIndex] = [];
+                ele.map((p) => {
+                    result[eleIndex].push(new T.LngLat(p[1], p[0]));
+                });
+            });
+        return result;
+    };
+
+    // 地图可视范围变化需要检测渲染
+    const resizeMapView = () => {
+        console.log('resizeMapView');
+        setTimeout(() => {
+            map.checkResize();
+        }, 20);
+    };
+    // 手动地图缩放
+    const zoomMap = (zoomType) => {
+        if (zoomType) {
+            if (zoomType > 0) {
+                map.zoomIn();
+            } else if (zoomType < 0) {
+                map.zoomOut();
+            }
+        } else {
+            map.setZoom(zoom.value);
+        }
+    };
+    watch(
+        [() => props.sourceData, () => props.markerData],
+        ([source, mark], [sourceOld, markOld]) => {
+            if (typeof props.markerData !== 'string' && props.markerData.length) {
+                // addMarkerFan();
+            } else {
+                // try {
+                //     // 清除所有的风机标点
+                //     const allMarkers = map.getOverlays();
+                //     allMarkers.length &&
+                //         allMarkers.forEach((item) => {
+                //             if (item.options && item.options.type === 'point') {
+                //                 map.removeOverLay(item);
+                //             }
+                //         });
+                // } catch (error) {
+                //     console.log(error);
+                // }
+            }
+        },
+        { deep: true, immediate: true },
+    );
+    onMounted(() => {
+        nextTick(() => {
+            onInitMap();
+            document.getElementsByClassName('tdt-control-container')[0].style.display = 'none';
+        });
+        // uploadPoint 更新场区  uploadFan 更新风机 uploadTower 更新测风塔 uploadAvoid 更新避让点 uploadBooster 更新升压站 uploadMeteorological 更新气象站 uploadSubStation 更新变电站
+        eventBus.on('uploadPoint', (data) => {
+            console.log(data, '事件传过来的场区data');
+            data && addPolygon(data, 'point');
+        });
+        eventBus.on('uploadFan', (data) => {
+            console.log(data, '事件传过来的风机data');
+            data && addMarkerFan(data, 'fan');
+        });
+        eventBus.on('uploadBooster', (data) => {
+            console.log(data, '事件传过来的升压站data');
+            data && addMarkerFan(data, 'booster');
+        });
+        eventBus.on('uploadTower', (data) => {
+            console.log(data, '事件传过来的测风塔data');
+            data && addMarkerFan(data, 'tower');
+        });
+        eventBus.on('uploadSubStation', (data) => {
+            console.log(data, '事件传过来的变电站data');
+            data && addMarkerFan(data, 'subStation');
+        });
+        eventBus.on('uploadAvoid', ({ data, type, name }) => {
+            console.log(data, '事件传过来的避让data', type, name);
+            data && addGeoJsonData(data, 'avoid');
+        });
+    });
+    onBeforeUnmount(() => {
+        // if (map) {
+        //     console.log('地图销毁');
+        //     map = null;
+        //     const parentEle = document.getElementsByClassName('tdMap-template')[0];
+        //     const childEle = document.getElementById('tianditu');
+        //     if (parentEle && childEle) {
+        //         parentEle.removeChild(childEle);
+        //     }
+        //     // 手动添加子节点进来
+        //     const childEleAdd = document.createElement('div');
+        //     childEleAdd.id = 'tianditu';
+        //     childEleAdd.style.width = '100%';
+        //     childEleAdd.style.height = `100%`;
+        //     parentEle.appendChild(childEleAdd);
+        // }
+    });
+    defineExpose({
+        resizeMapView,
+        zoomMap,
+    });
+</script>
+<style scoped lang="scss">
+    .tdMap-template {
+        position: relative;
+    }
+</style>

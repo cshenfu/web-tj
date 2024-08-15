@@ -110,7 +110,7 @@
                             <li v-if="item">
                                 {{ item }}
                             </li>
-                        </template>
+                        </template> 
                     </ul>
                 </template>
             </div>

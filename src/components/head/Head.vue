@@ -144,6 +144,6 @@
     // watch(()=>router.currentRoute.value.path,(nl)=> {
     // },{immediate:true,deep:true})
     onUnmounted(() => {
-        eventBus.off('activeRoute', onGetActiveRoute);
+        // eventBus.off('activeRoute', onGetActiveRoute);
     })
 </script>
