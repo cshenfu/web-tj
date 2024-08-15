@@ -40,7 +40,7 @@ export const routes = [
                     {
                         path: '/styleAI/project',
                         name: 'project',
-                        component: () => import('@/pages/project/Project.vue'),
+                        component: () => import('@/pages/styleAI/project/Project.vue'),
                         meta: {
                             title: '我的项目',
                             leftMenu: true,
@@ -50,11 +50,35 @@ export const routes = [
                         },
                     },
                     {
+                        path: '/styleAI/draft',
+                        name: 'draftLists',
+                        component: () => import('@/pages/styleAI/project/draftProject/DraftList.vue'),
+                        meta: {
+                            title: '项目草稿',
+                            leftMenu: true,
+                            iconActive:'xiangmucaogaoxuanzhong',
+                            icon:'xiangmucaogaomoren',
+                            parentActiveKey:'wind',
+                        },
+                    },
+                    {
                         path: '/historical',
                         name: 'historicalVersion',
-                        component: () => import('@/pages/project/HistoricalVersion.vue'),
+                        component: () => import('@/pages/styleAI/project/historyList/HistoricalVersion.vue'),
                         meta: {
-                            title: '历史版本',
+                            title: '一键可研历史版本',
+                            leftActive:'/styleAI/project',
+                            parentActiveKey:'wind',
+                        },
+                    },
+                    {
+                        path: '/autoHistorical',
+                        name: 'autoHistoricalVersion',
+                        component: () => import('@/pages/styleAI/project/historyList/AutoHistoricalVersion.vue'),
+                        meta: {
+                            title: '自动布机历史版本',
+                            leftActive:'/styleAI/project',
+                            parentActiveKey:'wind',
                         },
                     },
                     {
@@ -62,7 +86,7 @@ export const routes = [
                         name: 'reportResult',
                         component: () => import('@/pages/resultReport/ReportResult.vue'),
                         meta: {
-                            title: '项目生成中',
+                            title: '项目结果页',
                         },
                     },
                     {
@@ -70,7 +94,7 @@ export const routes = [
                         name: 'reportResultNew',
                         component: () => import('@/pages/resultReport/ReportResultNew.vue'),
                         meta: {
-                            title: '项目生成中',
+                            title: '项目结果页',
                         },
                     },
                    {

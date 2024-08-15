@@ -2,6 +2,8 @@ import {ref,onBeforeMount} from 'vue';
 import {removeEmpty,getAreaName,getAreaData} from './project'
 import {getProjectList} from '@/api/modules/project'
 import useAreaDataStore from '@/pinia/modules/areaData'
+import { checkPackageEffective } from '@/api/modules/reportIndex.js';
+import { message, Modal } from 'ant-design-vue';
 export async  function  useProjectHandle() {
     const dataLists = ref([]);
     const loading = ref(false);
@@ -36,7 +38,45 @@ export async  function  useProjectHandle() {
             resolve({ dataLists, loading, total})
         })
     }
+    // 验证服务的有效性
+const checkPackage = async () => {
+    let obj = {
+        isEffective: true,
+        messageType:4,
+        TipsDialogVisible:false
+    };
+    await checkPackageEffective({
+        companyId: sessionStorage.getItem('userId'),
+        functionType: 1, // 字符串类型 1风电可研 2光伏可研
+    }).then((res) => {
+        if (res.code == 200) {
+            sessionStorage.setItem('isInitiate', res.data.isInitiate);
+            if (res.data.isInitiate) {
+                // 可以去创建模板
+                obj.isEffective = true;
+                // 试用服务不允许使用调整和一键优化功能，计鹏除外
+                if (res.data.isTry && sessionStorage.getItem('userId') !== 19) {
+                    Modal.warning({
+                        title: '操作提示',
+                        content: '该功能暂未对试用服务开放，如需使用可联系客服开通正式服务',
+                    });
+                    obj.isEffective = false;
+                }
+            } else {
+                if (res.data.notInitiateType) {
+                    obj.messageType = res.data.notInitiateType;
+                    obj.TipsDialogVisible = true;
+                }
+                obj.isEffective = false;
+            }
+        } else {
+            // isShowLoading.value = false;
+        }
+    });
+    return obj;
+};
     return {
         initDataList,
+        checkPackage,
     }
 }

@@ -4,10 +4,8 @@
         <Head class="fix-top"></Head>
         <!-- </a-affix> -->
         <a-layout class="content-box">
-            <a-layout-sider :style="siderStyle" v-if='showLeftmenu'> 
-                <left-menu></left-menu>
-            </a-layout-sider>
-            <a-layout-content>
+            <left-menu  v-if='showLeftmenu'></left-menu>
+            <a-layout-content class="right-box">
                 <router-view></router-view>
             </a-layout-content>
         </a-layout>
@@ -23,12 +21,6 @@
     import {useRoute} from 'vue-router'
     const route = useRoute()
     const showLeftmenu =  ref(true)
-    const siderStyle = {
-        textAlign: 'left',
-        color: '#363B4D',
-        backgroundColor: '#fff',
-        boxShadow: '0px 0px 6px 6px rgba(235,235,235,0.1)',
-    };
     watch(()=>route.path, (val) => {
         showLeftmenu.value =  !route.meta?.isShowLeftMenu? true : false;
     },{immediate:true})
@@ -37,7 +29,8 @@
 <style lang="scss" scoped>
     .ant-layout {
         background-color: #F5F6FA;
-        min-height: calc(100vh);
+        height: calc(100vh);
+        overflow: hidden;
         .fix-top{
             position: fixed;
             top: 0;
@@ -45,6 +38,12 @@
             right: 0;
             z-index: 1001;
         }
+        :deep(.ant-layout-sider-children) {
+            height: 100%;
+        }
+    }
+    .right-box {
+        overflow-y: auto
     }
     .content-box{
         padding-top: 50px;

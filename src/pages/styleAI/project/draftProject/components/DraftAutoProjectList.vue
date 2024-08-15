@@ -92,7 +92,7 @@
             class="project-table"
             :loading="loading"
             :tableData="dataList"
-            :tableColumn="DRAFT_TABLE_LIST_CLOUMN"
+            :tableColumn="DRAFT_AUTO_TABLE_LIST_CLOUMN"
             :page="page"
             @changePage="changePage"
         >
@@ -116,7 +116,7 @@
                 <div>{{record.areaName}}</div>
             </template>
             <template #capacity="record">
-                <div>{{ record.totalProjectCapacity }} /{{ record.currentProjectCapacity }}</div>
+                <div>{{ record.currentProjectCapacity }}</div>
             </template>
             <template #createTime="record">
                 <div>{{ record.createTime?dayjs(record.createTime).format('YYYY-MM-DD HH:mm:ss'):'' }}</div>
@@ -128,40 +128,40 @@
                 </div>
             </template>
         </table-list>
-        <tips-modal
-            title="删除提示"
-            okText="确认删除"
-            :openTipsModal.sync="openDraftDeleteModal"
-            @handleChangeFileModal="handleDeleteFileModal"
-        >
-            <span class="modalTip"> 确定删除此草稿内容吗?</span>
-        </tips-modal>
+        <delete-modal-project
+            ref="openDeleteModalRef"
+            msg=" 确定删除此草稿内容吗?"
+            @updateList="getUpdateList"
+            v-if="openDraftDeleteModal"
+            >
+        </delete-modal-project>
         <projectPackage :TipsDialogVisible="TipsDialogVisible" :messageType="messageType" @changeShowKey="TipsDialogVisible = false"></projectPackage>
     </div>
 </template>
 
 <script setup>
-    import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed } from 'vue';
+    import { ref,onBeforeMount, onMounted, watch, } from 'vue';
     import SearchBar from '@/components/searchBar/SearchBar.vue';
-    import TableList from '../../../components/tableList/TableList.vue';
-    import TipsModal from './TipsModal.vue';
-    import { DRAFT_TABLE_LIST_CLOUMN,getAreaData,removeEmpty,getAreaName,getProjectState } from '../project';
+    import TableList from '@/components/tableList/TableList.vue';
+    // import TipsModal from './TipsModal.vue';
+    import {DRAFT_AUTO_TABLE_LIST_CLOUMN,getAreaData,removeEmpty,getAreaName,getProjectState } from '../../project';
+    import DeleteModalProject from '../../components/DeleteModalProject.vue';
     import {optimize,detaleProject} from '@/api/modules/project';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     import dayjs from 'dayjs';
     import { message } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
-    import {useProjectHandle} from '../useProject.js';
+    import {useProjectHandle} from '../../useProject.js';
     import useAreaDataStore from '@/pinia/modules/areaData';
-    import eventBus from '../../../utils/eventBus';
-    import projectPackage from '../../../components/projectPackage/projectPackage.vue';
+    import eventBus from '@/utils/eventBus';
+    import projectPackage from '@/components/projectPackage/projectPackage.vue';
     const props = defineProps({
-        draftListTotal: {
+        automaticTotal: {
             type: Number,
             default: 0,
         },
     });
-    const emits= defineEmits(['update:draftListTotal']);
+    const emits= defineEmits(['update:automaticTotal']);
     const router = useRouter();
     const messageType = ref(4);
     const TipsDialogVisible = ref(false);
@@ -214,7 +214,7 @@
             dataList.value = res.dataLists.value;
             page.value.totalNum = res.total.value;
             loading.value = res.loading.value;
-            emits('update:draftListTotal',res.total.value);
+            emits('update:automaticTotal',res.total.value);
          })
     };
     // 重置
@@ -233,45 +233,36 @@
 
     // 编辑
     const editFile = (file) => {
-        checkPackage().then(res => {
-            if (res) {
-                eventBus.emit('activeRoute', 1);
-                sessionStorage.setItem('projectID',file.id);
-                router.push({
-                    path: '/home',
-                    query: {
-                        type: 'draft',
-                    },
-                });
-            }
-        })
+        sessionStorage.setItem('projectID',file.id);
+        router.push({
+            path: '/styleAI/create', // Todo
+            query: {
+                type: 'draft',
+            },
+        });
     };
     const chooseListDetil = ref({});
+    const openDeleteModalRef = ref(null)
     const openDraftDeleteModal = ref(false);
     // 删除
     const handleDeleteFile = (file) => {
-        chooseListDetil.value = file;
         openDraftDeleteModal.value = !openDraftDeleteModal.value;
+        nextTick(()=> {
+            openDeleteModalRef.value.openDeleteModalFn(file)
+        })
     };
+    const getUpdateList = (val)=> {
+        openDraftDeleteModal.value = !openDraftDeleteModal.value;
+        if(val){
+            initData()
+        }
+    }
     // 获取页面分页
     const changePage = (val) => {
         let { pageNo, pageSize } = val;
         page.value.pageNo = pageNo;
         page.value.pageSize = pageSize;
         handleSearch(searchKey.value,pageNo);
-    };
-    const handleDeleteFileModal = (val) => {
-        if (val) {
-            detaleProject(chooseListDetil.value.id).then((res) => {
-                if(res.code === 200) {
-                    initData('search');
-                    message.success('删除成功');
-                    openDraftDeleteModal.value = !openDraftDeleteModal.value;
-                }
-            })
-        } else {
-            openDraftDeleteModal.value = !openDraftDeleteModal.value;
-        }
     };
     // 验证服务的有效性
     const checkPackage = async() => {
@@ -310,7 +301,7 @@
     });
 </script>
 <style scoped lang="scss">
-    @import '../project.scss';
+    @import '../../project.scss';
     .my-draft-list {
         .my-project-list-search {
             display: flex;

@@ -9,9 +9,12 @@
       :pagination="false"
       v-bind="$attrs"
     >
-    <template #headerCell="{ column,text, record }">
+    <template #headerCell="{ column,title, record }">
       <template v-if="column.selfHeader">
-        <slot :name="column.selfHeader?column.selfHeader:''" v-bind="record"></slot>
+        <template v-if="title.split('|').length > 1">
+          <p>{{ title.split('|')[0] }}</p>
+          <p style="margin-top: -8px">{{ title.split('|')[1] }}</p>
+      </template>
       </template>
     </template>
     <template #bodyCell="{ column, text, record }">
