@@ -292,7 +292,6 @@
         updateFormData, // 调整保存或者更新表单（调整）
         selectProjectInfoById, //根据项目ID进行信息回显
     } from '@/api/modules/firstStep';
-    import { useObsUpload } from '../../obsClient/obsUpload';
     // import { createObjectKey, getTempUrl, coverPoints } from '@/api/modules/base.js';
 
     import ObsClient from 'esdk-obs-browserjs/src/obs';
