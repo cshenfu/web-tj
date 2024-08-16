@@ -9,3 +9,10 @@ const usefieldFanDataStore = defineStore('fieldFan', {
     }),
 })
 export default usefieldFanDataStore
+
+
+
+
+// "40.367533"
+
+// "118.617985"

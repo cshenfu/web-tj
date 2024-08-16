@@ -5,7 +5,8 @@
     margin-bottom: 32px;
     margin-left: 18px;
     .step-item {
-        width: 285px;
+        max-width: 285px;
+        min-width: 236px;
         height: 40px;
         display: flex;
         align-items: center;

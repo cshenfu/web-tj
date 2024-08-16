@@ -142,7 +142,7 @@
                 >
                     <Upload
                         v-model:defaultFiles="formState.topographicMapFile"
-                        :fileTypes="'zip'"
+                        :fileTypes="'zip,rar'"
                         :fileSize="500"
                         :dataObj="dataObj"
                         :maxCount="1"
@@ -153,7 +153,7 @@
                         <template #tip>
                             <div class="tip"
                                 >目前支持 tif（tif需包括.tif/.tfw/.prj3个文件）、dwg
-                                格式，需压缩成zip格式，<br />最多上传1个zip文件，文件最大500M。如有更大文件请联系客服处理
+                                格式，需压缩成zip或rar格式，<br />最多上传1个zip或rar文件，文件最大500M。如有更大文件请联系客服处理
                             </div>
                         </template>
                     </Upload>
@@ -187,6 +187,7 @@
                             :controls="false"
                             v-model:value="formState.accessSubstationLng"
                             style="width: 138px"
+                            @blur="checkStationLngLat"
                         />
                         <a-input-number
                             placeholder="请输入纬度坐标"
@@ -194,6 +195,7 @@
                             :controls="false"
                             v-model:value="formState.accessSubstationLat"
                             style="width: 138px"
+                            @blur="checkStationLngLat"
                         />
                     </a-input-group>
                 </a-form-item>
@@ -897,6 +899,7 @@
     const getAnemomentTowerFiles = (val) => {
         formState.value.anemometerTowerFile = val.file;
         pointList.value = val.pointList;
+        eventBus.emit('uploadTower', pointList.value);
         formRef.value.validateFields(['anemometerTowerFile']);
     };
     // 单选按钮更改时，需要变更数据
@@ -937,6 +940,19 @@
         formState.value[type] = [val];
         formRef.value.validateFields([type]);
     };
+    // 验证变电站位置经纬度（渲染到地图）
+    const checkStationLngLat = async() => {
+        if (formState.value.accessSubstationLng && formState.value.accessSubstationLat) {
+            const res = await formatLatLng([{
+                lng: formState.value.accessSubstationLng,
+                lat: formState.value.accessSubstationLat,
+            }], 'lng', 'lat')
+            console.log(res);
+            res.length && eventBus.emit('uploadSubStation', [{'longitude':res[0]['lng'],'latitude':res[0]['lat']}]);
+        } else {
+            eventBus.emit('uploadSubStation', []);
+        }
+    }
     // 校验测风塔文件
     const checkWindTowerFileIsPass = async () => {
         let result = false;
@@ -1069,6 +1085,7 @@
         if (result.code === 200) {
             console.log(result.data);
             pointList.value = result.data.cftPointList ? JSON.parse(result.data.cftPointList) : [];
+            eventBus.emit('uploadTower', pointList.value);
             let {
                 substationRatedVoltage,
                 isAnemometerTowerData,

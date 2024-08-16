@@ -21,7 +21,8 @@ const fileIconList = {
     // 'bucketname': 'whln',
     'bucketname':  process.env.NODE_ENV == "production" ? 'whln-prod-private': 'whln',
     'endPoint': 'https://obs.cn-north-4.myhuaweicloud.com', // https://obs.cn-north-4.myhuaweicloud.com 北京四
-    'domain': 'whln.obs.cn-north-4.myhuaweicloud.com'
+    'domain': 'whln.obs.cn-north-4.myhuaweicloud.com',
+    'publicBucketname': process.env.NODE_ENV == "production" ? 'whln-prod-public': 'whln-public',
   }
 
   const dogKey = 1;

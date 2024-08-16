@@ -31,7 +31,7 @@
         markerData: {
             type: Array,
             default: () => [],
-        }
+        },
     });
     // 标点类型
     const markTypeOptions = {
@@ -65,7 +65,7 @@
         let countries = geoData.features ? geoData.features : [];
         // console.log(geoJsonData, '数据');
         const init = (sel, transform) => {
-            // console.log(countries);
+            console.log(countries, '数据');
             var upd = sel.selectAll('path.geojson').data(countries);
             upd.enter()
                 .append('path')
@@ -86,19 +86,13 @@
         let countriesOverlay = new T.D3Overlay(init, redraw);
         map.addOverLay(countriesOverlay);
         countriesOverlay.bringToFront();
-        // d3.json('/js/JBNT.json', function(data) {
-        //     console.log(data);
-        //     countries = data.features;
-        //     map.addOverLay(countriesOverlay);
-        //     countriesOverlay.bringToFront();
-        // })
     };
     // 添加多边形拐点
-    const addPolygon = async(pointData, type) => {
+    const addPolygon = async (pointData, type) => {
         const points = formatPolygonData(pointData);
         // console.log(points);
         if (!map) {
-           await onInitMap();
+            await onInitMap();
         }
         const allMarkers = map.getOverlays();
         // console.log(allMarkers, '获取所有的拐点');
@@ -108,10 +102,34 @@
                     map.removeOverLay(item);
                 }
             });
-        points.length &&
-            points.map((ele) => {
-                // console.log(ele);
-                const polygon = new T.Polygon([ele], {
+        if (points[0]) {
+            if (points[0].length > 1) {
+                points.map((ele) => {
+                    // console.log(ele);
+                    const polygon = new T.Polygon([ele], {
+                        color: '#24D28F',
+                        weight: 2,
+                        opacity: 1,
+                        fillColor: '#24D28F',
+                        fillOpacity: 0.1,
+                        type: 'point',
+                    });
+                    map.addOverLay(polygon);
+                });
+                // 多维数组情况下需要转换成一维数组
+                map.setViewport(points.flat(Infinity));
+                zoom.value = map['KW'][Object.keys(map['KW'])[0]]['Ce']['zoom'];
+            } else if (points[0].length == 1) {
+                // (50MW以内 半径5K，50~100MW 半径10K，100~200MW 半径15K)
+                let radius = 5 * 1000;
+                if (sessionStorage.getItem('currentProjectCapacity')) {
+                    if (sessionStorage.getItem('currentProjectCapacity') > 50 && sessionStorage.getItem('currentProjectCapacity') <= 100) {
+                        radius = 10 * 1000;
+                    } else if (sessionStorage.getItem('currentProjectCapacity') > 100 && sessionStorage.getItem('currentProjectCapacity') <= 200) {
+                        radius = 15 * 1000;
+                    }
+                }
+                const circle = new T.Circle(new T.LngLat(pointData[0][0][1], pointData[0][0][0]), radius, {
                     color: '#24D28F',
                     weight: 2,
                     opacity: 1,
@@ -119,11 +137,13 @@
                     fillOpacity: 0.1,
                     type: 'point',
                 });
-                map.addOverLay(polygon);
-            });
-        // 多维数组情况下需要转换成一维数组
-        map.setViewport(points.flat(Infinity));
-        zoom.value = map['KW'][Object.keys(map['KW'])[0]]['Ce']['zoom'];
+                map.addOverLay(circle);
+                zoom.value = 10;
+                map.centerAndZoom(new T.LngLat(pointData[0][0][1], pointData[0][0][0]), zoom.value);
+            }
+        }
+
+        
         // console.log(zoom.value);
     };
     // 点位显示基本信息
@@ -131,33 +151,33 @@
         // console.log(target);
         const htmls = `<div>
             <p>${target.options.info.aaa}</p>
-            </div>`
+            </div>`;
         const config = {
             // offset: new TPixel(3, -60),
-            position: new T.LngLat(target.or.lng, target.or.lat)
-        }
+            position: new T.LngLat(target.or.lng, target.or.lat),
+        };
         const customerWinInfo = new TLabel(config);
         customerWinInfo.setTitle('');
         customerWinInfo.setLabel(htmls);
-        customerWinInfo.setAnchorPer([0.5,0]);//偏移量
+        customerWinInfo.setAnchorPer([0.5, 0]); //偏移量
         customerWinInfo.getObject().style.zIndex = 10000;
         map.addOverLay(customerWinInfo);
-    }
+    };
     const setWinInfo = (target, marker) => {
         // console.log(target);
         let htmls = `<p>${target.options.info.aaa}</p>
         `;
         const infoWin = new T.InfoWindow('<div class="info-win-template"></div>', {
-            closeButton: false
+            closeButton: false,
         });
         infoWin.setLngLat([target.or.lng, target.or.lat]);
         infoWin.setContent(htmls);
         marker.openInfoWindow(infoWin);
     };
     // 添加风机标注点
-    const addMarkerFan = async(fanData, type) => {
+    const addMarkerFan = async (fanData, type) => {
         if (!map) {
-           await onInitMap();
+            await onInitMap();
         }
         // console.log(fanData, '数据经纬度');
         const icon = new T.Icon({
@@ -196,9 +216,9 @@
                 type: type,
                 icon: icon,
                 // zIndexOffset: 100,
-                info: fanData[i].info ? fanData[i].info : ''
-            })
-            marker.on('mouseover', function ({type,target,lnglat,containerPoint}) {
+                info: fanData[i].info ? fanData[i].info : '',
+            });
+            marker.on('mouseover', function ({ type, target, lnglat, containerPoint }) {
                 // console.log(type,target,lnglat,containerPoint);
                 // console.log(target.options);
                 if (target.options.info) {
@@ -209,8 +229,8 @@
             map.addOverLay(marker);
         }
     };
-    
-    const onInitMap = async() => {
+
+    const onInitMap = async () => {
         map = new T.Map('tianditu');
         map.centerAndZoom(new T.LngLat(104.40769, 37.19945), zoom.value);
         map.enableScrollWheelZoom();
@@ -248,7 +268,7 @@
         // console.log('resizeMapView');
         setTimeout(() => {
             map.checkResize();
-        }, 20);
+        }, 100);
     };
     // 手动地图缩放
     const zoomMap = (zoomType) => {
@@ -288,49 +308,55 @@
         nextTick(() => {
             onInitMap();
             document.getElementsByClassName('tdt-control-container')[0].style.display = 'none';
-        });
-        // uploadPoint 更新场区  uploadFan 更新风机 uploadTower 更新测风塔 uploadAvoid 更新避让点 uploadBooster 更新升压站 uploadMeteorological 更新气象站 uploadSubStation 更新变电站
-        eventBus.on('uploadPoint', (data) => {
-            console.log(data, '事件传过来的场区data');
-            data && addPolygon(data, 'point');
-        });
-        eventBus.on('uploadFan', (data) => {
-            console.log(data, '事件传过来的风机data');
-            data && addMarkerFan(data, 'fan');
-        });
-        eventBus.on('uploadBooster', (data) => {
-            console.log(data, '事件传过来的升压站data');
-            data && addMarkerFan(data, 'booster');
-        });
-        eventBus.on('uploadTower', (data) => {
-            console.log(data, '事件传过来的测风塔data');
-            data && addMarkerFan(data, 'tower');
-        });
-        eventBus.on('uploadSubStation', (data) => {
-            console.log(data, '事件传过来的变电站data');
-            data && addMarkerFan(data, 'subStation');
-        });
-        eventBus.on('uploadAvoid', ({ data, type, name }) => {
-            console.log(data, '事件传过来的避让data', type, name);
-            data && addGeoJsonData(data, 'avoid');
+            // uploadPoint 更新场区  uploadFan 更新风机 uploadTower 更新测风塔 uploadAvoid 更新避让点 uploadBooster 更新升压站 uploadMeteorological 更新气象站 uploadSubStation 更新变电站
+            eventBus.on('uploadPoint', (data) => {
+                console.log(data, '事件传过来的场区data');
+                data && addPolygon(data, 'point');
+            });
+            eventBus.on('uploadFan', (data) => {
+                console.log(data, '事件传过来的风机data');
+                data && addMarkerFan(data, 'fan');
+            });
+            eventBus.on('uploadBooster', (data) => {
+                console.log(data, '事件传过来的升压站data');
+                data && addMarkerFan(data, 'booster');
+            });
+            eventBus.on('uploadTower', (data) => {
+                console.log(data, '事件传过来的测风塔data');
+                data && addMarkerFan(data, 'tower');
+            });
+            eventBus.on('uploadSubStation', (data) => {
+                console.log(data, '事件传过来的变电站data');
+                data && addMarkerFan(data, 'subStation');
+            });
+            eventBus.on('uploadAvoid', ({ data, type, name }) => {
+                console.log(data, '事件传过来的避让data', type, name);
+                data && addGeoJsonData(data, type);
+            });
         });
     });
     onBeforeUnmount(() => {
-        // if (map) {
-        //     console.log('地图销毁');
-        //     map = null;
-        //     const parentEle = document.getElementsByClassName('tdMap-template')[0];
-        //     const childEle = document.getElementById('tianditu');
-        //     if (parentEle && childEle) {
-        //         parentEle.removeChild(childEle);
-        //     }
-        //     // 手动添加子节点进来
-        //     const childEleAdd = document.createElement('div');
-        //     childEleAdd.id = 'tianditu';
-        //     childEleAdd.style.width = '100%';
-        //     childEleAdd.style.height = `100%`;
-        //     parentEle.appendChild(childEleAdd);
-        // }
+        if (map) {
+            console.log('地图销毁');
+            map = null;
+            const parentEle = document.getElementsByClassName('tdMap-template')[0];
+            const childEle = document.getElementById('tianditu');
+            if (parentEle && childEle) {
+                parentEle.removeChild(childEle);
+            }
+            // 手动添加子节点进来
+            const childEleAdd = document.createElement('div');
+            childEleAdd.id = 'tianditu';
+            childEleAdd.style.width = '100%';
+            childEleAdd.style.height = `100%`;
+            parentEle.appendChild(childEleAdd);
+        }
+        eventBus.off('uploadPoint');
+        eventBus.off('uploadFan');
+        eventBus.off('uploadBooster');
+        eventBus.off('uploadTower');
+        eventBus.off('uploadSubStation');
+        eventBus.off('uploadAvoid');
     });
     defineExpose({
         resizeMapView,

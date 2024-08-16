@@ -1,5 +1,6 @@
 <template>
     <div class="create-project-template">
+        <iconpark-icon class="return-back-icon" name="fanhui" size="24" @click="goHome"></iconpark-icon>
         <div class="report-title">《风电电站项目》一键生成可行性研究报告</div>
         <steps>
             <template #header="slotProps">
@@ -13,8 +14,10 @@
         </steps>
     </div>
     <tdMapNew :isResult="false" ref="tdMapNewRef" :class="isFull ? 'tdMap-template tdMap-full-template' : 'tdMap-template'" :sourceData="sourceData" :markerData="markerData">
-        <div class="handle-icon-template" @click="isFull = !isFull, tdMapNewRef.resizeMapView()">
-            <span class="handle-icon"></span>
+        <div class="handle-icon-template" @click="isFull = !isFull,isMouseOver=false, tdMapNewRef.resizeMapView()"  @mouseenter="isMouseOver = true" @mouseleave="isMouseOver = false">
+            <iconpark-icon size="25" name="moren" v-if="!isMouseOver"></iconpark-icon>
+            <iconpark-icon size="25" name="hoverzhankai" v-if="isFull && isMouseOver"></iconpark-icon>
+            <iconpark-icon size="25" name="hovershouqi" v-if="!isFull && isMouseOver"></iconpark-icon>
         </div>
         <div class="project-map-footer">
                     <span>
@@ -54,9 +57,13 @@
     import tdMapNew from '@/components/polyMap/tdMapNew.vue';
     const tdMapNewRef = ref(null);
     const isFull = ref(false);
+    const isMouseOver = ref(false);
     const userStore = useUserStore();
     console.log('---userStore--', userStore.firstName);
     const router = useRouter();
+    const goHome = () => {
+        router.go(-1);
+    }
     onBeforeMount(async () => {
         if (
             !sessionStorage.getItem('isInitiate') ||
@@ -123,12 +130,19 @@
     }
     .create-project-template{
         width: calc(60% - 40px);
+        position: relative;
+        .return-back-icon{
+            position: absolute;
+            left: 24px;
+            cursor: pointer;
+        }
     }
     .tdMap-template{
         position: fixed;
         top: 50px;
         bottom: 0px;
         width: 40%;
+        transition: width 0.1s linear;
         right: 0;
         .handle-icon-template{
             position: absolute;
@@ -139,22 +153,12 @@
             align-items: center;
             justify-content: center;
             z-index: 999;
-            span{
-                flex: none;
-                width: 10px;
-                height: 30px;
-                background-color: #fff;
-                border-radius: 5px;
-                cursor: pointer;
-                transition: all 0.2s;
-                &:hover{
-                    background-color: #047c74;
-                }
-            }
+            cursor: pointer;
         }
     }
     .tdMap-full-template{
-        width: calc(100vw - 40px);
+        transition: width 0.1s linear;
+        width: calc(100vw - 120px);
     }
     .project-map-footer{
         position: fixed;
