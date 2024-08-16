@@ -2,13 +2,13 @@
     <div class="report-result">
         <div class="result-logo">
             <!-- 如果项目过程异常状态 -->
-            <template v-if="projectStatusIsError">
+            <template v-if="projectStatus == 4">
                 <iconpark-icon :size="32" name="tingzhi"></iconpark-icon>
             </template>
             <!-- 项目计算过程正常状态 -->
             <template v-else>
                 <img
-                    v-if="percentage !== 100"
+                    v-if="projectStatus !== 5"
                     src="@/assets/img/GIF2.gif"
                     alt=""
                     class="report-gif"
@@ -16,17 +16,17 @@
                 <iconpark-icon v-else name="wancheng" :size="32"></iconpark-icon>
             </template>
         </div>
-        <div class="report-progress">
+        <div class="report-progress" v-if="projectStatus !== 2">
             <div class="progress-bar">
                 <div class="progress-bar__outer">
                     <div
                         class="progress-bar__inner"
-                        :style="projectStatusIsError ? errorBarStyle : barStyle"
+                        :style="projectStatus == 4 ? errorBarStyle : barStyle"
                     >
                         <div
                             class="progress__text"
                             :style="{ '--border-color': fontSizeMargin }"
-                            v-if="!projectStatusIsError"
+                            v-if="projectStatus !== 4"
                         >
                             {{ percentage }}%
                         </div>
@@ -34,10 +34,10 @@
                     <div
                         :style="barIconStyle"
                         class="progress-icon-content"
-                        v-if="!projectStatusIsError"
+                        v-if="projectStatus !== 4"
                     >
                         <iconpark-icon
-                            v-if="percentage !== 100"
+                            v-if="projectStatus !== 5"
                             name="huojian"
                             class="progress-icon"
                         ></iconpark-icon>
@@ -45,15 +45,16 @@
                 </div>
             </div>
         </div>
-        <template v-if="projectStatusIsError">
+        <template v-if="projectStatus == 4">
             <div class="report-title">计算停止</div>
-            <div class="report-reason" v-html="'原因：' + projectStatusIsErrorReason + '<br/>如有疑问可联系平台客服'"></div>
+            <div class="report-reason" v-if="projectStatusIsErrorReason" v-html="'原因：' + projectStatusIsErrorReason  + '<br/>如有疑问可联系平台客服'"></div>
         </template>
         <template v-else>
-            <div class="report-title" v-if="percentage !== 100">报告生成中…</div>
-            <div class="report-title" v-else>报告已生成</div>
-            <div class="report-content" v-if="percentage !== 100">
-                预计<span class="report-content-time">{{ dayLong }}</span
+            
+            <div class="report-title" v-if="projectStatus == 5">报告已生成</div>
+            <div class="report-title" v-else>{{projectStatus == 2 ? '排队中...': '报告生成中...'}}</div>
+            <div class="report-content" v-if="projectStatus !== 5">
+              {{ projectStatus == 2 ? '若报告开始计算，' : ''}} 预计<span class="report-content-time">{{ dayLong }}</span
                 >个小时可完成报告生成，会以短信方式推送您报告生成结果 您也可到<span
                     class="report-content-item"
                     @click="goMyItem"
@@ -65,7 +66,7 @@
                 >中查看报告生成状态及报告文件
             </div>
 
-            <div class="report-tel" v-if="percentage !== 100">
+            <div class="report-tel" v-if="projectStatus !== 5">
                 <div class="report-tel-title">推送报告结果的手机号</div>
                 <a-input
                     placeholder="请输入手机号"
@@ -117,6 +118,7 @@
     const percentage = ref(0);
     const projectStatusIsError = ref(false);
     const projectStatusIsErrorReason = ref('');
+    const projectStatus = ref(2);
     /**
      * 路由对象
      */
@@ -225,6 +227,7 @@
                 projectStatusIsErrorReason.value = res.data.reason;
                 tel.value = res.data.notifyPhone;
                 dayLong.value = res.data.preDoneDuration;
+                projectStatus.value = res.data.status;
             }
         } catch (error) {}
     };
@@ -328,7 +331,7 @@
             margin-bottom: 12px;
         }
         .report-content {
-            width: 427px;
+            width: 450px;
             overflow-wrap: break-word;
             font-size: 14px;
             color: #21263f;
