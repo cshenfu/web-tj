@@ -75,67 +75,7 @@
                     :options="pointOptions"
                 />
             </a-form-item>
-            <!-- 批量导入逻辑 -->
-            <div
-                class="left-indent"
-                v-show="formState.pointType == 0"
-                v-loading="[pointAreaLoading, false]"
-            >
-                <p class="line-download">
-                    <span>点击这里先</span>
-                    <a href="javascript:;" @click.stop="downLoadFile(templatePath['point'])"
-                        >下载导入模板.xlsx</a
-                    >
-                </p>
-                <Upload
-                    ref="pointLocationRef"
-                    :fileTypes="'xlsx'"
-                    v-model:defaultFiles="formState.pointFile"
-                    :fileSizeMessage="'每个文件最大限制为5M'"
-                    :fileTypeMessage="'请上传.xlsx格式模板数据文件'"
-                    :isImmediatelyUpload="false"
-                    @upFileList="upPointFileList"
-                >
-                    <template v-slot:tip>
-                        <span class="illustrate">上传已填写的模板数据</span>
-                    </template>
-                </Upload>
-                <template v-if="pointErrorInfos.length">
-                    <p class="error-info-title">
-                        <InfoCircleOutlined style="color: #fe830f" />
-                        导入数据存在以下异常，请修正后重新上传
-                    </p>
-                    <ul class="error-info-list">
-                        <template v-for="(item, index) in pointErrorInfos" :key="index">
-                            <li v-if="item">
-                                {{ item }}
-                            </li>
-                        </template>
-                    </ul>
-                </template>
-            </div>
-            <!-- 手动录入逻辑 -->
-            <div class="left-indent" v-show="formState.pointType == 1">
-                <handlePoint
-                    :pointData="formState.pointData || []"
-                    ref="handlePointRef"
-                    @updatePointData="updatePointData"
-                ></handlePoint>
-                <p class="form-item-illustrate">
-                    <span>说明：</span>
-                    <span
-                        >手动输入暂不支持4个点以上点位数据，超过4个点请使用批量导入功能。请按照封闭区域点位顺序添加。经纬度需是基于CGCS
-                        2000坐标系</span
-                    >
-                </p>
-            </div>
-            <div class="left-indent" v-if="formState.pointType == 0 && formState.pointFile.length">
-                <tdMap
-                    style="height: 400px"
-                    :sourceData="tdMapPointData"
-                    :markerData="fanPointFileData"
-                ></tdMap>
-            </div>
+            <fieldPoint ref="fieldPointRef" :pointType="formState.pointType" @checkFormValidateFields="checkFormValidateFields"></fieldPoint>
             <div class="line-break"></div>
             <!-- 高级参数设置 -->
             <div v-show="showMoreKey">
@@ -188,47 +128,7 @@
                     />
                 </a-form-item>
                 <!-- 批量导入逻辑 -->
-                <div
-                    class="left-indent"
-                    v-if="formState.fanLocation"
-                    v-loading="[fanPointLoading, false]"
-                >
-                    <p class="line-download">
-                        <span>点击这里先</span>
-                        <a href="javascript:;" @click.stop="downLoadFile(templatePath['fan'])">
-                            下载导入模板.xlsx
-                        </a>
-                    </p>
-                    <Upload
-                        ref="fanLocationRef"
-                        :fileTypes="'xlsx'"
-                        v-model:defaultFiles="formState.fanFile"
-                        :fileTypeMessage="'请上传.xlsx格式模板数据文件'"
-                        :isImmediatelyUpload="false"
-                        @upFileList="upFileList"
-                        :disabled="
-                            (!formState.pointType && !formState.pointFile.length) ||
-                            (formState.pointType && !handleDisabled)
-                        "
-                    >
-                        <template v-slot:tip>
-                            <span class="illustrate">上传已填写的模板数据</span>
-                        </template>
-                    </Upload>
-                    <template v-if="fanLocationErrorInfos.length">
-                        <p class="error-info-title">
-                            <InfoCircleOutlined style="color: #fe830f" />
-                            导入数据存在以下异常，请修正后重新上传
-                        </p>
-                        <ul class="error-info-list">
-                            <template v-for="(item, index) in fanLocationErrorInfos" :key="index">
-                                <li v-if="item">
-                                    {{ item }}
-                                </li>
-                            </template>
-                        </ul>
-                    </template>
-                </div>
+                <fanPoint ref="fanPointRef" v-if="formState.fanLocation" :pointType="formState.pointType" :handleDisabled="handleDisabled" :pointFileLength="formState.pointFile.length" @checkFormValidateFields="checkFormValidateFieldsFan" @clearValidateFan="clearValidateFan"></fanPoint>
                 <a-form-item label="升压站点位" name="boosterLocation">
                     <a-radio-group
                         :class="formState.boosterLocation == 1 ? 'position-margin' : ''"
@@ -275,6 +175,7 @@
                                     placeholder="请输入经度坐标"
                                     v-model:value="item.lng"
                                     autocomplete="off"
+                                    @blur="checkStationLocations"
                                 />
                             </a-form-item>
                             <a-form-item
@@ -296,6 +197,7 @@
                                     placeholder="请输入纬度坐标"
                                     v-model:value="item.lat"
                                     autocomplete="off"
+                                    @blur="checkStationLocations"
                                 />
                             </a-form-item>
                             <a-form-item
@@ -363,20 +265,14 @@
 <script setup>
     import dayjs from 'dayjs';
     import { useDebounceFn } from '@vueuse/core';
-    import { reactive, ref, toRaw, onMounted, watch, h, nextTick } from 'vue';
-    import { routerKey, useRoute, useRouter } from 'vue-router';
-    import tdMap from '../../polyMap/tdMap.vue';
-    import handlePoint from './components/handlePoint/handlePoint.vue';
+    import { reactive, ref, onMounted, watch, h } from 'vue';
+    import { useRoute } from 'vue-router';
     import fanClassify from './components/fanClassify/fanClassify.vue';
     import uploadImg from './components/uploadImg/uploadImg.vue';
-    import Upload from '../../upload/Upload.vue';
-    import { Form, message, Modal } from 'ant-design-vue';
+    import { message, Modal } from 'ant-design-vue';
     import eventBus from '../../../utils/eventBus';
-    import { InfoCircleOutlined } from '@ant-design/icons-vue';
     import {
         uniqueIdentification, // 生成唯一标识
-        checkPointInArea, // 检测风机点位文件
-        checkAreaPointData, // 检测场区坐标文件上传
         saveFormData, // 保存更新提交表单（新增）
         updateFormData, // 调整保存或者更新表单（调整）
         selectProjectInfoById, //根据项目ID进行信息回显
@@ -389,8 +285,14 @@
     import { templatePath,PACKAGE_TYPE } from '@/assets/js/static.js';
 
     const obsUpload = useObsUpload('fd/');
+    import { coverPoints } from '@/api/modules/base.js';
+    import fieldPoint from './components/fieldPoint/fieldPoint.vue';
+    import fanPoint from './components/fanPoint/fanPoint.vue';
+    import usefieldFanDataStore from '@/pinia/modules/fieldFanData.js';
+    const fieldFanDataStore = usefieldFanDataStore();
+    const fieldPointRef = ref(null);
+    const fanPointRef = ref(null);
     const route = useRoute();
-    const router = useRouter();
     // 唯一标识，用于绑定风机点位和风场数据之间关系
     const uniqueIdentificationUUID = ref('');
     // 表单REF
@@ -399,7 +301,6 @@
     const fanClassifyRef = ref(null); // 风机类型填写组件
     const uploadImgLandformRef = ref(null); // 上传地形图组件
     const fanLocationRef = ref(null); // 风机文件上传组件
-    const pointLocationRef = ref(null); // 场区文件上传组件
     const labelCol = { style: { width: '270px', marginRight: '16px' } };
     // 表单数据变量
     let formState = ref({
@@ -411,7 +312,7 @@
         storageRatio: null, // 配置容量占本期比例
         rentalUnitPrice: '', // 配置容量租借单价
         pointType: 0, // 场区坐标类型 0批量导入 1手动录入
-        pointData: null, // 手动录入场区坐标数据集
+        // pointData: null, // 手动录入场区坐标数据集
         fanLocation: 0, // 风机点位
         boosterLocation: 0, // 升压站点位
         boosterStationLocations: [{}],
@@ -419,14 +320,8 @@
         fanFile: [], // 风机文件
         preferHubHeight: 120, // 倾向轮毂高度
     });
-    // 项目ID
-    const projectId = ref('');
     // 验证表单的loading
     const checkFormLoading = ref(false);
-    // 场区文件的loading
-    const pointAreaLoading = ref(false);
-    // 风机文件的loading
-    const fanPointLoading = ref(false);
     // obs文件存储路径变量
     const obsFilePath = ref('');
     // 生成项目专属随机码
@@ -458,6 +353,7 @@
             sessionStorage.setItem('obsFilePath', obsFilePath.value);
             // 新增情况下，直接生成一个新的唯一标识
             uniqueIdentificationUUID.value = uniqueIdentification();
+            fieldFanDataStore.uniqueIdentificationUUID = uniqueIdentificationUUID.value;
             console.log('----唯一标识----', uniqueIdentificationUUID.value);
         }
 
@@ -498,31 +394,38 @@
     //         deep: true,
     //     },
     // );
-    watch(
-        () => formState.value.pointFile.length,
-        () => {
-            if (!formState.value.pointFile.length) {
-                // 用户删除场区文件，对应的风机文件也要删除
-                // pointErrorInfos.value = []; // 场区点位错误信息重置
-                formState.value.fanFile = [];
-                fanPointFileList.value = [];
-                fanPointFileInfo.value = [];
-                fanPointFileData.value = [];
-                formState.value.pointFile = [];
-                fanLocationErrorInfos.value = [];
-                formRef.value.clearValidate('fanLocation');
-            }
-        },
-    );
-    watch(
-        () => formState.value.fanFile.length,
-        () => {
-            if (!formState.value.fanFile.length) {
-                // 用户删除风机文件，对应的风机坐标数据也要删除
-                fanPointFileData.value = [];
-            }
-        },
-    );
+    // watch(
+    //     () => formState.value.pointFile.length,
+    //     () => {
+    //         handleDisabled.value = !formState.value.pointFile.length;
+    //         console.log(handleDisabled.value, 'handleDisabled.value');
+    //         if (!formState.value.pointFile.length) {
+    //             // 用户删除场区文件，对应的风机文件也要删除
+    //             // pointErrorInfos.value = []; // 场区点位错误信息重置
+    //             formState.value.fanFile = [];
+    //             fanPointFileList.value = [];
+    //             fanPointFileInfo.value = [];
+    //             fanPointFileData.value = [];
+    //             formState.value.pointFile = [];
+    //             fanLocationErrorInfos.value = [];
+    //             formRef.value.clearValidate('fanLocation');
+    //             handleDisabled.value = true;
+    //         } else {
+    //             handleDisabled.value = false;
+    //         }
+    //     }, {
+    //         deep: true
+    //     }
+    // );
+    // watch(
+    //     () => formState.value.fanFile.length,
+    //     () => {
+    //         if (!formState.value.fanFile.length) {
+    //             // 用户删除风机文件，对应的风机坐标数据也要删除
+    //             fanPointFileData.value = [];
+    //         }
+    //     },
+    // );
     // 验证反馈
     let validateName = async (_rult, value) => {
         if (!value) {
@@ -641,7 +544,8 @@
     // 风机点位文件验证
     let validateFanLocation = async (_rule, value) => {
         if (formState.value.fanLocation) {
-            if (formState.value.fanFile.length > 0) {
+            console.log(fieldFanDataStore);
+            if (fieldFanDataStore.fanFile && fieldFanDataStore.fanFile.length > 0) {
                 return Promise.resolve();
             } else {
                 return Promise.reject('请上传风机点位文件！');
@@ -653,16 +557,18 @@
     // 场区坐标文件验证
     let validatePointType = async (_rule, value) => {
         if (formState.value.pointType == 0) {
-            if (formState.value.pointFile.length > 0) {
+            if (fieldFanDataStore.pointFile && fieldFanDataStore.pointFile.length > 0) {
                 return Promise.resolve();
             } else {
+                console.log('进来了？');
                 return Promise.reject('请上传场区坐标文件！');
             }
         } else {
-            if (handlePointRef.value.getData() && handlePointRef.value.getData().length > 0) {
+            if (fieldPointRef.value.handlePointRef.getData() && fieldPointRef.value.handlePointRef.getData().length > 0) {
                 return Promise.resolve();
             } else {
-                return Promise.reject('请录入场区拐点坐标！');
+                // return Promise.reject('请录入场区拐点坐标！');
+                return Promise.reject('');
             }
         }
     };
@@ -828,8 +734,6 @@
             value: 1,
         },
     ];
-    // 场区坐标文件数据验证结果
-    const pointErrorInfos = ref([]);
     // 场区坐标手动录入结果验证，用于控制风机点位上传disabled
     const handleDisabled = ref(false);
     const updatePointData = (data) => {
@@ -850,8 +754,6 @@
             value: 0,
         },
     ];
-    // 风机点位文件数据验证结果
-    const fanLocationErrorInfos = ref([]);
     // 表单样式变量
     const layout = {
         labelCol: {
@@ -875,7 +777,7 @@
     const fanPointFileInfo = ref([]);
     // 更改场区坐标导入方式
     const onChangePointType = () => {
-        if (formState.value.fanFile.length > 0) {
+        if (fieldFanDataStore.fanFile.length > 0) {
             Modal.confirm({
                 title: '操作提示',
                 content:
@@ -893,152 +795,23 @@
             });
         }
     };
-    // 场区坐标文件上传
-    const upPointFileList = async (file) => {
-        pointAreaLoading.value = true;
-        // 腾讯地图数据重置
-        tdMapPointData.value = [];
-        // 场区坐标文件重置
-        pointFileList.value = [];
-        // 场区坐标文件解析数据重置
-        pointFileData.value = [];
-        // 场区坐标文件信息重置
-        pointFileInfo.value = [];
-        formState.value.pointFile = [];
-        fanPointFileData.value = []; // 风机点位数据置空
-        pointErrorInfos.value = []; // 风机点位错误信息重置
-        const formData = new FormData();
-        formData.append('file', file);
-        formData.append('uniqueIdentification', uniqueIdentificationUUID.value);
-        try {
-            const data = await checkAreaPointData(formData);
-            if (data && (data.code === 200 || data.code === 10030006)) {
-                pointAreaLoading.value = false;
-                pointFileList.value = [file];
-                pointErrorInfos.value = [];
-                // 腾讯地图经纬度数据格式处理
-                if (data.data && data.data.length) {
-                    pointFileData.value = data.data;
-                    const pointDataObj = {};
-                    data.data.map((ele) => {
-                        if (!pointDataObj[ele.regionCode]) {
-                            pointDataObj[ele.regionCode] = [];
-                        }
-                        pointDataObj[ele.regionCode].push([ele.latitude, ele.longitude]);
-                    });
-                    tdMapPointData.value = Object.values(pointDataObj);
-                    formState.value.pointFile.push(file);
-                    // 上传至华为云获取文件线上路径
-                    let uploadResult = await obsUpload.uploadFile(file, obsFilePath.value);
-                    pointFileInfo.value.push({
-                        fileName: file.name,
-                        filePath: uploadResult.obsPath,
-                        suffix: '.' + file.name.split('.')[file.name.split('.').length - 1],
-                    });
-                }
-                // 存在校验信息情况下
-                if (data.msg) {
-                    pointErrorInfos.value = data.msg.split('/n');
-                }
-            } else {
-                pointAreaLoading.value = false;
-                // 接口失败情况下
-                pointLocationRef.value.deleteItem();
-                // 存在校验信息情况下
-                if (data.msg) {
-                    pointErrorInfos.value = data.msg.split('/n');
-                    console.log(pointErrorInfos.value);
-                }
-            }
-        } catch (error) {
-            pointAreaLoading.value = false;
-        }
-        formRef.value.validateFields(['pointType']);
-    };
-    // 风机点位文件上传
-    const upFileList = async (file) => {
-        fanPointFileList.value = [file];
-        fanPointFileInfo.value = [];
-        let pointAreaData = [];
-        if (
-            (formState.value.pointType == 0 && pointFileList.value.length) ||
-            (formState.value.pointType == 1 && handlePointRef.value.getData().length)
-        ) {
-            if (formState.value.pointType == 1) {
-                // 手动录入
-                const pointData = handlePointRef.value.getData();
-                pointData.map((ele) => {
-                    pointAreaData.push({
-                        regionCode: 1,
-                        longitude: ele.lng,
-                        latitude: ele.lat,
-                    });
-                });
-            } else {
-                // 批量导入
-                pointAreaData = pointFileData.value;
-            }
-        } else {
-            message.error('请先上传场区坐标文件');
-            return false;
-        }
-        fanPointLoading.value = true;
-        const formData = new FormData();
-        formData.append('file', file);
-        formData.append('coordinates', JSON.stringify(pointAreaData));
-        formData.append('uniqueIdentification', uniqueIdentificationUUID.value);
-
-        try {
-            const data = await checkPointInArea(formData);
-            fanPointFileData.value = '[]';
-            fanLocationErrorInfos.value = [];
-            formState.value.fanFile = [];
-            if (data && data.code === 200) {
-                fanPointLoading.value = false;
-                // 校验成功！
-                if (data.data) {
-                    fanPointFileData.value =
-                        typeof data.data === 'string' ? JSON.parse(data.data) : data.data;
-                    formState.value.fanFile.push(file);
-                    // 上传至华为云获取文件线上路径
-                    let uploadResult = await obsUpload.uploadFile(file, obsFilePath.value);
-                    fanPointFileInfo.value.push({
-                        fileName: file.name,
-                        filePath: uploadResult.obsPath,
-                        suffix: '.' + file.name.split('.')[file.name.split('.').length - 1],
-                    });
-                }
-            } else {
-                fanPointLoading.value = false;
-                // 接口失败情况，存在校验信息情况下
-                fanPointFileList.value = [];
-                fanPointFileData.value = [];
-                fanLocationRef.value.deleteItem();
-                if (data.data) {
-                    fanLocationErrorInfos.value = data.data.split('/n');
-                }
-            }
-        } catch (error) {
-            fanPointLoading.value = false;
-            fanPointFileList.value = [];
-            fanPointFileData.value = [];
-            fanLocationRef.value.deleteItem();
-        }
-        formRef.value.validateFields(['fanLocation']);
-    };
     // 自定义验证逻辑
     const customValidate = () => {
         // 手动触发自己封装组件的验证情况，不通过会显示报错信息
         fanClassifyRef.value.getData();
         uploadImgLandformRef.value.getData();
+        
         if (formState.value.pointType == 1) {
-            if (handlePointRef.value.getData().length == 0) {
-                message.error('请先上传场区坐标文件');
+            if (!fieldPointRef.value.handlePointRef.getData() || fieldPointRef.value.handlePointRef.getData().length == 0) {
+                message.error('请先完整录入场区坐标');
+                formRef.value.validateFields(['pointType']);
                 return false;
             }
         } else {
-            if (formState.value.pointFile.length == 0 || pointFileList.value.length == 0) {
-                message.error('请先上传场区坐标文件');
+            // if (fieldFanDataStore.pointFile.length == 0 || pointFileList.value.length == 0) {
+            if (!fieldFanDataStore.pointFile || fieldFanDataStore.pointFile.length == 0) {
+                // message.error('请先上传场区坐标文件');
+                formRef.value.validateFields(['pointType']);
                 return false;
             }
         }
@@ -1047,10 +820,6 @@
     };
     // 手动提交表单
     const onSubmitForm = useDebounceFn((type) => {
-        // 场区坐标存在交叉点还要渲染出来的情况下，需要拦截不让用户进行下一步
-        if (pointErrorInfos.value.length) {
-            return false;
-        }
         formRef.value
             .validate()
             .then(() => {
@@ -1110,9 +879,9 @@
     };
     // 提交时，表单数据格式整理
     const formateSubmitFormData = async (type) => {
+        console.log('---------------------');
         // 项目名称格式处理，结尾没有工程、项目两个字要拼接“工程”
         const checkProjectName = (name) => {
-            // if (name.slice(-2) == '项目' || name.slice(-2) == '工程') {
             if (name.indexOf('项目') > -1 || name.indexOf('工程') > -1) {
                 return name;
             } else {
@@ -1147,11 +916,11 @@
             terrainImageFile: JSON.stringify(uploadImgLandformRef.value.getData()), // 地形现场图片文件
             isHaveDevicePoints: 0, // 是否存在风机点位文件 0不存在 1存在
             devicePoints:
-                typeof fanPointFileData.value === 'string'
-                    ? fanPointFileData.value
-                    : JSON.stringify(fanPointFileData.value), // 风机点位数据
-            deviceWindFilePath: formState.value.fanFile.length
-                ? JSON.stringify(fanPointFileInfo.value)
+                typeof fanPointRef.value.fanPointFileData === 'string'
+                    ? fanPointRef.value.fanPointFileData
+                    : JSON.stringify(fanPointRef.value.fanPointFileData), // 风机点位数据
+            deviceWindFilePath: fanPointRef.value.fanFile.length
+                ? JSON.stringify(fanPointRef.value.fanPointFileInfo)
                 : '[]', // 风机点位文件
             boosterStationLocations: formState.value.boosterLocation
                 ? JSON.stringify(formatBoosterLocationData)
@@ -1163,13 +932,12 @@
         // 场区坐标数据格式处理
         if (formState.value.pointType == 0) {
             // 批量导入情况
-            params.coordinate = JSON.stringify(pointFileData.value);
-            params.regionFilePath = JSON.stringify(pointFileInfo.value);
+            params.coordinate = JSON.stringify(fieldPointRef.value.pointFileData);
+            params.regionFilePath = JSON.stringify(fieldPointRef.value.pointFileInfo);
         } else {
             // 手动录入情况
-            // const pointData = handlePointRef.value.getData();
             let pointData = [];
-            const res = await formatLatLng(handlePointRef.value.getData(), 'lng', 'lat');
+            const res = await formatLatLng(fieldPointRef.value.handlePointRef.getData(), 'lng', 'lat');
             pointData = res;
             const resultPointData = [];
             pointData &&
@@ -1205,11 +973,9 @@
             // 把旧的项目ID存到临时缓存里面
             sessionStorage.setItem('originProjectID', sessionStorage.getItem('projectID'));
         }
-        // 坐标经纬度格式处理
-        // formatLatLng(formState.value.boosterStationLocations, 'lng', 'lat');
         // 将整理好的入参，通过接口传给后台
         console.log(params);
-        // debugger;
+        debugger;
         checkFormLoading.value = true;
         try {
             const data =
@@ -1285,6 +1051,37 @@
             formState.value.boosterStationLocations.push({});
         }
     };
+    // 验证升压站坐标点数据(为了渲染给地图)
+    const checkStationLocations = async() => {
+        const originData = [];
+        if (formState.value.boosterStationLocations.length) {
+            formState.value.boosterStationLocations.forEach((item) => {
+                if (item.lng && item.lat) {
+                    originData.push({
+                        lng: item.lng,
+                        lat: item.lat,
+                    });
+                }
+            });
+            if (originData.length) {
+                const res = await formatLatLng(originData, 'lng', 'lat');
+                const resultData = [];
+                if (res.length) {
+                    res.map(ele => {
+                        resultData.push({
+                            longitude: ele.lng,
+                            latitude: ele.lat,
+                        })
+                    })
+                    eventBus.emit('uploadBooster', resultData);
+                }
+            } else {
+                eventBus.emit('uploadBooster', []);
+            }
+        } else {
+            eventBus.emit('uploadBooster', []);
+        }
+    }
     // 切换配置容量占本期比例事件
     const onChangeSelectStorageRatio = () => {
         switch (formState.value.select) {
@@ -1308,6 +1105,19 @@
                 break;
         }
     };
+    // 手动触发表单场区验证\风机验证
+    const checkFormValidateFields = () => {
+        console.log('表单场区验证');
+        formRef.value.validateFields(['pointType']);
+    }
+    const checkFormValidateFieldsFan = () => {
+        console.log('表单风机验证');
+        formRef.value.validateFields(['fanLocation']);
+    }
+    // 清除风机表单验证
+    const clearValidateFan = () => {
+        formRef.value.clearValidate('fanLocation');
+    }
     // 根据项目ID进行回显
     const getProjectInfoByID = async (projectID) => {
         const data = await selectProjectInfoById({ id: projectID });
@@ -1331,6 +1141,12 @@
                 },
                 {},
             );
+            // 风机坐标地图回显
+            if (JSON.parse(infos.devicePoints).length) {
+                eventBus.emit('uploadFan', JSON.parse(infos.devicePoints));
+            } else {
+                eventBus.emit('uploadFan', []);
+            }
             // obs文件上传路径处理（调整步骤调整第四级路径）
             if (infos.obsPath) {
                 const pathArr = infos.obsPath.split('/');
@@ -1367,6 +1183,17 @@
             } else {
                 formState.value.select = null;
             }
+            fieldFanDataStore.pointData = infos.coordinate ? JSON.parse(infos.coordinate) : [];
+            fieldPointRef.value.pointFileData = infos.coordinate ? JSON.parse(infos.coordinate) : [];
+            fieldPointRef.value.pointFileList = infos.coordinate
+                ? [
+                      {
+                          filePath: '',
+                          suffix: '',
+                          fileName: '',
+                      },
+                  ]
+                : [];
             pointFileData.value = infos.coordinate ? JSON.parse(infos.coordinate) : [];
             pointFileList.value = infos.coordinate
                 ? [
@@ -1377,7 +1204,6 @@
                       },
                   ]
                 : [];
-
             // 推荐使用的风机类型数据回显
             formState.value.preferDeviceCodes = infos.preferDeviceCodes;
             if (infos.preferDeviceCodes) {
@@ -1423,6 +1249,7 @@
                     pointFileInfo.value = pointFile;
                 }
                 // 腾讯地图场区数据回显
+                let pointsFormat = [];
                 if (infos.coordinate && pointFile.length > 0) {
                     formState.value.pointType = 0;
                     const pointDataObj = {};
@@ -1434,6 +1261,7 @@
                         pointDataObj[ele.regionCode].push([ele.latitude, ele.longitude]);
                     });
                     tdMapPointData.value = Object.values(pointDataObj);
+                    eventBus.emit('uploadPoint', Object.values(pointDataObj));
                     setTimeout(() => {
                         fanPointFileData.value = JSON.parse(infos.devicePoints).length
                             ? JSON.parse(infos.devicePoints)
@@ -1447,12 +1275,14 @@
                             lng: ele.longitude,
                             lat: ele.latitude,
                         });
+                        pointsFormat.push([ele.latitude, ele.longitude]);
                     });
                     handlePointRef.value.updatePointData(formateResult);
+                    eventBus.emit('uploadPoint', [pointsFormat]);
                 }
                 setTimeout(() => {
                     if (pointFile.length > 0) {
-                        pointLocationRef.value.updateFileData(pointFile);
+                       fieldPointRef.value.pointLocationRef.updateFileData(pointFile);
                     }
                 }, 500);
                 // 风机文件回显
@@ -1460,19 +1290,15 @@
                     return ele.fileType == 11;
                 });
                 formState.value.fanLocation = fanFile.length > 0 ? 1 : 0;
-                fanFile.length > 0 && formState.value.fanFile.push(fanFile);
                 setTimeout(() => {
                     if (fanFile.length > 0) {
-                        fanLocationRef.value.updateFileData(fanFile);
+                       fanPointRef.value.fanFile.push(fanFile);
+                       fanPointRef.value.fanLocationRef.updateFileData(fanFile);
                     }
                 }, 2000);
             }
         } else {
         }
-    };
-    // 下载模板文件
-    const downLoadFile = (path) => {
-        window.open(path);
     };
 </script>
 <style scoped lang="scss">

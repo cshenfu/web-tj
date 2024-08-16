@@ -32,7 +32,11 @@
                     <a-radio :value="1">有</a-radio>
                     <a-radio :value="0">暂无</a-radio>
                 </a-radio-group>
-                <AnemometerTower  v-if="formState.isAnemometerTowerData == 1" ref="anemometerTowerFileRef" @upAnemomentTowerFiles="getAnemomentTowerFiles"></AnemometerTower>
+                <AnemometerTower
+                    v-if="formState.isAnemometerTowerData == 1"
+                    ref="anemometerTowerFileRef"
+                    @upAnemomentTowerFiles="getAnemomentTowerFiles"
+                ></AnemometerTower>
                 <!-- <a-form-item
                     label=""
                     name="anemometerTowerFile"
@@ -50,7 +54,7 @@
                             :dataObj="dataObj"
                             :maxCount="1"
                             :fileTypeMessage="'请选择正确的文件类型'"
-                            fileSizeMessage="请选择大小限制的"
+                            fileSizeMessage="请选择大小限制范围内的文件进行操作"
                             @upFileList="getTowerUploadFileList"
                         >
                             <template #tip>
@@ -138,19 +142,19 @@
                 >
                     <Upload
                         v-model:defaultFiles="formState.topographicMapFile"
-                        :fileTypes="'tif,dwg'"
+                        :fileTypes="'zip'"
                         :fileSize="500"
                         :dataObj="dataObj"
                         :maxCount="1"
                         fileTypeMessage="请选择正确的文件类型"
-                        fileSizeMessage="请选择大小限制的"
+                        fileSizeMessage="请选择大小限制范围内的文件进行操作"
                         @upFileList="(val) => getUploadFile(val, 'topographicMapFile')"
                     >
                         <template #tip>
                             <div class="tip"
-                                >目前支持 tif、dwg 格式，<br />
-                                最多上传一个文件，文件最大500M。如有更大文件请联系客服处理</div
-                            >
+                                >目前支持 tif（tif需包括.tif/.tfw/.prj3个文件）、dwg
+                                格式，需压缩成zip格式，<br />最多上传1个zip文件，文件最大500M。如有更大文件请联系客服处理
+                            </div>
                         </template>
                     </Upload>
                 </a-form-item>
@@ -361,6 +365,8 @@
                     >
                         <uploadFolder
                             ref="distributedMachineAreaRef"
+                            :maxGroupNum="1"
+                            :descTip="'支持shp文件，一个shp通常有.shp/.shx/.prj/.dbf（这4个格式必须有）等文件格式组成。最多上传1个shp文件，最大支持50M'"
                             @getCheckData="
                                 (val) => getCheckAvoidData(val, 'canDeployableAreaDataJson')
                             "
@@ -368,10 +374,7 @@
                     </a-form-item>
                 </a-form-item>
                 <a-form-item class="auto-form-item" label="线路铺设方式" name="cableLayingMethod">
-                    <a-select
-                        class="special-select"
-                        v-model:value="formState.cableLayingMethod"
-                    >
+                    <a-select class="special-select" v-model:value="formState.cableLayingMethod">
                         <a-select-option
                             v-for="item in LAYING_METHOD_OPTIONS"
                             :value="item['value']"
@@ -380,10 +383,7 @@
                     </a-select>
                 </a-form-item>
                 <a-form-item class="auto-form-item" label="覆冰厚度" name="iceThickness">
-                    <a-select
-                        class="special-select"
-                        v-model:value="formState.iceThickness "
-                    >
+                    <a-select class="special-select" v-model:value="formState.iceThickness">
                         <a-select-option
                             v-for="item in ICE_THICKNESS_OPTIONS"
                             :value="item['value']"
@@ -392,10 +392,7 @@
                     </a-select>
                 </a-form-item>
                 <a-form-item class="auto-form-item" label="电网污秽等级" name="dirtyLevel">
-                    <a-select
-                        class="special-select"
-                        v-model:value="formState.dirtyLevel"
-                    >
+                    <a-select class="special-select" v-model:value="formState.dirtyLevel">
                         <a-select-option
                             v-for="item in POWER_GRID_OPTIONS"
                             :value="item['value']"
@@ -506,7 +503,12 @@
     import { reactive, ref, toRaw, nextTick, onMounted, watch, h } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import eventBus from '../../../utils/eventBus';
-    import { FILE_TYPES,LAYING_METHOD_OPTIONS, ICE_THICKNESS_OPTIONS, POWER_GRID_OPTIONS } from './secondStep';
+    import {
+        FILE_TYPES,
+        LAYING_METHOD_OPTIONS,
+        ICE_THICKNESS_OPTIONS,
+        POWER_GRID_OPTIONS,
+    } from './secondStep';
     import { useShowBtn } from '../step';
     import Upload from '../../upload/Upload.vue';
     import AnemometerTower from '../../upload/AnemometerTower.vue';
@@ -535,7 +537,7 @@
         },
     });
     const anemometerTowerFileRef = ref(null);
-    const weatherStationFileRef = ref(null)
+    const weatherStationFileRef = ref(null);
     const pointList = ref([]);
     const weatherStationFileIsPass = ref(false);
     const obsUpload = useObsUpload();
@@ -577,7 +579,7 @@
     const showContent = ref(false);
     const changeAdvanced = () => {
         showContent.value = !showContent.value;
-        if(showContent.value){
+        if (showContent.value) {
             nextTick(() => {
                 if (formState.value.isAvoidAreasData) {
                     avoidAreasReportRef.value.loadExistingData(formState.value.avoidAreasDataJson);
@@ -588,9 +590,8 @@
                     );
                 }
             });
-            
         }
-        console.log('战术数据',formState.value);
+        console.log('战术数据', formState.value);
     };
     //form表单字段
     const formState = ref({
@@ -881,8 +882,8 @@
                 required: true,
                 trigger: ['change'],
                 message: '请选择电网污秽等级',
-            }
-        ]
+            },
+        ],
     };
     // 避让区域文件上传Ref
     const avoidAreasReportRef = ref(null);
@@ -893,11 +894,11 @@
     const obsFilePath = ref('');
 
     // 获取测风塔数据
-    const getAnemomentTowerFiles = (val)=> {
-        formState.value.anemometerTowerFile = val.file
-        pointList.value = val.pointList
+    const getAnemomentTowerFiles = (val) => {
+        formState.value.anemometerTowerFile = val.file;
+        pointList.value = val.pointList;
         formRef.value.validateFields(['anemometerTowerFile']);
-    }
+    };
     // 单选按钮更改时，需要变更数据
     const changeEmptyData = (e) => {
         formState.value[e] = [];
@@ -937,8 +938,8 @@
         formRef.value.validateFields([type]);
     };
     // 校验测风塔文件
-    const checkWindTowerFileIsPass = async()=> {
-        let result = false
+    const checkWindTowerFileIsPass = async () => {
+        let result = false;
         try {
             let params = {
                 cftPointList: pointList.value,
@@ -952,7 +953,7 @@
                         formState.value.anemometerTowerFile[item]['msg'] =
                             '该塔位置导致场区计算面积超过系统计算阈值，请删除或联系客服处理';
                     });
-                    anemometerTowerFileRef.value.recordData(formState.value.anemometerTowerFile)
+                    anemometerTowerFileRef.value.recordData(formState.value.anemometerTowerFile);
                     Modal.warning({
                         title: '温馨提示',
                         content: h('div', { class: 'modal-content-div' }, [
@@ -978,7 +979,7 @@
                     });
                     return result;
                 } else {
-                    return result = true;
+                    return (result = true);
                 }
             } else {
                 message.error(res.msg);
@@ -987,8 +988,7 @@
         } catch (err) {
             return result;
         }
-
-    }
+    };
     // 校验表单数据
     const validateForm = async () => {
         let flag = false;
@@ -996,15 +996,16 @@
             .validate()
             .then(async () => {
                 let result = checkWindTowerFileIsPass();
-                result?  flag = true :  flag = false;
-                return flag
+                result ? (flag = true) : (flag = false);
+                return flag;
             })
             .catch((error) => {
                 // formRef.value.scrollToField(error.errorFields[0].name); // 滚动到对应字段位置
                 console.log('error', error);
                 setTimeout(() => {
                     const errorDiv = document.getElementsByClassName('ant-form-item-explain-error');
-                    errorDiv.length && errorDiv[0].scrollIntoView({ behavior: "smooth", block: "center" }) 
+                    errorDiv.length &&
+                        errorDiv[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
                 }, 20);
                 return (flag = false);
             });
@@ -1022,8 +1023,8 @@
                     } else {
                         gtag('event', 'save_draft', {
                             user_info_id: sessionStorage.getItem('userId'),
-                            project_info_id: sessionStorage.getItem('projectID')
-                        })
+                            project_info_id: sessionStorage.getItem('projectID'),
+                        });
                     }
                 }
             })
@@ -1084,10 +1085,14 @@
                 isCanDeployableAreaData,
                 cableLayingMethod,
                 iceThickness,
-                dirtyLevel
+                dirtyLevel,
             } = result.data;
             formState.value = {
-                substationRatedVoltage: !substationRatedVoltage? 1: substationRatedVoltage == 110? 1: 2,
+                substationRatedVoltage: !substationRatedVoltage
+                    ? 1
+                    : substationRatedVoltage == 110
+                      ? 1
+                      : 2,
                 isAnemometerTowerData: isAnemometerTowerData || 0,
                 isGeologicalSurveyReport: isGeologicalSurveyReport || 0,
                 geologicalReportType: geologicalReportType || 1,
@@ -1144,10 +1149,10 @@
                     });
                 }
             });
-            if(formState.value.isAnemometerTowerData) {
-              nextTick(()=>{
-                anemometerTowerFileRef.value.recordData(formState.value.anemometerTowerFile)
-              })
+            if (formState.value.isAnemometerTowerData) {
+                nextTick(() => {
+                    anemometerTowerFileRef.value.recordData(formState.value.anemometerTowerFile);
+                });
             }
             formState.value.avoidAreasDataJson = result.data.avoidAreaFileGroupList
                 ? result.data.avoidAreaFileGroupList
@@ -1229,20 +1234,27 @@
         // 如果存在变电站位置需要转换经纬度坐标
         let stationLocationData = [];
         if (formState.value.accessSubstationLat && formState.value.accessSubstationLng) {
-            const res = await formatLatLng([{
-                lng: formState.value.accessSubstationLng,
-                lat: formState.value.accessSubstationLat
-            }],'lng', 'lat')
+            const res = await formatLatLng(
+                [
+                    {
+                        lng: formState.value.accessSubstationLng,
+                        lat: formState.value.accessSubstationLat,
+                    },
+                ],
+                'lng',
+                'lat',
+            );
             stationLocationData = res;
         }
         let data = {
             ...transformObjToString(formState.value),
             accessSubstationPoints:
                 formState.value.accessSubstationLat && formState.value.accessSubstationLng
-                    ? JSON.stringify(stationLocationData.length ? [
-                    stationLocationData[0]['lng'],
-                    stationLocationData[0]['lat'],
-                      ] : [])
+                    ? JSON.stringify(
+                          stationLocationData.length
+                              ? [stationLocationData[0]['lng'], stationLocationData[0]['lat']]
+                              : [],
+                      )
                     : '',
             step: 2,
             id: sessionStorage.getItem('projectID'),
