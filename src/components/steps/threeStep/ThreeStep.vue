@@ -10,10 +10,10 @@
         <div class="handle-submit-group">
             <a-button
                 v-if="route.query.type !== 'edit'"
-                v-softDog="{ callback: onSubmitForm, params: 1 }"
+                v-softDog="{ callback: onSubmitForm, params: 1, packageType: PACKAGE_TYPE.default }"
                 >保存草稿</a-button
             >
-            <a-button class="step-next" v-softDog="{ callback: onSubmitForm, params: 2 }"
+            <a-button class="step-next" v-softDog="{ callback: onSubmitForm, params: 2, packageType:PACKAGE_TYPE.default }"
                 >一键生成报告</a-button
             >
         </div>
@@ -36,6 +36,7 @@
     import eventBus from '../../../utils/eventBus';
     import projectPackage from '../../projectPackage/projectPackage.vue';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
+    import {PACKAGE_TYPE,} from '@/assets/js/static.js';
     // 提交loading
     const formLoading = ref(false);
     const route = useRoute();
@@ -362,7 +363,7 @@
         let isEffective = true;
         await checkPackageEffective({
             companyId: sessionStorage.getItem('userId'),
-            functionType: 1, // 字符串类型 1风电可研 2光伏可研
+            functionType: PACKAGE_TYPE.default, // 字符串类型 1风电可研 2光伏可研
         }).then((res) => {
             if (res.code == 200) {
                 sessionStorage.setItem('isInitiate', res.data.isInitiate);

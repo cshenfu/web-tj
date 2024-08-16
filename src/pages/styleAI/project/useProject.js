@@ -39,7 +39,7 @@ export async  function  useProjectHandle() {
         })
     }
     // 验证服务的有效性
-const checkPackage = async () => {
+const checkPackage = async (val) => {
     let obj = {
         isEffective: true,
         messageType:4,
@@ -47,7 +47,7 @@ const checkPackage = async () => {
     };
     await checkPackageEffective({
         companyId: sessionStorage.getItem('userId'),
-        functionType: 1, // 字符串类型 1风电可研 2光伏可研
+        functionType: val, // 字符串类型 1风电可研 2光伏可研
     }).then((res) => {
         if (res.code == 200) {
             sessionStorage.setItem('isInitiate', res.data.isInitiate);

@@ -26,44 +26,44 @@
     console.log('---userStore--', userStore.firstName);
     const router = useRouter();
     onBeforeMount(async () => {
-        if (
-            !sessionStorage.getItem('isInitiate') ||
-            sessionStorage.getItem('isInitiate') == 'false'
-        ) {
-            const params = {
-                companyId: sessionStorage.getItem('userId'),
-                functionType: 1, // 字符串类型 1风电可研 2光伏可研
-            };
-            try {
-                const data = await checkPackageEffective(params);
-                if (data && data.code == 200) {
-                    sessionStorage.setItem('isInitiate', data.data.isInitiate);
-                    if (data.data.isInitiate) {
-                        // 可以去创建模板
-                        router.push({
-                            path: '/styleAI/home',
-                        });
-                    } else {
-                        if (data.data.notInitiateType) {
-                            messageType.value = data.data.notInitiateType;
-                            TipsDialogVisible.value = true;
-                        }
-                    }
-                } else {
-                    // isShowLoading.value = false;
-                    message.error('服务信息有误');
-                    router.push({
-                        path: '/styleAI/create',
-                    });
-                }
-            } catch (error) {
-                // isShowLoading.value = false;
-                message.error('服务信息有误');
-                router.push({
-                    path: '/styleAI/create',
-                });
-            }
-        }
+        // if (
+        //     !sessionStorage.getItem('isInitiate') ||
+        //     sessionStorage.getItem('isInitiate') == 'false'
+        // ) {
+        //     const params = {
+        //         companyId: sessionStorage.getItem('userId'),
+        //         functionType: 1, // 字符串类型 1风电可研 2光伏可研
+        //     };
+        //     try {
+        //         const data = await checkPackageEffective(params);
+        //         if (data && data.code == 200) {
+        //             sessionStorage.setItem('isInitiate', data.data.isInitiate);
+        //             if (data.data.isInitiate) {
+        //                 // 可以去创建模板
+        //                 // router.push({
+        //                 //     path: '/styleAI/create',
+        //                 // });
+        //             } else {
+        //                 if (data.data.notInitiateType) {
+        //                     messageType.value = data.data.notInitiateType;
+        //                     TipsDialogVisible.value = true;
+        //                 }
+        //             }
+        //         } else {
+        //             // isShowLoading.value = false;
+        //             message.error('服务信息有误');
+        //             router.push({
+        //                 path: '/styleAI/home',
+        //             });
+        //         }
+        //     } catch (error) {
+        //         // isShowLoading.value = false;
+        //         message.error('服务信息有误');
+        //         router.push({
+        //             path: '/styleAI/home',
+        //         });
+        //     }
+        // }
     });
     watchEffect(() => {});
     const handleBeforeUnload = (event) => {

@@ -123,8 +123,8 @@
             </template>
             <template #operation="record">
                 <div class="operation-btn">
-                    <span class="operation-btn-item" v-softDog="{callback: editFile, params: record}">编辑</span>
-                    <span class="operation-btn-item" v-softDog="{callback: handleDeleteFile, params: record}">删除</span>
+                    <span class="operation-btn-item" v-softDog="{callback: editFile, params: record, packageType: PACKAGE_TYPE.auto}">编辑</span>
+                    <span class="operation-btn-item" v-softDog="{callback: handleDeleteFile, params: record, packageType: PACKAGE_TYPE.auto}">删除</span>
                 </div>
             </template>
         </table-list>
@@ -153,7 +153,7 @@
     import { useRouter } from 'vue-router';
     import {useProjectHandle} from '../../useProject.js';
     import useAreaDataStore from '@/pinia/modules/areaData';
-    import eventBus from '@/utils/eventBus';
+    import {PACKAGE_TYPE,} from '@/assets/js/static.js';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
     const props = defineProps({
         automaticTotal: {
@@ -235,7 +235,7 @@
     const editFile = (file) => {
         sessionStorage.setItem('projectID',file.id);
         router.push({
-            path: '/styleAI/create', // Todo
+            path: '/styleAI/createAuto',
             query: {
                 type: 'draft',
             },
@@ -264,38 +264,8 @@
         page.value.pageSize = pageSize;
         handleSearch(searchKey.value,pageNo);
     };
-    // 验证服务的有效性
-    const checkPackage = async() => {
-        let isEffective = true;
-       await checkPackageEffective({
-            companyId: sessionStorage.getItem('userId'),
-            functionType: 1, // 字符串类型 1风电可研 2光伏可研
-        }).then(res => {
-            if (res.code == 200) {
-                sessionStorage.setItem('isInitiate', res.data.isInitiate);
-                if (res.data.isInitiate) {
-                    // 可以去创建模板
-                    isEffective = true;
-                } else {
-                    if (res.data.notInitiateType) {
-                        messageType.value = res.data.notInitiateType;
-                        TipsDialogVisible.value = true;
-                    }
-                    isEffective = false;
-                }
-            } else {
-                // isShowLoading.value = false;
-            }
-        })
-        return isEffective;
-    }
-    watch(()=>areaDataStore.areaArr,(val)=>{
-        areaCodeOptions.value =val
-        if(val.length > 0) {
-            initData();
-        }
-    },{deep:true, immediate:true})
     onBeforeMount(async() => {
+        initData();
     });
     onMounted(() => {
     });

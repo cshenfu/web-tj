@@ -32,7 +32,17 @@ export const routes = [
                         name: 'createProject',
                         component: () => import('@/pages/styleAI/home/createProject.vue'),
                         meta: {
-                            title: '创建项目',
+                            title: '创建一键可研项目',
+                            isShowLeftMenu: 'no', // 是否展示左侧菜单
+                            parentActiveKey:'wind',
+                        },
+                    },
+                    {
+                        path: '/styleAI/createAuto',
+                        name: 'createAutoProject',
+                        component: () => import('@/pages/styleAI/home/createAutoProject.vue'),
+                        meta: {
+                            title: '创建自动布机项目',
                             isShowLeftMenu: 'no', // 是否展示左侧菜单
                             parentActiveKey:'wind',
                         },

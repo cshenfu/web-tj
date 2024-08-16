@@ -236,8 +236,8 @@
             justify-content: center;
             flex-direction: column;
             > div {
-                width: 60px;
-                height: 76px;
+                width: 48px;
+                height: 61px;
                 flex: none;
                 display: flex;
                 flex-direction: column;
@@ -270,8 +270,8 @@
                 }
                 > img {
                     flex: none;
-                    width: 31px;
-                    height: 38px;
+                    width: 26px;
+                    height: 31px;
                     image-rendering: pixelated;
                     &.guide {
                         width: 21px;
@@ -298,8 +298,8 @@
         width: 100%;
         > img {
             flex: none;
-            width: 21px;
-            height: 24px;
+            width: 17px;
+            height: 19px;
             margin-bottom: 4px;
             -webkit-user-drag: none;
             -moz-user-drag: none;
@@ -309,8 +309,8 @@
     }
     .popover-content-customer {
         > img {
-            width: 31px;
-            height: 38px;
+            width: 25px;
+            height: 30px;
         }
     }
     .content-service {

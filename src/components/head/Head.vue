@@ -56,10 +56,12 @@
 </style>
 <script setup>
     import { reactive, ref,onBeforeMount, onMounted, onUnmounted,watch } from 'vue';
+    import {message} from 'ant-design-vue'
     import { useRouter } from 'vue-router';
     import eventBus from '../../utils/eventBus';
     import { routes } from '@/router/config';
     import usePublicDataStore from '@/pinia/modules/public';
+    import { logout } from '@/api/modules/login';
     const publicDataStore = usePublicDataStore()
     const router = useRouter();
     const activeIndex = ref(-1);
@@ -108,6 +110,22 @@
         }
         isShow.value = false;
     };
+    // 退出登录
+    const  userLogout = async()=> {
+        try {
+            let res = await logout()
+            console.log('退出登录',res);
+            if(res.data){
+                sessionStorage.clear();
+                router.push({
+                    path: '/wh/login',
+                });
+            }
+            
+        }catch(err){
+            message.error(err.msg)
+        }
+    }
     onBeforeMount(()=> {
         menu.value =routes[0]['children'].filter((item)=>!item.meta.isShowHeadMenu)
     })

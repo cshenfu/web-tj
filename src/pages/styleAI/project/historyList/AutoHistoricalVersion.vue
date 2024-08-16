@@ -120,18 +120,18 @@
                 <div class="operation-btn" v-if="record.projectStatus == 5 || record.projectStatus == 4">
                     <span
                         class="operation-btn-item"
-                        v-softDog="{ callback: checkFile, params: record }"
+                        v-softDog="{ callback: checkFile, params: record, packageType:PACKAGE_TYPE.auto}"
                         v-if="record.projectStatus == 5"
                         >预览</span
                     >
                     <span
                         class="operation-btn-item"
-                        v-softDog="{ callback: handleChangeFile, params: record }"
+                        v-softDog="{ callback: handleChangeFile, params: record, packageType:PACKAGE_TYPE.auto }"
                         >调整</span
                     >
                     <span
                         class="operation-btn-item"
-                        v-softDog="{ callback: handleDeleteFile, params: record }"
+                        v-softDog="{ callback: handleDeleteFile, params: record, packageType:PACKAGE_TYPE.auto}"
                         v-if="record.projectStatus !== 5"
                     >
                         删除
@@ -169,7 +169,7 @@
     import eventBus from '@/utils/eventBus';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
     import { useObsUpload } from '@/components/obsClient/obsUpload.js';
-
+    import {PACKAGE_TYPE,} from '@/assets/js/static.js';
     const obsUpload = useObsUpload();
     const props = defineProps({
         automaticTotal: {
@@ -248,7 +248,7 @@
         sessionStorage.setItem('projectID', file.id);
         console.log(eventBus);
         router.push({
-            path: '/styleAI/create', // Todo
+            path: '/styleAI/createAuto',
             query: {
                 type: 'edit',
             },

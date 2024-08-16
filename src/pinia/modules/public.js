@@ -5,6 +5,6 @@ const usePublicDataStore = defineStore('publicData', {
         headActiveKey: -1
     }),
   
-    persist: piniaPersistConfig('publicData', ['headActiveKey'])
+    // persist: piniaPersistConfig('publicData', ['headActiveKey'])
 })
 export default usePublicDataStore

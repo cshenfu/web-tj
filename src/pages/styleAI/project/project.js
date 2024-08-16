@@ -26,6 +26,36 @@ const MY_TABLE_LIST_CLOUMN = [
         scopedSlots: 'capacity',
     },
     {
+        title: '实际装机MW',
+        width: 180,
+        dataIndex: 'value',
+       
+    },
+    {
+        title: '机型/台数|MW/台',
+        dataIndex: 'projectCode1',
+        width: 150,
+        selfHeader: 'selfName',
+    },
+    {
+        title: '年上网电量|万kW·h',
+        dataIndex: 'projectCode2',
+        width: 150,
+        selfHeader: 'selfName2',
+    },
+    {
+        title: '等效满负荷h',
+        dataIndex: 'projectCode3',
+        width: 150,
+        selfHeader: 'selfName3',
+    },
+    {
+        title: '综合折减系数%',
+        dataIndex: 'projectCode4',
+        width: 150,
+        selfHeader: 'selfName4',
+    },
+    {
         title: '总投资金额(万元)',
         width: 150,
         scopedSlots: 'totalInvestmentAmount',
@@ -77,7 +107,6 @@ const DRAFT_TABLE_LIST_CLOUMN = [
         title: '项目编号',
         width: 200,
         dataIndex: 'projectCode',
-        selfHeader: 'selfName',
     },
     {
         title: '项目名称',

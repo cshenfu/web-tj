@@ -111,24 +111,24 @@
                 <div class="operation-btn" v-if="record.projectStatus == 4 || record.projectStatus == 5">
                     <span
                         class="operation-btn-item"
-                        v-softDog="{ callback: checkFile, params: record }"
+                        v-softDog="{ callback: checkFile, params: record, packageType:PACKAGE_TYPE.default}"
                         v-if="record.projectStatus == 5"
                         >预览</span
                     >
                     <span
                         class="operation-btn-item"
-                        v-softDog="{ callback: printFile, params: record }"
+                        v-softDog="{ callback: printFile, params: record, packageType:PACKAGE_TYPE.default}"
                         v-if="record.projectStatus == 5"
                         >打印</span
                     >
                     <span
                         class="operation-btn-item"
-                        v-softDog="{ callback: handleChangeFile, params: record }"
+                        v-softDog="{ callback: handleChangeFile, params: record, packageType:PACKAGE_TYPE.default}"
                         >调整</span
                     >
                     <span
                         class="operation-btn-item"
-                        v-softDog="{ callback: handleDeleteFile, params: record }"
+                        v-softDog="{ callback: handleDeleteFile, params: record, packageType:PACKAGE_TYPE.default}"
                         v-if="record.projectStatus !== 5"
                     >
                         删除
@@ -138,12 +138,12 @@
                             <ul class="operation-btn-more">
                                 <li
                                     class="operation-btn-more-li"
-                                    v-softDog="{ callback: handleChangeAllFile, params: record }"
+                                    v-softDog="{ callback: handleChangeAllFile, params: record, packageType:PACKAGE_TYPE.default}"
                                     >一键优化</li
                                 >
                                 <li
                                     class="operation-btn-more-li"
-                                    v-softDog="{ callback: handleDeleteFile, params: record }"
+                                    v-softDog="{ callback: handleDeleteFile, params: record, packageType:PACKAGE_TYPE.default }"
                                     >删除</li
                                 >
                             </ul>
@@ -186,7 +186,7 @@
     import printJS from 'print-js';
     import { getHistoryList, detaleProject, optimize, getYieldByProjectId, saveYieldByProjectId } from '@/api/modules/project';
     import dayjs from 'dayjs';
-    import eventBus from '@/utils/eventBus';
+    import {PACKAGE_TYPE,} from '@/assets/js/static.js';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
     import {useObsUpload} from '@/components/obsClient/obsUpload.js';
     const obsUpload = useObsUpload();

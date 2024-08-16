@@ -48,7 +48,7 @@ const props = defineProps({
   },
   height: {
     type: Number,
-    default: window.innerHeight - 360
+    default: window.innerHeight - 300
   },
   // 表格数据
   tableData: {

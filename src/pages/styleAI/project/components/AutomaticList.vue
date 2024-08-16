@@ -234,18 +234,18 @@
                 <div class="operation-btn" v-if="record.projectStatus == 5 || record.projectStatus == 4">
                     <span
                         class="operation-btn-item"
-                        v-softDog="{ callback: checkFile, params: record }"
+                        v-softDog="{ callback: checkFile, params: record,packageType: PACKAGE_TYPE.auto }"
                         v-if="record.projectStatus == 5"
                         >预览</span
                     >
                     <span
                         class="operation-btn-item"
-                        v-softDog="{ callback: handleChangeFile, params: record }"
+                        v-softDog="{ callback: handleChangeFile, params: record, packageType:PACKAGE_TYPE.auto }"
                         >调整</span
                     >
                     <span
                         class="operation-btn-item"
-                        v-softDog="{ callback: handleDeleteFile, params: record }"
+                        v-softDog="{ callback: handleDeleteFile, params: record, packageType:PACKAGE_TYPE.auto }"
                         v-if="record.projectStatus !== 5"
                     >
                         删除
@@ -285,7 +285,8 @@
     import eventBus from '@/utils/eventBus';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
     import { useObsUpload } from '@/components/obsClient/obsUpload.js';
-
+    import {PACKAGE_TYPE,} from '@/assets/js/static.js';
+    
     const obsUpload = useObsUpload();
     const props = defineProps({
         automaticTotal: {
@@ -391,7 +392,7 @@
         });
         sessionStorage.setItem('projectID', file.id);
         router.push({
-            path: '/styleAI/create', // Todo
+            path: '/styleAI/createAuto',
             query: {
                 type: 'edit',
             },
@@ -425,6 +426,9 @@
         sessionStorage.setItem('projectID', record.id);
         router.push({
             path: '/reportResult',
+            query: {
+            projectType: 2
+        }
         });
     };
     // 查看历史版本
@@ -436,39 +440,6 @@
                 projectTitle: record.projectName,
             },
         });
-    };
-    // 验证服务的有效性
-    const checkPackage = async () => {
-        let isEffective = true;
-        await checkPackageEffective({
-            companyId: sessionStorage.getItem('userId'),
-            functionType: 1, // 字符串类型 1风电可研 2光伏可研
-        }).then((res) => {
-            if (res.code == 200) {
-                sessionStorage.setItem('isInitiate', res.data.isInitiate);
-                if (res.data.isInitiate) {
-                    // 可以去创建模板
-                    isEffective = true;
-                    // 试用服务不允许使用调整和一键优化功能，计鹏除外
-                    if (res.data.isTry && sessionStorage.getItem('userId') !== 19) {
-                        Modal.warning({
-                            title: '操作提示',
-                            content: '该功能暂未对试用服务开放，如需使用可联系客服开通正式服务',
-                        });
-                        isEffective = false;
-                    }
-                } else {
-                    if (res.data.notInitiateType) {
-                        messageType.value = res.data.notInitiateType;
-                        TipsDialogVisible.value = true;
-                    }
-                    isEffective = false;
-                }
-            } else {
-                // isShowLoading.value = false;
-            }
-        });
-        return isEffective;
     };
     watch(
         () => areaDataStore.areaArr,

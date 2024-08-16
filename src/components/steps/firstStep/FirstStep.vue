@@ -349,11 +349,11 @@
                 >
                 <a-button class="step-next" @click.prevent="onSubmitForm(2)">下一步</a-button> -->
                 <a-button
-                    v-softDog="{ callback: onSubmitForm, params: 1 }"
+                    v-softDog="{ callback: onSubmitForm, params: 1,packageType:PACKAGE_TYPE.default }"
                     v-if="route.query.type !== 'edit'"
                     >保存草稿</a-button
                 >
-                <a-button v-softDog="{ callback: onSubmitForm, params: 2 }" class="step-next"
+                <a-button v-softDog="{ callback: onSubmitForm, params: 2,packageType:PACKAGE_TYPE.default }" class="step-next"
                     >下一步</a-button
                 >
             </div>
@@ -386,7 +386,7 @@
 
     import ObsClient from 'esdk-obs-browserjs/src/obs';
     import axios from 'axios';
-    import { templatePath } from '../../../assets/js/static.js';
+    import { templatePath,PACKAGE_TYPE } from '@/assets/js/static.js';
 
     const obsUpload = useObsUpload('fd/');
     const route = useRoute();
