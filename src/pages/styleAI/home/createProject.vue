@@ -1,19 +1,47 @@
 <template>
-    <div class="report-title">《风电电站项目》一键生成可行性研究报告</div>
-    <steps>
-        <template #header="slotProps">
-            <FirstStep v-show="slotProps.stepCount == 0"></FirstStep>
-            <second-step
-                v-show="slotProps.stepCount == 1"
-                :stepProps="slotProps.stepCount"
-            ></second-step>
-            <ThreeStep v-show="slotProps.stepCount == 2"></ThreeStep>
-        </template>
-    </steps>
+    <div class="create-project-template">
+        <div class="report-title">《风电电站项目》一键生成可行性研究报告</div>
+        <steps>
+            <template #header="slotProps">
+                <FirstStep v-show="slotProps.stepCount == 0"></FirstStep>
+                <second-step
+                    v-show="slotProps.stepCount == 1"
+                    :stepProps="slotProps.stepCount"
+                ></second-step>
+                <ThreeStep v-show="slotProps.stepCount == 2"></ThreeStep>
+            </template>
+        </steps>
+    </div>
+    <tdMapNew :isResult="false" ref="tdMapNewRef" :class="isFull ? 'tdMap-template tdMap-full-template' : 'tdMap-template'" :sourceData="sourceData" :markerData="markerData">
+        <div class="handle-icon-template" @click="isFull = !isFull, tdMapNewRef.resizeMapView()">
+            <span class="handle-icon"></span>
+        </div>
+        <div class="project-map-footer">
+                    <span>
+                        <iconpark-icon size="13" name="cefengta"></iconpark-icon>
+                        测风塔
+                    </span>
+                    <a-divider type="vertical" />
+                    <span>
+                        <iconpark-icon size="14" name="fengji" style="color: #FFD72B;"></iconpark-icon>
+                        风机
+                    </span>
+                    <a-divider type="vertical" />
+                    <span>
+                        <iconpark-icon size="14" name="shengyazhan"></iconpark-icon>
+                        升压站
+                    </span>
+                    <a-divider type="vertical" />
+                    <span>
+                        <iconpark-icon name="jieruzhan"></iconpark-icon>
+                        接入站
+                    </span>
+                </div>
+    </tdMapNew>
 </template>
 
 <script setup>
-    import { onBeforeMount, onMounted, watchEffect, onBeforeUnmount } from 'vue';
+    import { onBeforeMount, onMounted, watchEffect, onBeforeUnmount, ref } from 'vue';
     import secondStep from '@/components/steps/secondStep/secondStep.vue';
     import steps from '@/components/steps/Steps.vue';
     import ThreeStep from '@/components/steps/threeStep/ThreeStep.vue';
@@ -22,6 +50,10 @@
     import useUserStore from '@/pinia/modules/login';
     import { message } from 'ant-design-vue';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
+    // import tdMapNew from '../../components/polyMap/tdMapNew.vue';
+    import tdMapNew from '@/components/polyMap/tdMapNew.vue';
+    const tdMapNewRef = ref(null);
+    const isFull = ref(false);
     const userStore = useUserStore();
     console.log('---userStore--', userStore.firstName);
     const router = useRouter();
@@ -88,5 +120,65 @@
         color: #363b4d;
         line-height: 28px;
         margin: 40px 0 32px 0;
+    }
+    .create-project-template{
+        width: calc(60% - 40px);
+    }
+    .tdMap-template{
+        position: fixed;
+        top: 50px;
+        bottom: 0px;
+        width: 40%;
+        right: 0;
+        .handle-icon-template{
+            position: absolute;
+            top: 50%;
+            width: 40px;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            span{
+                flex: none;
+                width: 10px;
+                height: 30px;
+                background-color: #fff;
+                border-radius: 5px;
+                cursor: pointer;
+                transition: all 0.2s;
+                &:hover{
+                    background-color: #047c74;
+                }
+            }
+        }
+    }
+    .tdMap-full-template{
+        width: calc(100vw - 40px);
+    }
+    .project-map-footer{
+        position: fixed;
+        right: 24px;
+        bottom: 24px;
+        background: rgba(0,0,0,0.24);
+        z-index: 999;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        border-radius: 4px;
+        box-shadow: 0px 0px 14px 0px rgba(255,255,255,0.16);
+        span{
+            display: flex;
+            align-items: center;
+            padding: 8px 16px;
+            iconpark-icon{
+                margin-right: 8px;
+            }
+        }
+        :deep(.ant-divider-vertical) {
+            border-inline-start-color: rgba(255,255,255,0.3);
+            top: 0;
+            height: 18px;
+        }
     }
 </style>

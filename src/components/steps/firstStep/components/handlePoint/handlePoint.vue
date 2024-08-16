@@ -70,6 +70,7 @@
         for (let i = 1; i < count; i++) {
             handlePointData.value.push({});
         }
+        emit('updatePointData', getData());
     };
     // 验证输入格式是否正确
     const checkLngLat = (value, index) => {

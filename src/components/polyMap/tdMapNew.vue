@@ -7,10 +7,10 @@
 <script setup>
     import { ref, onMounted, nextTick, watch, onBeforeUnmount, defineExpose } from 'vue';
     import eventBus from '../../utils/eventBus';
-    import iconImg from '@/assets/img/fan.png';
-    import iconImg1 from '@/assets/img/police.png';
-    import iconImg2 from '@/assets/img/tip.png';
-    import iconImg3 from '@/assets/img/vertical.png';
+    import iconImg from '@/assets/img/mapIcon/fengji.png';
+    import iconImg1 from '@/assets/img/mapIcon/shengyazhan.png';
+    import iconImg2 from '@/assets/img/mapIcon/cefengta.png';
+    import iconImg3 from '@/assets/img/mapIcon/jieruzhan.png';
     import iconImg4 from '@/assets/img/customer-icon.png';
     import geoJsonData from './JBNT.json';
     // import geoJsonData from './aaa.json';
@@ -31,7 +31,7 @@
         markerData: {
             type: Array,
             default: () => [],
-        },
+        }
     });
     // 标点类型
     const markTypeOptions = {
@@ -63,9 +63,9 @@
     // 渲染geoJsonData数据
     const addGeoJsonData = (geoData, type) => {
         let countries = geoData.features ? geoData.features : [];
-        console.log(geoJsonData, '数据');
+        // console.log(geoJsonData, '数据');
         const init = (sel, transform) => {
-            console.log(countries);
+            // console.log(countries);
             var upd = sel.selectAll('path.geojson').data(countries);
             upd.enter()
                 .append('path')
@@ -77,7 +77,7 @@
                 .attr('type', type);
         };
         const redraw = (sel, transform) => {
-            console.log(transform);
+            // console.log(transform);
             sel.selectAll('path.geojson').each(function (d, i) {
                 d3.select(this).attr('d', transform.pathFromGeojson);
             });
@@ -96,12 +96,12 @@
     // 添加多边形拐点
     const addPolygon = async(pointData, type) => {
         const points = formatPolygonData(pointData);
-        console.log(points);
+        // console.log(points);
         if (!map) {
            await onInitMap();
         }
         const allMarkers = map.getOverlays();
-        console.log(allMarkers, '获取所有的拐点');
+        // console.log(allMarkers, '获取所有的拐点');
         allMarkers.length &&
             allMarkers.forEach((item) => {
                 if (item.options && item.options.type === 'point') {
@@ -110,7 +110,7 @@
             });
         points.length &&
             points.map((ele) => {
-                console.log(ele);
+                // console.log(ele);
                 const polygon = new T.Polygon([ele], {
                     color: '#24D28F',
                     weight: 2,
@@ -123,12 +123,12 @@
             });
         // 多维数组情况下需要转换成一维数组
         map.setViewport(points.flat(Infinity));
-        zoom.value = map['KW'][Object.keys(target['KW'])[0]]['Ce']['zoom'];
-        console.log(zoom.value);
+        zoom.value = map['KW'][Object.keys(map['KW'])[0]]['Ce']['zoom'];
+        // console.log(zoom.value);
     };
     // 点位显示基本信息
     const onShowWinInfo = (target) => {
-        console.log(target);
+        // console.log(target);
         const htmls = `<div>
             <p>${target.options.info.aaa}</p>
             </div>`
@@ -144,7 +144,7 @@
         map.addOverLay(customerWinInfo);
     }
     const setWinInfo = (target, marker) => {
-        console.log(target);
+        // console.log(target);
         let htmls = `<p>${target.options.info.aaa}</p>
         `;
         const infoWin = new T.InfoWindow('<div class="info-win-template"></div>', {
@@ -159,13 +159,13 @@
         if (!map) {
            await onInitMap();
         }
-        console.log(fanData, '数据经纬度');
+        // console.log(fanData, '数据经纬度');
         const icon = new T.Icon({
             iconUrl: markTypeOptions[type]['icon'],
             iconSize: markTypeOptions[type]['iconSize'],
         });
         const allMarkers = map.getOverlays();
-        console.log(allMarkers, '获取所有的风机');
+        // console.log(allMarkers, '获取所有的风机');
         allMarkers.length &&
             allMarkers.forEach((item) => {
                 if (item.options && item.options.type === type) {
@@ -200,7 +200,7 @@
             })
             marker.on('mouseover', function ({type,target,lnglat,containerPoint}) {
                 // console.log(type,target,lnglat,containerPoint);
-                console.log(target.options);
+                // console.log(target.options);
                 if (target.options.info) {
                     // onShowWinInfo(target);
                     setWinInfo(target, marker);
@@ -224,13 +224,13 @@
         let lay2 = new T.TileLayer.TDT(imageURL2, { minZoom: 1, maxZoom: 30 });
         map.addLayer(lay1);
         map.addLayer(lay2);
-        console.log('map', map);
+        // console.log('map', map);
         if (map) {
             zoom.value = map['KW'][Object.keys(map['KW'])[0]]['Ce']['zoom'];
         }
     };
     const formatPolygonData = (data) => {
-        console.log(data);
+        // console.log(data);
         const result = [];
         data &&
             data.length &&
@@ -245,7 +245,7 @@
 
     // 地图可视范围变化需要检测渲染
     const resizeMapView = () => {
-        console.log('resizeMapView');
+        // console.log('resizeMapView');
         setTimeout(() => {
             map.checkResize();
         }, 20);
