@@ -181,13 +181,13 @@
             <template #operation="record">
                 <!-- 只有审核计算完成、计算停止状态才显示按钮 -->
                 <div class="operation-btn" v-if="record.projectStatus == 5 || record.projectStatus == 4">
-                    <span class="operation-btn-item" v-softDog="{ callback: checkFile, params: record }"
+                    <span class="operation-btn-item" v-softDog="{ callback: checkFile, params: record, packageType:PACKAGE_TYPE.default}"
                         v-if="record.projectStatus == 5">预览</span>
-                    <span class="operation-btn-item" v-softDog="{ callback: downloadFile, params: record }"
+                    <span class="operation-btn-item" v-softDog="{ callback: downloadFile, params: record, packageType:PACKAGE_TYPE.default }"
                         v-if="record.projectStatus == 5">下载</span>
                     <span class="operation-btn-item"
-                        v-softDog="{ callback: handleChangeFile, params: record }">调整</span>
-                    <span class="operation-btn-item" v-softDog="{ callback: handleDeleteFile, params: record }"
+                        v-softDog="{ callback: handleChangeFile, params: record, packageType: PACKAGE_TYPE.default }">调整</span>
+                    <span class="operation-btn-item" v-softDog="{ callback: handleDeleteFile, params: record, packageType:PACKAGE_TYPE.default}"
                         v-if="record.projectStatus !== 5">
                         删除
                     </span>
@@ -195,11 +195,11 @@
                         <template #dropDownContent>
                             <ul class="operation-btn-more">
                                 <li class="operation-btn-more-li"
-                                    v-softDog="{ callback: handleChangeAllFile, params: record }">一键优化</li>
+                                    v-softDog="{ callback: handleChangeAllFile, params: record, packageType:PACKAGE_TYPE.default}">一键优化</li>
                                 <li class="operation-btn-more-li"
-                                    v-softDog="{ callback: printFile, params: record }">打印</li>
+                                v-softDog="{ callback: printFile, params: record, packageType:PACKAGE_TYPE.default }">打印</li>
                                 <li class="operation-btn-more-li"
-                                    v-softDog="{ callback: handleDeleteFile, params: record }">删除</li>
+                                    v-softDog="{ callback: handleDeleteFile, params: record, packageType:PACKAGE_TYPE.default}">删除</li>
                             </ul>
                         </template>
                     </DropDownList>
@@ -232,12 +232,7 @@ import {
 import { message, Modal } from 'ant-design-vue';
 import { useRouter } from 'vue-router';
 import printJS from 'print-js';
-import {
-    optimize,
-    detaleProject,
-    getYieldByProjectId,
-    saveYieldByProjectId,
-} from '@/api/modules/project';
+import {PACKAGE_TYPE,} from '@/assets/js/static.js';
 import { checkPackageEffective } from '@/api/modules/reportIndex.js';
 import dayjs from 'dayjs';
 import { useProjectHandle } from '../useProject.js';
@@ -504,6 +499,9 @@ const goToResult = (record) => {
     sessionStorage.setItem('projectID', record.id);
     router.push({
         path: '/reportResult',
+        query: {
+            projectType: 1
+        }
     });
 };
 // 查看历史版本

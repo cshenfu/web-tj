@@ -1,6 +1,7 @@
 import axios from "axios";
 import {
-    configurationPath
+    configurationPath,
+    PACKAGE_TYPE,
 } from '@/assets/js/static.js';
 import {
     h
@@ -120,11 +121,11 @@ const checkEffectiveness = (callback, params, HashData, randomStr) => {
     }
 }
 
-const checkPackage = async () => {
+const checkPackage = async (packageType) => {
     let isTry = false;
     await checkPackageEffective({
         companyId: sessionStorage.getItem('userId'),
-        functionType: 1, // 字符串类型 1风电可研 2光伏可研
+        functionType: packageType ?packageType : PACKAGE_TYPE.default, // 字符串类型 1风电可研 2光伏可研
     }).then((res) => {
         if (res.code == 200 && res.data.isTry) {
             isTry = true;
@@ -136,8 +137,6 @@ const checkPackage = async () => {
 
 // let CPU = 1;
 
-
-
 // checkCPU();
 
 export default {
@@ -148,7 +147,8 @@ export default {
         }
         const {
             callback,
-            params
+            params,
+            packageType
         } = binding.value;
         const checkEvent = async() => {
             // 如果加密狗没有开放就直接执行callback
@@ -157,7 +157,7 @@ export default {
                 return;
             }
             // 如果用户是试用套餐也要放行执行callback
-            const isTry = await checkPackage();
+            const isTry = await checkPackage(packageType);
             if (isTry) {
                 checkEffectiveness(callback, params);
                 return;

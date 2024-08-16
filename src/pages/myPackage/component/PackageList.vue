@@ -102,12 +102,13 @@
             console.log(nl);
             dataList.value = [];
             page.value.pageNo = 1;
+            if (nl[0] == 1) {
+                tableColumn.value = OPENGING_RECORD_TABLE_LIST_CLOUMN;
+            } else {
+                tableColumn.value = USAGE_RECORD_TABLE_LIST_CLOUMN;
+            }
+            // Todo 需要传值
             if (nl[1] == 1) {
-                if (nl[0] == 1) {
-                    tableColumn.value = OPENGING_RECORD_TABLE_LIST_CLOUMN;
-                } else {
-                    tableColumn.value = USAGE_RECORD_TABLE_LIST_CLOUMN;
-                }
                 initData();
             } else {
             }

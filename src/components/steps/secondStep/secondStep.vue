@@ -482,7 +482,7 @@
                 <a-button class="next-step" @click="nexThreetStep('next')" type="primary">下一步</a-button> -->
                 <a-button
                     :disabled="disabled"
-                    v-softDog="{ callback: nexThreetStep, params: 'draft' }"
+                    v-softDog="{ callback: nexThreetStep, params: 'draft', packageType:PACKAGE_TYPE.default}"
                     class="save-btn"
                     html-type="submit"
                     v-if="isEditOrAdd"
@@ -491,7 +491,7 @@
                 <a-button
                     :disabled="disabled"
                     class="next-step"
-                    v-softDog="{ callback: nexThreetStep, params: 'next' }"
+                    v-softDog="{ callback: nexThreetStep, params: 'next', packageType:PACKAGE_TYPE.default}"
                     type="primary"
                     >下一步</a-button
                 >
@@ -528,7 +528,7 @@
     const { imgShowBtnIndex, showImgDelteBtn, hideImgDelteBtn } = useShowBtn();
     import { cloneDeep } from 'lodash-es';
     import uploadFolder from '../components/UploadFolder.vue';
-    import { templatePath } from '@/assets/js/static.js';
+    import {templatePath,PACKAGE_TYPE} from '@/assets/js/static.js';
     import { coverPoints } from '@/api/modules/base.js';
 
     const route = useRoute();

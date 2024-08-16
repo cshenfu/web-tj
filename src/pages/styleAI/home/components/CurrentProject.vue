@@ -8,8 +8,8 @@
             <a-col :span="12" v-for="( item, index ) in  projectList " :key="index">
                 <li class="project-list-li">
                     <div class="list-li-title">
-                        <span class="li-tag"
-                            :class="tagOptions[item.tagType].tagClass">{{ tagOptions[item.tagType].name }}</span>
+                        <span class="li-tag" :class="tagOptions[item.tagType].tagClass">{{ tagOptions[item.tagType].name
+                            }}</span>
                         <p> {{ item.projectName }}</p>
                     </div>
                     <div class="li-memo">
@@ -20,7 +20,7 @@
                     <ul class="state-btns"
                         v-if="item.projectStatus == 1 || item.projectStatus == 5 || item.projectStatus == 4">
                         <li v-for="( m, btnIndex ) in  getStatusBtns(item) " :key="btnIndex"
-                            v-softDog="{ callback: m.clickEvents, params: item }">
+                            v-softDog="{ callback: m.clickEvents, params: item, packageType: m.packageType }">
                             <iconpark-icon :name="m.icon" class="btn-icon"
                                 :class="m.specialClass ? m.specialClass : ''"></iconpark-icon>
                             <span :class="m.specialClass ? m.specialClass : ''">{{ m.btnNme }}</span>
@@ -50,9 +50,9 @@
     <!-- 一键优化 -->
     <optimization-modal ref="openTuningModalRef" v-if="openTuningModal"
         @updateList="getUpdateList"></optimization-modal>
-        <!--  -->
+    <!--  -->
     <projectPackage :TipsDialogVisible="TipsDialogVisible" :messageType="messageType"
-        @changeShowKey="TipsDialogVisible = false"></projectPackage>   
+        @changeShowKey="TipsDialogVisible = false"></projectPackage>
 </template>
 
 <script setup>
@@ -61,7 +61,12 @@ import { useRoute, useRouter } from 'vue-router';
 import DeleteModalProject from '../../project/components/DeleteModalProject.vue';
 import OptimizationModal from '../../project/components/OptimizationModal.vue';
 import projectPackage from '@/components/projectPackage/projectPackage.vue';
-import {useProjectHandle} from '../../project/useProject';
+import { useProjectHandle } from '../../project/useProject';
+import { PACKAGE_TYPE, } from '@/assets/js/static.js';
+import { useObsUpload } from '@/components/obsClient/obsUpload.js';
+import printJS from 'print-js';
+import {message} from 'ant-design-vue';
+const obsUpload = useObsUpload();
 const route = useRoute();
 const router = useRouter();
 // 校验用户套餐提示内容
@@ -79,8 +84,16 @@ const tagOptions = {
     }
 }
 // 编辑
-const editFile = (val) => {
-    console.log('一键可研编辑', val);
+const editFile = (file) => {
+    let path = file.tagType == 1 ? '/styleAI/create' : '/styleAI/createAuto'
+    sessionStorage.setItem('projectID', file.id);
+    router.push({
+        path: path,
+        query: {
+            type: 'draft',
+        },
+    });
+    console.log('home编辑', file);
 }
 // 一键优化--打开弹窗
 const openTuningModal = ref(false);
@@ -91,14 +104,10 @@ const handleChangeAllFile = (file) => {
         user_info_id: sessionStorage.getItem('userId'),
         project_info_id: file.id
     });
-    checkPackage().then((res) => {
-        if (res) {
-            openTuningModal.value = true;
-            nextTick(()=> {
-                openTuningModalRef.value.openTuningModalFn(file)
-            })
-        }
-    });
+    openTuningModal.value = true;
+    nextTick(() => {
+        openTuningModalRef.value.openTuningModalFn(file)
+    })
 };
 // 删除
 const openDeleteModal = ref(false);
@@ -118,8 +127,20 @@ const getUpdateList = (val) => {
     }
 }
 // 调整
-const handleChangeFile = (val) => {
-    console.log('一键可研调整', val);
+const handleChangeFile = (file) => {
+    let path = file.tagType == 1 ? '/styleAI/create' : ''
+    // 用户行为日志--调整
+    gtag('event', 'adjust_project', {
+        user_info_id: sessionStorage.getItem('userId'),
+        project_info_id: file.id,
+    });
+    sessionStorage.setItem('projectID', file.id);
+    router.push({
+        path: path,
+        query: {
+            type: 'edit',
+        },
+    });
 }
 // 预览
 const checkFile = (data) => {
@@ -136,29 +157,55 @@ const checkFile = (data) => {
     window.open(location.origin + '/pdfPreview');
 };
 // 下载
-const downFile = async(val) => {
-    console.log('一键可研下载', val);
+const downFile = async (file) => {
+    console.log('一键可研下载', file);
     let { checkPackage } = await useProjectHandle();
     // 用户行为日志--项目一键优化
-    gtag('event', 'optimize_project', {
+    gtag('event', 'report_download', {
         user_info_id: sessionStorage.getItem('userId'),
-        project_info_id: val.id
+        project_info_id: file.id,
     });
-    checkPackage().then((res) => {
-        if (res.isEffective) {
-            openTuningModal.value = true;
-            nextTick(()=> {
-                openTuningModalRef.value.openTuningModalFn(file)
-            })
-        }else{
-            messageType.value = res.messageType;
-            TipsDialogVisible.value = res.TipsDialogVisible;
+    if (!file.pdfReportObjectKey) {
+        message.error('暂无生成报告');
+        return;
+    }
+    checkPackage(file.tagType).then((res) => {
+        if (res) {
+            file.pdfReportObjectKey &&
+            obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
+                window.open(res);
+            });
         }
     });
 
 }
 // 打印文件
-const printFile = (val) => {
+const printFile = (file) => {
+    gtag('event', 'report_print', {
+        user_info_id: sessionStorage.getItem('userId'),
+        project_info_id: file.id,
+    });
+    if (!file.pdfReportObjectKey) {
+        message.error('暂无生成报告');
+        return;
+    }
+    file.pdfReportObjectKey &&
+    obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
+        printJS({
+            // printable:
+            //     'https://test-dt.obs.cn-east-3.myhuaweicloud.com/c1/Final-%E5%8D%97%E5%B1%B1%E5%BE%AE%E8%AF%BE%E9%A1%B9%E7%9B%AE%E6%96%B0%E9%97%BB%E7%A8%BF-1211.pdf',
+            printable: res,
+            type: 'pdf',
+            header: null,
+            showModal: true,
+            modalMessage: '打印加载中，请稍后...',
+            targetStyles: ['*'],
+            style: '@page {margin:0 10mm}',
+            onLoadingEnd: function () {
+                console.log('打印加载完成');
+            },
+        });
+    });
 
 }
 // 操作按钮数据 1草稿 2排队中 3计算中 4计算终止 5已完成
@@ -172,12 +219,14 @@ const btnsList = {
             {
                 btnNme: '编辑',
                 icon: 'bianji',
+                packageType: PACKAGE_TYPE.auto,
                 clickEvents: (e) => editFile(e),
             },
             {
                 btnNme: '删除',
                 icon: 'shanchu',
                 specialClass: 'delete-icon',
+                packageType: PACKAGE_TYPE.auto,
                 clickEvents: (e) => handleDeleteFile(e)
             }
         ],
@@ -185,12 +234,14 @@ const btnsList = {
             {
                 btnNme: '编辑',
                 icon: 'bianji',
+                packageType: PACKAGE_TYPE.default,
                 clickEvents: (e) => editFile(e)
             },
             {
                 btnNme: '删除',
                 icon: 'shanchu',
                 specialClass: 'delete-icon',
+                packageType: PACKAGE_TYPE.default,
                 clickEvents: (e) => handleDeleteFile(e)
             }
         ]
@@ -219,12 +270,14 @@ const btnsList = {
             {
                 btnNme: '调整',
                 icon: 'bianji',
+                packageType: PACKAGE_TYPE.auto,
                 clickEvents: (e) => handleChangeFile(e),
             },
             {
                 btnNme: '删除',
                 icon: 'shanchu',
                 specialClass: 'delete-icon',
+                packageType: PACKAGE_TYPE.auto,
                 clickEvents: (e) => handleDeleteFile(e)
             }
         ],
@@ -232,12 +285,14 @@ const btnsList = {
             {
                 btnNme: '调整',
                 icon: 'bianji',
+                packageType: PACKAGE_TYPE.default,
                 clickEvents: (e) => handleChangeFile(e),
             },
             {
                 btnNme: '删除',
                 icon: 'shanchu',
                 specialClass: 'delete-icon',
+                packageType: PACKAGE_TYPE.default,
                 clickEvents: (e) => handleDeleteFile(e)
             }
         ]
@@ -252,12 +307,14 @@ const btnsList = {
             {
                 btnNme: '预览',
                 icon: 'xianshi',
+                packageType: PACKAGE_TYPE.auto,
                 clickEvents: (e) => checkFile(e),
             },
             {
                 btnNme: '调整',
                 icon: 'shanchu',
                 specialClass: 'delete-icon',
+                packageType: PACKAGE_TYPE.auto,
                 clickEvents: (e) => handleChangeFile(e)
             }
         ],
@@ -265,26 +322,31 @@ const btnsList = {
             {
                 btnNme: '预览',
                 icon: 'xianshi',
+                packageType: PACKAGE_TYPE.default,
                 clickEvents: (e) => checkFile(e)
             },
             {
                 btnNme: '下载',
                 icon: 'xiazai',
+                packageType: PACKAGE_TYPE.default,
                 clickEvents: (e) => downFile(e)
             },
             {
                 btnNme: '调整',
                 icon: 'bianji',
+                packageType: PACKAGE_TYPE.default,
                 clickEvents: (e) => handleChangeFile(e)
             },
             {
                 btnNme: '一键优化',
                 icon: 'youhua',
+                packageType: PACKAGE_TYPE.default,
                 clickEvents: (e) => handleChangeAllFile(e)
             },
             {
                 btnNme: '打印',
                 icon: 'dayin',
+                packageType: PACKAGE_TYPE.default,
                 clickEvents: (e) => printFile(e)
             },
 
@@ -330,7 +392,8 @@ const projectList = ref([
         projectName: '风电场可行性研究报告',
         projectStatus: 5,
         createTime: '2024-09-09 09:00',
-        areaName: '贵州省黔南布依族苗族自治州辖县'
+        areaName: '贵州省黔南布依族苗族自治州辖县',
+        id: 225
     },
     {
         tagType: 2,

@@ -24,6 +24,11 @@ const fileIconList = {
     'domain': 'whln.obs.cn-north-4.myhuaweicloud.com',
     'publicBucketname': process.env.NODE_ENV == "production" ? 'whln-prod-public': 'whln-public',
   }
+  // 校验套餐 1.一键可研 2自动布机
+  const PACKAGE_TYPE = {
+    'default':  1,
+    'auto': 2
+  }
 
   const dogKey = 1;
   // 机密狗配置环境文件
@@ -51,5 +56,6 @@ export {
     configurationPath,
     templatePath,
     guideReportPath,
-    pdfViewConfigurationPath
+    pdfViewConfigurationPath,
+    PACKAGE_TYPE
 }

@@ -10,7 +10,7 @@
                             <span>陆上风电场</span>
                         </div>
                     </div>
-                    <div class="style-home-right hove-bg"  v-softDog="{ callback: reporting, params: 1 }">
+                    <div class="style-home-right hove-bg"  v-softDog="{ callback: reporting, params: 1,packageType:PACKAGE_TYPE.default }">
                         <img class="wind-btn" src="@/assets/img/index/wind-btn.png" alt="">
                     </div>
                 </div>
@@ -24,7 +24,7 @@
                             <span>陆上风电场</span>
                         </div>
                     </div>
-                    <div class="style-home-right hove-bg"  v-softDog="{ callback: reporting, params: 2 }">
+                    <div class="style-home-right hove-bg"  v-softDog="{ callback: reporting, params: 2,packageType:PACKAGE_TYPE.auto }">
                         <img class="wind-auto-btn" src="@/assets/img/index/wind-auto-btn.png" alt="">
                     </div>
                 </div>
@@ -47,6 +47,7 @@
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     import projectPackage from '../../../components/projectPackage/projectPackage.vue';
     import CurrentProject from './components/CurrentProject.vue';
+    import {PACKAGE_TYPE,} from '@/assets/js/static.js';
     const router = useRouter();
     const messageType = ref(4);
     const customInfos = ref();
@@ -69,6 +70,7 @@
                 sessionStorage.setItem('isInitiate', data.data.isInitiate);
                 if (data.data.isInitiate) {
                     // 可以去创建模板
+                    // Todo 切换路由
                     router.push({
                         path: '/styleAI/create',
                     });

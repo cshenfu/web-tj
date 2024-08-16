@@ -266,11 +266,11 @@
                 >
                 <a-button class="step-next" @click.prevent="onSubmitForm(2)">下一步</a-button> -->
                 <a-button
-                    v-softDog="{ callback: onSubmitForm, params: 1 }"
+                    v-softDog="{ callback: onSubmitForm, params: 1,packageType:PACKAGE_TYPE.default }"
                     v-if="route.query.type !== 'edit'"
                     >保存草稿</a-button
                 >
-                <a-button v-softDog="{ callback: onSubmitForm, params: 2 }" class="step-next"
+                <a-button v-softDog="{ callback: onSubmitForm, params: 2,packageType:PACKAGE_TYPE.default }" class="step-next"
                     >下一步</a-button
                 >
             </div>
@@ -292,6 +292,14 @@
         updateFormData, // 调整保存或者更新表单（调整）
         selectProjectInfoById, //根据项目ID进行信息回显
     } from '@/api/modules/firstStep';
+    import { useObsUpload } from '../../obsClient/obsUpload';
+    // import { createObjectKey, getTempUrl, coverPoints } from '@/api/modules/base.js';
+
+    import ObsClient from 'esdk-obs-browserjs/src/obs';
+    import axios from 'axios';
+    import { templatePath,PACKAGE_TYPE } from '@/assets/js/static.js';
+
+    const obsUpload = useObsUpload('fd/');
     import { coverPoints } from '@/api/modules/base.js';
     import fieldPoint from './components/fieldPoint/fieldPoint.vue';
     import fanPoint from './components/fanPoint/fanPoint.vue';

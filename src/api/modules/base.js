@@ -32,3 +32,7 @@ export async function verifySign(data) {
 export async function coverPoints(data) {
     return await publicService.post('/web/project/coverPoints',data);
 }
+// 通过objectKey获取临时访问地址
+export async function getTempUrlByObjectKey(data) {
+    return await publicService.get('/web/obs/get/temp-url',data);
+}

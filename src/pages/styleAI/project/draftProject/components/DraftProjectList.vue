@@ -123,8 +123,8 @@
             </template>
             <template #operation="record">
                 <div class="operation-btn">
-                    <span class="operation-btn-item" v-softDog="{callback: editFile, params: record}">编辑</span>
-                    <span class="operation-btn-item" v-softDog="{callback: handleDeleteFile, params: record}">删除</span>
+                    <span class="operation-btn-item" v-softDog="{callback: editFile, params: record, packageType:PACKAGE_TYPE.default}">编辑</span>
+                    <span class="operation-btn-item" v-softDog="{callback: handleDeleteFile, params: record, packageType:PACKAGE_TYPE.default}">删除</span>
                 </div>
             </template>
         </table-list>
@@ -152,7 +152,7 @@
     import { useRouter } from 'vue-router';
     import {useProjectHandle} from '../../useProject.js';
     import useAreaDataStore from '@/pinia/modules/areaData';
-    import eventBus from '@/utils/eventBus';
+    import {PACKAGE_TYPE,} from '@/assets/js/static.js';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
     const props = defineProps({
         draftListTotal: {
@@ -288,13 +288,8 @@
         })
         return isEffective;
     }
-    watch(()=>areaDataStore.areaArr,(val)=>{
-        areaCodeOptions.value =val
-        if(val.length > 0) {
-            initData();
-        }
-    },{deep:true, immediate:true})
     onBeforeMount(async() => {
+        initData();
     });
     onMounted(() => {
     });
