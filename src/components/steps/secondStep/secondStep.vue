@@ -137,7 +137,7 @@
                 >
                     <Upload
                         v-model:defaultFiles="formState.topographicMapFile"
-                        :fileTypes="'zip'"
+                        :fileTypes="'zip,rar'"
                         :fileSize="500"
                         :dataObj="dataObj"
                         :maxCount="1"
@@ -147,7 +147,7 @@
                     >
                         <template #tip>
                             <div class="tip">
-                                目前支持 tif（tif需包括.tif/.tfw/.prj3个文件）、dwg 格式，需压缩成zip格式，<br />最多上传1个zip文件，文件最大500M。如有更大文件请联系客服处理
+                                目前支持 tif（tif需包括.tif/.tfw/.prj3个文件）、dwg 格式，需压缩成zip、rar格式，<br />最多上传1个zip或rar文件，文件最大500M。如有更大文件请联系客服处理
                                 <!-- 目前支持 tif、dwg 压缩的zip格式，<br />
                                 最多上传一个文件，文件最大500M。如有更大文件请联系客服处理 -->
                             </div>
