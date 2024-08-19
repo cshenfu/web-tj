@@ -247,7 +247,7 @@ export function useObsUpload() {
         return new Promise((resolve, reject) => {
             obsClient.getObject({
                     Bucket: bucketname,
-                    Key: filePath ? filePath : objectname.value, // 路径+文件名
+                    Key: filePath ? decodeURI(filePath) : objectname.value, // 路径+文件名
                     SaveByType: 'file',
                 },
                 function (err, result) {
@@ -268,9 +268,91 @@ export function useObsUpload() {
             );
         }).then((res) => {
             console.log('注意出结果',res);
-            return res
+            return decodeURI(res); 
         })
     };
+    // 复制对象
+    const copyFile = async(filePath, copySourcePath) => {
+        if (!sessionStorage.getItem('obsInfo')) {
+            await getObsClient();
+        } else {
+            const infos = JSON.parse(sessionStorage.getItem('obsInfo'));
+            if (new Date().getTime() < infos.expiresAt) {
+                obsClient = new ObsClient({
+                    access_key_id: infos['ak'], // ak
+                    secret_access_key: infos['sk'], // sk
+                    security_token: infos['securityToken'],
+                    server: infos['endPoint'], // endPoint
+                });
+            } else {
+                await getObsClient();
+            }
+        }
+        return new Promise((resolve, reject) => {
+            obsClient.copyObject({
+                Bucket: obsClientInfo.publicBucketname,
+                Key: decodeURI(filePath) , // 路径+文件名
+                CopySource: decodeURI(copySourcePath),
+            },
+                function (err, result) {
+                    if (err) {
+                        console.error('Error-->' + err);
+                    } else {
+                        // console.log(result);
+                        // console.log('Status-->', result.InterfaceResult);
+                        if (result.CommonMsg.Status < 300) {
+                            // 复制对象成功
+                            resolve();
+                        } else {
+                        }
+                    }
+                },
+            );
+        }).then((res) => {
+            return ''; 
+        })
+    }
+    // 删除对象
+    // 复制对象
+    const delFile = async(bucketname, filePath) => {
+        if (!sessionStorage.getItem('obsInfo')) {
+            await getObsClient();
+        } else {
+            const infos = JSON.parse(sessionStorage.getItem('obsInfo'));
+            if (new Date().getTime() < infos.expiresAt) {
+                obsClient = new ObsClient({
+                    access_key_id: infos['ak'], // ak
+                    secret_access_key: infos['sk'], // sk
+                    security_token: infos['securityToken'],
+                    server: infos['endPoint'], // endPoint
+                });
+            } else {
+                await getObsClient();
+            }
+        }
+        return new Promise((resolve, reject) => {
+            obsClient.deleteObject({
+                Bucket: bucketname,
+                Key: decodeURI(filePath), // 路径+文件名
+            },
+                function (err, result) {
+                    if (err) {
+                        console.error('Error-->' + err);
+                    } else {
+                        // console.log(result);
+                        // console.log('Status-->', result.InterfaceResult);
+                        if (result.CommonMsg.Status < 300) {
+                            // 复制对象成功
+                            resolve();
+                        } else {
+                        }
+                    }
+                },
+            );
+        }).then((res) => {
+            return ''; 
+        })
+    }
     // 手动取消上传任务
     const abortUpload = () => {
         isEnd.value = true;
@@ -282,6 +364,8 @@ export function useObsUpload() {
         getFileUrl,
         urlPath,
         abortUpload,
-        obsClient
+        obsClient,
+        copyFile,
+        delFile,
     };
 }

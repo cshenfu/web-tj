@@ -9,7 +9,6 @@
                 <router-view></router-view>
             </a-layout-content>
         </a-layout>
-        <CopyRight></CopyRight>
     </a-layout>
 </template>
 

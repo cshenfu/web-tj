@@ -54,10 +54,6 @@
             type: Boolean,
             default: false
         },
-        pointFileLength: {
-            type: Number,
-            default: 0
-        },
     })
     const emits = defineEmits(['checkFormValidateFields']);
     const fanDisabled = ref(true);
@@ -130,6 +126,8 @@
     };
     const getFanDisabled = (value) => {
         console.log(value);
+        // 场区组件删除文件，需要关闭风机上传按钮功能
+        clearFanDataEvent();
         fanDisabled.value = value;
     }
     // 下载模板文件
@@ -143,6 +141,7 @@
         fanPointFileInfo.value = [];
         fanPointFileData.value = [];
         fanLocationErrorInfos.value = [];
+        fanLocationRef.value.deleteItem(0);
         eventBus.emit('uploadFan', []);
         // formRef.value.clearValidate('fanLocation')
         emits('clearValidateFan');
