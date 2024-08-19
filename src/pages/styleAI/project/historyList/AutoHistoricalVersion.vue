@@ -104,16 +104,17 @@
                         : '--'
                 }}</div>
             </template>
-            <template #historyCount="record">
-                <div @click="goToHistory(record)" class="history-num">
-                    {{ record.historyCount }}
-                    <iconpark-icon
-                        name="chakan"
-                        size="12"
-                        v-if="record.historyCount > 0"
-                        class="num-icon"
-                    ></iconpark-icon
-                ></div>
+            <template #deviceCapacity="record">
+                <div>{{record.deviceCapacity? record.deviceCapacity: '--'}} / {{ record.deviceNum?record.deviceNum: '--' }}</div>
+            </template>
+            <template #yearPower="record">
+                <div>{{record.yearPower? record.yearPower: '--'}}</div>
+            </template>
+            <template #fullLoadHours="record">
+                <div>{{record.fullLoadHours? record.fullLoadHours: '--'}}</div>
+            </template>
+            <template #correctionCoefficient="record">
+                <div>{{record.correctionCoefficient? record.correctionCoefficient: '--'}}</div>
             </template>
             <template #operation="record">
                 <!-- 只有审核计算完成、计算停止状态才显示按钮 -->

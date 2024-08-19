@@ -171,6 +171,21 @@
                 : '--'
         }}</div>
             </template>
+            <template #installedCapacity="record">
+                <div>{{record.installedCapacity? record.installedCapacity: '--'}}</div>
+            </template>
+            <template #deviceCapacity="record">
+                <div>{{record.deviceCapacity? record.deviceCapacity: '--'}} / {{ record.deviceNum?record.deviceNum: '--' }}</div>
+            </template>
+            <template #yearPower="record">
+                <div>{{record.yearPower? record.yearPower: '--'}}</div>
+            </template>
+            <template #fullLoadHours="record">
+                <div>{{record.fullLoadHours? record.fullLoadHours: '--'}}</div>
+            </template>
+            <template #correctionCoefficient="record">
+                <div>{{record.correctionCoefficient? record.correctionCoefficient: '--'}}</div>
+            </template>
             <template #historyCount="record">
                 <div @click="goToHistory(record)" class="history-num">
                     {{ record.historyCount }}
@@ -330,6 +345,7 @@ const handleSearch = (e, val) => {
 };
 // 初始化数据
 const initData = async () => {
+    searchCont.value.itemType = PACKAGE_TYPE.default
     let { initDataList } = await useProjectHandle();
     await initDataList(searchCont.value, page).then((res) => {
         dataList.value = res.dataLists.value;

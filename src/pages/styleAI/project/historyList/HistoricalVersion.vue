@@ -107,6 +107,21 @@
                     record.createTime ? dayjs(record.createTime).format('YYYY-MM-DD HH:mm:ss') : ''
                 }}</div>
             </template>
+            <template #installedCapacity="record">
+                <div>{{record.installedCapacity? record.installedCapacity: '--'}}</div>
+            </template>
+            <template #deviceCapacity="record">
+                <div>{{record.deviceCapacity? record.deviceCapacity: '--'}} / {{ record.deviceNum?record.deviceNum: '--' }}</div>
+            </template>
+            <template #yearPower="record">
+                <div>{{record.yearPower? record.yearPower: '--'}}</div>
+            </template>
+            <template #fullLoadHours="record">
+                <div>{{record.fullLoadHours? record.fullLoadHours: '--'}}</div>
+            </template>
+            <template #correctionCoefficient="record">
+                <div>{{record.correctionCoefficient? record.correctionCoefficient: '--'}}</div>
+            </template>
             <template #operation="record">
                 <div class="operation-btn" v-if="record.projectStatus == 4 || record.projectStatus == 5">
                     <span
@@ -279,6 +294,7 @@
             projectName: searchKey.projectName,
             pageNo: page.value.pageNo,
             pageSize: page.value.pageSize,
+            
         };
         let data = removeEmpty(searchData);
         getHistoryList(data).then((res) => {

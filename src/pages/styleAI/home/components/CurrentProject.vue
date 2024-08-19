@@ -3,19 +3,19 @@
         <img src="@/assets/img/vertical.png" alt="">
         <h4>最近项目</h4>
     </div>
-    <ul class="home-project-list">
+    <ul class="home-project-list" v-if="projectList.length">
         <a-row :gutter="[16, 20]">
             <a-col :span="12" v-for="( item, index ) in  projectList " :key="index">
                 <li class="project-list-li">
                     <div class="list-li-title">
-                        <span class="li-tag" :class="tagOptions[item.tagType].tagClass">{{ tagOptions[item.tagType].name
+                        <span class="li-tag" :class="tagOptions[item.itemType].tagClass">{{ tagOptions[item.itemType].name
                             }}</span>
                         <p> {{ item.projectName }}</p>
                     </div>
                     <div class="li-memo">
-                        <span><iconpark-icon name="shijian" class="memo-icon"></iconpark-icon> {{ item.createTime
+                        <span><iconpark-icon name="shijian" class="memo-icon"></iconpark-icon> {{ item.createTimeName
                             }}</span>
-                        <span><iconpark-icon name="weizhi" class="memo-icon"></iconpark-icon> {{ item.areaName }}</span>
+                        <span v-if="item.areaName !=='--'"><iconpark-icon name="weizhi" class="memo-icon"></iconpark-icon> {{ item.areaName }}</span>
                     </div>
                     <ul class="state-btns"
                         v-if="item.projectStatus == 1 || item.projectStatus == 5 || item.projectStatus == 4">
@@ -43,6 +43,9 @@
             </a-col>
         </a-row>
     </ul>
+    <div class="empty-img-wrap" v-else>
+        <img src="@/assets/img/index/empty-home.png" class="empty-img" alt="">
+    </div>
     <!-- 删除项目 -->
     <delete-modal-project ref="openDeleteModalRef" msg="确定删除此项目及所有历史版本么？删除后不可恢复" @updateList="getUpdateList"
         v-if="openDeleteModal">
@@ -66,6 +69,8 @@ import { PACKAGE_TYPE, } from '@/assets/js/static.js';
 import { useObsUpload } from '@/components/obsClient/obsUpload.js';
 import printJS from 'print-js';
 import {message} from 'ant-design-vue';
+import {getSimpleCapacityList,getProjectListIsCheck} from '@/api/modules/home';
+import dayjs from 'dayjs';
 const obsUpload = useObsUpload();
 const route = useRoute();
 const router = useRouter();
@@ -85,7 +90,7 @@ const tagOptions = {
 }
 // 编辑
 const editFile = (file) => {
-    let path = file.tagType == 1 ? '/styleAI/create' : '/styleAI/createAuto'
+    let path = file.itemType == 1 ? '/styleAI/create' : '/styleAI/createAuto'
     sessionStorage.setItem('projectID', file.id);
     router.push({
         path: path,
@@ -127,20 +132,29 @@ const getUpdateList = (val) => {
     }
 }
 // 调整
-const handleChangeFile = (file) => {
-    let path = file.tagType == 1 ? '/styleAI/create' : ''
+const handleChangeFile = async(file) => {
+    let path = file.itemType == 1 ? '/styleAI/create' : ''
     // 用户行为日志--调整
     gtag('event', 'adjust_project', {
         user_info_id: sessionStorage.getItem('userId'),
         project_info_id: file.id,
     });
-    sessionStorage.setItem('projectID', file.id);
-    router.push({
-        path: path,
-        query: {
-            type: 'edit',
-        },
-    });
+    try {
+        let res = await getProjectListIsCheck(file.id);
+        if(res.data){
+            sessionStorage.setItem('projectID', file.id);
+            router.push({
+                path: path,
+                query: {
+                    type: 'edit',
+                },
+            });
+        }else {
+            message.warning('目前存在该项目其他版本计算，暂不能调整');
+        }
+    }catch (e) {
+        console.log('调整报错', e);
+    }
 }
 // 预览
 const checkFile = (data) => {
@@ -169,7 +183,7 @@ const downFile = async (file) => {
         message.error('暂无生成报告');
         return;
     }
-    checkPackage(file.tagType).then((res) => {
+    checkPackage(file.itemType).then((res) => {
         if (res) {
             file.pdfReportObjectKey &&
             obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
@@ -300,7 +314,7 @@ const btnsList = {
     },
     5: {
         stateName: {
-            class: 'computed-state',
+            class: 'finish-state',
             name: '已完成'
         },
         autoBtns: [
@@ -357,94 +371,39 @@ const btnsList = {
 }
 
 // 项目数据
-const projectList = ref([
-    {
-        tagType: 1,
-        projectName: '风电场可行性研究报告',
-        projectStatus: 1,
-        createTime: '2024-09-09 09:00',
-        areaName: '贵州省黔南布依族苗族自治州辖县'
-    },
-    {
-        tagType: 1,
-        projectName: '风电场可行性研究报告',
-        projectStatus: 2,
-        createTime: '2024-09-09 09:00',
-        areaName: '贵州省黔南布依族苗族自治州辖县',
-        reason: '错位试试少时诵诗书少时诵诗书是是是'
-    },
-    {
-        tagType: 1,
-        projectName: '风电场可行性研究报告',
-        projectStatus: 3,
-        createTime: '2024-09-09 09:00',
-        areaName: '贵州省黔南布依族苗族自治州辖县'
-    },
-    {
-        tagType: 1,
-        projectName: '风电场可行性研究报告',
-        projectStatus: 4,
-        createTime: '2024-09-09 09:00',
-        areaName: '贵州省黔南布依族苗族自治州辖县'
-    },
-    {
-        tagType: 1,
-        projectName: '风电场可行性研究报告',
-        projectStatus: 5,
-        createTime: '2024-09-09 09:00',
-        areaName: '贵州省黔南布依族苗族自治州辖县',
-        id: 225
-    },
-    {
-        tagType: 2,
-        projectName: '风电场可行性研究报告',
-        projectStatus: 1,
-        createTime: '2024-09-09 09:00',
-        areaName: '贵州省黔南布依族苗族自治州辖县',
-    },
-    {
-        tagType: 2,
-        projectName: '风电场可行性研究报告',
-        projectStatus: 2,
-        createTime: '2024-09-09 09:00',
-        areaName: '贵州省黔南布依族苗族自治州辖县',
-    },
-    {
-        tagType: 2,
-        projectName: '风电场可行性研究报告',
-        projectStatus: 3,
-        createTime: '2024-09-09 09:00',
-        areaName: '贵州省黔南布依族苗族自治州辖县',
-    },
-    {
-        tagType: 2,
-        projectName: '风电场可行性研究报告',
-        projectStatus: 4,
-        createTime: '2024-09-09 09:00',
-        areaName: '贵州省黔南布依族苗族自治州辖县',
-    },
-    {
-        tagType: 2,
-        projectName: '风电场可行性研究报告',
-        projectStatus: 5,
-        createTime: '2024-09-09 09:00',
-        areaName: '贵州省黔南布依族苗族自治州辖县',
-    },
-
-])
+const projectList = ref([])
 //获取项目状态对应的按钮
 const getStatusBtns = (val) => {
-    if (val.tagType === 1) {
+    if (val.itemType === 1) {
         return btnsList[val.projectStatus]['btns'];
     } else {
         return btnsList[val.projectStatus]['autoBtns'];
     }
 }
 // 初始化项目列表
-const initData = () => {
-    console.log('列表初始化');
-}
+const initData = async() => {
+    try {
+        let userId = sessionStorage.getItem('userId');
+        let res =  await getSimpleCapacityList(userId);
 
+        if(res.data && res.data.length > 0){
+            projectList.value = res.data.map(item => {
+                return {
+                ...item,
+                'createTimeName': item.createTime? dayjs(item.createTime).format('YYYY-MM-DD HH:mm:ss') : '--',
+                'areaName': item.provinceName? `${item.provinceName}/${item.cityName}/${item.districtName}` : '--'
+                }
+            });
+        }else {
+            projectList.value =[]
+        }
+    }catch (e) {
+        console.log('首页报错',e);
+    }
+}
+onBeforeMount(() => {
+    initData();
+})
 </script>
 <style scoped lang='scss'>
 @import '../home.scss';

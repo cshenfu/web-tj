@@ -229,6 +229,18 @@
                     ></iconpark-icon
                 ></div>
             </template>
+            <template #deviceCapacity="record">
+                <div>{{record.deviceCapacity? record.deviceCapacity: '--'}} / {{ record.deviceNum?record.deviceNum: '--' }}</div>
+            </template>
+            <template #yearPower="record">
+                <div>{{record.yearPower? record.yearPower: '--'}}</div>
+            </template>
+            <template #fullLoadHours="record">
+                <div>{{record.fullLoadHours? record.fullLoadHours: '--'}}</div>
+            </template>
+            <template #correctionCoefficient="record">
+                <div>{{record.correctionCoefficient? record.correctionCoefficient: '--'}}</div>
+            </template>
             <template #operation="record">
                 <!-- 只有审核计算完成、计算停止状态才显示按钮 -->
                 <div class="operation-btn" v-if="record.projectStatus == 5 || record.projectStatus == 4">
@@ -346,6 +358,7 @@
     };
     // 初始化数据
     const initData = async () => {
+        searchCont.value.itemType = PACKAGE_TYPE.auto;
         let { initDataList } = await useProjectHandle();
         await initDataList(searchCont.value, page).then((res) => {
             dataList.value = res.dataLists.value;

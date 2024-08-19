@@ -165,7 +165,7 @@
     const messageType = ref(4);
     const TipsDialogVisible = ref(false);
     let areaDataStore = useAreaDataStore();
-    const  areaCodeOptions = ref([]);
+    const  areaCodeOptions = ref(areaDataStore.areaArr);
     const searchKey = ref({
         areaCode: [],
         minCurrentProjectCapacity:'',
@@ -208,6 +208,7 @@
     // 初始化数据
     const initData = async() => {
         searchCont.value.projectStatus = 1;
+        searchCont.value.itemType = PACKAGE_TYPE.default;
         let {initDataList} = await useProjectHandle();
         await initDataList(searchCont.value,page).then((res)=> {
             dataList.value = res.dataLists.value;

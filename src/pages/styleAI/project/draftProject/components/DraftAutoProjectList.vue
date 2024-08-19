@@ -96,14 +96,6 @@
             :page="page"
             @changePage="changePage"
         >
-            <template #value2="record">
-                <a-popover overlay-class-name="name-popover-self">
-                    <template #content>
-                        {{ record.value2 }}
-                    </template>
-                    <div class="ellipsis-text-name">{{ record.value2 }}</div>
-                </a-popover>
-            </template>
             <template #projectName="record">
                 <a-popover overlay-class-name="name-popover-self">
                     <template #content>
@@ -166,7 +158,7 @@
     const messageType = ref(4);
     const TipsDialogVisible = ref(false);
     let areaDataStore = useAreaDataStore();
-    const  areaCodeOptions = ref([]);
+    const  areaCodeOptions = ref(areaDataStore.areaArr);
     const searchKey = ref({
         areaCode: [],
         minCurrentProjectCapacity:'',
@@ -209,6 +201,7 @@
     // 初始化数据
     const initData = async() => {
         searchCont.value.projectStatus = 1;
+        searchCont.value.itemType = PACKAGE_TYPE.auto;
         let {initDataList} = await useProjectHandle();
         await initDataList(searchCont.value,page).then((res)=> {
             dataList.value = res.dataLists.value;
