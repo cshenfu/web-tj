@@ -363,7 +363,7 @@
         let isEffective = true;
         await checkPackageEffective({
             companyId: sessionStorage.getItem('userId'),
-            functionType: PACKAGE_TYPE.default, // 字符串类型 1风电可研 2光伏可研
+            itemType: PACKAGE_TYPE.default, // 字符串类型 1风电可研 2光伏可研
         }).then((res) => {
             if (res.code == 200) {
                 sessionStorage.setItem('isInitiate', res.data.isInitiate);

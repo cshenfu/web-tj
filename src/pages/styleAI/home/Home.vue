@@ -62,7 +62,7 @@
         // 进入前验证用户服务是否失效，失效给出相应提示
         const params = {
             companyId: sessionStorage.getItem('userId'),
-            functionType: type, // 字符串类型 1风电可研 2自动布机
+            itemType: type, // 字符串类型 1风电可研 2自动布机
         };
         try {
             const data = await checkPackageEffective(params);
