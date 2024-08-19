@@ -96,7 +96,7 @@ const router = useRouter();
 const getCompanyPackageInfo = () => {
   checkPackageEffective({
     companyId: sessionStorage.getItem('userId'),
-    functionType: tabIndex.value
+    itemType: tabIndex.value
   }).then(res => {
     if (res.code == 200) {
       isHasBuy.value = !(res.data.notInitiateType == 2)
@@ -112,7 +112,7 @@ const getCompanyPackageInfo = () => {
 const getPackageDetailInfoEvent = () => {
   getPackageDetailInfo({
     companyId: sessionStorage.getItem('userId'),
-    functionType: tabIndex.value
+    itemType: tabIndex.value
   }).then(res => {
     if (res.code == 200) {
       console.log(res);

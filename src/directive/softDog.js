@@ -125,7 +125,7 @@ const checkPackage = async (packageType) => {
     let isTry = false;
     await checkPackageEffective({
         companyId: sessionStorage.getItem('userId'),
-        functionType: packageType ?packageType : PACKAGE_TYPE.default, // 字符串类型 1风电可研 2光伏可研
+        itemType: packageType ?packageType : PACKAGE_TYPE.default, // 字符串类型 1风电可研 2光伏可研
     }).then((res) => {
         if (res.code == 200 && res.data.isTry) {
             isTry = true;
