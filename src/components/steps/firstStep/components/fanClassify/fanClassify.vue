@@ -59,8 +59,6 @@ import {
 const emits = defineEmits(['checkValue'])
     // 是否有风机类型
     const existType = ref('0')
-    // 控制手动填写模块显隐
-    let handleComponentKey = ref(false);
     // 不存在的风机类型数据
     let absentData = ref([{
         classify: '',

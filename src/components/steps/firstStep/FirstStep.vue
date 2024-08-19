@@ -70,11 +70,6 @@
                 </a-form-item>
             </div>
             <a-form-item label="场区坐标" name="pointType">
-                <!-- <a-radio-group
-                    @change="onChangePointType"
-                    v-model:value="formState.pointType"
-                    :options="pointOptions"
-                /> -->
                 <a-radio-group
                     v-model:value="formState.pointType"
                     :options="pointOptions"
@@ -1326,7 +1321,6 @@
                 if (subIndex > -1) {
                     console.log(index);
                     const objectKey = element.files[subIndex]['filePath'].split('?')[0];
-                    // const res = await obsClient.getFileUrl(element.files[subIndex]['filePath']);
                     try {
                         const rew = await obsClient.copyFile(
                             'shpCopy/' + objectKey,

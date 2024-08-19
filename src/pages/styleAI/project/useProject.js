@@ -10,7 +10,7 @@ export async  function  useProjectHandle() {
     const areaCodeOptions = ref([]);
     const total = ref(0);
     let areaDataStore = useAreaDataStore();
-    const initDataList = async(searchKey,page)=>{
+    const initDataList = async(searchKey,page,itemType)=>{
         loading.value = true;
         let searchData = {
             provinceCode:searchKey.areaCode?.length > 0? searchKey.areaCode[0]:'',
@@ -25,6 +25,9 @@ export async  function  useProjectHandle() {
             pageNo: page.value.pageNo,
             pageSize: page.value.pageSize,
         };
+        if (itemType) {
+            searchData.itemType = itemType;
+        }
         let data = removeEmpty(searchData);
         await getProjectList(data).then((res) => {
             dataLists.value = res.data?.list?.map((item) => {

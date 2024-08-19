@@ -1,0 +1,1263 @@
+<template>
+    <div class="first-step-component" v-loading="[checkFormLoading, true]">
+        <a-form
+            ref="formRef"
+            name="custom-validation"
+            class="frist-step-form"
+            :model="formState"
+            :rules="rules"
+            v-bind="layout"
+            :label-col="labelCol"
+        >
+            <a-form-item label="项目名称" name="projectName">
+                <a-input
+                    v-model:value="formState.projectName"
+                    placeholder="请输入您的项目名称"
+                    autocomplete="off"
+                    :maxlength="30"
+                    show-count
+                />
+            </a-form-item>
+            <a-form-item label="规划装机容量" name="capacityMode">
+                <a-radio-group
+                    v-model:value="formState.capacityMode"
+                    :options="capacityModeOptions"
+                    style="margin-top: 6px;margin-bottom: 16px;"
+                />
+                <a-form-item label="" name="currentProjectCapacity">
+                    <a-input
+                        autocomplete="off"
+                        placeholder="请输入规划装机容量"
+                        suffix="MW"
+                        v-model:value="formState.currentProjectCapacity"
+                    />
+                </a-form-item>
+                <a-form-item label="备选风机" name="spareDeviceNum">
+                    <a-input
+                        autocomplete="off"
+                        placeholder="请输入备选台数"
+                        suffix="台"
+                        v-model:value="formState.spareDeviceNum"
+                        style="width: calc(100% - 72px);margin-left: 16px"
+                    />
+                </a-form-item>
+            </a-form-item>
+            <a-form-item label="场区坐标" name="pointType">
+                <a-radio-group v-model:value="formState.pointType" :options="pointOptions" />
+            </a-form-item>
+            <fieldPoint
+                ref="fieldPointRef"
+                :pointType="formState.pointType"
+                @checkFormValidateFields="checkFormValidateFields"
+            ></fieldPoint>
+            <a-form-item label="测风塔数据" name="isAnemometerTowerData" class="form-item-margin">
+                <a-radio-group
+                    v-model:value="formState.isAnemometerTowerData"
+                    :class="formState.isAnemometerTowerData == 1 ? 'position-margin' : ''"
+                    @change="changeEmptyData('anemometerTowerFile')"
+                >
+                    <a-radio :value="1">有</a-radio>
+                    <a-radio :value="0">暂无</a-radio>
+                </a-radio-group>
+                <AnemometerTower
+                    v-if="formState.isAnemometerTowerData == 1"
+                    ref="anemometerTowerFileRef"
+                    @upAnemomentTowerFiles="getAnemomentTowerFiles"
+                ></AnemometerTower>
+            </a-form-item>
+            <div class="line-break"></div>
+            <!-- 高级参数设置 -->
+            <div v-show="showMoreKey">
+                <a-form-item label="倾向风机类型" name="fanClassify" class="self-input-width">
+                    <fanClassify @checkValue="validateFanClassify()" ref="fanClassifyRef" />
+                </a-form-item>
+                <a-form-item class="auto-form-item" label="倾向轮毂高度" name="preferHubHeight">
+                    <a-select
+                        class="special-select"
+                        v-model:value="formState.preferHubHeight"
+                        placeholder=""
+                    >
+                        <a-select-option
+                            v-for="item in [
+                                {
+                                    label: '100m',
+                                    value: 100,
+                                },
+                                {
+                                    label: '105m',
+                                    value: 105,
+                                },
+                                {
+                                    label: '110m',
+                                    value: 110,
+                                },
+                                {
+                                    label: '120m',
+                                    value: 120,
+                                },
+                                {
+                                    label: '130m',
+                                    value: 130,
+                                },
+                                {
+                                    label: '140m',
+                                    value: 140,
+                                },
+                            ]"
+                            :value="item['value']"
+                            >{{ item['label'] }}</a-select-option
+                        >
+                    </a-select>
+                </a-form-item>
+                <a-form-item label="风机点位" name="fanLocation">
+                    <a-radio-group
+                        v-model:value="formState.fanLocation"
+                        :options="fanLocationOptions"
+                    />
+                </a-form-item>
+                <!-- 批量导入逻辑 -->
+                <fanPoint
+                    ref="fanPointRef"
+                    v-if="formState.fanLocation"
+                    :pointType="formState.pointType"
+                    :handleDisabled="handleDisabled"
+                    @checkFormValidateFields="checkFormValidateFieldsFan"
+                    @clearValidateFan="clearValidateFan"
+                ></fanPoint>
+                <a-form-item label="避让区域" name="isAvoidAreasData">
+                    <a-radio-group
+                        v-model:value="formState.isAvoidAreasData"
+                        @change="changeEmptyData('avoidAreasDataJson')"
+                        :class="formState.isAvoidAreasData == 1 ? 'position-margin' : ''"
+                    >
+                        <a-radio :value="1">有</a-radio>
+                        <a-radio :value="0">暂无</a-radio>
+                    </a-radio-group>
+                    <a-form-item
+                        label=""
+                        name="avoidAreasDataJson"
+                        v-if="formState.isAvoidAreasData == 1"
+                    >
+                        <uploadFolder
+                            ref="avoidAreasReportRef"
+                            @getCheckData="(val) => getCheckAvoidData(val, 'avoidAreasDataJson')"
+                        ></uploadFolder>
+                    </a-form-item>
+                </a-form-item>
+                <a-form-item label="地形图" name="isTopographicMap" class="form-item-margin">
+                    <a-radio-group
+                        v-model:value="formState.isTopographicMap"
+                        @change="changeEmptyData('topographicMapFile')"
+                        :class="formState.isTopographicMap == 1 ? 'position-margin' : ''"
+                    >
+                        <a-radio :value="1">有</a-radio>
+                        <a-radio :value="0">暂无</a-radio>
+                    </a-radio-group>
+                    <a-form-item
+                        label=""
+                        name="topographicMapFile"
+                        v-if="formState.isTopographicMap == 1"
+                        class="input-margin"
+                    >
+                        <Upload
+                            v-model:defaultFiles="formState.topographicMapFile"
+                            :fileTypes="'zip,rar'"
+                            :fileSize="500"
+                            :dataObj="dataObj"
+                            :maxCount="1"
+                            fileTypeMessage="请选择正确的文件类型"
+                            fileSizeMessage="请选择大小限制范围内的文件进行操作"
+                            @upFileList="(val) => getUploadFile(val, 'topographicMapFile')"
+                        >
+                            <template #tip>
+                                <div class="tip"
+                                    >目前支持 tif（tif需包括.tif/.tfw/.prj3个文件）、dwg
+                                    格式，需压缩成zip或rar格式，<br />最多上传1个zip或rar文件，文件最大500M。如有更大文件请联系客服处理
+                                </div>
+                            </template>
+                        </Upload>
+                    </a-form-item>
+                </a-form-item>
+                <a-form-item label="可布机区域" name="isCanDeployableAreaData">
+                    <a-radio-group
+                        v-model:value="formState.isCanDeployableAreaData"
+                        @change="changeEmptyData('canDeployableAreaDataJson')"
+                        :class="formState.isCanDeployableAreaData == 1 ? 'position-margin' : ''"
+                    >
+                        <a-radio :value="1">有</a-radio>
+                        <a-radio :value="0">暂无</a-radio>
+                    </a-radio-group>
+                    <a-form-item
+                        label=""
+                        name="canDeployableAreaDataJson"
+                        v-if="formState.isCanDeployableAreaData == 1"
+                    >
+                        <uploadFolder
+                            ref="distributedMachineAreaRef"
+                            :maxGroupNum="1"
+                            :descTip="'支持shp文件，一个shp通常有.shp/.shx/.prj/.dbf（这4个格式必须有）等文件格式组成。最多上传1个shp文件，最大支持50M'"
+                            @getCheckData="
+                                (val) => getCheckAvoidData(val, 'canDeployableAreaDataJson')
+                            "
+                        ></uploadFolder>
+                    </a-form-item>
+                </a-form-item>
+            </div>
+            <div class="show-more" v-show="!showMoreKey" @click="showMoreKey = true">
+                <span>高级参数设置</span>
+                <iconpark-icon :size="10" name="shuangjiantoushouqi"></iconpark-icon>
+                <div class="show-more-illustrate">
+                    <i>!</i>
+                    <span>点击这里可进行更详细数据参数设置</span>
+                </div>
+            </div>
+            <div class="retract-more" v-show="showMoreKey" @click="showMoreKey = false">
+                <span>收起</span>
+                <iconpark-icon
+                    :size="10"
+                    class="retract-icon"
+                    name="shuangjiantoushouqi"
+                ></iconpark-icon>
+            </div>
+            <div class="handle-submit-group">
+                <a-button
+                    v-softDog="{
+                        callback: onSubmitForm,
+                        params: 1,
+                        packageType: PACKAGE_TYPE.default,
+                    }"
+                    v-if="route.query.type !== 'edit'"
+                >
+                    保存草稿
+                </a-button>
+                <a-button
+                    v-softDog="{
+                        callback: onSubmitForm,
+                        params: 2,
+                        packageType: PACKAGE_TYPE.default,
+                    }"
+                    class="step-next"
+                >
+                    提交
+                </a-button>
+            </div>
+        </a-form>
+    </div>
+</template>
+<script setup>
+    import dayjs from 'dayjs';
+    import { useDebounceFn } from '@vueuse/core';
+    import { reactive, ref, onMounted, watch, h, nextTick } from 'vue';
+    import { useRoute } from 'vue-router';
+    import fanClassify from '../firstStep/components/fanClassify/fanClassify.vue';
+    import uploadImg from '../firstStep/components/uploadImg/uploadImg.vue';
+    import { message, Modal } from 'ant-design-vue';
+    import eventBus from '@/utils/eventBus';
+    import AnemometerTower from '@/components/upload/AnemometerTower.vue';
+    import uploadFolder from '../components/UploadFolder.vue';
+    import {
+        uniqueIdentification, // 生成唯一标识
+        saveFormData, // 保存更新提交表单（新增）
+        updateFormData, // 调整保存或者更新表单（调整）
+        selectProjectInfoById, //根据项目ID进行信息回显
+    } from '@/api/modules/firstStep';
+    // import { createObjectKey, getTempUrl, coverPoints } from '@/api/modules/base.js';
+
+    import ObsClient from 'esdk-obs-browserjs/src/obs';
+    import axios from 'axios';
+    import { templatePath, PACKAGE_TYPE } from '@/assets/js/static.js';
+
+    const obsUpload = useObsUpload('fd/');
+    import { coverPoints } from '@/api/modules/base.js';
+    import fieldPoint from '../firstStep/components/fieldPoint/fieldPoint.vue';
+    import fanPoint from '../firstStep/components/fanPoint/fanPoint.vue';
+    import usefieldFanDataStore from '@/pinia/modules/fieldFanData.js';
+    import { useObsUpload } from '@/components/obsClient/obsUpload.js';
+    import shp from 'https://unpkg.com/shpjs@latest/dist/shp.esm.js';
+    import { obsClientInfo } from '@/assets/js/static.js';
+    const obsClient = useObsUpload();
+    const fieldFanDataStore = usefieldFanDataStore();
+    const fieldPointRef = ref(null);
+    const fanPointRef = ref(null);
+    const route = useRoute();
+    // 唯一标识，用于绑定风机点位和风场数据之间关系
+    // const uniqueIdentificationUUID = ref('');
+    // 表单REF
+    const formRef = ref(); // 整体表单
+    const handlePointRef = ref(null); // 手动填写场区坐标点组件
+    const fanClassifyRef = ref(null); // 风机类型填写组件
+    const uploadImgLandformRef = ref(null); // 上传地形图组件
+    const labelCol = { style: { width: '270px', marginRight: '16px' } };
+    // 表单数据变量
+    let formState = ref({
+        step: 1, // step第一步
+        capacityMode: 1, // 1：指定容量 2：最大限度规划
+        projectName: '',
+        totalProjectCapacity: '', // 总装机容量
+        currentProjectCapacity: '', // 本期装机容量
+        energyStorage: 3, // 储能系统
+        isAnemometerTowerData: 0, // 测风塔数据
+        isAvoidAreasData: 0, // 避让区域
+        isTopographicMap: 0, // 地形图
+        isCanDeployableAreaData: 0, // 可布机
+        storageRatio: null, // 配置容量占本期比例
+        rentalUnitPrice: '', // 配置容量租借单价
+        pointType: 0, // 场区坐标类型 0批量导入 1手动录入
+        // pointData: null, // 手动录入场区坐标数据集
+        fanLocation: 0, // 风机点位
+        boosterLocation: 0, // 升压站点位
+        boosterStationLocations: [{}],
+        // pointFile: [], // 场区文件
+        fanFile: [], // 风机文件
+        preferHubHeight: 120, // 倾向轮毂高度
+    });
+    // 验证表单的loading
+    const checkFormLoading = ref(false);
+    // obs文件存储路径变量
+    const obsFilePath = ref('');
+    // 生成项目专属随机码
+    const getProjectRandom = () => {
+        return dayjs(new Date()).format('YYYYMMDDHHmmss').toString() + createRandom(6);
+    };
+    const createRandom = (n) => {
+        return parseInt(Math.random() * Math.pow(10, n));
+    };
+    // 客服信息
+    const customInfos = ref();
+    onMounted(() => {
+        if (sessionStorage.getItem('customerInfo')) {
+            customInfos.value = JSON.parse(sessionStorage.getItem('customerInfo'));
+        }
+        if (!!route.query.type) {
+            // 项目回显
+            getProjectInfoByID(sessionStorage.getItem('projectID'));
+        } else {
+            // 新增项目创建一个路径地址
+            obsFilePath.value =
+                sessionStorage.getItem('userName') +
+                '/fd/pro-' +
+                createRandom(6) +
+                '/' +
+                getProjectRandom() +
+                '/od/';
+            sessionStorage.setItem('obsFilePath', obsFilePath.value);
+            // 新增情况下，直接生成一个新的唯一标识
+            fieldFanDataStore.uniqueIdentificationUUID = uniqueIdentification();
+        }
+    });
+    // 验证反馈
+    let validateName = async (_rult, value) => {
+        if (!value) {
+            return Promise.reject('请输入您的项目名称');
+        } else {
+            if (value.length < 2) {
+                return Promise.reject('项目名称最少两个字符');
+            } else {
+                return Promise.resolve();
+            }
+        }
+    };
+    let validateCurrentCapacity = async (_rult, value) => {
+        const formateValue = Number(value);
+        if (!value || isNaN(formateValue)) {
+            formState.value.currentProjectCapacity = '';
+            return Promise.reject('请输入本期装机容量');
+        } else {
+            if (formateValue < 50 || formateValue > 200) {
+                return Promise.reject('本期装机容量范围为50~200,若您有需要可联系平台客服处理');
+            } else {
+                formState.value.currentProjectCapacity = formateValue.toFixed(2);
+                return Promise.resolve();
+            }
+        }
+    };
+    let validateStorageRatio = async (_rule, value) => {
+        if (formState.value.energyStorage !== 3 && formState.value.select == null) {
+            return Promise.reject('请选择配置容量占本期比例');
+        } else {
+            return Promise.resolve();
+        }
+    };
+    let validateStoragePrice = async (_rule, value) => {
+        if (formState.value.energyStorage == 2 && !formState.value.rentalUnitPrice) {
+            return Promise.reject('请输入租借单价');
+        } else {
+            return Promise.resolve();
+        }
+    };
+    let validateCheckBestIsSelect = async (_rule, value) => {
+        // 检查formState.boosterStationLocations中best为1的，返回数组
+        const bestValue = formState.value.boosterStationLocations.filter(
+            (item) => item.isBest === 1,
+        );
+        if (!value && value !== 0) {
+            return Promise.reject('请选择是否最优');
+        } else {
+            // 检查
+            if (bestValue.length > 1) {
+                return Promise.reject('最优只能选择一个');
+            } else {
+                return Promise.resolve();
+            }
+        }
+    };
+    let validateFanClassify = async (_rule, value) => {
+        formRef.value.clearValidate(['fanClassify']);
+        // 检查风机类型
+        if (fanClassifyRef.value.existType * 1 && !fanClassifyRef.value.getData().length) {
+            return Promise.reject('请至少输入一组有效的风机类型信息');
+        } else {
+            let errorKey = false;
+            const data = fanClassifyRef.value.getData();
+            let messgFlag = data.some((m) => m.errorMsg);
+            if (messgFlag) {
+                return Promise.reject('');
+            }
+            data.map((ele) => {
+                const filterResult = data.filter(
+                    (item) => item.classify === ele.classify && item.power === ele.power,
+                );
+                if (filterResult.length > 1) {
+                    errorKey = true;
+                }
+            });
+            if (errorKey) {
+                return Promise.reject('风机类型信息中存在重复项');
+            } else {
+                let resultStr = '';
+                data.map((ele, eleIndex) => {
+                    resultStr += ele.classify + ',' + ele.power;
+                    if (eleIndex !== data.length - 1) {
+                        resultStr += ';';
+                    }
+                });
+                formState.value.preferDeviceCodes = resultStr;
+                return Promise.resolve();
+            }
+        }
+    };
+    // 风机点位文件验证
+    let validateFanLocation = async (_rule, value) => {
+        if (formState.value.fanLocation) {
+            console.log(fieldFanDataStore);
+            if (fieldFanDataStore.fanFile && fieldFanDataStore.fanFile.length > 0) {
+                return Promise.resolve();
+            } else {
+                return Promise.reject('请上传风机点位文件！');
+            }
+        } else {
+            return Promise.resolve();
+        }
+    };
+    // 场区坐标文件验证
+    let validatePointType = async (_rule, value) => {
+        if (formState.value.pointType == 0) {
+            if (fieldFanDataStore.pointFile && fieldFanDataStore.pointFile.length > 0) {
+                return Promise.resolve();
+            } else {
+                console.log('进来了？');
+                return Promise.reject('请上传场区坐标文件！');
+            }
+        } else {
+            if (
+                fieldPointRef.value.handlePointRef.getData() &&
+                fieldPointRef.value.handlePointRef.getData().length > 0
+            ) {
+                return Promise.resolve();
+            } else {
+                // return Promise.reject('请录入场区拐点坐标！');
+                return Promise.reject('');
+            }
+        }
+    };
+    // 验证经度坐标
+    let validateCheckLng = async (_rule, value) => {
+        console.log(value);
+        if (value) {
+            // :min="73.33"
+            // :max="135.05"
+            // if ((value <= 135.05 && value >= 73.33) || /^\d{8}$/.test(parseInt(value)) ) {
+            if (
+                (value <= 135.05 && value >= 73.33) ||
+                (value <= 45503314.048 && value >= 20727653.648)
+            ) {
+                return Promise.resolve();
+            } else {
+                return Promise.reject('经度坐标格式错误，请重新填写！');
+            }
+        } else {
+            return Promise.reject('请录入升压站经度坐标！');
+        }
+    };
+    // 验证避让区域文件
+    const checkAvoidAreasFilePath = (rule, value, callback) => {
+        if (value.length > 0) {
+            return new Promise((resolve, reject) => {
+                let isAllHasPassed = value.some((item) => item.errorMessage);
+                if (isAllHasPassed) {
+                    return reject('');
+                }
+                const isAllHasFilePath = value.every((obj) =>
+                    obj.files.every((file) => file.filePath),
+                );
+
+                if (!isAllHasFilePath) {
+                    return reject('请等待文件全部上传成功后再提交');
+                } else {
+                    return resolve();
+                }
+            });
+        } else {
+            return Promise.reject(`${rule.fieldMessage}`);
+        }
+    };
+    // 验证地形图文件
+    const checkFilePathUpload = (rule, value, callback) => {
+        if (value.length > 0) {
+            return new Promise((resolve, reject) => {
+                let isAllHasPassed = value.some(
+                    (item) => item.isPassed && item.isPassed === 'false',
+                );
+                if (isAllHasPassed) {
+                    return reject('');
+                }
+                let isAllHasFilePath = value.every((item) => item.filePath);
+                if (!isAllHasFilePath) {
+                    return reject('请等待文件全部上传成功后再提交');
+                } else {
+                    resolve();
+                }
+            });
+        } else {
+            return Promise.reject(`${rule.fieldMessage}`);
+        }
+    };
+    const rules = reactive({
+        projectName: [
+            {
+                required: true,
+                validator: validateName,
+                trigger: 'blur',
+            },
+        ],
+        // 本期规划装机容量
+        currentProjectCapacity: [
+            {
+                required: true,
+                validator: validateCurrentCapacity,
+                trigger: 'blur',
+            },
+        ],
+        // 测风塔
+        isAnemometerTowerData: [
+            {
+                required: true,
+                message: '请选择测风塔数据',
+                trigger: 'change',
+            },
+        ],
+        isAvoidAreasData: [
+            {
+                required: true,
+                trigger: ['change'],
+                message: '请选择避让区域',
+            },
+        ],
+        avoidAreasDataJson: [
+            {
+                required: true,
+                trigger: ['blur'],
+                fieldMessage: '请上传避让区域',
+                validator: checkAvoidAreasFilePath,
+            },
+        ],
+        isCanDeployableAreaData: [
+            {
+                required: true,
+                trigger: ['change'],
+                message: '请选择可布机区域',
+            },
+        ],
+        canDeployableAreaDataJson: [
+            {
+                required: true,
+                trigger: ['blur'],
+                fieldMessage: '请上传可布机区域',
+                validator: checkAvoidAreasFilePath,
+            },
+        ],
+        // 地形图
+        isTopographicMap: [
+            {
+                required: true,
+                trigger: ['change'],
+                message: '请选择地形图',
+            },
+        ],
+        topographicMapFile: [
+            {
+                required: true,
+                trigger: ['blur'],
+                fieldMessage: '请上传地形图',
+                validator: checkFilePathUpload,
+            },
+        ],
+        // 场区坐标导入类型
+        pointType: [
+            {
+                required: true,
+                validator: validatePointType,
+                trigger: 'change',
+            },
+        ],
+        // 风机类型
+        fanClassify: [
+            {
+                required: false,
+                validator: validateFanClassify,
+                trigger: 'change',
+            },
+        ],
+        // 风机点位
+        fanLocation: [
+            {
+                required: true,
+                validator: validateFanLocation,
+                trigger: 'change',
+            },
+        ],
+        // 配置容量占本期比例
+        storageRatio: [
+            {
+                required: true,
+                validator: validateStorageRatio,
+                trigger: 'change',
+            },
+        ],
+        // 储能系统租借单价
+        rentalUnitPrice: [
+            {
+                required: true,
+                validator: validateStoragePrice,
+                trigger: 'blur',
+            },
+        ],
+        // 规划装机容量类型
+        capacityMode: [
+            {
+                required: true,
+            },
+        ],
+        // 倾向轮毂高度
+        preferHubHeight: [
+            {
+                required: true,
+            },
+        ],
+    });
+    // 是否显示高级参数
+    let showMoreKey = ref(false);
+    // 规划装机容量方式
+    const capacityModeOptions = [
+        {
+            label: '指定容量',
+            value: 1,
+        },
+        {
+            label: '最大限度规划',
+            value: 2,
+        },
+    ];
+    // 场区坐标常量
+    const pointOptions = [
+        {
+            label: '批量导入',
+            value: 0,
+        },
+        {
+            label: '手动录入',
+            value: 1,
+        },
+    ];
+    // 场区坐标手动录入结果验证，用于控制风机点位上传disabled
+    const handleDisabled = ref(false);
+    // 场区对应的腾讯地图数据变量
+    const tdMapPointData = ref([]);
+    // 风机点位常量
+    const fanLocationOptions = [
+        {
+            label: '有',
+            value: 1,
+        },
+        {
+            label: '暂无',
+            value: 0,
+        },
+    ];
+    // 表单样式变量
+    const layout = {
+        labelCol: {
+            span: 4,
+        },
+        wrapperCol: {
+            span: 14,
+        },
+    };
+    // 自定义验证逻辑
+    const customValidate = () => {
+        console.log('没进来？');
+        // 手动触发自己封装组件的验证情况，不通过会显示报错信息
+        fanClassifyRef.value.getData();
+        uploadImgLandformRef.value.getData();
+
+        if (formState.value.pointType == 1) {
+            if (
+                !fieldPointRef.value.handlePointRef.getData() ||
+                fieldPointRef.value.handlePointRef.getData().length == 0
+            ) {
+                message.error('请先完整录入场区坐标');
+                formRef.value.validateFields(['pointType']);
+                return false;
+            }
+        } else {
+            console.log(fieldFanDataStore.pointData);
+            // if (fieldFanDataStore.pointFile.length == 0 || pointFileList.value.length == 0) {
+            // if (!fieldFanDataStore.pointFile || fieldFanDataStore.pointFile.length == 0) {
+            if (fieldFanDataStore.pointData.length == 0) {
+                // message.error('请先上传场区坐标文件');
+                formRef.value.validateFields(['pointType']);
+                return false;
+            }
+        }
+        return true;
+        // handlePointRef.value.getData();
+    };
+    // 手动提交表单
+    const onSubmitForm = useDebounceFn((type) => {
+        formRef.value
+            .validate()
+            .then(() => {
+                // 如果没有通过组件自定义验证，直接拦截掉
+                if (!customValidate()) {
+                    return false;
+                }
+                // 表单验证通过,对入参数据进行处理
+                formateSubmitFormData(type);
+            })
+            .catch((err) => {
+                // 表单验证没通过
+                console.log(err);
+                // formRef.value.scrollToField(err.errorFields[0].name);
+                console.log('错误', err);
+                setTimeout(() => {
+                    const errorDiv = document.getElementsByClassName('ant-form-item-explain-error');
+                    errorDiv.length &&
+                        errorDiv[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 50);
+            });
+    }, 500);
+    // 经纬度格式化处理，大地坐标转十进制经纬度
+    const formatLatLng = async (data, lngStr, latStr) => {
+        const formatData = [];
+        const result = [];
+        data.length &&
+            data.map((ele) => {
+                formatData.push({
+                    longitude: ele[lngStr] + '',
+                    latitude: ele[latStr] + '',
+                });
+            });
+        console.log({ points: formatData });
+
+        try {
+            const res = await coverPoints({ points: formatData });
+            console.log(res);
+            if (res.code == 200) {
+                if (res.data && JSON.parse(res.data).length) {
+                    JSON.parse(res.data).map((item) => {
+                        const objItem = {};
+                        objItem[lngStr] = item.longitude;
+                        objItem[latStr] = item.latitude;
+                        result.push(objItem);
+                    });
+                    console.log(result, '转完的结果');
+                    return result;
+                }
+            } else {
+                return [];
+            }
+        } catch (error) {
+            console.log(error);
+            return [];
+        }
+    };
+    // 提交时，表单数据格式整理
+    const formateSubmitFormData = async (type) => {
+        console.log('---------------------');
+        // 项目名称格式处理，结尾没有工程、项目两个字要拼接“工程”
+        const checkProjectName = (name) => {
+            if (name.indexOf('项目') > -1 || name.indexOf('工程') > -1) {
+                return name;
+            } else {
+                return name + '工程';
+            }
+        };
+        // 如果有升压站数据,需要转坐标
+        let formatBoosterLocationData = [];
+        if (formState.value.boosterLocation) {
+            const res = await formatLatLng(formState.value.boosterStationLocations, 'lng', 'lat');
+            formatBoosterLocationData = res;
+            formatBoosterLocationData.length &&
+                formatBoosterLocationData.map((ele, eleIndex) => {
+                    ele['isBest'] = formState.value.boosterStationLocations[eleIndex]['isBest'];
+                });
+        }
+        // 基础没有高级参数设置情况下
+        const params = {
+            step: 1, // 当前步骤
+            projectAdjustOneStepFlag: true, // 是否是第一步
+            projectAdjustFlag: !!route.query.type, // 项目调整标识
+            uniqueIdentification: fieldFanDataStore.uniqueIdentificationUUID, // 用于绑定场区和风机文件关联性的唯一标识
+            projectName: checkProjectName(formState.value.projectName), // 项目名称
+            totalProjectCapacity: formState.value.totalProjectCapacity, // 总规划装机容量
+            currentProjectCapacity: formState.value.currentProjectCapacity, // 本期装机容量
+            energyStorage: formState.value.energyStorage, // 储能系统
+            rentalUnitPrice:
+                formState.value.energyStorage == 2 ? formState.value.rentalUnitPrice : 0, // 储能租借单价
+            capacityProportion:
+                formState.value.energyStorage !== 3 ? formState.value.capacityProportion : 0, // 储能配置比例
+            storageHours: formState.value.energyStorage !== 3 ? formState.value.storageHours : 0, // 储能配置电量时长
+            isTerrainImage: uploadImgLandformRef.value.getData().length ? 1 : 0, // 是否存在地形现场图片 0不存在 1存在
+            terrainImageFile: JSON.stringify(uploadImgLandformRef.value.getData()), // 地形现场图片文件
+            isHaveDevicePoints: 0, // 是否存在风机点位文件 0不存在 1存在
+            devicePoints: fanPointRef.value
+                ? typeof fanPointRef.value.fanPointFileData === 'string'
+                    ? fanPointRef.value.fanPointFileData
+                    : JSON.stringify(fanPointRef.value.fanPointFileData)
+                : '[]', // 风机点位数据
+            deviceWindFilePath: fanPointRef.value
+                ? typeof fanPointRef.value.fanFile === 'string'
+                    ? fanPointRef.value.fanFile
+                    : fanPointRef.value.fanFile.length
+                      ? JSON.stringify(fanPointRef.value.fanPointFileInfo)
+                      : '[]'
+                : '[]', // 风机点位文件
+            boosterStationLocations: formState.value.boosterLocation
+                ? JSON.stringify(formatBoosterLocationData)
+                : JSON.stringify([]), // 升压站点位数据
+            preferDeviceCodes: '',
+            obsPath: obsFilePath.value,
+            preferHubHeight: formState.value.preferHubHeight, // 倾向轮毂高度
+        };
+        // 场区坐标数据格式处理
+        if (formState.value.pointType == 0) {
+            // 批量导入情况
+            params.coordinate = JSON.stringify(fieldPointRef.value.pointFileData);
+            params.regionFilePath = JSON.stringify(fieldPointRef.value.pointFileInfo);
+        } else {
+            // 手动录入情况
+            let pointData = [];
+            const res = await formatLatLng(
+                fieldPointRef.value.handlePointRef.getData(),
+                'lng',
+                'lat',
+            );
+            pointData = res;
+            const resultPointData = [];
+            pointData &&
+                pointData.map((ele) => {
+                    resultPointData.push({
+                        regionCode: 1,
+                        longitude: ele.lng,
+                        latitude: ele.lat,
+                    });
+                });
+            params.coordinate = JSON.stringify(resultPointData);
+            params.regionFilePath = JSON.stringify([]);
+        }
+        // 倾向使用的风机类型数据格式处理
+        if (fanClassifyRef.value.existType * 1 && fanClassifyRef.value.getData().length) {
+            let str = '';
+            const data = fanClassifyRef.value.getData();
+            data.map((ele, eleIndex) => {
+                str += ele.classify + ',' + ele.power;
+                if (eleIndex != data.length - 1) {
+                    str += ';';
+                }
+            });
+            params.preferDeviceCodes = str;
+        }
+        // 如果是项目调整(或者草稿编辑)的话，需要传项目ID
+        if (route.query.type) {
+            // 草稿、编辑 + 用于解决用户在第一步点击保存草稿又点击下一步
+            params['projectAdjustId'] = sessionStorage.getItem('projectID');
+            params['projectId'] = sessionStorage.getItem('projectID');
+            params['id'] = sessionStorage.getItem('projectID');
+            // 把旧的项目ID存到临时缓存里面
+            sessionStorage.setItem('originProjectID', sessionStorage.getItem('projectID'));
+        }
+        // 将整理好的入参，通过接口传给后台
+        console.log(params);
+        // debugger;
+        checkFormLoading.value = true;
+        try {
+            const data =
+                route.query.type == 'edit'
+                    ? await updateFormData(params)
+                    : await saveFormData(params);
+            if (data && data.code == 200) {
+                checkFormLoading.value = false;
+                message.success('保存成功');
+                // 临时存储唯一标识和项目id
+                sessionStorage.setItem(
+                    'uniqueIdentification',
+                    fieldFanDataStore.uniqueIdentificationUUID,
+                );
+                sessionStorage.setItem('projectID', data.data);
+                sessionStorage.setItem(
+                    'currentProjectCapacity',
+                    formState.value.currentProjectCapacity,
+                );
+                // 接口保存成功
+                if (type == 1) {
+                    // 保存成草稿，停留在当前页面(添加草稿标识参数)
+                    gtag('event', 'save_draft', {
+                        user_info_id: sessionStorage.getItem('userId'),
+                        project_info_id: sessionStorage.getItem('projectID'),
+                    });
+                } else {
+                    // 点击下一步才会往下走
+                    eventBus.emit('validateStep', 2);
+                }
+            } else {
+                if (data && data.code == 400) {
+                    Modal.warning({
+                        title: '温馨提示',
+                        content: h('div', { class: 'modal-content-div' }, [
+                            h('p', `${data.msg}`),
+                            h(
+                                'p',
+                                { class: 'modal-content-desc' },
+                                `您的客户经理：${customInfos.value?.name} ${customInfos.value?.phone}`,
+                            ),
+                            h(
+                                'p',
+                                { class: 'modal-content-desc' },
+                                `平台客服：155-6259-8617 / 133-3115-8355`,
+                            ),
+                        ]),
+                        okText: '知道了',
+                        onOk: () => {},
+                    });
+                }
+                checkFormLoading.value = false;
+            }
+        } catch (error) {
+            checkFormLoading.value = false;
+        }
+    };
+    // 升压站坐标点数据变量
+    const handlePointCount = ref(1);
+    // 手动触发表单场区验证\风机验证
+    const checkFormValidateFields = () => {
+        console.log('表单场区验证');
+        formRef.value.validateFields(['pointType']);
+    };
+    const checkFormValidateFieldsFan = () => {
+        console.log('表单风机验证');
+        formRef.value.validateFields(['fanLocation']);
+    };
+    // 清除风机表单验证
+    const clearValidateFan = () => {
+        formRef.value.clearValidate('fanLocation');
+    };
+    // 根据项目ID进行回显
+    const getProjectInfoByID = async (projectID) => {
+        const data = await selectProjectInfoById({ id: projectID });
+        if (data && data.code == 200) {
+            const infos = data.data;
+            sessionStorage.setItem('currentProjectCapacity', infos.currentProjectCapacity);
+            formState.value = Object.assign(
+                formState.value,
+                {
+                    projectName: infos.projectName,
+                    totalProjectCapacity: infos.totalProjectCapacity, // 总装机容量
+                    currentProjectCapacity: infos.currentProjectCapacity, // 本期装机容量
+                    energyStorage: infos.energyStorage,
+                    rentalUnitPrice: infos.rentalUnitPrice ? infos.rentalUnitPrice : '', // 配置容量����单价
+                    capacityProportion: infos.capacityProportion,
+                    storageHours: infos.storageHours,
+                    isTerrainImage: infos.isTerrainImage, // 是否存在地形现场图片 0不存在 1存在
+                    fanLocation: JSON.parse(infos.devicePoints).length ? 1 : 0, // 风机点位单选
+                    boosterLocation: JSON.parse(infos.boosterStationLocations).length ? 1 : 0, // 升压站点位单选
+                    boosterStationLocations: JSON.parse(infos.boosterStationLocations), // 升压站点位数据
+                    preferHubHeight: infos.preferHubHeight || 120, // 轮毂高度
+                },
+                {},
+            );
+
+            // obs文件上传路径处理（调整步骤调整第四级路径）
+            if (infos.obsPath) {
+                const pathArr = infos.obsPath.split('/');
+                pathArr[3] = getProjectRandom();
+                let str = '';
+                pathArr.map((ele, eleIndex) => {
+                    str += ele;
+                    if (eleIndex != pathArr.length - 1) {
+                        str += '/';
+                    }
+                });
+                obsFilePath.value = str;
+                sessionStorage.setItem('obsFilePath', obsFilePath.value);
+            }
+
+            // 配置容量占本期比例下拉框回显
+            if (infos.storageHours && infos.capacityProportion) {
+                const energyStorageValue = infos.storageHours + ',' + infos.capacityProportion;
+                switch (energyStorageValue) {
+                    case '1,10':
+                        formState.value.select = 0;
+                        break;
+                    case '2,10':
+                        formState.value.select = 1;
+                        break;
+                    case '1,20':
+                        formState.value.select = 2;
+                        break;
+                    case '2,20':
+                        formState.value.select = 3;
+                        break;
+                    default:
+                        break;
+                }
+            } else {
+                formState.value.select = null;
+            }
+
+            // 场区坐标点存放到pinia
+            fieldFanDataStore.pointData = infos.coordinate ? JSON.parse(infos.coordinate) : [];
+            // 往场区坐标组件里面塞数据
+            if (fieldPointRef.value) {
+                fieldPointRef.value.pointFileData = infos.coordinate
+                    ? JSON.parse(infos.coordinate)
+                    : [];
+                fieldPointRef.value.pointFileList = infos.coordinate
+                    ? [
+                          {
+                              filePath: '',
+                              suffix: '',
+                              fileName: '',
+                          },
+                      ]
+                    : [];
+            }
+            // 风机坐标地图回显
+            if (JSON.parse(infos.devicePoints).length) {
+                eventBus.emit('uploadFan', JSON.parse(infos.devicePoints));
+                fanPointRef.value &&
+                    (fanPointRef.value.fanPointFileData = JSON.parse(infos.devicePoints));
+            } else {
+                eventBus.emit('uploadFan', []);
+            }
+
+            // 推荐使用的风机类型数据回显
+            formState.value.preferDeviceCodes = infos.preferDeviceCodes;
+            if (infos.preferDeviceCodes) {
+                const data = infos.preferDeviceCodes.split(';');
+                const result = [];
+                data.map((ele) => {
+                    result.push({
+                        classify: ele.split(',')[0],
+                        power: ele.split(',')[1],
+                    });
+                });
+                fanClassifyRef.value.updatePointData(result);
+            }
+
+            // 升压站数据回显
+            if (JSON.parse(infos.boosterStationLocations).length > 0) {
+                handlePointCount.value = JSON.parse(infos.boosterStationLocations).length;
+                const resultData = [];
+                JSON.parse(infos.boosterStationLocations).map((ele, eleIndex) => {
+                    resultData.push({
+                        longitude: ele.lng,
+                        latitude: ele.lat,
+                    });
+                });
+                eventBus.emit('uploadBooster', resultData);
+            } else {
+                formState.value.boosterStationLocations = [{}];
+            }
+            // 拿到详情传过来的文件数组，对应模块文件数据回填
+            if (infos.projectFileList) {
+                // 地形现场照片回显
+                const imageData = infos.projectFileList.filter((ele) => {
+                    return ele.fileType == 1;
+                });
+                if (imageData.length > 0) {
+                    uploadImgLandformRef.value.updateFileData(imageData);
+                }
+
+                // 场区文件回显
+                const pointFile = infos.projectFileList.filter((ele) => {
+                    return ele.fileType == 10;
+                });
+                if (pointFile.length > 0) {
+                    pointFile.forEach((element) => {
+                        element.filePath = decodeURIComponent(element.filePath);
+                        element.suffix = element.fileSuffix
+                            ? element.fileSuffix
+                            : element.fileName.split('.')[1];
+                    });
+                    fieldFanDataStore.pointFile = pointFile;
+                    nextTick(() => {
+                        fieldPointRef.value && (fieldPointRef.value.pointFileInfo = pointFile); // 用于组件文件信息提交
+                    });
+                }
+
+                // 天地图场区数据回显
+                let pointsFormat = [];
+                if (infos.coordinate && pointFile.length > 0) {
+                    formState.value.pointType = 0;
+                    const pointDataObj = {};
+                    const pointFileOriginData = JSON.parse(infos.coordinate);
+                    pointFileOriginData.map((ele) => {
+                        if (!pointDataObj[ele.regionCode]) {
+                            pointDataObj[ele.regionCode] = [];
+                        }
+                        pointDataObj[ele.regionCode].push([ele.latitude, ele.longitude]);
+                    });
+                    tdMapPointData.value = Object.values(pointDataObj);
+                    // fanPointFileData.value = JSON.parse(infos.devicePoints).length
+                    //     ? JSON.parse(infos.devicePoints)
+                    //     : [];
+                    eventBus.emit('uploadPoint', Object.values(pointDataObj));
+                } else if (infos.coordinate && pointFile.length == 0) {
+                    formState.value.pointType = 1;
+                    const formateResult = [];
+                    JSON.parse(infos.coordinate).map((ele) => {
+                        formateResult.push({
+                            lng: ele.longitude,
+                            lat: ele.latitude,
+                        });
+                        pointsFormat.push([ele.latitude, ele.longitude]);
+                    });
+                    nextTick(() => {
+                        handlePointRef.value.updatePointData(formateResult);
+                    });
+                }
+                pointFile.length > 0 &&
+                    fieldPointRef.value &&
+                    fieldPointRef.value.pointLocationRef.updateFileData(pointFile);
+
+                // 风机文件回显
+                const fanFile = infos.projectFileList.filter((ele) => {
+                    return ele.fileType == 11;
+                });
+                formState.value.fanLocation = fanFile.length > 0 ? 1 : 0;
+                if (fanFile.length > 0 && fanPointRef.value) {
+                    fanPointRef.value.fanFile = fanFile;
+                    fanPointRef.value.fanLocationRef.updateFileData(fanFile);
+                    fanPointRef.value.fanPointFileInfo = fanFile;
+                    fieldFanDataStore.fanFile = fanFile;
+                }
+                reloadMapData(infos);
+            }
+        }
+    };
+    // 根据项目回显数据进行天地图坐标渲染(为了显示第二步中坐标数据)
+    const reloadMapData = async (infoDatas) => {
+        // 变电站位置坐标回显
+        if (
+            infoDatas.accessSubstationPoints &&
+            JSON.parse(infoDatas.accessSubstationPoints).length
+        ) {
+            const res = JSON.parse(infoDatas.accessSubstationPoints);
+            eventBus.emit('uploadSubStation', [{ longitude: res[0], latitude: res[1] }]);
+        }
+        // 测风塔坐标回显
+        if (infoDatas.cftPointList && JSON.parse(infoDatas.cftPointList).length) {
+            eventBus.emit('uploadTower', JSON.parse(infoDatas.cftPointList));
+        }
+        // 避让区域回显
+        if (infoDatas.avoidAreaFileGroupList) {
+            for (let index = 0; index < infoDatas.avoidAreaFileGroupList.length; index++) {
+                const element = infoDatas.avoidAreaFileGroupList[index];
+                const subIndex = element.files.findIndex((ele) => ele.fileSuffix == 'shp');
+                if (subIndex > -1) {
+                    console.log(index);
+                    // const res = await obsClient.getFileUrl(element.files[subIndex]['filePath']);
+                    try {
+                        const rew = await obsClient.copyFile(
+                            'shpCopy/' + element.files[subIndex]['filePath'],
+                            obsClientInfo.bucketname + '/' + element.files[subIndex]['filePath'],
+                        );
+                        const geojson = await shp(
+                            'https://' +
+                                obsClientInfo.publicBucketname +
+                                '.obs.cn-north-4.myhuaweicloud.com/shpCopy/' +
+                                element.files[subIndex]['filePath'],
+                        );
+                        eventBus.emit('uploadAvoid', {
+                            data: geojson,
+                            name: 'name',
+                            type: 'AreaOfAvoidance',
+                        });
+                        // 经纬度渲染完需要删除copy过的文件
+                        const rea = await obsClient.delFile(
+                            obsClientInfo.publicBucketname,
+                            'shpCopy/' + element.files[subIndex]['filePath'],
+                        );
+                    } catch (error) {}
+                }
+            }
+        }
+        // 可布机区域回显
+        if (infoDatas.canDeployableAreaGroupList) {
+            for (let index = 0; index < infoDatas.canDeployableAreaGroupList.length; index++) {
+                const element = infoDatas.canDeployableAreaGroupList[index];
+                const subIndex = element.files.findIndex((ele) => ele.fileSuffix == 'shp');
+                if (subIndex > -1) {
+                    console.log(index);
+                    const objectKey = element.files[subIndex]['filePath'].split('?')[0];
+                    // const res = await obsClient.getFileUrl(element.files[subIndex]['filePath']);
+                    try {
+                        const rew = await obsClient.copyFile(
+                            'shpCopy/' + objectKey,
+                            obsClientInfo.bucketname + '/' + objectKey,
+                        );
+                        const geojson = await shp(
+                            'https://' +
+                                obsClientInfo.publicBucketname +
+                                '.obs.cn-north-4.myhuaweicloud.com/shpCopy/' +
+                                objectKey,
+                        );
+                        eventBus.emit('uploadAvoid', {
+                            data: geojson,
+                            name: 'name',
+                            type: 'MachineArea',
+                        });
+                        const rea = await obsClient.delFile(
+                            obsClientInfo.publicBucketname,
+                            'shpCopy/' + objectKey,
+                        );
+                    } catch (error) {}
+                }
+            }
+        }
+    };
+</script>
+<style scoped lang="scss">
+    @import './AutoStep.scss';
+    @import '../firstStep/components/handlePoint/handlePoint.scss';
+</style>
+<style>
+    .modal-content-div p:first-child {
+        margin: 8px 0 12px 0;
+    }
+    .modal-content-desc {
+        margin-bottom: 5px;
+        font-size: 12px;
+        color: #7c8294;
+    }
+</style>
