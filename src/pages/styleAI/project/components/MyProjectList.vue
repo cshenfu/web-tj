@@ -347,7 +347,7 @@ const handleSearch = (e, val) => {
 const initData = async () => {
     searchCont.value.itemType = PACKAGE_TYPE.default
     let { initDataList } = await useProjectHandle();
-    await initDataList(searchCont.value, page).then((res) => {
+    await initDataList(searchCont.value, page, 1).then((res) => {
         dataList.value = res.dataLists.value;
         page.value.totalNum = res.total.value;
         loading.value = res.loading.value;
