@@ -42,7 +42,7 @@
         activeKey: {
             type: Number,
         },
-        packageType: {
+        itemType: {
             type: Number,
         },
     });
@@ -67,6 +67,7 @@
     // 初始化数据
     const initData = async () => {
         let data = {
+            itemType: props.itemType,
             companyId: sessionStorage.getItem('userId'),
             pageNo: page.value.pageNo,
             pageSize: page.value.pageSize,
@@ -97,7 +98,7 @@
         console.log(row, '附件点击');
     }
     watch(
-        [() => props.activeKey, () => props.packageType],
+        [() => props.activeKey, () => props.itemType],
         (nl, ol) => {
             console.log(nl);
             dataList.value = [];
@@ -107,11 +108,7 @@
             } else {
                 tableColumn.value = USAGE_RECORD_TABLE_LIST_CLOUMN;
             }
-            // Todo 需要传值
-            if (nl[1] == 1) {
-                initData();
-            } else {
-            }
+            initData();
         },
         {
             deep: true,

@@ -24,6 +24,7 @@ export async  function  useProjectHandle() {
             projectName: searchKey.projectName,
             pageNo: page.value.pageNo,
             pageSize: page.value.pageSize,
+            itemType: searchKey.itemType, // 项目类型
         };
         if (itemType) {
             searchData.itemType = itemType;
@@ -31,7 +32,7 @@ export async  function  useProjectHandle() {
         let data = removeEmpty(searchData);
         await getProjectList(data).then((res) => {
             dataLists.value = res.data?.list?.map((item) => {
-                item.areaName = getAreaName([item.provinceCode,item.cityCode,item.districtCode], areaDataStore.areaArr);
+                item.areaName = item.provinceName? `${item.provinceName}/${item.cityName}/${item.districtName}` : '--'
                 return item;
             })
             total.value = res.data?.total;

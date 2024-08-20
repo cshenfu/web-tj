@@ -35,7 +35,7 @@
     </div>
 </template>
 <script setup>
-    import { ref, watch, defineExpose, onBeforeMount, onBeforeUnmount  } from 'vue';
+    import { ref, watch, onBeforeMount, onBeforeUnmount  } from 'vue';
     import { templatePath } from '@/assets/js/static.js';
     import Upload from '@/components/upload/Upload.vue';
     import eventBus from '@/utils/eventBus';

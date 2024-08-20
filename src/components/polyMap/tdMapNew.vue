@@ -5,7 +5,7 @@
     </div>
 </template>
 <script setup>
-    import { ref, onMounted, nextTick, watch, onBeforeUnmount, defineExpose } from 'vue';
+    import { ref, onMounted, nextTick, watch, onBeforeUnmount,  } from 'vue';
     import eventBus from '../../utils/eventBus';
     import iconImg from '@/assets/img/mapIcon/fengji.png';
     import iconImg1 from '@/assets/img/mapIcon/shengyazhan.png';

@@ -54,7 +54,7 @@
     @import './fieldPoint.scss';
 </style>
 <script setup>
-    import { ref, watch, defineExpose, nextTick } from 'vue';
+    import { ref, watch, nextTick } from 'vue';
     import { templatePath } from '@/assets/js/static.js';
     import Upload from '@/components/upload/Upload.vue';
     import handlePoint from '../handlePoint/handlePoint.vue';

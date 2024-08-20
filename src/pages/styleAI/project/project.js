@@ -28,30 +28,30 @@ const MY_TABLE_LIST_CLOUMN = [
     {
         title: '实际装机MW',
         width: 180,
-        dataIndex: 'value',
+        scopedSlots: 'installedCapacity',
        
     },
     {
         title: '机型/台数|MW/台',
-        dataIndex: 'projectCode1',
+        scopedSlots: 'deviceCapacity',
         width: 150,
         selfHeader: 'selfName',
     },
     {
         title: '年上网电量|万kW·h',
-        dataIndex: 'projectCode2',
+        scopedSlots: 'yearPower',
         width: 150,
         selfHeader: 'selfName2',
     },
     {
         title: '等效满负荷h',
-        dataIndex: 'projectCode3',
+        scopedSlots: 'fullLoadHours',
         width: 150,
         selfHeader: 'selfName3',
     },
     {
         title: '综合折减系数%',
-        dataIndex: 'projectCode4',
+        scopedSlots: 'correctionCoefficient',
         width: 150,
         selfHeader: 'selfName4',
     },
@@ -194,6 +194,35 @@ const HISTORY_TABLE_LIST_CLOUMN = [
         scopedSlots: 'capacity',
     },
     {
+        title: '实际装机MW',
+        width: 180,
+        scopedSlots: 'installedCapacity',
+    },
+    {
+        title: '机型/台数|MW/台',
+        scopedSlots: 'deviceCapacity',
+        width: 150,
+        selfHeader: 'deviceCapacity',
+    },
+    {
+        title: '年上网电量|万kW·h',
+        scopedSlots: 'yearPower',
+        width: 150,
+        selfHeader: 'yearPower',
+    },
+    {
+        title: '等效满负荷h',
+        scopedSlots: 'fullLoadHours',
+        width: 150,
+        selfHeader: 'fullLoadHours',
+    },
+    {
+        title: '综合折减系数%',
+        scopedSlots: 'correctionCoefficient',
+        width: 150,
+        selfHeader: 'correctionCoefficient',
+    },
+    {
         title: '总投资金额(万元)',
         scopedSlots: 'totalInvestmentAmount',
         width: 180
@@ -277,27 +306,27 @@ const MY_AUTO_TABLE_LIST_CLOUMN = [
     },
     {
         title: '机型/台数|MW/台',
-        dataIndex: 'projectCode1',
+        scopedSlots: 'deviceCapacity',
         width: 150,
-        selfHeader: 'selfName',
+        selfHeader: 'deviceCapacity',
     },
     {
         title: '年上网电量|万kW·h',
-        dataIndex: 'projectCode2',
+        scopedSlots: 'yearPower',
         width: 150,
-        selfHeader: 'selfName2',
+        selfHeader: 'yearPower',
     },
     {
         title: '等效满负荷h',
-        dataIndex: 'projectCode3',
+        scopedSlots: 'fullLoadHours',
         width: 150,
-        selfHeader: 'selfName3',
+        selfHeader: 'fullLoadHours',
     },
     {
         title: '综合折减系数%',
-        dataIndex: 'projectCode4',
+        scopedSlots: 'correctionCoefficient',
         width: 150,
-        selfHeader: 'selfName4',
+        selfHeader: 'correctionCoefficient',
     },
     {
         title: '版本说明',

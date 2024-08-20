@@ -3,9 +3,7 @@
     <!-- Todo 需要解决如何渲染按钮问题 -->
     <template v-if="isHasBuy">
       <ul class="my-package-tab">
-        <li :class="tabIndex == 1 ? 'tab-active' : ''" @click="chooseTab(1)">一键式风电可研</li>
-        <li :class="tabIndex == 2 ? 'tab-active' : ''" @click="chooseTab(2)">自动布机</li>
-        <!-- <li :class="tabIndex == 3 ? 'tab-active' : ''" @click="chooseTab(3)">风电厂资源评价</li> -->
+        <li v-for="(item,index) in tabLists" :key="index"  :class="tabIndex == item.value? 'tab-active' : ''" @click="chooseTab(item.value)">{{item.name}}</li>
       </ul>
       <div class="package-content">
         <div class="package-content-left">
@@ -58,7 +56,7 @@
           <li class="project-tabs-li" @click="choosePackageTabs(2)" :class="activeKey == 2 ? 'active' : ''">使用记录</li>
         </ul>
       </div>
-      <package-list v-if="isHasBuy" :packageType="tabIndex" :activeKey="activeKey"></package-list>
+      <package-list v-if="isHasBuy" :itemType="tabIndex" :activeKey="activeKey"></package-list>
     </template>
     <div class="empty-content" v-if="!isHasBuy">
       <img src="@/assets/img/empty.png" alt="">
@@ -72,7 +70,7 @@ import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed 
 import { useRoute, useRouter } from 'vue-router';
 import PackageList from './component/PackageList.vue';
 import dayjs from 'dayjs';
-import {checkPackageEffective,getPackageDetailInfo} from '@/api/modules/reportIndex';
+import {checkPackageEffective,getPackageDetailInfo,getAllPackage} from '@/api/modules/reportIndex';
 /**
 * 路由对象
 */
@@ -88,9 +86,32 @@ const packageInfo = ref(null);
 const choosePackageTabs = (index) => {
   activeKey.value = index;
 }
-/**
-* 路由实例
-*/
+const ALL_PACAKAGE_DATA = [
+  {
+    name:'一键可研',
+    value:1,
+  },
+  {
+    name:'自动布机',
+    value:2,
+  }
+]
+const tabLists = ref([])
+// 获取所有的套餐
+const getAllPackageEvent = async() => {
+  try {
+    let res = await getAllPackage()
+    console.log('所有数据',res);
+    if(res.data) {
+      tabLists.value = ALL_PACAKAGE_DATA.filter(item => res.data.includes(item.value));
+      tabIndex.value = tabLists.value[0]['value']
+    }else {
+      return;
+    }
+  }catch(e){
+    console.log('套餐错误',e)
+  }
+}
 const router = useRouter();
 // 用户是否购买套餐
 const getCompanyPackageInfo = () => {
@@ -121,6 +142,7 @@ const getPackageDetailInfoEvent = () => {
   })
 }
 onBeforeMount(() => {
+  getAllPackageEvent()
   //console.log('2.组件挂载页面之前执行----onBeforeMount')
   getCompanyPackageInfo();
 })

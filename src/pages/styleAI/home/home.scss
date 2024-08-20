@@ -202,3 +202,14 @@
         }
     }
 }
+.empty-img-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 100px;
+
+    .empty-img {
+        width: 113px;
+        height: 120px;
+    }
+}

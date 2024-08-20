@@ -15,3 +15,7 @@ export async function getPackageDetail(data) {
 export async function getPackageOrder(data) {
     return await publicService.post('/web/package/getCompanyPackageOrder', data);
 }
+// 查询用户所有的套餐
+export async function getAllPackage() {
+    return await publicService.get('/web/package/queryPackageTypeByUserId');
+}
