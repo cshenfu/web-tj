@@ -276,9 +276,7 @@
     import Upload from '../../upload/Upload.vue';
     import { cloneDeep } from 'lodash-es';
     import {
-        checkWindTowerFileData,
         checkRadius,
-        checkClimateFile,
     } from '@/api/modules/secondStep';
     const obsClient = useObsUpload();
     const fieldFanDataStore = usefieldFanDataStore();
@@ -755,7 +753,6 @@
         if (formState.value.spareDeviceNum < 0 || isNaN(formateValue)) {
             message.error('备选风机数最小值为0！');
             formState.value.spareDeviceNum = null;
-            // formRef.value.scrollToField('spareDeviceNum');
             formRef.value.validateFields(['spareDeviceNum']);
             document.getElementsByClassName('spareDeviceNumEle')[0].scrollIntoView({ behavior: 'smooth', block: 'center' })
             return false;
@@ -981,7 +978,7 @@
         }
         // 将整理好的入参，通过接口传给后台
         console.log(params);
-        debugger;
+        // debugger;
         checkFormLoading.value = true;
         try {
             const data =
@@ -1221,6 +1218,7 @@
                 });
                 console.log(fanFile, '------风机文件');
                 formState.value.fanLocation = fanFile.length > 0 ? 1 : 0;
+                
                 reloadMapData(infos);
                 showMoreKey.value = true;
                 // isShowContentFn();
@@ -1264,6 +1262,7 @@
                         fanPointRef.value.fanLocationRef.updateFileData(fanFile);
                         fanPointRef.value.fanPointFileInfo = fanFile;
                         fieldFanDataStore.fanFile = fanFile;
+                        fanPointRef.value.fanPointFileData = infos.devicePoints;
                     }
                 });
             }
