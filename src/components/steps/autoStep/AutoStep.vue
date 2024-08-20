@@ -40,9 +40,12 @@
                         :min="0"
                         class="spareDeviceNumEle"
                         v-model:value="formState.spareDeviceNum"
-                        style="width: calc(100% - 72px); margin-left: 16px;margin-top: -10px"
+                        style="width: calc(100% - 72px); margin-left: 16px; margin-top: -10px"
                     />
-                    <div class="tip-content" style="margin-top: 8px;margin-left: -56px;margin-bottom: -34px;">
+                    <div
+                        class="tip-content"
+                        style="margin-top: 8px; margin-left: -56px; margin-bottom: -34px"
+                    >
                         说明: 系统会在最大范围内达到指定规则容量及备选风机台数
                     </div>
                 </a-form-item>
@@ -254,7 +257,7 @@
     import dayjs from 'dayjs';
     import { useDebounceFn } from '@vueuse/core';
     import { reactive, ref, onMounted, watch, h, nextTick } from 'vue';
-    import { useRoute } from 'vue-router';
+    import { useRoute, useRouter } from 'vue-router';
     import fanClassify from '../firstStep/components/fanClassify/fanClassify.vue';
     import { message, Modal } from 'ant-design-vue';
     import eventBus from '@/utils/eventBus';
@@ -275,23 +278,26 @@
     import shp from 'https://unpkg.com/shpjs@latest/dist/shp.esm.js';
     import Upload from '../../upload/Upload.vue';
     import { cloneDeep } from 'lodash-es';
-    import {
-        checkRadius,
-    } from '@/api/modules/secondStep';
+    import { checkRadius } from '@/api/modules/secondStep';
+    const router = useRouter();
+    const route = useRoute();
+
     const obsClient = useObsUpload();
     const fieldFanDataStore = usefieldFanDataStore();
+
+    // 表单REF
+    const formRef = ref(null); // 整体表单
     const fieldPointRef = ref(null);
     const fanPointRef = ref(null);
     const avoidAreasReportRef = ref(null);
     const distributedMachineAreaRef = ref(null);
     const anemometerTowerFileRef = ref(null);
     const topographicMapFileRef = ref(null);
-    const route = useRoute();
-    // 表单REF
-    const formRef = ref(); // 整体表单
     const handlePointRef = ref(null); // 手动填写场区坐标点组件
     const fanClassifyRef = ref(null); // 风机类型填写组件
+
     const labelCol = { style: { width: '270px', marginRight: '16px' } };
+    
     // 表单数据变量
     let formState = ref({
         capacityMode: 1, // 1：指定容量 2：最大限度规划
@@ -526,7 +532,7 @@
                 required: false,
                 // validate: validateSpareDeviceNum,
                 // trigger: 'blur'
-            }
+            },
         ],
         // 本期规划装机容量
         currentProjectCapacity: [
@@ -754,7 +760,9 @@
             message.error('备选风机数最小值为0！');
             formState.value.spareDeviceNum = null;
             formRef.value.validateFields(['spareDeviceNum']);
-            document.getElementsByClassName('spareDeviceNumEle')[0].scrollIntoView({ behavior: 'smooth', block: 'center' })
+            document
+                .getElementsByClassName('spareDeviceNumEle')[0]
+                .scrollIntoView({ behavior: 'smooth', block: 'center' });
             return false;
         }
         if (formState.value.pointType == 1) {
@@ -778,9 +786,9 @@
         // handlePointRef.value.getData();
     };
     // 手动提交表单
-    const onSubmitForm = useDebounceFn(async(type) => {
+    const onSubmitForm = useDebounceFn(async (type) => {
         // 存在测风塔数据需要验证测风塔数据情况
-        if (formState.value.isAnemometerTowerData && !await checkWindTowerFileIsPass()) {
+        if (formState.value.isAnemometerTowerData && !(await checkWindTowerFileIsPass())) {
             return false;
         }
         formRef.value
@@ -879,7 +887,10 @@
             spareDeviceNum: formState.value.spareDeviceNum ? formState.value.spareDeviceNum * 1 : 0, // 备选风机台数
             isHaveDevicePoints: 0, // 是否存在风机点位文件 0不存在 1存在
             isTopographicMap: formState.value.isTopographicMap, // 是否存在地形图 0不存在 1存在
-            topographicMapFile: formState.value.isTopographicMap == 1 ? JSON.stringify(formState.value.topographicMapFile) : '[]' , // 地形文件
+            topographicMapFile:
+                formState.value.isTopographicMap == 1
+                    ? JSON.stringify(formState.value.topographicMapFile)
+                    : '[]', // 地形文件
             isAvoidAreasData: formState.value.isAvoidAreasData, // 是否存在避让区域 0不存在 1存在
             isCanDeployableAreaData: formState.value.isCanDeployableAreaData, // 是否存在可布机区域 0不存在 1存在
             devicePoints: fanPointRef.value
@@ -1006,8 +1017,8 @@
                         project_info_id: sessionStorage.getItem('projectID'),
                     });
                 } else {
-                    // 点击下一步才会往下走
-                    eventBus.emit('validateStep', 2);
+                    // 点击提交直接到项目结果页面
+                    router.push({ path: '/reportResult' });
                 }
             } else {
                 if (data && data.code == 400) {
@@ -1066,17 +1077,17 @@
     const getObsImgPath2 = (path, index, childIndex, type) => {
         console.log(path, index, childIndex, type);
         // if (type == 'anemometerTowerFile') {
-            // 测风塔
-            if (path.includes('http')) {
-                formState.value.anemometerTowerFile[index].children[childIndex] = path;
-                return;
-            }
-            obsClient
-                .getFileUrl(decodeURIComponent(path), sessionStorage.getItem('obsFilePath') || '')
-                .then((res) => {
-                    formState.value.anemometerTowerFile[index].children[childIndex] = res;
-                });
-                console.log(formState.value.anemometerTowerFile);
+        // 测风塔
+        if (path.includes('http')) {
+            formState.value.anemometerTowerFile[index].children[childIndex] = path;
+            return;
+        }
+        obsClient
+            .getFileUrl(decodeURIComponent(path), sessionStorage.getItem('obsFilePath') || '')
+            .then((res) => {
+                formState.value.anemometerTowerFile[index].children[childIndex] = res;
+            });
+        console.log(formState.value.anemometerTowerFile);
         // }
     };
     // 根据项目ID进行回显
@@ -1218,7 +1229,7 @@
                 });
                 console.log(fanFile, '------风机文件');
                 formState.value.fanLocation = fanFile.length > 0 ? 1 : 0;
-                
+
                 reloadMapData(infos);
                 showMoreKey.value = true;
                 // isShowContentFn();
@@ -1226,9 +1237,12 @@
                 nextTick(() => {
                     // 地形图文件回显
                     formState.value.topographicMapFile = infos.projectFileList.filter((ele) => {
-                            return ele.fileType == 5;
+                        return ele.fileType == 5;
                     });
-                    infos.isTopographicMap && topographicMapFileRef.value.updateFileData(formState.value.topographicMapFile);
+                    infos.isTopographicMap &&
+                        topographicMapFileRef.value.updateFileData(
+                            formState.value.topographicMapFile,
+                        );
                     // 测风塔文件回显
                     if (formState.value.isAnemometerTowerData) {
                         const anemometerTowerFile = infos.projectFileList.filter((ele) => {
@@ -1246,11 +1260,15 @@
                         });
                         nextTick(() => {
                             console.log(anemometerTowerFile);
-                            anemometerTowerFileRef.value.recordData(formState.value.anemometerTowerFile);
+                            anemometerTowerFileRef.value.recordData(
+                                formState.value.anemometerTowerFile,
+                            );
                         });
                     }
                     if (formState.value.isAvoidAreasData) {
-                        avoidAreasReportRef.value.loadExistingData(formState.value.avoidAreaFileGroupList);
+                        avoidAreasReportRef.value.loadExistingData(
+                            formState.value.avoidAreaFileGroupList,
+                        );
                     }
                     if (formState.value.isCanDeployableAreaData) {
                         distributedMachineAreaRef.value.loadExistingData(
@@ -1306,12 +1324,13 @@
                             'shpCopy/' + element.files[subIndex]['filePath'],
                             obsClientInfo.bucketname + '/' + element.files[subIndex]['filePath'],
                         );
-                        const geojson = await shp(
+                        const path =
                             'https://' +
-                                obsClientInfo.publicBucketname +
-                                '.obs.cn-north-4.myhuaweicloud.com/shpCopy/' +
-                                element.files[subIndex]['filePath'],
-                        );
+                            obsClientInfo.publicBucketname +
+                            '.obs.cn-north-4.myhuaweicloud.com/shpCopy/' +
+                            element.files[subIndex]['filePath'];
+                        console.log(path);
+                        const geojson = await shp(path);
                         eventBus.emit('uploadAvoid', {
                             data: geojson,
                             name: 'name',
@@ -1340,12 +1359,13 @@
                             'shpCopy/' + objectKey,
                             obsClientInfo.bucketname + '/' + objectKey,
                         );
-                        const geojson = await shp(
+                        const path =
                             'https://' +
-                                obsClientInfo.publicBucketname +
-                                '.obs.cn-north-4.myhuaweicloud.com/shpCopy/' +
-                                objectKey,
-                        );
+                            obsClientInfo.publicBucketname +
+                            '.obs.cn-north-4.myhuaweicloud.com/shpCopy/' +
+                            element.files[subIndex]['filePath'];
+                        console.log(path);
+                        const geojson = await shp(path);
                         eventBus.emit('uploadAvoid', {
                             data: geojson,
                             name: 'name',

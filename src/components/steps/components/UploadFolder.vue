@@ -222,7 +222,7 @@
                 errorMessage: null, 
             });
         });
-        console.log('分组之后',fileGroups.value);
+        // console.log('分组之后',fileGroups.value);
     };
 
     // 准备自定义上传
