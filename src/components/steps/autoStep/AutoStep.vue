@@ -22,9 +22,10 @@
                 <a-radio-group
                     v-model:value="formState.capacityMode"
                     :options="capacityModeOptions"
+                    @change="onChangeCapacityMode"
                     style="margin-top: 6px; margin-bottom: 16px"
                 />
-                <a-form-item label="" name="currentProjectCapacity">
+                <a-form-item label="" name="currentProjectCapacity" v-if="formState.capacityMode == 1">
                     <a-input
                         autocomplete="off"
                         placeholder="请输入规划装机容量"
@@ -32,7 +33,7 @@
                         v-model:value="formState.currentProjectCapacity"
                     />
                 </a-form-item>
-                <a-form-item label="备选风机" name="spareDeviceNum">
+                <a-form-item label="备选风机" name="spareDeviceNum" v-if="formState.capacityMode == 1">
                     <a-input
                         autocomplete="off"
                         placeholder="请输入备选台数"
@@ -697,6 +698,12 @@
             span: 14,
         },
     };
+    // 切换规划装机容量
+    const onChangeCapacityMode = () => {
+        if (formState.value.capacityMode == 2) {
+            formState.value.currentProjectCapacity = null;
+        }
+    }
     // 校验测风塔文件
     const checkWindTowerFileIsPass = async () => {
         let result = false;
