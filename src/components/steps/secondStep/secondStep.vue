@@ -962,11 +962,11 @@
             let params = {
                 capacityMode: 1,
                 currentProjectCapacity: sessionStorage.getItem('currentProjectCapacity'),
-                cftPointList: fieldFanDataStore.pointData,
+                coordinateList: fieldFanDataStore.pointData,
                 cftPointList: pointList.value,
                 projectId: sessionStorage.getItem('projectID'),
             };
-            let res = await checkRadius(params);
+            let res = await checkRadius(params);            
             if (res.code == 200) {
                 if (res.data && res.data.length > 0) {
                     // 根据数组里面的下标值，拼接字符串
@@ -1004,10 +1004,10 @@
                 }
             } else {
                 message.error(res.msg);
-                return result;
+                return (result = false);
             }
         } catch (err) {
-            return result;
+            return (result = false);
         }
     };
     // 校验表单数据
@@ -1016,8 +1016,15 @@
         return formRef.value
             .validate()
             .then(async () => {
-                let result = checkWindTowerFileIsPass();
-                result ? (flag = true) : (flag = false);
+                if(formState.value.isAnemometerTowerData ==1){
+                    let result = await checkWindTowerFileIsPass();
+                    console.log('设置222222',result);
+                    
+                    result ? (flag = true) : (flag = false);
+                }else{
+                    flag = true
+                }
+                console.log('设置222222',flag);
                 return flag;
             })
             .catch((error) => {

@@ -344,7 +344,7 @@
         sessionStorage.setItem('currentProjectCapacity', formState.value.currentProjectCapacity);
         console.log(fieldFanDataStore.pointData);
         // 手动录入坐标情况下，生成圆的半径与本期规划容量大小有关联
-        if (fieldFanDataStore.pointData.length && pointType.value == 1) {
+        if (fieldFanDataStore.pointData.length && formState.value.pointType == 1) {
             console.log(fieldFanDataStore.pointData);
             const originData = JSON.parse(JSON.stringify(fieldFanDataStore.pointData));
             let formatData = [];
@@ -914,7 +914,7 @@
         }
         // 将整理好的入参，通过接口传给后台
         console.log(params);
-        debugger;
+        // debugger;
         checkFormLoading.value = true;
         try {
             const data =

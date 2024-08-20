@@ -711,8 +711,8 @@
             let params = {
                 capacityMode: formState.capacityMode,
                 currentProjectCapacity: formState.currentProjectCapacity,
-                coordinateList: pointList.value,
-                cftPointList: fieldFanDataStore.pointData,
+                coordinateList: fieldFanDataStore.pointData,
+                cftPointList: pointList.value,
                 projectId: sessionStorage.getItem('projectID'),
             };
             let res = await checkRadius(params);
