@@ -107,6 +107,14 @@ export const routes = [
                             title: '项目结果页',
                         },
                     },
+                    {
+                        path: '/autoResult',
+                        name: 'autoResult',
+                        component: () => import('@/pages/resultReport/AutoResult.vue'),
+                        meta: {
+                            title: '自动布机项目结果页',
+                        },
+                    },
                    {
                         path: '/resourceMap',
                         name: 'resourceMap',

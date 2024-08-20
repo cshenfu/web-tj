@@ -53,7 +53,7 @@
             <template v-else>
                 <div class="report-content" v-if="projectStatus !== 5">
                     {{ projectStatus == 2 ? '若报告开始计算，' : '' }} 预计<span class="report-content-time">{{ dayLong
-                        }}</span>个小时可完成报告生成，会以短信方式推送您报告生成结果 您也可到<span class="report-content-item"
+                        }}</span>个小时可完成报告生成，会以短信方式推送您报告生成结果，您也可到<span class="report-content-item"
                         @click="goMyItem">【我的项目】</span>中查看报告生成状态及报告文件
                 </div>
                 <div class="report-content" v-else>
@@ -303,7 +303,7 @@ onBeforeUnmount(() => {
         margin: 24px 32px;
         display: flex;
         justify-content: center;
-        align-items: center;
+        // align-items: center;
         background: #F6FAFA;
         box-shadow: 0px 0px 6px 6px rgba(235,235,235,0.1);
         >div{
@@ -313,11 +313,12 @@ onBeforeUnmount(() => {
             justify-content: flex-start;
             flex-direction: column;
             align-items: center;
-            padding: 16px 16px 33px;
+            padding: 32px 16px 16px;
         }
          .result-logo-title {
             display: flex;
             align-items:center;
+            margin-bottom: 18px;
             .result-logo {
                 position: relative;
                 width: 34px;
@@ -339,7 +340,7 @@ onBeforeUnmount(() => {
        
         .report-progress {
             width: 429px;
-            margin: 25px 0 10px 0;
+            margin: 0px 0 10px 0;
         }
         .progress-bar {
             display: flex;
@@ -391,7 +392,7 @@ onBeforeUnmount(() => {
             // margin-bottom: 12px;
         }
         .report-content {
-            width: 427px;
+            width: 467px;
             overflow-wrap: break-word;
             font-size: 14px;
             color: #21263f;

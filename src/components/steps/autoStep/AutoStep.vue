@@ -297,7 +297,7 @@
     const fanClassifyRef = ref(null); // 风机类型填写组件
 
     const labelCol = { style: { width: '270px', marginRight: '16px' } };
-    
+
     // 表单数据变量
     let formState = ref({
         capacityMode: 1, // 1：指定容量 2：最大限度规划
@@ -1018,7 +1018,7 @@
                     });
                 } else {
                     // 点击提交直接到项目结果页面
-                    router.push({ path: '/reportResult' });
+                    router.push({ path: '/autoResult' });
                 }
             } else {
                 if (data && data.code == 400) {
