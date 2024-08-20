@@ -13,7 +13,7 @@
                     alt=""
                     class="report-gif"
                 />
-                <iconpark-icon v-else name="wancheng" :size="32"></iconpark-icon>
+                <iconpark-icon v-else style="color: #10B510" name="wancheng" :size="32"></iconpark-icon>
             </template>
         </div>
         <div class="report-progress" v-if="projectStatus !== 2">
