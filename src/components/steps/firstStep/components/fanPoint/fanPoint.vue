@@ -141,9 +141,11 @@
         fanPointFileInfo.value = [];
         fanPointFileData.value = [];
         fanLocationErrorInfos.value = [];
-        fanLocationRef.value.deleteItem(0);
+        try {
+            fanLocationRef.value.deleteItem(0); 
+        } catch (error) {
+        }
         eventBus.emit('uploadFan', []);
-        // formRef.value.clearValidate('fanLocation')
         emits('clearValidateFan');
     }
     watch(

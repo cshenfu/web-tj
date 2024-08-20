@@ -314,6 +314,7 @@
 
     // 回显数据
     const loadExistingData = (existingData) => {
+        console.log(existingData, '避让过来的回显数据');
         fileGroups.value = existingData.map((data) => ({
         baseName: data.fileName ? data.fileName : data.baseName,
         files: data.files.map((file) => ({

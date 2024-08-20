@@ -22,7 +22,7 @@
                 <a-radio-group
                     v-model:value="formState.capacityMode"
                     :options="capacityModeOptions"
-                    style="margin-top: 6px;margin-bottom: 16px;"
+                    style="margin-top: 6px; margin-bottom: 16px"
                 />
                 <a-form-item label="" name="currentProjectCapacity">
                     <a-input
@@ -37,9 +37,14 @@
                         autocomplete="off"
                         placeholder="请输入备选台数"
                         suffix="台"
+                        :min="0"
+                        class="spareDeviceNumEle"
                         v-model:value="formState.spareDeviceNum"
-                        style="width: calc(100% - 72px);margin-left: 16px"
+                        style="width: calc(100% - 72px); margin-left: 16px;margin-top: -10px"
                     />
+                    <div class="tip-content" style="margin-top: 8px;margin-left: -56px;margin-bottom: -34px;">
+                        说明: 系统会在最大范围内达到指定规则容量及备选风机台数
+                    </div>
                 </a-form-item>
             </a-form-item>
             <a-form-item label="场区坐标" name="pointType">
@@ -164,6 +169,7 @@
                             :fileTypes="'zip,rar'"
                             :fileSize="500"
                             :dataObj="dataObj"
+                            ref="topographicMapFileRef"
                             :maxCount="1"
                             fileTypeMessage="请选择正确的文件类型"
                             fileSizeMessage="请选择大小限制范围内的文件进行操作"
@@ -250,7 +256,6 @@
     import { reactive, ref, onMounted, watch, h, nextTick } from 'vue';
     import { useRoute } from 'vue-router';
     import fanClassify from '../firstStep/components/fanClassify/fanClassify.vue';
-    import uploadImg from '../firstStep/components/uploadImg/uploadImg.vue';
     import { message, Modal } from 'ant-design-vue';
     import eventBus from '@/utils/eventBus';
     import AnemometerTower from '@/components/upload/AnemometerTower.vue';
@@ -260,57 +265,54 @@
         saveFormData, // 保存更新提交表单（新增）
         updateFormData, // 调整保存或者更新表单（调整）
         selectProjectInfoById, //根据项目ID进行信息回显
-    } from '@/api/modules/firstStep';
-    // import { createObjectKey, getTempUrl, coverPoints } from '@/api/modules/base.js';
-
-    import ObsClient from 'esdk-obs-browserjs/src/obs';
-    import axios from 'axios';
-    import { templatePath, PACKAGE_TYPE } from '@/assets/js/static.js';
-
-    const obsUpload = useObsUpload('fd/');
+    } from '@/api/modules/autoStep';
+    import { PACKAGE_TYPE, obsClientInfo } from '@/assets/js/static.js';
     import { coverPoints } from '@/api/modules/base.js';
     import fieldPoint from '../firstStep/components/fieldPoint/fieldPoint.vue';
     import fanPoint from '../firstStep/components/fanPoint/fanPoint.vue';
     import usefieldFanDataStore from '@/pinia/modules/fieldFanData.js';
     import { useObsUpload } from '@/components/obsClient/obsUpload.js';
     import shp from 'https://unpkg.com/shpjs@latest/dist/shp.esm.js';
-    import { obsClientInfo } from '@/assets/js/static.js';
+    import Upload from '../../upload/Upload.vue';
+    import { cloneDeep } from 'lodash-es';
+    import {
+        checkWindTowerFileData,
+        checkRadius,
+        checkClimateFile,
+    } from '@/api/modules/secondStep';
     const obsClient = useObsUpload();
     const fieldFanDataStore = usefieldFanDataStore();
     const fieldPointRef = ref(null);
     const fanPointRef = ref(null);
+    const avoidAreasReportRef = ref(null);
+    const distributedMachineAreaRef = ref(null);
+    const anemometerTowerFileRef = ref(null);
+    const topographicMapFileRef = ref(null);
     const route = useRoute();
-    // 唯一标识，用于绑定风机点位和风场数据之间关系
-    // const uniqueIdentificationUUID = ref('');
     // 表单REF
     const formRef = ref(); // 整体表单
     const handlePointRef = ref(null); // 手动填写场区坐标点组件
     const fanClassifyRef = ref(null); // 风机类型填写组件
-    const uploadImgLandformRef = ref(null); // 上传地形图组件
     const labelCol = { style: { width: '270px', marginRight: '16px' } };
     // 表单数据变量
     let formState = ref({
-        step: 1, // step第一步
         capacityMode: 1, // 1：指定容量 2：最大限度规划
+        spareDeviceNum: null, // 备用风机数量
         projectName: '',
-        totalProjectCapacity: '', // 总装机容量
         currentProjectCapacity: '', // 本期装机容量
-        energyStorage: 3, // 储能系统
         isAnemometerTowerData: 0, // 测风塔数据
         isAvoidAreasData: 0, // 避让区域
+        avoidAreasDataJson: [], // 避让区域数据集
         isTopographicMap: 0, // 地形图
+        topographicMapFile: [], // 地形图文件
         isCanDeployableAreaData: 0, // 可布机
-        storageRatio: null, // 配置容量占本期比例
-        rentalUnitPrice: '', // 配置容量租借单价
+        canDeployableAreaDataJson: [], // 可布机数据集
         pointType: 0, // 场区坐标类型 0批量导入 1手动录入
-        // pointData: null, // 手动录入场区坐标数据集
         fanLocation: 0, // 风机点位
-        boosterLocation: 0, // 升压站点位
-        boosterStationLocations: [{}],
-        // pointFile: [], // 场区文件
-        fanFile: [], // 风机文件
         preferHubHeight: 120, // 倾向轮毂高度
+        anemometerTowerFile: [], // 测风塔文件
     });
+    const pointList = ref([]);
     // 验证表单的loading
     const checkFormLoading = ref(false);
     // obs文件存储路径变量
@@ -361,10 +363,10 @@
         const formateValue = Number(value);
         if (!value || isNaN(formateValue)) {
             formState.value.currentProjectCapacity = '';
-            return Promise.reject('请输入本期装机容量');
+            return Promise.reject('请输入规划装机容量');
         } else {
             if (formateValue < 50 || formateValue > 200) {
-                return Promise.reject('本期装机容量范围为50~200,若您有需要可联系平台客服处理');
+                return Promise.reject('规划装机容量范围为50~200,若您有需要可联系平台客服处理');
             } else {
                 formState.value.currentProjectCapacity = formateValue.toFixed(2);
                 return Promise.resolve();
@@ -383,22 +385,6 @@
             return Promise.reject('请输入租借单价');
         } else {
             return Promise.resolve();
-        }
-    };
-    let validateCheckBestIsSelect = async (_rule, value) => {
-        // 检查formState.boosterStationLocations中best为1的，返回数组
-        const bestValue = formState.value.boosterStationLocations.filter(
-            (item) => item.isBest === 1,
-        );
-        if (!value && value !== 0) {
-            return Promise.reject('请选择是否最优');
-        } else {
-            // 检查
-            if (bestValue.length > 1) {
-                return Promise.reject('最优只能选择一个');
-            } else {
-                return Promise.resolve();
-            }
         }
     };
     let validateFanClassify = async (_rule, value) => {
@@ -470,27 +456,9 @@
             }
         }
     };
-    // 验证经度坐标
-    let validateCheckLng = async (_rule, value) => {
-        console.log(value);
-        if (value) {
-            // :min="73.33"
-            // :max="135.05"
-            // if ((value <= 135.05 && value >= 73.33) || /^\d{8}$/.test(parseInt(value)) ) {
-            if (
-                (value <= 135.05 && value >= 73.33) ||
-                (value <= 45503314.048 && value >= 20727653.648)
-            ) {
-                return Promise.resolve();
-            } else {
-                return Promise.reject('经度坐标格式错误，请重新填写！');
-            }
-        } else {
-            return Promise.reject('请录入升压站经度坐标！');
-        }
-    };
     // 验证避让区域文件
     const checkAvoidAreasFilePath = (rule, value, callback) => {
+        console.log(value, '文件数据');
         if (value.length > 0) {
             return new Promise((resolve, reject) => {
                 let isAllHasPassed = value.some((item) => item.errorMessage);
@@ -510,6 +478,20 @@
         } else {
             return Promise.reject(`${rule.fieldMessage}`);
         }
+    };
+    // 获取上传文件
+    const getUploadFile = async (val, type) => {
+        console.log('val', val);
+        formState.value[type] = [val];
+        formRef.value.validateFields([type]);
+    };
+    // 获取避让区域数据
+    const getCheckAvoidData = (val, type) => {
+        formState.value[type] = val;
+        if (val.length.length) {
+            formRef.value.validateFields([type]);
+        }
+        console.log('获取避让区域', val);
     };
     // 验证地形图文件
     const checkFilePathUpload = (rule, value, callback) => {
@@ -539,6 +521,14 @@
                 validator: validateName,
                 trigger: 'blur',
             },
+        ],
+        // 备选风机数量
+        spareDeviceNum: [
+            {
+                required: false,
+                // validate: validateSpareDeviceNum,
+                // trigger: 'blur'
+            }
         ],
         // 本期规划装机容量
         currentProjectCapacity: [
@@ -613,7 +603,7 @@
         // 风机类型
         fanClassify: [
             {
-                required: false,
+                required: true,
                 validator: validateFanClassify,
                 trigger: 'change',
             },
@@ -703,13 +693,73 @@
             span: 14,
         },
     };
+    // 校验测风塔文件
+    const checkWindTowerFileIsPass = async () => {
+        let result = false;
+        try {
+            let params = {
+                cftPointList: pointList.value,
+                projectId: sessionStorage.getItem('projectID'),
+            };
+            let res = await checkRadius(params);
+            if (res.code == 200) {
+                if (res.data && res.data.length > 0) {
+                    // 根据数组里面的下标值，拼接字符串
+                    res.data.forEach((item, index) => {
+                        formState.value.anemometerTowerFile[item]['msg'] =
+                            '该塔位置导致场区计算面积超过系统计算阈值，请删除或联系客服处理';
+                    });
+                    anemometerTowerFileRef.value.recordData(formState.value.anemometerTowerFile);
+                    Modal.warning({
+                        title: '温馨提示',
+                        content: h('div', { class: 'modal-content-div' }, [
+                            h(
+                                'p',
+                                `存在测风塔位置偏离场区过远，导致场区计算面积超过系统计算阈值，请删除该塔或联系客服处理`,
+                            ),
+                            h(
+                                'p',
+                                { class: 'modal-content-desc' },
+                                `您的客户经理：${customInfos.value?.name} ${customInfos.value?.phone}`,
+                            ),
+                            h(
+                                'p',
+                                { class: 'modal-content-desc' },
+                                `平台客服：155-6259-8617 / 133-3115-8355`,
+                            ),
+                        ]),
+                        okText: '去查看测风塔',
+                        onOk: () => {
+                            anemometerTowerFileRef.value.scrollToSpecificItem(res.data[0]);
+                        },
+                    });
+                    return result;
+                } else {
+                    return (result = true);
+                }
+            } else {
+                message.error(res.msg);
+                return result;
+            }
+        } catch (err) {
+            return result;
+        }
+    };
     // 自定义验证逻辑
     const customValidate = () => {
         console.log('没进来？');
         // 手动触发自己封装组件的验证情况，不通过会显示报错信息
         fanClassifyRef.value.getData();
-        uploadImgLandformRef.value.getData();
-
+        // 备选风机单独验证
+        const formateValue = Number(formState.value.spareDeviceNum);
+        if (formState.value.spareDeviceNum < 0 || isNaN(formateValue)) {
+            message.error('备选风机数最小值为0！');
+            formState.value.spareDeviceNum = null;
+            // formRef.value.scrollToField('spareDeviceNum');
+            formRef.value.validateFields(['spareDeviceNum']);
+            document.getElementsByClassName('spareDeviceNumEle')[0].scrollIntoView({ behavior: 'smooth', block: 'center' })
+            return false;
+        }
         if (formState.value.pointType == 1) {
             if (
                 !fieldPointRef.value.handlePointRef.getData() ||
@@ -721,8 +771,6 @@
             }
         } else {
             console.log(fieldFanDataStore.pointData);
-            // if (fieldFanDataStore.pointFile.length == 0 || pointFileList.value.length == 0) {
-            // if (!fieldFanDataStore.pointFile || fieldFanDataStore.pointFile.length == 0) {
             if (fieldFanDataStore.pointData.length == 0) {
                 // message.error('请先上传场区坐标文件');
                 formRef.value.validateFields(['pointType']);
@@ -733,7 +781,11 @@
         // handlePointRef.value.getData();
     };
     // 手动提交表单
-    const onSubmitForm = useDebounceFn((type) => {
+    const onSubmitForm = useDebounceFn(async(type) => {
+        // 存在测风塔数据需要验证测风塔数据情况
+        if (formState.value.isAnemometerTowerData && !await checkWindTowerFileIsPass()) {
+            return false;
+        }
         formRef.value
             .validate()
             .then(() => {
@@ -755,7 +807,7 @@
                         errorDiv[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
                 }, 50);
             });
-    }, 500);
+    }, 300);
     // 经纬度格式化处理，大地坐标转十进制经纬度
     const formatLatLng = async (data, lngStr, latStr) => {
         const formatData = [];
@@ -791,6 +843,26 @@
             return [];
         }
     };
+    // 转换避让区域与可布机风机区域
+    const changeDataFormat = (data, type) => {
+        let result = [];
+        if (!data.length > 0) {
+            return result;
+        }
+        result = formState.value[type].map((item) => {
+            return {
+                fileName: item.baseName,
+                files: item.files.map((m) => {
+                    return {
+                        fileName: m.file.name,
+                        filePath: m.filePath,
+                        fileSuffix: m.ext,
+                    };
+                }),
+            };
+        });
+        return result;
+    };
     // 提交时，表单数据格式整理
     const formateSubmitFormData = async (type) => {
         console.log('---------------------');
@@ -802,34 +874,17 @@
                 return name + '工程';
             }
         };
-        // 如果有升压站数据,需要转坐标
-        let formatBoosterLocationData = [];
-        if (formState.value.boosterLocation) {
-            const res = await formatLatLng(formState.value.boosterStationLocations, 'lng', 'lat');
-            formatBoosterLocationData = res;
-            formatBoosterLocationData.length &&
-                formatBoosterLocationData.map((ele, eleIndex) => {
-                    ele['isBest'] = formState.value.boosterStationLocations[eleIndex]['isBest'];
-                });
-        }
         // 基础没有高级参数设置情况下
         const params = {
-            step: 1, // 当前步骤
-            projectAdjustOneStepFlag: true, // 是否是第一步
-            projectAdjustFlag: !!route.query.type, // 项目调整标识
-            uniqueIdentification: fieldFanDataStore.uniqueIdentificationUUID, // 用于绑定场区和风机文件关联性的唯一标识
             projectName: checkProjectName(formState.value.projectName), // 项目名称
-            totalProjectCapacity: formState.value.totalProjectCapacity, // 总规划装机容量
+            capacityMode: formState.value.capacityMode, // 容量模式 1：按照指定容量 2：最大限度规则
             currentProjectCapacity: formState.value.currentProjectCapacity, // 本期装机容量
-            energyStorage: formState.value.energyStorage, // 储能系统
-            rentalUnitPrice:
-                formState.value.energyStorage == 2 ? formState.value.rentalUnitPrice : 0, // 储能租借单价
-            capacityProportion:
-                formState.value.energyStorage !== 3 ? formState.value.capacityProportion : 0, // 储能配置比例
-            storageHours: formState.value.energyStorage !== 3 ? formState.value.storageHours : 0, // 储能配置电量时长
-            isTerrainImage: uploadImgLandformRef.value.getData().length ? 1 : 0, // 是否存在地形现场图片 0不存在 1存在
-            terrainImageFile: JSON.stringify(uploadImgLandformRef.value.getData()), // 地形现场图片文件
+            spareDeviceNum: formState.value.spareDeviceNum ? formState.value.spareDeviceNum * 1 : 0, // 备选风机台数
             isHaveDevicePoints: 0, // 是否存在风机点位文件 0不存在 1存在
+            isTopographicMap: formState.value.isTopographicMap, // 是否存在地形图 0不存在 1存在
+            topographicMapFile: formState.value.isTopographicMap == 1 ? JSON.stringify(formState.value.topographicMapFile) : '[]' , // 地形文件
+            isAvoidAreasData: formState.value.isAvoidAreasData, // 是否存在避让区域 0不存在 1存在
+            isCanDeployableAreaData: formState.value.isCanDeployableAreaData, // 是否存在可布机区域 0不存在 1存在
             devicePoints: fanPointRef.value
                 ? typeof fanPointRef.value.fanPointFileData === 'string'
                     ? fanPointRef.value.fanPointFileData
@@ -842,13 +897,15 @@
                       ? JSON.stringify(fanPointRef.value.fanPointFileInfo)
                       : '[]'
                 : '[]', // 风机点位文件
-            boosterStationLocations: formState.value.boosterLocation
-                ? JSON.stringify(formatBoosterLocationData)
-                : JSON.stringify([]), // 升压站点位数据
-            preferDeviceCodes: '',
-            obsPath: obsFilePath.value,
+            preferDeviceCodes: '', // 倾向风机
+            obsPath: obsFilePath.value, // obs文件存储路径
             preferHubHeight: formState.value.preferHubHeight, // 倾向轮毂高度
+            avoidAreasDataJson: '[]',
+            canDeployableAreaDataJson: '[]',
+            cftPointList: JSON.stringify(pointList.value), // 测风塔解析数据
         };
+        // 是否存在风机文件
+        params.isHaveDevicePoints = params.deviceWindFilePath == '[]' ? 0 : 1;
         // 场区坐标数据格式处理
         if (formState.value.pointType == 0) {
             // 批量导入情况
@@ -887,18 +944,44 @@
             });
             params.preferDeviceCodes = str;
         }
+        // 测风塔
+        const regex = /:443\/(.*?)\?/;
+        let anemometerTowerFile = formState.value.anemometerTowerFile.map((item) => {
+            return {
+                fileName: item.fileName,
+                filePath: item.filePath,
+                children: item?.children.map((child) => {
+                    let pathDetail = child.match(regex);
+                    return pathDetail && pathDetail[1];
+                }),
+            };
+        });
+        params.isAnemometerTowerData = anemometerTowerFile.length ? 1 : 0;
+        params.anemometerTowerFile = JSON.stringify(anemometerTowerFile);
+        // 避让区域
+        const avoidAreasDataJson = changeDataFormat(
+            formState.value.avoidAreasDataJson,
+            'avoidAreasDataJson',
+        );
+        // 可布机区域
+        const canDeployableAreaDataJson = changeDataFormat(
+            formState.value.canDeployableAreaDataJson,
+            'canDeployableAreaDataJson',
+        );
+        params.avoidAreasDataJson = JSON.stringify(avoidAreasDataJson);
+        params.canDeployableAreaDataJson = JSON.stringify(canDeployableAreaDataJson);
+
         // 如果是项目调整(或者草稿编辑)的话，需要传项目ID
         if (route.query.type) {
             // 草稿、编辑 + 用于解决用户在第一步点击保存草稿又点击下一步
-            params['projectAdjustId'] = sessionStorage.getItem('projectID');
-            params['projectId'] = sessionStorage.getItem('projectID');
+            params['baseAdjustProjectId'] = sessionStorage.getItem('projectID');
             params['id'] = sessionStorage.getItem('projectID');
             // 把旧的项目ID存到临时缓存里面
             sessionStorage.setItem('originProjectID', sessionStorage.getItem('projectID'));
         }
         // 将整理好的入参，通过接口传给后台
         console.log(params);
-        // debugger;
+        debugger;
         checkFormLoading.value = true;
         try {
             const data =
@@ -956,8 +1039,6 @@
             checkFormLoading.value = false;
         }
     };
-    // 升压站坐标点数据变量
-    const handlePointCount = ref(1);
     // 手动触发表单场区验证\风机验证
     const checkFormValidateFields = () => {
         console.log('表单场区验证');
@@ -971,30 +1052,59 @@
     const clearValidateFan = () => {
         formRef.value.clearValidate('fanLocation');
     };
+    // 判断内容是否为空，显示 showMoreKey
+    const isShowContentFn = () => {
+        let result;
+        let flagArr = [
+            'isCanDeployableAreaData',
+            'isAvoidAreasData',
+            'isEiaReport',
+            'isWaterConservationReport',
+        ];
+        result = flagArr.find((element) => {
+            return formState.value[element] == 1;
+        });
+        showMoreKey.value = result ? true : false;
+    };
+    const getObsImgPath2 = (path, index, childIndex, type) => {
+        console.log(path, index, childIndex, type);
+        // if (type == 'anemometerTowerFile') {
+            // 测风塔
+            if (path.includes('http')) {
+                formState.value.anemometerTowerFile[index].children[childIndex] = path;
+                return;
+            }
+            obsClient
+                .getFileUrl(decodeURIComponent(path), sessionStorage.getItem('obsFilePath') || '')
+                .then((res) => {
+                    formState.value.anemometerTowerFile[index].children[childIndex] = res;
+                });
+                console.log(formState.value.anemometerTowerFile);
+        // }
+    };
     // 根据项目ID进行回显
     const getProjectInfoByID = async (projectID) => {
         const data = await selectProjectInfoById({ id: projectID });
         if (data && data.code == 200) {
             const infos = data.data;
             sessionStorage.setItem('currentProjectCapacity', infos.currentProjectCapacity);
+            pointList.value = JSON.parse(infos.cftPointList);
             formState.value = Object.assign(
                 formState.value,
+                infos,
                 {
                     projectName: infos.projectName,
-                    totalProjectCapacity: infos.totalProjectCapacity, // 总装机容量
                     currentProjectCapacity: infos.currentProjectCapacity, // 本期装机容量
-                    energyStorage: infos.energyStorage,
-                    rentalUnitPrice: infos.rentalUnitPrice ? infos.rentalUnitPrice : '', // 配置容量����单价
-                    capacityProportion: infos.capacityProportion,
-                    storageHours: infos.storageHours,
-                    isTerrainImage: infos.isTerrainImage, // 是否存在地形现场图片 0不存在 1存在
+                    spareDeviceNum: infos.spareDeviceNum ? infos.spareDeviceNum : null, // 备选风机数量
                     fanLocation: JSON.parse(infos.devicePoints).length ? 1 : 0, // 风机点位单选
-                    boosterLocation: JSON.parse(infos.boosterStationLocations).length ? 1 : 0, // 升压站点位单选
-                    boosterStationLocations: JSON.parse(infos.boosterStationLocations), // 升压站点位数据
                     preferHubHeight: infos.preferHubHeight || 120, // 轮毂高度
+                    isAnemometerTowerData: infos.isAnemometerTowerData, // 是否有测风塔
+                    isCanDeployableAreaData: infos.isCanDeployableAreaData, // 是否有可布机区域
+                    isAvoidAreasData: infos.isAvoidAreasData, // 是否有避让区域
                 },
                 {},
             );
+            console.log(formState.value);
 
             // obs文件上传路径处理（调整步骤调整第四级路径）
             if (infos.obsPath) {
@@ -1009,29 +1119,6 @@
                 });
                 obsFilePath.value = str;
                 sessionStorage.setItem('obsFilePath', obsFilePath.value);
-            }
-
-            // 配置容量占本期比例下拉框回显
-            if (infos.storageHours && infos.capacityProportion) {
-                const energyStorageValue = infos.storageHours + ',' + infos.capacityProportion;
-                switch (energyStorageValue) {
-                    case '1,10':
-                        formState.value.select = 0;
-                        break;
-                    case '2,10':
-                        formState.value.select = 1;
-                        break;
-                    case '1,20':
-                        formState.value.select = 2;
-                        break;
-                    case '2,20':
-                        formState.value.select = 3;
-                        break;
-                    default:
-                        break;
-                }
-            } else {
-                formState.value.select = null;
             }
 
             // 场区坐标点存放到pinia
@@ -1074,30 +1161,8 @@
                 fanClassifyRef.value.updatePointData(result);
             }
 
-            // 升压站数据回显
-            if (JSON.parse(infos.boosterStationLocations).length > 0) {
-                handlePointCount.value = JSON.parse(infos.boosterStationLocations).length;
-                const resultData = [];
-                JSON.parse(infos.boosterStationLocations).map((ele, eleIndex) => {
-                    resultData.push({
-                        longitude: ele.lng,
-                        latitude: ele.lat,
-                    });
-                });
-                eventBus.emit('uploadBooster', resultData);
-            } else {
-                formState.value.boosterStationLocations = [{}];
-            }
             // 拿到详情传过来的文件数组，对应模块文件数据回填
             if (infos.projectFileList) {
-                // 地形现场照片回显
-                const imageData = infos.projectFileList.filter((ele) => {
-                    return ele.fileType == 1;
-                });
-                if (imageData.length > 0) {
-                    uploadImgLandformRef.value.updateFileData(imageData);
-                }
-
                 // 场区文件回显
                 const pointFile = infos.projectFileList.filter((ele) => {
                     return ele.fileType == 10;
@@ -1154,16 +1219,66 @@
                 const fanFile = infos.projectFileList.filter((ele) => {
                     return ele.fileType == 11;
                 });
+                console.log(fanFile, '------风机文件');
                 formState.value.fanLocation = fanFile.length > 0 ? 1 : 0;
-                if (fanFile.length > 0 && fanPointRef.value) {
-                    fanPointRef.value.fanFile = fanFile;
-                    fanPointRef.value.fanLocationRef.updateFileData(fanFile);
-                    fanPointRef.value.fanPointFileInfo = fanFile;
-                    fieldFanDataStore.fanFile = fanFile;
-                }
                 reloadMapData(infos);
+                showMoreKey.value = true;
+                // isShowContentFn();
+                // Todo 回显避让区域
+                nextTick(() => {
+                    // 地形图文件回显
+                    formState.value.topographicMapFile = infos.projectFileList.filter((ele) => {
+                            return ele.fileType == 5;
+                    });
+                    infos.isTopographicMap && topographicMapFileRef.value.updateFileData(formState.value.topographicMapFile);
+                    // 测风塔文件回显
+                    if (formState.value.isAnemometerTowerData) {
+                        const anemometerTowerFile = infos.projectFileList.filter((ele) => {
+                            return ele.fileType == 3;
+                        });
+                        formState.value.anemometerTowerFile = anemometerTowerFile;
+                        let result2 = cloneDeep(JSON.parse(anemometerTowerFile[0]['filePath']));
+                        formState.value.anemometerTowerFile = result2;
+                        result2.forEach((item, index) => {
+                            if (item.children.length > 0) {
+                                item.children.forEach((child, childIndex) => {
+                                    getObsImgPath2(child, index, childIndex, 'anemometerTowerFile');
+                                });
+                            }
+                        });
+                        nextTick(() => {
+                            console.log(anemometerTowerFile);
+                            anemometerTowerFileRef.value.recordData(formState.value.anemometerTowerFile);
+                        });
+                    }
+                    if (formState.value.isAvoidAreasData) {
+                        avoidAreasReportRef.value.loadExistingData(formState.value.avoidAreaFileGroupList);
+                    }
+                    if (formState.value.isCanDeployableAreaData) {
+                        distributedMachineAreaRef.value.loadExistingData(
+                            formState.value.canDeployableAreaGroupList,
+                        );
+                    }
+                    if (fanFile.length > 0 && fanPointRef.value) {
+                        fanPointRef.value.fanFile = fanFile;
+                        fanPointRef.value.fanLocationRef.updateFileData(fanFile);
+                        fanPointRef.value.fanPointFileInfo = fanFile;
+                        fieldFanDataStore.fanFile = fanFile;
+                    }
+                });
             }
         }
+    };
+    // 单选按钮更改时，需要变更数据
+    const changeEmptyData = (e) => {
+        formState.value[e] = [];
+    };
+    // 获取测风塔数据
+    const getAnemomentTowerFiles = (val) => {
+        formState.value.anemometerTowerFile = val.file;
+        pointList.value = val.pointList;
+        eventBus.emit('uploadTower', pointList.value);
+        formRef.value.validateFields(['anemometerTowerFile']);
     };
     // 根据项目回显数据进行天地图坐标渲染(为了显示第二步中坐标数据)
     const reloadMapData = async (infoDatas) => {
@@ -1257,6 +1372,10 @@
     }
     .modal-content-desc {
         margin-bottom: 5px;
+        font-size: 12px;
+        color: #7c8294;
+    }
+    .tip-content {
         font-size: 12px;
         color: #7c8294;
     }

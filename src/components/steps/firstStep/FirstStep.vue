@@ -287,13 +287,7 @@
         updateFormData, // 调整保存或者更新表单（调整）
         selectProjectInfoById, //根据项目ID进行信息回显
     } from '@/api/modules/firstStep';
-    // import { createObjectKey, getTempUrl, coverPoints } from '@/api/modules/base.js';
-
-    import ObsClient from 'esdk-obs-browserjs/src/obs';
-    import axios from 'axios';
-    import { templatePath,PACKAGE_TYPE } from '@/assets/js/static.js';
-
-    const obsUpload = useObsUpload('fd/');
+    import { PACKAGE_TYPE } from '@/assets/js/static.js';
     import { coverPoints } from '@/api/modules/base.js';
     import fieldPoint from './components/fieldPoint/fieldPoint.vue';
     import fanPoint from './components/fanPoint/fanPoint.vue';
@@ -306,8 +300,6 @@
     const fieldPointRef = ref(null);
     const fanPointRef = ref(null);
     const route = useRoute();
-    // 唯一标识，用于绑定风机点位和风场数据之间关系
-    // const uniqueIdentificationUUID = ref('');
     // 表单REF
     const formRef = ref(); // 整体表单
     const handlePointRef = ref(null); // 手动填写场区坐标点组件
@@ -324,12 +316,9 @@
         storageRatio: null, // 配置容量占本期比例
         rentalUnitPrice: '', // 配置容量租借单价
         pointType: 0, // 场区坐标类型 0批量导入 1手动录入
-        // pointData: null, // 手动录入场区坐标数据集
         fanLocation: 0, // 风机点位
         boosterLocation: 0, // 升压站点位
         boosterStationLocations: [{}],
-        // pointFile: [], // 场区文件
-        fanFile: [], // 风机文件
         preferHubHeight: 120, // 倾向轮毂高度
     });
     // 验证表单的loading
@@ -347,8 +336,8 @@
     const sessionSaveCapacity = async() => {
         sessionStorage.setItem('currentProjectCapacity', formState.value.currentProjectCapacity);
         console.log( fieldFanDataStore.pointData );
-
-        if (fieldFanDataStore.pointData.length) {
+        // 手动录入坐标情况下，生成圆的半径与本期规划容量大小有关联
+        if (fieldFanDataStore.pointData.length && pointType.value == 1) {
             console.log(fieldFanDataStore.pointData);
             const originData = JSON.parse(JSON.stringify(fieldFanDataStore.pointData))
             let formatData = [];
@@ -546,9 +535,6 @@
     let validateCheckLng = async (_rule, value) => {
         console.log(value);
         if (value) {
-            // :min="73.33"
-            // :max="135.05"
-            // if ((value <= 135.05 && value >= 73.33) || /^\d{8}$/.test(parseInt(value)) ) {
             if (
                 (value <= 135.05 && value >= 73.33) ||
                 (value <= 45503314.048 && value >= 20727653.648)
@@ -563,9 +549,7 @@
     };
     // 验证纬度坐标
     let validateCheckLat = async (_rule, value) => {
-        console.log(value);
         if (value) {
-            // if ((value <= 53.33 && value >= 3.51) || /^\d{6}$/.test(parseInt(value))) {
             if ((value <= 53.33 && value >= 3.51) || (value <= 5935831.83 && value >= 453351.689)) {
                 return Promise.resolve();
             } else {
@@ -921,7 +905,7 @@
         }
         // 将整理好的入参，通过接口传给后台
         console.log(params);
-        // debugger;
+        debugger;
         checkFormLoading.value = true;
         try {
             const data =
