@@ -222,7 +222,7 @@
                 errorMessage: null, 
             });
         });
-        console.log('分组之后',fileGroups.value);
+        // console.log('分组之后',fileGroups.value);
     };
 
     // 准备自定义上传
@@ -314,6 +314,7 @@
 
     // 回显数据
     const loadExistingData = (existingData) => {
+        console.log(existingData, '避让过来的回显数据');
         fileGroups.value = existingData.map((data) => ({
         baseName: data.fileName ? data.fileName : data.baseName,
         files: data.files.map((file) => ({

@@ -1,5 +1,6 @@
 <template>
     <div class="upload-content">
+        <!-- {{ fileList }} -->
         <div class="upload-item">
             <!-- 进度： {{ process }} -->
             <a-spin :indicator="indicator"  :spinning="loading">
