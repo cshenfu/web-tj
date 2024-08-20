@@ -306,6 +306,7 @@
             pageSize: page.value.pageSize,
             
         };
+        searchData.itemType = PACKAGE_TYPE.default
         let data = removeEmpty(searchData);
         getHistoryList(data).then((res) => {
             dataList.value = res.data?.list?.map((item) => {

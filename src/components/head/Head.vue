@@ -2,7 +2,7 @@
     <div class="head-component">
         <div class="head-logo">
             <!-- <img src="@/assets/img/login/login-logo-new.png" alt="" /> -->
-            <img src="@/assets/img/login/login-logo.png" alt="" />
+            <img style="cursor: pointer;" src="@/assets/img/login/login-logo.png" alt="" @click="goHome" />
             <!-- <span>风电可研Ai平台</span> -->
         </div>
         <div class="head-menu">
@@ -82,6 +82,12 @@
                 path: menu.children[0].path,
             });
         }
+    };
+    // 跳转首页
+    const goHome = () => {
+        router.push({
+            path: '/styleAI/home',
+        });
     };
     const visibleChange = (value) => {
         isShow.value = value;

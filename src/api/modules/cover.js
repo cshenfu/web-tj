@@ -4,8 +4,8 @@ export async function getCoverList() {
     return await publicService.get(`/web/cover/list`);
 }
 // 获取项目的默认封面
-export async function getDefaultCover() {
-    return await publicService.get(`/web/cover/defaultCover`);
+export async function getDefaultCover(data) {
+    return await publicService.get(`/web/cover/getByProjectId`, data);
 }
 // 保存封面
 export async function saveCover(data) {
