@@ -125,16 +125,10 @@
         >
             <template #projectStatus="record">
                 <!-- 状态为1的草稿数据 -->
-                <div
-                    class="status-tag default-icon"
-                    v-if="record.projectStatus == 1"
-                    >草稿</div
-                >
+                <div class="status-tag default-icon" v-if="record.projectStatus == 1">草稿</div>
                 <!-- 计算中（包含： 初始化、计算中、文件待解析、计算完成） -->
                 <div
-                    v-if="
-                        record.projectStatus == 3 
-                    "
+                    v-if="record.projectStatus == 3"
                     class="status-content"
                     @click.stop="goToResult(record)"
                 >
@@ -150,8 +144,12 @@
                     排队中
                 </div>
                 <!-- 计算停止（包含：异常暂停、计算终止） -->
-                <div style="display: flex;align-item:center" v-if="record.projectStatus == 4">
-                    <div class="status-content status-tag error-icon" @click.stop="goToResult(record)" style="margin-right: 8px;">
+                <div style="display: flex; align-item: center" v-if="record.projectStatus == 4">
+                    <div
+                        class="status-content status-tag error-icon"
+                        @click.stop="goToResult(record)"
+                        style="margin-right: 8px"
+                    >
                         计算停止
                     </div>
                     <a-popover placement="topRight" v-if="record.reason">
@@ -243,7 +241,10 @@
             </template>
             <template #operation="record">
                 <!-- 只有审核计算完成、计算停止状态才显示按钮 -->
-                <div class="operation-btn" v-if="record.projectStatus == 5 || record.projectStatus == 4">
+                <div
+                    class="operation-btn"
+                    v-if="record.projectStatus == 5 || record.projectStatus == 4"
+                >
                     <span
                         class="operation-btn-item"
                         v-softDog="{ callback: checkFile, params: record,packageType: PACKAGE_TYPE.auto }"
@@ -385,7 +386,7 @@
         // 用户行为日志--预览报告
         gtag('event', 'report_preview', {
             user_info_id: sessionStorage.getItem('userId'),
-            project_info_id: data.id
+            project_info_id: data.id,
         });
         chooseListDetil.value = data;
         console.log('预览', data);
@@ -454,17 +455,19 @@
             },
         });
     };
-    watch(
-        () => areaDataStore.areaArr,
-        (val) => {
-            areaCodeOptions.value = val;
-            if (val.length > 0) {
-                initData();
-            }
-        },
-        { deep: true },
-    );
-    onBeforeMount(() => {});
+    // watch(
+    //     () => areaDataStore.areaArr,
+    //     (val) => {
+    //         areaCodeOptions.value = val;
+    //         if (val.length > 0) {
+    //             initData();
+    //         }
+    //     },
+    //     { deep: true },
+    // );
+    onBeforeMount(() => {
+        initData();
+    });
     onMounted(async () => {
         
     });
@@ -490,7 +493,7 @@
             color: #036b64;
         }
     }
-    .error-reason{
+    .error-reason {
         display: inline-block;
         width: 200px;
     }

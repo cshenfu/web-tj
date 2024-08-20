@@ -17,16 +17,12 @@
             </template>
             <template #projectStatus="record">
                 <!-- 状态为1的草稿数据 -->
-                <div
-                    class="status-tag default-icon"
-                    v-if="record.projectStatus == 1"
-                    >{{ getProjectState(record.projectStatus) }}</div
-                >
+                <div class="status-tag default-icon" v-if="record.projectStatus == 1">{{
+                    getProjectState(record.projectStatus)
+                }}</div>
                 <!-- 计算中（包含： 初始化、计算中、文件待解析、计算完成） -->
                 <div
-                    v-if="
-                        record.projectStatus == 3
-                    "
+                    v-if="record.projectStatus == 3"
                     class="status-content"
                     @click.stop="goToResult(record)"
                 >
@@ -48,7 +44,7 @@
                     </div>
                     <a-popover placement="topRight" v-if="record.reason">
                         <template #content>
-                            <p class="error-reason">{{record.reason}}</p>
+                            <p class="error-reason">{{ record.reason }}</p>
                         </template>
                         <iconpark-icon name="bangzhu" style="color: #036b64"></iconpark-icon>
                     </a-popover>
@@ -92,7 +88,7 @@
                 <div>
                     <span v-if="!record.version">--</span>
                     <div v-else>
-                       <span v-if="record.version.length <= 10"> {{ record.version }}</span>
+                        <span v-if="record.version.length <= 10"> {{ record.version }}</span>
                         <a-popover title="" v-else>
                             <template #content>
                                 <p>{{ record.version }}</p>
@@ -123,7 +119,10 @@
                 <div>{{record.correctionCoefficient? record.correctionCoefficient: '--'}}</div>
             </template>
             <template #operation="record">
-                <div class="operation-btn" v-if="record.projectStatus == 4 || record.projectStatus == 5">
+                <div
+                    class="operation-btn"
+                    v-if="record.projectStatus == 4 || record.projectStatus == 5"
+                >
                     <span
                         class="operation-btn-item"
                         v-softDog="{ callback: checkFile, params: record, packageType:PACKAGE_TYPE.default}"
@@ -204,7 +203,13 @@
     import { message, Modal } from 'ant-design-vue';
     import { useRouter, useRoute } from 'vue-router';
     import printJS from 'print-js';
-    import { getHistoryList, detaleProject, optimize, getYieldByProjectId, saveYieldByProjectId } from '@/api/modules/project';
+    import {
+        getHistoryList,
+        detaleProject,
+        optimize,
+        getYieldByProjectId,
+        saveYieldByProjectId,
+    } from '@/api/modules/project';
     import dayjs from 'dayjs';
     import {PACKAGE_TYPE,} from '@/assets/js/static.js';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
@@ -224,8 +229,13 @@
         } else {
             // 检查
             if (tuningTips.value) {
-                if (Number(value) > tuningTips.value.maxYield || Number(value) < tuningTips.value.minYield) {
-                    return Promise.reject(`收益率值需在${tuningTips.value.minYield}%~${tuningTips.value.maxYield}%范围内，请重新合理调整～`);
+                if (
+                    Number(value) > tuningTips.value.maxYield ||
+                    Number(value) < tuningTips.value.minYield
+                ) {
+                    return Promise.reject(
+                        `收益率值需在${tuningTips.value.minYield}%~${tuningTips.value.maxYield}%范围内，请重新合理调整～`,
+                    );
                 } else if (Number(value) == tuningTips.value.nowYield) {
                     return Promise.reject('输入收益率值与原收益率值相同，请重新合理调整～');
                 } else {
@@ -316,7 +326,7 @@
         // 用户行为日志--预览报告
         gtag('event', 'report_preview', {
             user_info_id: sessionStorage.getItem('userId'),
-            project_info_id: file.id
+            project_info_id: file.id,
         });
         if (!file.pdfReportObjectKey) {
             message.error('暂无生成报告');
@@ -355,14 +365,15 @@
         // 用户行为日志--打印报告
         gtag('event', 'report_print', {
             user_info_id: sessionStorage.getItem('userId'),
-            project_info_id: file.id
+            project_info_id: file.id,
         });
         if (!file.pdfReportObjectKey) {
             message.error('暂无生成报告');
             return;
         }
-        file.pdfReportObjectKey && obsUpload.getFileUrl(file.pdfReportObjectKey).then(res=> {
-            printJS({
+        file.pdfReportObjectKey &&
+            obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
+                printJS({
                     // printable:
                     //     'https://test-dt.obs.cn-east-3.myhuaweicloud.com/c1/Final-%E5%8D%97%E5%B1%B1%E5%BE%AE%E8%AF%BE%E9%A1%B9%E7%9B%AE%E6%96%B0%E9%97%BB%E7%A8%BF-1211.pdf',
                     printable: res,
@@ -372,11 +383,11 @@
                     modalMessage: '打印加载中，请稍后...',
                     targetStyles: ['*'],
                     style: '@page {margin:0 10mm}',
-                    onLoadingEnd: function() {
+                    onLoadingEnd: function () {
                         console.log('打印加载完成');
-                    }
+                    },
                 });
-        })
+            });
     };
     // 调整
     const handleChangeFile = (file) => {
@@ -400,7 +411,7 @@
         // 用户行为日志--项目一键优化
         gtag('event', 'optimize_project', {
             user_info_id: sessionStorage.getItem('userId'),
-            project_info_id: file.id
+            project_info_id: file.id,
         });
         openTuningModal.value = true;
         nextTick(()=> {
@@ -437,8 +448,8 @@
         handleSearch(pageNo);
     };
     const goToResult = (record) => {
-        sessionStorage.setItem('projectID',record.id);
-        router.push({ 
+        sessionStorage.setItem('projectID', record.id);
+        router.push({
             path: '/reportResult',
         });
     };
@@ -469,7 +480,7 @@
         }
         padding: 0 25px;
     }
-    .error-reason{
+    .error-reason {
         display: inline-block;
         max-width: 200px;
         word-break: break-all;
