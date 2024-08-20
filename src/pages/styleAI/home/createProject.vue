@@ -23,8 +23,6 @@
             :isResult="false"
             ref="tdMapNewRef"
             :class="isFull ? 'tdMap-template tdMap-full-template' : 'tdMap-template'"
-            :sourceData="sourceData"
-            :markerData="markerData"
         >
             <div
                 class="handle-icon-template"

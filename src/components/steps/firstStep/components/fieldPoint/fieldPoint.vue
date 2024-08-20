@@ -60,6 +60,7 @@
     import handlePoint from '../handlePoint/handlePoint.vue';
     import eventBus from '@/utils/eventBus';
     import { useObsUpload } from '@/components/obsClient/obsUpload';
+    import { InfoCircleOutlined } from '@ant-design/icons-vue';
     import {
         uniqueIdentification, // 生成唯一标识
         checkPointInArea, // 检测风机点位文件

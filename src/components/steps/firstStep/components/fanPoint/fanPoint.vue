@@ -40,6 +40,7 @@
     import Upload from '@/components/upload/Upload.vue';
     import eventBus from '@/utils/eventBus';
     import { useObsUpload } from '@/components/obsClient/obsUpload';
+    import { InfoCircleOutlined } from '@ant-design/icons-vue';
     import {
         checkPointInArea, // 检测风机点位文件
     } from '@/api/modules/firstStep';
