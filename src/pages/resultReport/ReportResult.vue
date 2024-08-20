@@ -107,15 +107,15 @@
                         />
                     </a-col>
                     <a-col :span="16">
-                        <a-row :gutter="[20, 20]" justify="start" :wrap="true">
+                        <a-row :gutter="[20, 20]" justify="start" :wrap="true" v-if="coverList.length">
                             <a-col
                                 :span="6"
-                                v-for="(item, itemIndex) in 8"
+                                v-for="(item, itemIndex) in coverList"
                                 @mouseover="review(itemIndex)"
                                 :class="reportCoverIndex === itemIndex ? 'report-cover-item-box report-cover-item-box-active' : 'report-cover-item-box'"
                             >
                                 <img
-                                    src="@/assets/img/index/index-bg.png"
+                                    :src="item.picUrl"
                                     alt=""
                                     class="report-cover-img"
                                 />
@@ -152,6 +152,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { message } from 'ant-design-vue';
 import { submitPhone, getProjectStatus, submitVersion } from '@/api/modules/threeStep';
 import { selectProjectInfoById } from '@/api/modules/firstStep';
+import { getCoverList } from '@/api/modules/cover';
 const router = useRouter();
 const percentage = ref(0);
 const projectStatusIsError = ref(false);
@@ -190,6 +191,9 @@ const barIconStyle = computed(() => {
 const dayLong = ref(18);
 const reportCoverIndex = ref();
 const reportCoverSelectIndex = ref();
+const coverList = ref([]);
+
+
 const goMyItem = () => {
     // 用户行为日志--项目列表查看
     gtag('event', 'view_project_list', {
@@ -281,6 +285,16 @@ const getProjectInfoById = async () => {
         }
     } catch (error) { }
 };
+// 获取封面列表
+const getCoverListEvent = () => {
+    getCoverList().then(res => {
+        if (res.code === 200) {
+            console.log(res);
+            coverList.value = res.data;
+        }
+
+    });
+}
 
 const review = (index) => {
     reportCoverIndex.value = index;
@@ -288,6 +302,7 @@ const review = (index) => {
 onBeforeMount(() => {
     getProjectStatusData();
     getProjectInfoById();
+    getCoverListEvent();
     // 用户行为日志--项目状态查看
     gtag('event', 'view_project_states', {
         user_info_id: sessionStorage.getItem('userId'),

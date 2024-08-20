@@ -1,9 +1,13 @@
 import { publicService } from '@/api/base';
 // 获取报告封面列表
-export async function getSimpleCapacityList(userId) {
-    return await publicService.get(`/web/project/home/page/${userId}`);
+export async function getCoverList() {
+    return await publicService.get(`/web/cover/list`);
 }
-// 获取首页项目列表是否发起调整检查操作
-export async function getProjectListIsCheck(userId) {
-    return await publicService.get(`/web/project/check/isMakeAdjust/${userId}`);
+// 获取项目的默认封面
+export async function getDefaultCover() {
+    return await publicService.get(`/web/cover/defaultCover`);
+}
+// 保存封面
+export async function saveCover(data) {
+    return await publicService.post(`/web/project/saveCover`, data);
 }
