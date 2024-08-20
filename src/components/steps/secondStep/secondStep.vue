@@ -1018,13 +1018,10 @@
             .then(async () => {
                 if(formState.value.isAnemometerTowerData ==1){
                     let result = await checkWindTowerFileIsPass();
-                    console.log('设置222222',result);
-                    
                     result ? (flag = true) : (flag = false);
                 }else{
                     flag = true
                 }
-                console.log('设置222222',flag);
                 return flag;
             })
             .catch((error) => {
