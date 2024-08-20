@@ -213,7 +213,7 @@
             }
         }
         fileList.value.push(file)
-        console.log(fileList.value,'长度',fileList.value.length > props.maxCount);
+        console.log(fileList.value,'长度',fileList.value.length , props.maxCount);
         if(fileList.value.length > props.maxCount){
             // 删除数组最后一项
             if( props.maxCount > 1){
@@ -230,7 +230,7 @@
     };
     // 上传文件
     const customRequest = async (file) => {
-        console.log('file-customRequest', file);
+        console.log(fileList,'file-customRequest', file);
         // const formData = new FormData();
         // formData.append('file', file.file);
         // for (const key in props.dataObj) {
@@ -241,9 +241,11 @@
         // for (var pair of formData.entries()) {
         //     console.log(pair[0] + ', ' + pair[1]);
         // }
-        // fileList.value.forEach((item) => {
-        //     item.processSelf = 0
-        // })
+        fileList.value.forEach((item) => {
+            if (item.uid){
+                item.processSelf = 0
+            }
+        })
         if (props.isImmediatelyUpload) {
             loading.value = true
             // let obsUpload = useObsUpload();
@@ -294,6 +296,10 @@
         emit('update:defaultFiles', fileList.value);
         emit('deleteFile')
     };
+    // 回显图片
+    const updateImgData = (index)=> {
+        fileList.value.splice(index,1)
+    }
     // 回显文件
     const updateFileData = (data) => {
         fileList.value = [];
@@ -311,6 +317,7 @@
     defineExpose({
         deleteItem,
         updateFileData,
+        updateImgData
     });
 </script>
 <style scoped lang="scss">

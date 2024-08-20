@@ -31,6 +31,7 @@
                 @deleteTowerUploadFileItem="deleteTowerUploadFileItem"
                 @deleteTowerImgItem="deleteTowerImgItem"
             ></anemometer-tower-upload> -->
+            <!-- :ref="el =>setDynamicRef(el,index)" -->
             <ul class="up-list">
                 <li
                     class="up-load-list"
@@ -60,7 +61,6 @@
                                     <div class="loader"></div>
                                     <span class="is-check-data">文件校验中…</span>
                                 </template>
-                                {{item.processSelf}}
                                 <a-progress
                                     v-if="item.processSelf && item.processSelf !== '100'"
                                     :showInfo="false"
@@ -102,7 +102,6 @@
                                     >
                                         <img :src="item" alt="" v-if="item" />
                                         <iconpark-icon
-
                                             name="guanbi"
                                             size="14"
                                             class="upload-img-shanchu"
@@ -128,7 +127,7 @@
 </template>
 
 <script setup>
-import { ref,} from 'vue';
+import { ref,nextTick} from 'vue';
 import Upload from './Upload.vue';
 import {checkWindTowerFileData,} from '@/api/modules/secondStep';
 import { useObsUpload } from '../obsClient/obsUpload';
@@ -144,6 +143,7 @@ const processSelf = ref(0);
 const formState = ref({
     anemometerTowerFile: [],
 })
+const anemometerTowerImg = ref(null)
 const disabled = ref(false);
 const itemRefs = ref([]);
 const pointList = ref([]); // 校验测风塔文件之后返回的坐标
@@ -260,7 +260,10 @@ const pointList = ref([]); // 校验测风塔文件之后返回的坐标
     };
     // 删除测风塔图片数据
     const deleteTowerImgItem = (index, childrenIndex) => {
-        formState.value.anemometerTowerFile[index]['children'].splice(childrenIndex, 1);
+        formState.value.anemometerTowerFile[index]['children'].splice(childrenIndex, 1);            
+        nextTick(()=> {
+            anemometerTowerImg.value[index].updateImgData(childrenIndex)
+        })
     };
     // 根据文件类型显示图标
     const getFileIcon = (val) => {
@@ -284,7 +287,6 @@ const pointList = ref([]); // 校验测风塔文件之后返回的坐标
     };
     // 处理上上传完wenjian之后的图片路径
     const getObsImgPath2 = (path, index, childIndex) => {
-        console.log('数据是啥',path);
         if (path.includes('http')) {
             formState.value.anemometerTowerFile[index].children[childIndex] = path;
             return;
