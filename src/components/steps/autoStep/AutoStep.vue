@@ -709,8 +709,8 @@
         let result = false;
         try {
             let params = {
-                capacityMode: formState.capacityMode,
-                currentProjectCapacity: formState.currentProjectCapacity,
+                capacityMode: formState.value.capacityMode,
+                currentProjectCapacity: formState.value.currentProjectCapacity,
                 coordinateList: fieldFanDataStore.pointData,
                 cftPointList: pointList.value,
                 projectId: sessionStorage.getItem('projectID'),
