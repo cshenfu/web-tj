@@ -531,7 +531,8 @@
     import uploadFolder from '../components/UploadFolder.vue';
     import {templatePath,PACKAGE_TYPE} from '@/assets/js/static.js';
     import { coverPoints } from '@/api/modules/base.js';
-
+    import usefieldFanDataStore from '@/pinia/modules/fieldFanData.js';
+    const fieldFanDataStore = usefieldFanDataStore();
     const route = useRoute();
     const router = useRouter();
     const props = defineProps({
@@ -959,6 +960,9 @@
         let result = false;
         try {
             let params = {
+                capacityMode: 1,
+                currentProjectCapacity: sessionStorage.getItem('currentProjectCapacity'),
+                cftPointList: fieldFanDataStore.pointData,
                 cftPointList: pointList.value,
                 projectId: sessionStorage.getItem('projectID'),
             };

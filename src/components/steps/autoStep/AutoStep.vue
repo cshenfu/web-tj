@@ -702,7 +702,10 @@
         let result = false;
         try {
             let params = {
-                cftPointList: pointList.value,
+                capacityMode: formState.capacityMode,
+                currentProjectCapacity: formState.currentProjectCapacity,
+                coordinateList: pointList.value,
+                cftPointList: fieldFanDataStore.pointData,
                 projectId: sessionStorage.getItem('projectID'),
             };
             let res = await checkRadius(params);
