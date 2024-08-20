@@ -71,8 +71,9 @@
                 if (data.data.isInitiate) {
                     // 可以去创建模板
                     // Todo 切换路由
+                    let path = type ==1?'/styleAI/create':'/styleAI/createAuto';
                     router.push({
-                        path: '/styleAI/create',
+                        path:path,
                     });
                 } else {
                     if (data.data.notInitiateType) {

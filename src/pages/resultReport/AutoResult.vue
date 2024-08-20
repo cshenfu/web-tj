@@ -174,7 +174,7 @@
         gtag('event', 'view_project_list', {
             user_info_id: sessionStorage.getItem('userId'),
         });
-        router.push({ path: '/project' });
+        router.push({ path: '/styleAI/project' });
     };
     // 手机号规则校验
     const verifyPhone = () => {
