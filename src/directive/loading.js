@@ -42,6 +42,7 @@ const mount = (el, value) => {
     }
     parent.style.opacity = '1'
     const elStyle = window.getComputedStyle(el, null)
+    console.log(el.clientWidth);
     const style = {
         display: 'flex',
         alignItems: 'center',

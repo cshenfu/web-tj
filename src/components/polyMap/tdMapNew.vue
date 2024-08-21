@@ -12,6 +12,7 @@
     import iconImg2 from '@/assets/img/mapIcon/cefengta.png';
     import iconImg3 from '@/assets/img/mapIcon/jieruzhan.png';
     import iconImg4 from '@/assets/img/customer-icon.png';
+    import iconImg5 from '@/assets/img/mapIcon/fan.png';
     import geoJsonData from './JBNT.json';
     // import geoJsonData from './aaa.json';
     // import geoJsonData from './STHX.json';
@@ -37,6 +38,10 @@
     const markTypeOptions = {
         fan: {
             icon: iconImg,
+            iconSize: new T.Point(20, 22),
+        },
+        fan1: {
+            icon: iconImg5,
             iconSize: new T.Point(20, 22),
         },
         booster: {
@@ -317,6 +322,10 @@
                 console.log(data, '事件传过来的风机data');
                 data && addMarkerFan(data, 'fan');
             });
+            eventBus.on('uploadFan1', (data) => {
+                console.log(data, '事件传过来的备选风机data');
+                data && addMarkerFan(data, 'fan1');
+            });
             eventBus.on('uploadBooster', (data) => {
                 console.log(data, '事件传过来的升压站data');
                 data && addMarkerFan(data, 'booster');
@@ -331,7 +340,7 @@
             });
             eventBus.on('uploadAvoid', ({ data, type, name }) => {
                 console.log(data, '事件传过来的避让data', type, name);
-                data && addGeoJsonData(data, type);
+                // data && addGeoJsonData(data, type);
             });
         });
     });
@@ -353,6 +362,7 @@
         }
         eventBus.off('uploadPoint');
         eventBus.off('uploadFan');
+        eventBus.off('uploadFan1');
         eventBus.off('uploadBooster');
         eventBus.off('uploadTower');
         eventBus.off('uploadSubStation');
