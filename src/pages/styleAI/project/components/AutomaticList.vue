@@ -382,18 +382,13 @@
         handleSearch(searchKey.value, 1);
     };
     // 预览文件
-    const checkFile = (data) => {
+    const checkFile = (file) => {
         // 用户行为日志--预览报告
         gtag('event', 'report_preview', {
             user_info_id: sessionStorage.getItem('userId'),
-            project_info_id: data.id,
+            project_info_id: file.id,
         });
-        chooseListDetil.value = data;
-        console.log('预览', data);
-        if (!data.pdfReportObjectKey) {
-            message.error('暂无项目结果');
-            return;
-        }
+        sessionStorage.setItem('projectID', file.id);
         // sessionStorage.setItem('pdfReportObjectKey', data.pdfReportObjectKey || '');
         // window.open(location.origin + '/pdfPreview');
         router.push({

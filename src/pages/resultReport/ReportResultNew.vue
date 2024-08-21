@@ -73,7 +73,7 @@
                 <p>您可自定义项目版本说明</p>
                 <a-textarea
                     style="width: 386px"
-                    v-model:value="tips"
+                    v-model:value="version"
                     placeholder="可输入此次版本的说明"
                     :rows="4"
                 />
@@ -167,7 +167,7 @@
     };
     const tel = ref('');
     // 版本说明
-    const tips = ref('新建项目');
+    const version  = ref('新建项目');
     const isError = ref(false);
     const blurChange = (e) => {
         // 手机号规则校验
@@ -183,6 +183,13 @@
     // 报告索引值
     const reportCoverIndex = ref(0);
     const saveTel = async () => {
+        gtag('event', 'submit_phone', {
+            user_info_id: sessionStorage.getItem('userId'),
+            project_info_id: sessionStorage.getItem('projectID'),
+        });
+        // 验证手机号输入情况
+        blurChange();
+
         if (isError.value) return;
         try {
             let data = {
@@ -197,20 +204,23 @@
         } catch (error) {}
     };
     const saveTips = async () => {
-        if (!tips.value.length) {
-            return;
-        }
-        // try {
-        //     let data = {
-        //         projectId: sessionStorage.getItem('projectID'),
-        //         tips: tips.value,
-        //     };
-        //     let res = await submitPhone(data);
-        //     // 保存版本说明
-        //     if (res.code === 200) {
-        //         message.success('版本说明提交成功');
-        //     }
-        // } catch (error) {}
+       // 用户行为日志--项目版本信息提交
+       gtag('event', 'submit_version', {
+            user_info_id: sessionStorage.getItem('userId'),
+            project_info_id: sessionStorage.getItem('projectID'),
+        });
+        try {
+            let data = {
+                projectId: sessionStorage.getItem('projectID'),
+                version: version.value || '',
+            };
+            let res = await submitVersion(data);
+            console.log(res);
+            // 保存版本说明
+            if (res.code === 200) {
+                message.success('版本说明提交成功');
+            }
+        } catch (error) {}
     };
     // 查询项目状态
     const getProjectStatusData = async () => {
@@ -224,11 +234,28 @@
             }
         } catch (error) {}
     };
+    // 根据ID查详情，获取版本说明信息
+    const getProjectInfoById = async () => {
+        try {
+            let res = await selectProjectInfoById({ id: sessionStorage.getItem('projectID') });
+            if (res.code === 200) {
+                version.value = res.data.version || '新建项目';
+            }
+        } catch (error) {}
+    };
+
     onBeforeMount(() => {
         getProjectStatusData();
+        getProjectInfoById();
+        // 用户行为日志--项目状态查看
+        gtag('event', 'view_project_states', {
+            user_info_id: sessionStorage.getItem('userId'),
+            project_info_id: sessionStorage.getItem('projectID'),
+        });
+
     });
     onBeforeUnmount(() => {
-        sessionStorage.removeItem('projectID');
+        // sessionStorage.removeItem('projectID');
     });
 </script>
 <style scoped lang="scss">

@@ -26,10 +26,9 @@
                             <span :class="m.specialClass ? m.specialClass : ''">{{ m.btnNme }}</span>
                         </li>
                     </ul>
-
                     <div class="state-tag" :class="btnsList[item.projectStatus]['stateName']['class']">
                         {{ btnsList[item.projectStatus]['stateName']['name'] }}
-                        <template v-if="btnsList[item.projectStatus]['stateName']['infoIcon']">
+                        <template v-if="item.projectStatus == 4">
                             <a-popover placement="topRight" v-if="item.reason">
                                 <template #content>
                                     <p class="error-reason">{{ item.reason }}</p>
@@ -156,7 +155,7 @@ const handleChangeFile = async(file) => {
         console.log('调整报错', e);
     }
 }
-// 预览
+// 一键可研预览
 const checkFile = (data) => {
     // 用户行为日志--预览报告
     gtag('event', 'report_preview', {
@@ -221,6 +220,18 @@ const printFile = (file) => {
         });
     });
 
+}
+// 自动布机预览
+const checkAutoFile = (data) => {
+    // 用户行为日志--预览报告
+    gtag('event', 'report_preview', {
+        user_info_id: sessionStorage.getItem('userId'),
+        project_info_id: data.id,
+    });
+    sessionStorage.setItem('projectID', data.id);
+    router.push({
+        path: '/autoMapResult'
+    })
 }
 // 操作按钮数据 1草稿 2排队中 3计算中 4计算终止 5已完成
 const btnsList = {
@@ -322,7 +333,7 @@ const btnsList = {
                 btnNme: '预览',
                 icon: 'xianshi',
                 packageType: PACKAGE_TYPE.auto,
-                clickEvents: (e) => checkFile(e),
+                clickEvents: (e) => checkAutoFile(e),
             },
             {
                 btnNme: '调整',

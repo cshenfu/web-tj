@@ -1,6 +1,6 @@
 <template>
-    <div class="report-result">
-        <div class="report-result-content">
+    <div class="report-result" v-if="projectStatus">
+        <div class="report-result-content" >
             <div class="result-logo-title">
                 <template v-if="projectStatus == 4">
                     <iconpark-icon :size="32" name="tingzhi"></iconpark-icon>
@@ -196,7 +196,7 @@
     const percentage = ref(0);
     const projectStatusIsError = ref(false);
     const projectStatusIsErrorReason = ref('');
-    const projectStatus = ref(2);
+    const projectStatus = ref(0);
     /**
      * 路由对象
      */
