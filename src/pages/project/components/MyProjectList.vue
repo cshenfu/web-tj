@@ -123,23 +123,17 @@
             :page="page"
             @changePage="changePage"
         >
-        <!-- DRAFT(1, "草稿", List.of(1)),
+            <!-- DRAFT(1, "草稿", List.of(1)),
         QUEUE(2, "排队中", List.of(2，3，8)),
         ING(3, "计算中", List.of(4, 7)),
         STOP(4, "计算停止", List.of(5, 6)),
         FINISH(5, "已完成", List.of(9)); -->
             <template #projectStatus="record">
                 <!-- 状态为1的草稿数据 -->
-                <div
-                    class="status-tag default-icon"
-                    v-if="record.projectStatus == 1"
-                    >草稿</div
-                >
+                <div class="status-tag default-icon" v-if="record.projectStatus == 1">草稿</div>
                 <!-- 计算中（包含： 初始化、计算中、文件待解析、计算完成） -->
                 <div
-                    v-if="
-                        record.projectStatus == 3 
-                    "
+                    v-if="record.projectStatus == 3"
                     class="status-content"
                     @click.stop="goToResult(record)"
                 >
@@ -155,8 +149,12 @@
                     排队中
                 </div>
                 <!-- 计算停止（包含：异常暂停、计算终止） -->
-                <div style="display: flex;align-item:center" v-if="record.projectStatus == 4">
-                    <div class="status-content status-tag error-icon" @click.stop="goToResult(record)" style="margin-right: 8px;">
+                <div style="display: flex; align-item: center" v-if="record.projectStatus == 4">
+                    <div
+                        class="status-content status-tag error-icon"
+                        @click.stop="goToResult(record)"
+                        style="margin-right: 8px"
+                    >
                         计算停止
                     </div>
                     <a-popover placement="topRight" v-if="record.reason">
@@ -257,7 +255,10 @@
             </template>
             <template #operation="record">
                 <!-- 只有审核计算完成、计算停止状态才显示按钮 -->
-                <div class="operation-btn" v-if="record.projectStatus == 5 || record.projectStatus == 4">
+                <div
+                    class="operation-btn"
+                    v-if="record.projectStatus == 5 || record.projectStatus == 4"
+                >
                     <span
                         class="operation-btn-item"
                         v-softDog="{ callback: checkFile, params: record }"
@@ -266,9 +267,9 @@
                     >
                     <span
                         class="operation-btn-item"
-                        v-softDog="{ callback: printFile, params: record }"
+                        v-softDog="{ callback: downLoadFile, params: record }"
                         v-if="record.projectStatus == 5"
-                        >打印</span
+                        >下载</span
                     >
                     <span
                         class="operation-btn-item"
@@ -289,6 +290,11 @@
                                     class="operation-btn-more-li"
                                     v-softDog="{ callback: handleChangeAllFile, params: record }"
                                     >一键优化</li
+                                >
+                                <li
+                                    class="operation-btn-more-li"
+                                    v-softDog="{ callback: printFile, params: record }"
+                                    >打印</li
                                 >
                                 <li
                                     class="operation-btn-more-li"
@@ -494,7 +500,7 @@
         // 用户行为日志--预览报告
         gtag('event', 'report_preview', {
             user_info_id: sessionStorage.getItem('userId'),
-            project_info_id: data.id
+            project_info_id: data.id,
         });
         chooseListDetil.value = data;
         console.log('预览', data);
@@ -505,6 +511,25 @@
         sessionStorage.setItem('pdfReportObjectKey', data.pdfReportObjectKey || '');
         window.open(location.origin + '/pdfPreview');
     };
+    // 下载
+    const downLoadFile = (file) => {
+        gtag('event', 'report_download', {
+            user_info_id: sessionStorage.getItem('userId'),
+            project_info_id: file.id,
+        });
+        if (!file.pdfReportObjectKey) {
+            message.error('暂无生成报告');
+            return;
+        }
+        checkPackage().then((res) => {
+            if (res) {
+                file.pdfReportObjectKey &&
+                    obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
+                        window.open(res);
+                    });
+            }
+        });
+    };
     // 打印
     const printFile = (file) => {
         chooseListDetil.value = file;
@@ -512,7 +537,7 @@
         // 用户行为日志--打印报告
         gtag('event', 'report_print', {
             user_info_id: sessionStorage.getItem('userId'),
-            project_info_id: data.id
+            project_info_id: file.id,
         });
         if (!file.pdfReportObjectKey) {
             message.error('暂无生成报告');
@@ -543,18 +568,14 @@
             user_info_id: sessionStorage.getItem('userId'),
             project_info_id: file.id,
         });
-        checkPackage().then((res) => {
-            if (res) {
-                sessionStorage.setItem('projectID', file.id);
-                console.log(eventBus);
-                eventBus.emit('activeRoute', 1);
-                router.push({
-                    path: '/home',
-                    query: {
-                        type: 'edit',
-                    },
-                });
-            }
+        sessionStorage.setItem('projectID', file.id);
+        console.log(eventBus);
+        eventBus.emit('activeRoute', 1);
+        router.push({
+            path: '/home',
+            query: {
+                type: 'edit',
+            },
         });
     };
     // 一键优化--打开弹窗
@@ -563,19 +584,16 @@
         // 用户行为日志--项目一键优化
         gtag('event', 'optimize_project', {
             user_info_id: sessionStorage.getItem('userId'),
-            project_info_id: file.id
+            project_info_id: file.id,
         });
-        checkPackage().then((res) => {
-            if (res) {
-                // 获取项目一键优化收益范围值
-                getYieldByProjectId({ projectId: file.id }).then((res) => {
-                    console.log(res);
-                    if (res.code == 200) {
-                        tuningTips.value = res.data;
-                        chooseListDetil.value = file;
-                        openTuningModal.value = !openTuningModal.value;
-                    }
-                });
+
+        // 获取项目一键优化收益范围值
+        getYieldByProjectId({ projectId: file.id }).then((res) => {
+            console.log(res);
+            if (res.code == 200) {
+                tuningTips.value = res.data;
+                chooseListDetil.value = file;
+                openTuningModal.value = !openTuningModal.value;
             }
         });
     };
@@ -612,6 +630,11 @@
     };
     // 删除
     const handleDeleteFile = (file) => {
+        // 用户行为日志--项目删除
+        gtag('event', 'delete_project', {
+            user_info_id: sessionStorage.getItem('userId'),
+            project_info_id: file.id,
+        });
         chooseListDetil.value = file;
         openDeleteModal.value = !openDeleteModal.value;
     };
@@ -665,11 +688,11 @@
                 if (res.data.isInitiate) {
                     // 可以去创建模板
                     isEffective = true;
-                    // 试用服务不允许使用调整和一键优化功能，计鹏除外
-                    if (res.data.isTry && sessionStorage.getItem('userId') !== 19) {
+                    // 试用服务不允许使用下载功能
+                    if (res.data.isTry) {
                         Modal.warning({
                             title: '操作提示',
-                            content: '该功能暂未对试用服务开放，如需使用可联系客服开通正式服务',
+                            content: '该功能暂未对试用服务开放，如需使用可联系客服：155-6259-8617 / 133-3115-8355',
                         });
                         isEffective = false;
                     }
@@ -725,7 +748,7 @@
             color: #036b64;
         }
     }
-    .error-reason{
+    .error-reason {
         display: inline-block;
         max-width: 200px;
         word-break: break-all;
