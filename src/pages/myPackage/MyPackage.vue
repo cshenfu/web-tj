@@ -1,6 +1,5 @@
 <template>
   <div class="my-package">
-    <!-- Todo 需要解决如何渲染按钮问题 -->
     <template v-if="isHasBuy">
       <ul class="my-package-tab">
         <li v-for="(item,index) in tabLists" :key="index"  :class="tabIndex == item.value? 'tab-active' : ''" @click="chooseTab(item.value)">{{item.name}}</li>
