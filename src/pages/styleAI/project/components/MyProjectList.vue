@@ -64,7 +64,7 @@
                 </div>
             </a-flex>
         </SearchBar>
-        <table-list class="project-table" id="projectTable" :loading="loading" :tableData="dataList"
+        <table-list class="project-table " id="projectTable" :loading="loading" :tableData="dataList"
             :tableColumn="MY_TABLE_LIST_CLOUMN" :page="page" @changePage="changePage">
             <!-- DRAFT(1, "草稿", List.of(1)),
         QUEUE(2, "排队中", List.of(2，3，8)),
@@ -553,6 +553,7 @@ onMounted(async () => {
 @import '../project.scss';
 
 .my-project-list {
+
     .my-project-list-search {
         display: flex;
         align-items: flex-start;

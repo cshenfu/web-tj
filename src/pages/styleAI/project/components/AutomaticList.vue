@@ -388,14 +388,10 @@
             user_info_id: sessionStorage.getItem('userId'),
             project_info_id: data.id,
         });
-        chooseListDetil.value = data;
-        console.log('预览', data);
-        if (!data.pdfReportObjectKey) {
-            message.error('暂无生成报告');
-            return;
-        }
-        sessionStorage.setItem('pdfReportObjectKey', data.pdfReportObjectKey || '');
-        window.open(location.origin + '/pdfPreview');
+        sessionStorage.setItem('projectID', data.id);
+        router.push({
+            path: '/styleAI/reportPreview',
+        })
     };
     // 调整
     const handleChangeFile = (file) => {

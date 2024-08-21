@@ -42,7 +42,7 @@
         }
     }
     .right-box {
-        overflow-y: auto
+        // overflow-y: auto
     }
     .content-box{
         padding-top: 50px;

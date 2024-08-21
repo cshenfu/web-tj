@@ -1,5 +1,8 @@
 .style-home-content{
-    margin: 18px 18px 0;
+    margin: 18px 0 0 16px;
+    height: calc(100vh - 50px);
+    padding-right: 16px;
+    overflow-y: auto;
     .style-home {
         width: 100%;
         height: 144px;
