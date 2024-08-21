@@ -135,7 +135,7 @@
     // 场区坐标文件上传
     const upPointFileList = async (file) => {
         console.log(file, 'files-------------');
-        pointAreaLoading.value = true;
+        // pointAreaLoading.value = true;
         // 腾讯地图数据重置
         tdMapPointData.value = [];
         // 场区坐标文件重置
@@ -155,9 +155,9 @@
         try {
             const data = await checkAreaPointData(formData);
             if (data && (data.code === 200 || data.code === 10030006)) {
-                pointAreaLoading.value = false;
                 pointFileList.value = [file];
                 pointErrorInfos.value = [];
+                pointAreaLoading.value = false;
                 // 天地图经纬度数据格式处理
                 if (data.data && data.data.length) {
                     pointFileData.value = data.data;

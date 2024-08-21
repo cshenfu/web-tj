@@ -823,8 +823,11 @@
         if (formState.value.boosterLocation) {
             const res = await formatLatLng(formState.value.boosterStationLocations, 'lng', 'lat');
             formatBoosterLocationData = res;
+            console.log(res, '升压站');
             formatBoosterLocationData.length &&
                 formatBoosterLocationData.map((ele, eleIndex) => {
+                    ele.lng = ele.lng * 1;
+                    ele.lat = ele.lat * 1;
                     ele['isBest'] = formState.value.boosterStationLocations[eleIndex]['isBest'];
                 });
         }
@@ -859,8 +862,7 @@
                       : '[]'
                 : '[]', // 风机点位文件
             boosterStationLocations: formState.value.boosterLocation
-                ? JSON.stringify(formatBoosterLocationData)
-                : JSON.stringify([]), // 升压站点位数据
+                ? JSON.stringify(formatBoosterLocationData) : '[]', // 升压站点位数据
             preferDeviceCodes: '',
             obsPath: obsFilePath.value,
             preferHubHeight: formState.value.preferHubHeight, // 倾向轮毂高度
@@ -1000,8 +1002,8 @@
             formState.value.boosterStationLocations.forEach((item) => {
                 if (item.lng && item.lat) {
                     originData.push({
-                        lng: item.lng,
-                        lat: item.lat,
+                        lng: item.lng * 1,
+                        lat: item.lat * 1,
                     });
                 }
             });
@@ -1011,8 +1013,8 @@
                 if (res.length) {
                     res.map((ele) => {
                         resultData.push({
-                            longitude: ele.lng,
-                            latitude: ele.lat,
+                            longitude: ele.lng * 1,
+                            latitude: ele.lat * 1,
                         });
                     });
                     eventBus.emit('uploadBooster', resultData);
@@ -1170,8 +1172,8 @@
                 const resultData = [];
                 JSON.parse(infos.boosterStationLocations).map((ele, eleIndex) => {
                     resultData.push({
-                        longitude: ele.lng,
-                        latitude: ele.lat,
+                        longitude: ele.lng * 1,
+                        latitude: ele.lat * 1,
                     });
                 });
                 eventBus.emit('uploadBooster', resultData);

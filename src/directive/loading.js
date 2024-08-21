@@ -42,14 +42,17 @@ const mount = (el, value) => {
     }
     parent.style.opacity = '1'
     const elStyle = window.getComputedStyle(el, null)
+    console.log(el.clientWidth);
     const style = {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        position: 'absolute',
+        position: 'fixed',
         flexDirection: 'column',
-        left: `-${elStyle.paddingLeft}`,
-        width: value[1] ? `100vw` : `${el.clientWidth}px`,
+        // left: `-${elStyle.paddingLeft}`,
+        left: `0`,
+        // width: value[1] ? `100vw` : `${el.clientWidth}px`,
+        width: `100vw`,
         height: value[1] ? `100vh` : `${el.clientHeight}px`,
         backgroundColor: 'rgba(255, 255, 255, 0.5)',
         opacity: 1,

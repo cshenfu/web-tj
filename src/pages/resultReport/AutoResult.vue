@@ -85,7 +85,7 @@
                 >
                 </template>
                 <template v-else>
-                    <iconpark-icon size="15" style="cursor: pointer;color: #999" name="guanbi" @click="telDisabled = true"></iconpark-icon>
+                    <iconpark-icon size="15" style="cursor: pointer;color: #999" name="guanbi" @click="telDisabled = true, tel = originTel"></iconpark-icon>
                     <iconpark-icon size="14" style="cursor: pointer;color: #036b64;margin: 1px 0 0 8px;" name="wancheng" @click="saveTel"></iconpark-icon>
                 </template>
                 <!-- <span
@@ -111,7 +111,7 @@
                     <a-button size="small" type="primary" @click="tipDisabled = false">调整</a-button>
                 </template>
                 <template v-else>
-                    <a-button size="small" @click="tipDisabled = true">取消</a-button>
+                    <a-button size="small" @click="tipDisabled = true, version = originVersion">取消</a-button>
                     <a-button size="small" style="margin-left: 16px" type="primary" @click="saveTips">提交</a-button>
                 </template>
             </div>
@@ -181,8 +181,10 @@
         return /^1[3-9]\d{9}$/;
     };
     const tel = ref('');
+    const originTel = ref('');
     // 版本说明
     const version = ref('');
+    const originVersion = ref('');
     const isError = ref(false);
     const blurChange = (e) => {
         // 手机号规则校验
@@ -212,6 +214,7 @@
             let res = await submitPhone(data);
             // 保存手机号
             if (res.code === 200) {
+                originTel.value = tel.value;
                 message.success('手机号提交成功');
                 telDisabled.value = true;
             }
@@ -232,6 +235,7 @@
             console.log(res);
             // 保存版本说明
             if (res.code === 200) {
+                originVersion.value = version.value;
                 message.success('版本说明提交成功');
                 tipDisabled.value = true;
             }
@@ -247,7 +251,7 @@
                 projectStatusIsError.value = res.data.status == 4;
                 // projectStatusIsError.value = true;
                 projectStatusIsErrorReason.value = res.data.reason;
-                tel.value = res.data.notifyPhone;
+                originTel.value = tel.value = res.data.notifyPhone;
                 dayLong.value = res.data.preDoneDuration;
                 projectStatus.value = res.data.status;
             }
@@ -258,7 +262,7 @@
         try {
             let res = await selectProjectInfoById({ id: sessionStorage.getItem('projectID') });
             if (res.code === 200) {
-                version.value = res.data.version || '新建项目';
+               originVersion.value = version.value = res.data.version || '新建项目';
             }
         } catch (error) {}
     };

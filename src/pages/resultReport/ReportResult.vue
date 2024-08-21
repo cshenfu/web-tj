@@ -82,13 +82,14 @@
                         :class="isError ? 'is-error' : ''"
                         :maxlength="11"
                         v-model:value="tel"
+                        :disabled="disabledTel"
                         style="width: 158px; height: 32px; margin: 0 12px 0 16px"
                     ></a-input>
                     <template v-if="disabledTel">
                         <span class="pointer-span" @click="disabledTel = false">调整</span>
                     </template>
                     <template v-else>
-                        <span class="pointer-span" @click="disabledTel = true">
+                        <span class="pointer-span" @click="disabledTel = true, tel = originTel">
                             <iconpark-icon
                                 style="color: #666"
                                 size="15"
@@ -122,7 +123,7 @@
                 调整
             </a-button>
             <div v-else>
-                <a-button @click="disabledTips = true" style="margin-right: 12px">取消</a-button>
+                <a-button @click="disabledTips = true, version = originVersion" style="margin-right: 12px">取消</a-button>
                 <a-button type="primary" @click="saveTips">保存</a-button>
             </div>
         </div>
@@ -243,8 +244,10 @@
         return /^1[3-9]\d{9}$/;
     };
     const tel = ref('');
+    const originTel = ref('');
     // 版本说明
     const version = ref('');
+    const originVersion = ref('');
     const isError = ref(false);
     const blurChange = (e) => {
         // 手机号规则校验
@@ -274,6 +277,7 @@
             let res = await submitPhone(data);
             // 保存手机号
             if (res.code === 200) {
+                originTel.value = tel.value;
                 message.success('手机号提交成功');
             }
         } catch (error) {}
@@ -293,6 +297,7 @@
             console.log(res);
             // 保存版本说明
             if (res.code === 200) {
+                originVersion.value = version.value;
                 message.success('版本说明提交成功');
             }
         } catch (error) {}
@@ -307,7 +312,7 @@
                 projectStatusIsError.value = res.data.status == 4;
                 // projectStatusIsError.value = true;
                 projectStatusIsErrorReason.value = res.data.reason;
-                tel.value = res.data.notifyPhone;
+                originTel.value = tel.value = res.data.notifyPhone;
                 dayLong.value = res.data.preDoneDuration;
                 projectStatus.value = res.data.status;
             }
@@ -318,7 +323,7 @@
         try {
             let res = await selectProjectInfoById({ id: sessionStorage.getItem('projectID') });
             if (res.code === 200) {
-                version.value = res.data.version || '新建项目';
+                originVersion.value = version.value = res.data.version || '新建项目';
             }
         } catch (error) {}
     };
@@ -620,5 +625,9 @@
         .cover-item-handle{
             display: flex;
         }
+    }
+    .pointer-span{
+        cursor: pointer;
+        color: #035c56;
     }
 </style>

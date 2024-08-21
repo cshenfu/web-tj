@@ -1,7 +1,7 @@
 <template>
     <div class="master-data-template">
-        <ul class="flex-column">
-            <li v-for="(item, index) in masterData">
+        <ul class="flex-column" v-if="props.masterData.length">
+            <li v-for="(item, index) in props.masterData">
                 <span>{{ item.data }}</span>
                 <p v-html="item.name"></p>
             </li>
@@ -10,37 +10,12 @@
 </template>
 <script setup>
 import {ref} from 'vue';
-const masterData = ref([{
-    name: '推荐风机/台',
-    data: 20
-}, {
-    name: '建议风机/台',
-    data: 20
-}, {
-    name: '装机容量/MW',
-    data: 20
-}, {
-    name: '等效满负荷小时',
-    data: 20
-}, {
-    name: '年上网电量/万kW·h<br/>(综合折减)',
-    data: 20
-}, {
-    name: '年上网电量/万kW·h<br/>(尾流折减)',
-    data: 20
-}, {
-    name: '综合折减系数',
-    data: '72.8%'
-}, {
-    name: '轮毂高度/m',
-    data: 20
-}, {
-    name: '轮毂高度处<br/>平均风速m/s',
-    data: 20
-}, {
-    name: '主/次风向',
-    data: 'SE/N'
-}])
+const props = defineProps({
+    masterData: {
+        type: Array,
+        default: () => []
+    }
+});
 </script>
 <style scoped lang="scss">
 .master-data-template{

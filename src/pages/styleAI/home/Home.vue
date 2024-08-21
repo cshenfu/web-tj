@@ -88,7 +88,7 @@
             isShowLoading.value = false;
         }
         // 验证服务有效情况
-    }, 500);
+    }, 300);
     onMounted(() => {
         if (sessionStorage.getItem('customerInfo')) {
             customInfos.value = JSON.parse(sessionStorage.getItem('customerInfo'));
