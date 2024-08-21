@@ -171,7 +171,7 @@ $illustrate-color: #7C8294;
 
     li {
       text-align: center;
-      padding: 12px 0;
+      padding: 10px 0;
       cursor: pointer;
       color: #363B4D;
       font-size: 16px;

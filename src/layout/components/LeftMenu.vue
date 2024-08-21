@@ -1,15 +1,19 @@
 <template>
-  <a-layout-sider :style="siderStyle">
+  <a-layout-sider :style="siderStyle" collapsible v-model:collapsed="collapsed" :trigger="null" collapsedWidth="50">
     <ul class="left-menu">
       <li v-for="item in getLeftMenuData" :key="item.path"
         :class="item.path === leftMenuActiveIndex ? 'left-menu-active' : ''" @click="goPath(item)">
         <iconpark-icon :name="item.path === leftMenuActiveIndex ? item.meta.iconActive : item.meta.icon"
           class="left-icon"></iconpark-icon>
-       <!-- <template v-if="!collapsed"> -->
+       <template v-if="!collapsed">
         {{ item.meta.title }}
-       <!-- </template> -->
+       </template>
       </li>
     </ul>
+    <div class="handle-collapsed" @click="collapsed = !collapsed">
+        <iconpark-icon v-if="collapsed" name="caidanzhankai"></iconpark-icon>
+        <iconpark-icon v-else name="caidanshouqi"></iconpark-icon>
+      </div>
   </a-layout-sider>
 </template>
 
@@ -18,7 +22,7 @@ import { ref, reactive, watch, onBeforeMount, onMounted, watchEffect, computed }
 import { useRoute, useRouter } from 'vue-router';
 import usePublicDataStore from '@/pinia/modules/public';
 import { routes } from '@/router/config';
-const collapsed = ref(true)
+const collapsed = ref(false);
 const siderStyle = {
   height: 'calc(100vh - 50px)',
   textAlign: 'left',
@@ -106,5 +110,12 @@ onMounted(() => {
     border-left: 3px solid #109B8F;
     background: #F2F7F7;
   }
+  
 }
+.handle-collapsed{
+    cursor: pointer;
+    position: fixed;
+    bottom: 40px;
+    left: 16px;
+  }
 </style>

@@ -1278,7 +1278,7 @@
                 formState.value.accessSubstationLat && formState.value.accessSubstationLng
                     ? JSON.stringify(
                           stationLocationData.length
-                              ? [stationLocationData[0]['lng'], stationLocationData[0]['lat']]
+                              ? [stationLocationData[0]['lng'] * 1, stationLocationData[0]['lat'] * 1]
                               : [],
                       )
                     : '',
