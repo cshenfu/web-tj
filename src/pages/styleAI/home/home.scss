@@ -20,6 +20,8 @@
             img{
                 width: 144px;
                 height: 144px;
+                opacity: 0.2;
+                transition: all 0.2s;
             }
             .style-home-left-title {
                 height: 100%;
@@ -56,8 +58,13 @@
                
             }
         }
-        .hove-bg {
-            &:hover {
+        &:hover{
+            .style-home-left{
+                img{
+                    opacity: 0.4;
+                }
+            }
+            .hove-bg {
                 background: url('@/assets/img/index/wind-bg-hover.png') no-repeat;
                 background-position: center;
                 background-size: 100% 100%;

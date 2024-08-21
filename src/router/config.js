@@ -123,6 +123,14 @@ export const routes = [
                             title: '项目生成中',
                         },
                     },
+                    {
+                        path: '/autoMapResult',
+                        name: 'autoMapResult',
+                        component: () => import('@/pages/styleAI/projectResult/TdMapResult.vue'),
+                        meta: {
+                            title: '自动布机项目地图结果页',
+                        },
+                    }
                 ]
             },
             {
