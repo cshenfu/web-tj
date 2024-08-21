@@ -7,3 +7,7 @@ export async function getDeviceData(projectId) {
 export async function getPowerList(projectId) {
     return await publicService.get('/web/project/device/powerList/' + projectId);
 }
+// 项目设备点位
+export async function getDevicePoint(projectId) {
+    return await publicService.get('/web/project/device/devicePoint/' + projectId);
+}

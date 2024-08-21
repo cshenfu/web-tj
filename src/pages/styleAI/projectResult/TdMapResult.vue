@@ -63,7 +63,7 @@
     import generatorMeter from './components/generatorMeter.vue';
     import { ref, nextTick, onBeforeMount } from 'vue';
     import eventBus from '@/utils/eventBus.js';
-    import { getDeviceData, getPowerList } from '@/api/modules/autoResult.js';
+    import { getDeviceData, getPowerList, getDevicePoint } from '@/api/modules/autoResult.js';
     const activeKey = ref('1');
     const tdMapNewRef = ref(null);
     const projectId = ref(null);
@@ -290,6 +290,7 @@
             }
         });
     };
+    // 请求发电量数据
     const getPowerListEvent = () => {
         getPowerList(projectId.value).then((res) => {
             if (res.code === 200) {
@@ -298,12 +299,64 @@
             }
         });
     };
+    const formatDevicePoint = (pointData, cftData, fanData, fan1Data) => {
+        // 场区、测风塔、推荐风机、备选风机
+        // [
+        //     [
+        //         [
+        //             "25.593016",
+        //             "108.445378"
+        //         ],
+        //         [
+        //             "25.600457",
+        //             "108.494999"
+        //         ],
+        //         [
+        //             "25.573169",
+        //             "108.510950"
+        //         ],
+        //         [
+        //             "25.533492",
+        //             "108.443068"
+        //         ],
+        //         [
+        //             "25.565868",
+        //             "108.416308"
+        //         ]
+        //     ]
+        // ]
+
+        [{
+            longitude: '118.2233',
+            latitude: '24.4533',
+        }]
+    }
+    // 请求设备点位数据
+    const getDevicePointEvent = () => {
+        getDevicePoint(projectId.value).then(res => {
+            if (res.code === 200) {
+                if (res.data) {
+                    const pointData = res.data.coordinateList;
+                    const cftData = res.data.cftPointList;
+                    let fanData = [];
+                    let fan1Data = [];
+                    if (res.data.windTurbineList) {
+                        fanData = res.data.windTurbineList.filter(ele => ele.type == 1);
+                        fan1Data = res.data.windTurbineList.filter(ele => ele.type == 2);
+                    }
+                    formatDevicePoint(pointData,cftData,fanData,fan1Data);
+                }
+            }
+        })
+    }
     onBeforeMount(() => {
         projectId.value = sessionStorage.getItem('projectID');
         // 请求主要数据
         getDeviceDataEvent();
         // 请求发电量数据
         getPowerListEvent();
+        // 请求设备点位数据
+        getDevicePointEvent();
     });
 </script>
 <style scoped lang="scss">
