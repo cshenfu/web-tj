@@ -1125,6 +1125,8 @@
             const res = await formatLatLng(formState.value.boosterStationLocations, 'lng', 'lat');
             formatBoosterLocationData = res;
             formatBoosterLocationData.length && formatBoosterLocationData.map((ele, eleIndex) =>  {
+                ele['lng'] = ele['lng'] * 1;
+                ele['lat'] = ele['lat'] * 1;
                 ele['isBest'] = formState.value.boosterStationLocations[eleIndex]['isBest']
             })
         }
