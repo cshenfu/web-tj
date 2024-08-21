@@ -1,5 +1,9 @@
 <template>
     <div class="project-list history-list">
+        <div class="my-project-header">
+            <span class="static-title" @click="goBackList">自动布机 / </span>
+            <span class="auto-title">{{ projectTitle }}</span>
+        </div>
         <table-list
             class="project-table"
             id="projectTable"
@@ -162,7 +166,7 @@
         PROJECT_STATUS,
     } from '../project';
     import { message, Modal } from 'ant-design-vue';
-    import { useRouter } from 'vue-router';
+    import { useRouter,useRoute } from 'vue-router';
     import {} from '@/api/modules/project';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     import dayjs from 'dayjs';
@@ -178,8 +182,10 @@
             default: 0,
         },
     });
+
     const emits = defineEmits(['update:automaticTotal']);
     const router = useRouter();
+    const route = useRoute();
     const TipsDialogVisible = ref(false);
     const messageType = ref(4);
     const areaCodeOptions = ref([]);
@@ -207,6 +213,7 @@
     });
     const dateFormat = 'YYYY-MM-DD HH:mm:ss';
     const loading = ref(true);
+    const projectTitle = route.query.projectTitle;
     // 搜索
     const handleSearch = (e, val) => {
         searchCont.value = { ...e };
@@ -286,15 +293,8 @@
             path: '/autoResult',
         });
     };
-    // 查看历史版本
-    const goToHistory = (record) => {
-        router.push({
-            path: '/autoHistorical',
-            query: {
-                id: record.id,
-                projectTitle: record.projectName,
-            },
-        });
+    const goBackList = () => {
+        router.go(-1);
     };
     onBeforeMount(() => {
         getAreaData().then((res) => {

@@ -210,7 +210,8 @@ $illustrate-color: #7C8294;
 .my-project-header {
     font-size: 12px;
     line-height: 20px;
-    margin: 16px 0;
+    // margin: 16px 0;
+    margin-bottom: 16px;
     .static-title {
         cursor: pointer;
         color: #7c8294;

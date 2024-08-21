@@ -213,7 +213,6 @@
             }
         }
         fileList.value.push(file)
-        console.log(fileList.value,'长度',fileList.value.length , props.maxCount);
         if(fileList.value.length > props.maxCount){
             // 删除数组最后一项
             if( props.maxCount > 1){
