@@ -230,7 +230,7 @@ const checkAutoFile = (data) => {
     });
     sessionStorage.setItem('projectID', data.id);
     router.push({
-        path: '/styleAI/reportPreview',
+        path: '/autoMapResult'
     })
 }
 // 操作按钮数据 1草稿 2排队中 3计算中 4计算终止 5已完成
