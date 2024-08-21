@@ -391,11 +391,14 @@
         chooseListDetil.value = data;
         console.log('预览', data);
         if (!data.pdfReportObjectKey) {
-            message.error('暂无生成报告');
+            message.error('暂无项目结果');
             return;
         }
-        sessionStorage.setItem('pdfReportObjectKey', data.pdfReportObjectKey || '');
-        window.open(location.origin + '/pdfPreview');
+        // sessionStorage.setItem('pdfReportObjectKey', data.pdfReportObjectKey || '');
+        // window.open(location.origin + '/pdfPreview');
+        router.push({
+            path: '/autoMapResult'
+        })
     };
     // 调整
     const handleChangeFile = (file) => {
