@@ -71,7 +71,8 @@
     }
 </style>
 <script setup>
-    import { ref, watch } from 'vue';
+    import { ref, watch, onMounted, onBeforeUnmount } from 'vue';
+    import eventBus from '@/utils/eventBus';
     const props = defineProps({
         powerData: {
             type: Array,
@@ -111,5 +112,19 @@
     ]);
     watch(() => activeIndex.value, (newVal) => {
         console.log('activeIndex', newVal);
+    })
+    const updateActiveIndex = (value) => {
+        console.log(value);
+        console.log(props.powerData);
+        const index = props.powerData.findIndex(ele => ele.label == value);
+        if (index > -1) {
+            activeIndex.value = index;
+        }
+    }
+    onMounted(() => {
+        eventBus.on('setWinInfo', updateActiveIndex)
+    })
+    onBeforeUnmount(() => {
+        eventBus.off('setWinInfo', updateActiveIndex)
     })
 </script>
