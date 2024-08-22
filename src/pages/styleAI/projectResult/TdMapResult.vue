@@ -1,18 +1,18 @@
 <template>
     <div class="tdmap-result-template">
-        <tdMapNew ref="tdMapNewRef" class="tdmap-result-map">
+        <tdMapNew :showWinInfo="true" ref="tdMapNewRef" class="tdmap-result-map">
             <div class="result-content-header">
                 <header>
                     <span>
                         <iconpark-icon name="xiangmutubiao" size="20"></iconpark-icon>
-                        瓮安县建中枫香坪风电场</span
+                        {{projectName}}</span
                     >
                     <div class="group-button">
-                        <a-button>
+                        <a-button @click="exportDataFan">
                             <iconpark-icon name="daochu"></iconpark-icon>
                             导出风机点位</a-button
                         >
-                        <a-button>
+                        <a-button @click="exportDataPower">
                             <iconpark-icon name="daochu"></iconpark-icon>
                             导出发电量表</a-button
                         >
@@ -34,7 +34,10 @@
                         <masterDataEle :masterData="masterData"></masterDataEle>
                     </a-tab-pane>
                     <a-tab-pane key="2" tab="发电量表" force-render>
-                        <generatorMeter :powerData="powerData" class="generator-meter"></generatorMeter>
+                        <generatorMeter
+                            :powerData="powerData"
+                            class="generator-meter"
+                        ></generatorMeter>
                     </a-tab-pane>
                 </a-tabs>
             </div>
@@ -46,12 +49,12 @@
                 <a-divider type="vertical" />
                 <span>
                     <iconpark-icon size="14" name="fengji" style="color: #ffd72b"></iconpark-icon>
-                    风机
+                    推荐风机
                 </span>
                 <a-divider type="vertical" />
                 <span>
                     <iconpark-icon size="14" name="fengji" style="color: #7df9ff"></iconpark-icon>
-                    推荐风机
+                    备选风机
                 </span>
             </div>
         </tdMapNew>
@@ -64,161 +67,11 @@
     import { ref, nextTick, onBeforeMount } from 'vue';
     import eventBus from '@/utils/eventBus.js';
     import { getDeviceData, getPowerList, getDevicePoint } from '@/api/modules/autoResult.js';
+    import { exportExcel } from '@/utils/exportExcel'
     const activeKey = ref('1');
     const tdMapNewRef = ref(null);
     const projectId = ref(null);
-    const fanData = [
-        {
-            longitude: '118.616456',
-            latitude: '40.376284',
-            info: {
-                aaa: 1234567,
-            },
-        },
-        {
-            longitude: '118.609913',
-            latitude: '40.396710',
-            info: {
-                aaa: '信息',
-            },
-        },
-        {
-            longitude: '118.439897',
-            latitude: '40.647919',
-        },
-        {
-            longitude: '118.538503',
-            latitude: '40.479342',
-        },
-        {
-            longitude: '118.660471',
-            latitude: '40.538858',
-        },
-        {
-            longitude: '118.641962',
-            latitude: '40.502063',
-        },
-        {
-            longitude: '118.586935',
-            latitude: '40.675764',
-        },
-        {
-            longitude: '118.446496',
-            latitude: '40.631512',
-        },
-        {
-            longitude: '118.649059',
-            latitude: '40.509368',
-        },
-        {
-            longitude: '118.636485',
-            latitude: '40.655766',
-        },
-        {
-            longitude: '118.607709',
-            latitude: '40.381330',
-        },
-        {
-            longitude: '118.596054',
-            latitude: '40.393652',
-        },
-        {
-            longitude: '118.571022',
-            latitude: '40.658306',
-        },
-        {
-            longitude: '118.423283',
-            latitude: '40.617447',
-        },
-        {
-            longitude: '118.576211',
-            latitude: '40.665061',
-        },
-        {
-            longitude: '118.590122',
-            latitude: '40.388951',
-        },
-        {
-            longitude: '118.369391',
-            latitude: '40.491757',
-        },
-        {
-            longitude: '118.594009',
-            latitude: '40.459643',
-        },
-        {
-            longitude: '118.611027',
-            latitude: '40.501101',
-        },
-        {
-            longitude: '118.646105',
-            latitude: '40.526596',
-        },
-        {
-            longitude: '118.351613',
-            latitude: '40.470668',
-        },
-        {
-            longitude: '118.579039',
-            latitude: '40.625412',
-        },
-        {
-            longitude: '118.613525',
-            latitude: '40.530460',
-        },
-        {
-            longitude: '118.407940',
-            latitude: '40.613671',
-        },
-        {
-            longitude: '118.357771',
-            latitude: '40.604395',
-        },
-        {
-            longitude: '118.411694',
-            latitude: '40.607320',
-        },
-        {
-            longitude: '118.680594',
-            latitude: '40.529292',
-        },
-        {
-            longitude: '118.398229',
-            latitude: '40.615580',
-        },
-        {
-            longitude: '118.382342',
-            latitude: '40.495172',
-        },
-        {
-            longitude: '118.355302',
-            latitude: '40.468802',
-        },
-        {
-            longitude: '118.618259',
-            latitude: '40.497622',
-        },
-        {
-            longitude: '118.355345',
-            latitude: '40.476232',
-        },
-        {
-            longitude: '118.403781',
-            latitude: '40.607715',
-        },
-        {
-            longitude: '118.389980',
-            latitude: '40.601346',
-        },
-        {
-            longitude: '118.637114',
-            latitude: '40.513704',
-        },
-        {
-            longitude: '118.576919',
-            latitude: '40.500776',
-        },
-    ];
+    const projectName = ref('--');
     const masterData = ref([
         {
             name: '推荐风机/台',
@@ -226,8 +79,8 @@
             data: '--',
         },
         {
-            name: '建议风机/台',
-            dataIndex: 'deviceNum',
+            name: '建议风机/MW',
+            dataIndex: 'deviceCapacity',
             data: '--',
         },
         {
@@ -268,24 +121,28 @@
         {
             name: '主/次风向',
             dataIndex: 'mainWindDir/secondWindDir',
-            data: '--',
+            data: '--/--',
         },
     ]);
     const powerData = ref([]);
-    nextTick(() => {
-        setTimeout(() => {
-            eventBus.emit('uploadFan', fanData);
-        }, 20);
-    });
+    const fanExcelData = ref([]);
     // 请求主要数据
     const getDeviceDataEvent = () => {
         getDeviceData(projectId.value).then((res) => {
             if (res.code === 200) {
                 console.log(res);
                 if (res.data) {
-                    masterData.map(ele => {
-                        ele['data'] = res.data[ele.dataIndex] || res.data[ele.dataIndex] == 0 ? res.data[ele.dataIndex] : '--';
-                    })
+                    masterData.value.map((ele) => {
+                        if(ele.dataIndex == 'mainWindDir/secondWindDir') {
+                            ele['data'] = `${res.data['mainWindDir'] ? res.data['mainWindDir'] : '--'}/${res.data['secondWindDir'] ? res.data['secondWindDir'] : '--'}`
+                        } else {
+                            ele['data'] =
+                            res.data[ele.dataIndex] || res.data[ele.dataIndex] === 0
+                                ? res.data[ele.dataIndex]
+                                : '--';
+                        };
+                        
+                    });
                 }
             }
         });
@@ -300,6 +157,43 @@
         });
     };
     const formatDevicePoint = (pointData, cftData, fanData, fan1Data) => {
+        if (pointData && pointData.length > 0) {
+            const pointResult = {};
+            pointData.map((ele) => {
+                if (!pointResult[ele.regionCode]) {
+                    pointResult[ele.regionCode] = [];
+                }
+                pointResult[ele.regionCode].push([ele.latitude * 1, ele.longitude * 1]);
+            });
+            console.log(Object.values(pointResult));
+            eventBus.emit('uploadPoint', Object.values(pointResult));
+        }
+        if (cftData && cftData.length > 0) {
+            eventBus.emit('uploadTower', cftData);
+        }
+        if (fanData && fanData.length > 0) {
+            const fanResult = [];
+            console.log(fanData, 'fanData');
+            fanData.map((ele) => {
+                fanResult.push({
+                    longitude: ele.lng,
+                    latitude: ele.lat,
+                    info: ele.label,
+                });
+            });
+            eventBus.emit('uploadFan', fanResult);
+        }
+        if (fan1Data && fan1Data.length > 0) {
+            const fanResult = [];
+            fan1Data.map((ele) => {
+                fanResult.push({
+                    longitude: ele.lng,
+                    latitude: ele.lat,
+                    info: ele.label,
+                });
+            });
+            eventBus.emit('uploadFan1', fanResult);
+        }
         // 场区、测风塔、推荐风机、备选风机
         // [
         //     [
@@ -326,37 +220,65 @@
         //     ]
         // ]
 
-        [{
-            longitude: '118.2233',
-            latitude: '24.4533',
-        }]
-    }
+        // [{
+        //     longitude: '118.2233',
+        //     latitude: '24.4533',
+        // }]
+    };
     // 请求设备点位数据
     const getDevicePointEvent = () => {
-        getDevicePoint(projectId.value).then(res => {
+        getDevicePoint(projectId.value).then((res) => {
             if (res.code === 200) {
                 if (res.data) {
                     const pointData = res.data.coordinateList;
-                    const cftData = res.data.cftPointList;
+                    const cftData = res.data.cftList;
                     let fanData = [];
                     let fan1Data = [];
                     if (res.data.windTurbineList) {
-                        fanData = res.data.windTurbineList.filter(ele => ele.type == 1);
-                        fan1Data = res.data.windTurbineList.filter(ele => ele.type == 2);
+                        fanData = res.data.windTurbineList.filter((ele) => ele.type == 1);
+                        fan1Data = res.data.windTurbineList.filter((ele) => ele.type == 2);
+                        if (res.data.windTurbineList.length) {
+                            const windTurbineList = JSON.parse(JSON.stringify(res.data.windTurbineList));
+                            windTurbineList.map(ele => {
+                                if (ele.type == 1) {
+                                    ele.label = `${ele.label}（推荐风机）`;
+                                } else {
+                                    ele.label = `${ele.label}（备选风机）`;
+                                }
+                                fanExcelData.value.push(ele);
+                            })
+                        }
                     }
-                    formatDevicePoint(pointData,cftData,fanData,fan1Data);
+                    nextTick(() => {
+                        formatDevicePoint(pointData, cftData, fanData, fan1Data);
+                    });
                 }
             }
-        })
+        });
+    };
+    // 导出风机点位Excel
+    const exportDataFan = () => {
+        const fields = ['label', 'lng', 'lat']
+        const headers = ['标签', 'X', 'Y']
+        exportExcel(fanExcelData.value, fields, headers, `${projectName.value}风机点位.xlsx`, '风机点位');
+    }
+    // 导出发电量Excel
+    const exportDataPower = () => {
+        const fields = ['label', 'x', 'y', 'z', 'energyDensity', 'theoryPower', 'powerWithWake', 'yearPower', 'fullPowerHours', 'avgWindSpeed', 'rateWithWake', 'airDensity']
+        const headers = ['标签', 'X', 'Y', 'Z', '能量密度（W/m²）', '理论发电量（MWh/a）', '考虑尾流发电量（MWh/a）', '年上网电量（万kWh）', '满发小时数（h）', '平均风速（m/s）', '尾流折减率（%）', '空气密度（kg/m³）'];
+        exportExcel(powerData.value, fields, headers, `${projectName.value}发电量表.xlsx`, '发电量表');
     }
     onBeforeMount(() => {
         projectId.value = sessionStorage.getItem('projectID');
-        // 请求主要数据
-        getDeviceDataEvent();
-        // 请求发电量数据
-        getPowerListEvent();
-        // 请求设备点位数据
-        getDevicePointEvent();
+        projectName.value = sessionStorage.getItem('projectName');
+        if (projectId.value) {
+            // 请求主要数据
+            getDeviceDataEvent();
+            // 请求发电量数据
+            getPowerListEvent();
+            // 请求设备点位数据
+            getDevicePointEvent();
+        }
     });
 </script>
 <style scoped lang="scss">
@@ -530,6 +452,7 @@
         }
         :deep(.tdt-infowindow-content p) {
             margin: 0;
+            text-align: center;
         }
     }
 </style>

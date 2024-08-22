@@ -70,6 +70,7 @@ import printJS from 'print-js';
 import {message} from 'ant-design-vue';
 import {getSimpleCapacityList,getProjectListIsCheck} from '@/api/modules/home';
 import dayjs from 'dayjs';
+import {postLogPreview, postLogPrint, postLogDownload} from '@/api/modules/userLog.js';
 const obsUpload = useObsUpload();
 const route = useRoute();
 const router = useRouter();
@@ -162,12 +163,15 @@ const checkFile = (data) => {
         user_info_id: sessionStorage.getItem('userId'),
         project_info_id: data.id
     });
+    // 用户行为日志--预览报告（给后端记录）
+    postLogPreview();
     if (!data.pdfReportObjectKey) {
-        message.error('暂无生成报告');
-        return;
-    }
-    sessionStorage.setItem('pdfReportObjectKey', data.pdfReportObjectKey || '');
-    window.open(location.origin + '/pdfPreview');
+            message.error('暂无生成报告');
+            return;
+        }
+        sessionStorage.setItem('pdfReportObjectKey', data.pdfReportObjectKey || '');
+        window.open(location.origin + '/pdfPreview');
+    
 };
 // 下载
 const downFile = async (file) => {
@@ -178,6 +182,8 @@ const downFile = async (file) => {
         user_info_id: sessionStorage.getItem('userId'),
         project_info_id: file.id,
     });
+    // 用户行为日志--下载报告（给后端记录）
+    postLogDownload();
     if (!file.pdfReportObjectKey) {
         message.error('暂无生成报告');
         return;
@@ -198,6 +204,7 @@ const printFile = (file) => {
         user_info_id: sessionStorage.getItem('userId'),
         project_info_id: file.id,
     });
+    postLogPrint();
     if (!file.pdfReportObjectKey) {
         message.error('暂无生成报告');
         return;
@@ -228,7 +235,9 @@ const checkAutoFile = (data) => {
         user_info_id: sessionStorage.getItem('userId'),
         project_info_id: data.id,
     });
+    postLogPreview();
     sessionStorage.setItem('projectID', data.id);
+    sessionStorage.setItem('projectName', data.projectName);
     router.push({
         path: '/autoMapResult'
     })

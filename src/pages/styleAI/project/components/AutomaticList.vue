@@ -247,7 +247,7 @@
                 >
                     <span
                         class="operation-btn-item"
-                        v-softDog="{ callback: checkFile, params: record,packageType: PACKAGE_TYPE.auto }"
+                        v-softDog="{ callback: previewResult, params: record,packageType: PACKAGE_TYPE.auto }"
                         v-if="record.projectStatus == 5"
                         >预览</span
                     >
@@ -299,7 +299,7 @@
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
     import { useObsUpload } from '@/components/obsClient/obsUpload.js';
     import {PACKAGE_TYPE,} from '@/assets/js/static.js';
-    
+    import { postLogPreview } from '@/api/modules/userLog';
     const obsUpload = useObsUpload();
     const props = defineProps({
         automaticTotal: {
@@ -382,15 +382,17 @@
         handleSearch(searchKey.value, 1);
     };
     // 预览文件
-    const checkFile = (file) => {
+    const previewResult = (file) => {
         // 用户行为日志--预览报告
         gtag('event', 'report_preview', {
             user_info_id: sessionStorage.getItem('userId'),
             project_info_id: file.id,
         });
+        // 用户行为日志———预览报告（给后端用）
+        postLogPreview();
+        console.log(file);
+        sessionStorage.setItem('projectName', file.projectName);
         sessionStorage.setItem('projectID', file.id);
-        // sessionStorage.setItem('pdfReportObjectKey', data.pdfReportObjectKey || '');
-        // window.open(location.origin + '/pdfPreview');
         router.push({
             path: '/autoMapResult'
         })

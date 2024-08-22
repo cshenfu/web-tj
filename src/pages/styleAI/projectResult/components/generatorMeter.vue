@@ -5,8 +5,8 @@
                 <span v-for="th in dataIndexThArr" v-html="th.name"></span>
             </li>
         </ul>
-        <ul>
-            <li v-for="(data, dataIndex) in props.powerData" @click="activeIndex = activeIndex == dataIndex ? null : dataIndex" :class="activeIndex == dataIndex ? 'activeLi' : ''">
+        <ul class="generator-meter-ul">
+            <li v-for="(data, dataIndex) in props.powerData" @click="activeIndex = activeIndex == dataIndex ? null : dataIndex, emitFanInfo(activeIndex)" :class="activeIndex == dataIndex ? 'activeLi' : ''">
                 <span v-for="th in dataIndexThArr">
                     {{ data[th.dataIndex] }}
                 </span>
@@ -71,7 +71,8 @@
     }
 </style>
 <script setup>
-    import { ref, watch } from 'vue';
+    import { ref, watch, onMounted, onBeforeUnmount } from 'vue';
+    import eventBus from '@/utils/eventBus';
     const props = defineProps({
         powerData: {
             type: Array,
@@ -111,5 +112,24 @@
     ]);
     watch(() => activeIndex.value, (newVal) => {
         console.log('activeIndex', newVal);
+    })
+    const updateActiveIndex = (value) => {
+        console.log(value);
+        console.log(props.powerData);
+        const index = props.powerData.findIndex(ele => ele.label == value);
+        if (index > -1) {
+            activeIndex.value = index;
+            document.getElementsByClassName('generator-meter-ul')[0].scrollTop = index * 40;
+        }
+    }
+    const emitFanInfo = (index) => {
+        console.log(props.powerData[index]);
+        eventBus.emit('setFanInfo', props.powerData[index]['label']);
+    }
+    onMounted(() => {
+        eventBus.on('setWinInfo', updateActiveIndex)
+    })
+    onBeforeUnmount(() => {
+        eventBus.off('setWinInfo', updateActiveIndex)
     })
 </script>

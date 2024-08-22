@@ -5,7 +5,7 @@
     </div>
 </template>
 <script setup>
-    import { ref, onMounted, nextTick, watch, onBeforeUnmount,  } from 'vue';
+    import { ref, onMounted, nextTick, watch, onBeforeUnmount } from 'vue';
     import eventBus from '../../utils/eventBus';
     import iconImg from '@/assets/img/mapIcon/fengji.png';
     import iconImg1 from '@/assets/img/mapIcon/shengyazhan.png';
@@ -13,6 +13,7 @@
     import iconImg3 from '@/assets/img/mapIcon/jieruzhan.png';
     import iconImg4 from '@/assets/img/customer-icon.png';
     import iconImg5 from '@/assets/img/mapIcon/fan.png';
+    import {tdKey} from '@/assets/js/static';
     import geoJsonData from './JBNT.json';
     // import geoJsonData from './aaa.json';
     // import geoJsonData from './STHX.json';
@@ -33,7 +34,12 @@
             type: Array,
             default: () => [],
         },
+        showWinInfo: {
+            type: Boolean,
+            default: false,
+        },
     });
+    const currentInfo = ref(null);
     // 标点类型
     const markTypeOptions = {
         fan: {
@@ -128,49 +134,41 @@
                 // (50MW以内 半径5K，50~100MW 半径10K，100~200MW 半径15K)
                 let radius = 5 * 1000;
                 if (sessionStorage.getItem('currentProjectCapacity')) {
-                    if (sessionStorage.getItem('currentProjectCapacity') > 50 && sessionStorage.getItem('currentProjectCapacity') <= 100) {
+                    if (
+                        sessionStorage.getItem('currentProjectCapacity') > 50 &&
+                        sessionStorage.getItem('currentProjectCapacity') <= 100
+                    ) {
                         radius = 10 * 1000;
-                    } else if (sessionStorage.getItem('currentProjectCapacity') > 100 && sessionStorage.getItem('currentProjectCapacity') <= 200) {
+                    } else if (
+                        sessionStorage.getItem('currentProjectCapacity') > 100 &&
+                        sessionStorage.getItem('currentProjectCapacity') <= 200
+                    ) {
                         radius = 15 * 1000;
                     }
                 }
-                const circle = new T.Circle(new T.LngLat(pointData[0][0][1], pointData[0][0][0]), radius, {
-                    color: '#24D28F',
-                    weight: 2,
-                    opacity: 1,
-                    fillColor: '#24D28F',
-                    fillOpacity: 0.1,
-                    type: 'point',
-                });
+                const circle = new T.Circle(
+                    new T.LngLat(pointData[0][0][1], pointData[0][0][0]),
+                    radius,
+                    {
+                        color: '#24D28F',
+                        weight: 2,
+                        opacity: 1,
+                        fillColor: '#24D28F',
+                        fillOpacity: 0.1,
+                        type: 'point',
+                    },
+                );
                 map.addOverLay(circle);
                 zoom.value = 10;
                 map.centerAndZoom(new T.LngLat(pointData[0][0][1], pointData[0][0][0]), zoom.value);
             }
         }
 
-        
         // console.log(zoom.value);
-    };
-    // 点位显示基本信息
-    const onShowWinInfo = (target) => {
-        // console.log(target);
-        const htmls = `<div>
-            <p>${target.options.info.aaa}</p>
-            </div>`;
-        const config = {
-            // offset: new TPixel(3, -60),
-            position: new T.LngLat(target.or.lng, target.or.lat),
-        };
-        const customerWinInfo = new TLabel(config);
-        customerWinInfo.setTitle('');
-        customerWinInfo.setLabel(htmls);
-        customerWinInfo.setAnchorPer([0.5, 0]); //偏移量
-        customerWinInfo.getObject().style.zIndex = 10000;
-        map.addOverLay(customerWinInfo);
     };
     const setWinInfo = (target, marker) => {
         // console.log(target);
-        let htmls = `<p>${target.options.info.aaa}</p>
+        let htmls = `<p>${target.options.info}</p>
         `;
         const infoWin = new T.InfoWindow('<div class="info-win-template"></div>', {
             closeButton: false,
@@ -178,7 +176,20 @@
         infoWin.setLngLat([target.or.lng, target.or.lat]);
         infoWin.setContent(htmls);
         marker.openInfoWindow(infoWin);
+        map.centerAndZoom(new T.LngLat(target.or.lng, target.or.lat));
+        eventBus.emit('setWinInfo', target.options.info);
     };
+    // 发电量表传过来的信息，对应的风机显示label
+    const getSelectFanToWinInfo = (label) => {
+        const allMarkers = map.getOverlays();
+        allMarkers.length && allMarkers.map(ele => {
+            if (ele.options) {
+                if (ele.options.info === label) {
+                    setWinInfo(ele, ele);
+                }
+            }
+        })
+    }
     // 添加风机标注点
     const addMarkerFan = async (fanData, type) => {
         if (!map) {
@@ -197,24 +208,28 @@
                     map.removeOverLay(item);
                 }
             });
-        // fanData.forEach((ele, eleIndex) => {
-        //     const point = new T.LngLat(ele.longitude, ele.latitude);
-        //     marker = new T.Marker(point, {
-        //         type: type,
-        //         icon: icon,
-        //         // zIndexOffset: 100,
-        //         info: ele.info ? ele.info : ''
-        //     });
-        //     marker.on('mouseover', function ({type,target,lnglat,containerPoint}) {
-        //         // console.log(type,target,lnglat,containerPoint);
-        //         console.log(target.options);
-        //         if (target.options.info) {
-        //             // onShowWinInfo(target);
-        //             setWinInfo(target, marker);
-        //         }
-        //     });
-        //     map.addOverLay(marker);
-        // });
+        if (props.showWinInfo) {
+            fanData.forEach((ele, eleIndex) => {
+                const point = new T.LngLat(ele.longitude, ele.latitude);
+                marker = new T.Marker(point, {
+                    type: type,
+                    icon: icon,
+                    // zIndexOffset: 100,
+                    info: ele.info ? ele.info : '',
+                });
+                marker.on('click', function ({ type, target, lnglat, containerPoint }) {
+                    console.log(type, target, lnglat, containerPoint);
+                    console.log(target.options);
+                    if (target.options.info) {
+                        // onShowWinInfo(target);
+                        currentInfo.value = target.options.info;
+                        setWinInfo(target, marker);
+                    }
+                });
+                map.addOverLay(marker);
+            });
+        }
+
         for (let i = 0; i < fanData.length; i++) {
             const point = new T.LngLat(fanData[i].longitude, fanData[i].latitude);
             const marker = new T.Marker(point, {
@@ -223,14 +238,22 @@
                 // zIndexOffset: 100,
                 info: fanData[i].info ? fanData[i].info : '',
             });
-            marker.on('mouseover', function ({ type, target, lnglat, containerPoint }) {
-                // console.log(type,target,lnglat,containerPoint);
+            marker.on('click', function ({ type, target, lnglat, containerPoint }) {
+                console.log(
+                    type,
+                    target,
+                    lnglat,
+                    containerPoint,
+                    currentInfo.value,
+                    target.options.info,
+                );
                 // console.log(target.options);
                 if (target.options.info) {
                     // onShowWinInfo(target);
                     setWinInfo(target, marker);
                 }
             });
+
             map.addOverLay(marker);
         }
     };
@@ -241,11 +264,11 @@
         map.enableScrollWheelZoom();
         // 矢量地形底图
         let imageURL1 =
-            'http://t0.tianditu.gov.cn/img_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=img&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=429657aadca28e2e467243852a0b388d';
+            'http://t0.tianditu.gov.cn/img_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=img&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=' + tdKey;
         let lay1 = new T.TileLayer(imageURL1, { minZoom: 1, maxZoom: 30 });
         // 矢量标注图
         let imageURL2 =
-            'http://t0.tianditu.gov.cn/cia_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=cia&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=429657aadca28e2e467243852a0b388d';
+            'http://t0.tianditu.gov.cn/cia_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=cia&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=' + tdKey;
         let lay2 = new T.TileLayer.TDT(imageURL2, { minZoom: 1, maxZoom: 30 });
         map.addLayer(lay1);
         map.addLayer(lay2);
@@ -342,6 +365,9 @@
                 console.log(data, '事件传过来的避让data', type, name);
                 // data && addGeoJsonData(data, type);
             });
+            eventBus.on('setFanInfo', (label) => {
+                label && getSelectFanToWinInfo(label);
+            })
         });
     });
     onBeforeUnmount(() => {
@@ -367,6 +393,7 @@
         eventBus.off('uploadTower');
         eventBus.off('uploadSubStation');
         eventBus.off('uploadAvoid');
+        eventBus.off('setFanInfo');
     });
     defineExpose({
         resizeMapView,
