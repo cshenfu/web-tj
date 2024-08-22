@@ -15,7 +15,7 @@
                         alt=""
                         class="report-gif"
                     />
-                    <iconpark-icon v-else name="wancheng" :size="32"></iconpark-icon>
+                    <iconpark-icon v-else name="wancheng" :size="32"  style="color: #10B510"></iconpark-icon>
                 </div>
                 <template v-if="projectStatus !== 4">
                     <div class="report-title" v-if="projectStatus == 5">报告已生成</div>

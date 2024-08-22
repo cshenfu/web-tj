@@ -378,6 +378,7 @@ const pointList = ref([]); // 校验测风塔文件之后返回的坐标
                 top: -10px;
                 right: -3px;
                 cursor: pointer;
+                color: #bbb
             }
             .upload-error {
                 display: flex;

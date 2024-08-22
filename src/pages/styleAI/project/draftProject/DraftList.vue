@@ -9,6 +9,7 @@
                     >一键可研({{ draftListTotal }})</li
                 >
                 <li
+                    v-if="automaticTotal"
                     class="project-tabs-li"
                     @click="chooseTabs(2)"
                     :class="activeKey == 2 ? 'active' : ''"
