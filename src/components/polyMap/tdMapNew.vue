@@ -175,10 +175,21 @@
         infoWin.setLngLat([target.or.lng, target.or.lat]);
         infoWin.setContent(htmls);
         marker.openInfoWindow(infoWin);
+        map.centerAndZoom(new T.LngLat(target.or.lng, target.or.lat));
         eventBus.emit('setWinInfo', target.options.info);
     };
-    const getSelectFanToWinInfo = () => {
-        
+    const getSelectFanToWinInfo = (label) => {
+        console.log(label);
+        const allMarkers = map.getOverlays();
+        console.log(allMarkers, '获取所有的风机');
+        allMarkers.length && allMarkers.map(ele => {
+            if (ele.options) {
+                if (ele.options.info === label) {
+                    console.log(ele);
+                    setWinInfo(ele, ele);
+                }
+            }
+        })
     }
     // 添加风机标注点
     const addMarkerFan = async (fanData, type) => {
@@ -355,6 +366,9 @@
                 console.log(data, '事件传过来的避让data', type, name);
                 // data && addGeoJsonData(data, type);
             });
+            eventBus.on('setFanInfo', (label) => {
+                label && getSelectFanToWinInfo(label);
+            })
         });
     });
     onBeforeUnmount(() => {
@@ -380,6 +394,7 @@
         eventBus.off('uploadTower');
         eventBus.off('uploadSubStation');
         eventBus.off('uploadAvoid');
+        eventBus.off('setFanInfo');
     });
     defineExpose({
         resizeMapView,

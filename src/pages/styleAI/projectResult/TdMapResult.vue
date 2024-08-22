@@ -49,12 +49,12 @@
                 <a-divider type="vertical" />
                 <span>
                     <iconpark-icon size="14" name="fengji" style="color: #ffd72b"></iconpark-icon>
-                    风机
+                    推荐风机
                 </span>
                 <a-divider type="vertical" />
                 <span>
                     <iconpark-icon size="14" name="fengji" style="color: #7df9ff"></iconpark-icon>
-                    推荐风机
+                    备选风机
                 </span>
             </div>
         </tdMapNew>
@@ -119,7 +119,7 @@
         {
             name: '主/次风向',
             dataIndex: 'mainWindDir/secondWindDir',
-            data: '--',
+            data: '--/--',
         },
     ]);
     const powerData = ref([]);
@@ -129,11 +129,16 @@
             if (res.code === 200) {
                 console.log(res);
                 if (res.data) {
-                    masterData.map((ele) => {
-                        ele['data'] =
-                            res.data[ele.dataIndex] || res.data[ele.dataIndex] == 0
+                    masterData.value.map((ele) => {
+                        if(ele.dataIndex == 'mainWindDir/secondWindDir') {
+                            ele['data'] = `${res.data['mainWindDir'] ? res.data['mainWindDir'] : '--'}/${res.data['secondWindDir'] ? res.data['secondWindDir'] : '--'}`
+                        } else {
+                            ele['data'] =
+                            res.data[ele.dataIndex] || res.data[ele.dataIndex] === 0
                                 ? res.data[ele.dataIndex]
                                 : '--';
+                        };
+                        
                     });
                 }
             }
@@ -420,6 +425,7 @@
         }
         :deep(.tdt-infowindow-content p) {
             margin: 0;
+            text-align: center;
         }
     }
 </style>

@@ -6,7 +6,7 @@
             </li>
         </ul>
         <ul>
-            <li v-for="(data, dataIndex) in props.powerData" @click="activeIndex = activeIndex == dataIndex ? null : dataIndex" :class="activeIndex == dataIndex ? 'activeLi' : ''">
+            <li v-for="(data, dataIndex) in props.powerData" @click="activeIndex = activeIndex == dataIndex ? null : dataIndex, emitFanInfo(activeIndex)" :class="activeIndex == dataIndex ? 'activeLi' : ''">
                 <span v-for="th in dataIndexThArr">
                     {{ data[th.dataIndex] }}
                 </span>
@@ -120,6 +120,10 @@
         if (index > -1) {
             activeIndex.value = index;
         }
+    }
+    const emitFanInfo = (index) => {
+        console.log(props.powerData[index]);
+        eventBus.emit('setFanInfo', props.powerData[index]['label']);
     }
     onMounted(() => {
         eventBus.on('setWinInfo', updateActiveIndex)

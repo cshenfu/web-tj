@@ -247,7 +247,7 @@
                 >
                     <span
                         class="operation-btn-item"
-                        v-softDog="{ callback: checkFile, params: record,packageType: PACKAGE_TYPE.auto }"
+                        v-softDog="{ callback: previewResult, params: record,packageType: PACKAGE_TYPE.auto }"
                         v-if="record.projectStatus == 5"
                         >预览</span
                     >
@@ -382,15 +382,13 @@
         handleSearch(searchKey.value, 1);
     };
     // 预览文件
-    const checkFile = (file) => {
+    const previewResult = (file) => {
         // 用户行为日志--预览报告
         gtag('event', 'report_preview', {
             user_info_id: sessionStorage.getItem('userId'),
             project_info_id: file.id,
         });
         sessionStorage.setItem('projectID', file.id);
-        // sessionStorage.setItem('pdfReportObjectKey', data.pdfReportObjectKey || '');
-        // window.open(location.origin + '/pdfPreview');
         router.push({
             path: '/autoMapResult'
         })
