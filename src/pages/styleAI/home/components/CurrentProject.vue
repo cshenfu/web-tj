@@ -162,12 +162,23 @@ const checkFile = (data) => {
         user_info_id: sessionStorage.getItem('userId'),
         project_info_id: data.id
     });
-    if (!data.pdfReportObjectKey) {
-        message.error('暂无生成报告');
-        return;
+    if (data.itemType == 1) {
+        // 风机项目
+        if (!data.pdfReportObjectKey) {
+            message.error('暂无生成报告');
+            return;
+        }
+        sessionStorage.setItem('pdfReportObjectKey', data.pdfReportObjectKey || '');
+        window.open(location.origin + '/pdfPreview');
+    } else {
+        // 自动布机
+        sessionStorage.setItem('projectName', data.projectName);
+        sessionStorage.setItem('projectID', data.id);
+        router.push({
+            path: '/styleAI/createAuto',
+        })
     }
-    sessionStorage.setItem('pdfReportObjectKey', data.pdfReportObjectKey || '');
-    window.open(location.origin + '/pdfPreview');
+    
 };
 // 下载
 const downFile = async (file) => {
