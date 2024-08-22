@@ -348,8 +348,7 @@ const btnsList = {
             },
             {
                 btnNme: '调整',
-                icon: 'shanchu',
-                specialClass: 'delete-icon',
+                icon: 'bianji',
                 packageType: PACKAGE_TYPE.auto,
                 clickEvents: (e) => handleChangeFile(e)
             }

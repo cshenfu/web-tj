@@ -5,7 +5,7 @@
                 <span v-for="th in dataIndexThArr" v-html="th.name"></span>
             </li>
         </ul>
-        <ul>
+        <ul class="generator-meter-ul">
             <li v-for="(data, dataIndex) in props.powerData" @click="activeIndex = activeIndex == dataIndex ? null : dataIndex, emitFanInfo(activeIndex)" :class="activeIndex == dataIndex ? 'activeLi' : ''">
                 <span v-for="th in dataIndexThArr">
                     {{ data[th.dataIndex] }}
@@ -119,6 +119,7 @@
         const index = props.powerData.findIndex(ele => ele.label == value);
         if (index > -1) {
             activeIndex.value = index;
+            document.getElementsByClassName('generator-meter-ul')[0].scrollTop = index * 40;
         }
     }
     const emitFanInfo = (index) => {
