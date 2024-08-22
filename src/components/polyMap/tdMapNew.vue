@@ -13,6 +13,7 @@
     import iconImg3 from '@/assets/img/mapIcon/jieruzhan.png';
     import iconImg4 from '@/assets/img/customer-icon.png';
     import iconImg5 from '@/assets/img/mapIcon/fan.png';
+    import {tdKey} from '@/assets/js/static';
     import geoJsonData from './JBNT.json';
     // import geoJsonData from './aaa.json';
     // import geoJsonData from './STHX.json';
@@ -263,11 +264,11 @@
         map.enableScrollWheelZoom();
         // 矢量地形底图
         let imageURL1 =
-            'http://t0.tianditu.gov.cn/img_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=img&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=429657aadca28e2e467243852a0b388d';
+            'http://t0.tianditu.gov.cn/img_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=img&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=' + tdKey;
         let lay1 = new T.TileLayer(imageURL1, { minZoom: 1, maxZoom: 30 });
         // 矢量标注图
         let imageURL2 =
-            'http://t0.tianditu.gov.cn/cia_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=cia&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=429657aadca28e2e467243852a0b388d';
+            'http://t0.tianditu.gov.cn/cia_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=cia&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=' + tdKey;
         let lay2 = new T.TileLayer.TDT(imageURL2, { minZoom: 1, maxZoom: 30 });
         map.addLayer(lay1);
         map.addLayer(lay2);

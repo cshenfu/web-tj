@@ -29,7 +29,8 @@ const fileIconList = {
     'default':  1,
     'auto': 2
   }
-
+  // 天地图Key
+  const tdKey = '429657aadca28e2e467243852a0b388d';
   const dogKey = 1;
   // 机密狗配置环境文件
   const configurationPath = {
@@ -57,5 +58,6 @@ export {
     templatePath,
     guideReportPath,
     pdfViewConfigurationPath,
-    PACKAGE_TYPE
+    PACKAGE_TYPE,
+    tdKey
 }

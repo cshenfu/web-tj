@@ -79,8 +79,8 @@
             data: '--',
         },
         {
-            name: '建议风机/台',
-            dataIndex: 'deviceNum',
+            name: '建议风机/MW',
+            dataIndex: 'deviceCapacity',
             data: '--',
         },
         {
