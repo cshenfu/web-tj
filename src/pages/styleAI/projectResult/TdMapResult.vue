@@ -5,14 +5,14 @@
                 <header>
                     <span>
                         <iconpark-icon name="xiangmutubiao" size="20"></iconpark-icon>
-                        瓮安县建中枫香坪风电场</span
+                        {{projectName}}</span
                     >
                     <div class="group-button">
-                        <a-button>
+                        <a-button @click="exportDataFan">
                             <iconpark-icon name="daochu"></iconpark-icon>
                             导出风机点位</a-button
                         >
-                        <a-button>
+                        <a-button @click="exportDataPower">
                             <iconpark-icon name="daochu"></iconpark-icon>
                             导出发电量表</a-button
                         >
@@ -67,9 +67,11 @@
     import { ref, nextTick, onBeforeMount } from 'vue';
     import eventBus from '@/utils/eventBus.js';
     import { getDeviceData, getPowerList, getDevicePoint } from '@/api/modules/autoResult.js';
+    import { exportExcel } from '@/utils/exportExcel'
     const activeKey = ref('1');
     const tdMapNewRef = ref(null);
     const projectId = ref(null);
+    const projectName = ref('--');
     const masterData = ref([
         {
             name: '推荐风机/台',
@@ -123,6 +125,7 @@
         },
     ]);
     const powerData = ref([]);
+    const fanExcelData = ref([]);
     // 请求主要数据
     const getDeviceDataEvent = () => {
         getDeviceData(projectId.value).then((res) => {
@@ -234,6 +237,14 @@
                     if (res.data.windTurbineList) {
                         fanData = res.data.windTurbineList.filter((ele) => ele.type == 1);
                         fan1Data = res.data.windTurbineList.filter((ele) => ele.type == 2);
+                        res.data.windTurbineList.length && res.data.windTurbineList.map(ele => {
+                            if (ele.type == 1) {
+                                ele.label = `${ele.label}（推荐风机）`;
+                            } else {
+                                ele.label = `${ele.label}（备选风机）`;
+                            }
+                            fanExcelData.value.push(ele);
+                        })
                     }
                     nextTick(() => {
                         formatDevicePoint(pointData, cftData, fanData, fan1Data);
@@ -242,8 +253,21 @@
             }
         });
     };
+    // 导出风机点位Excel
+    const exportDataFan = () => {
+        const fields = ['label', 'lng', 'lat']
+        const headers = ['标签', 'X', 'Y']
+        exportExcel(fanExcelData.value, fields, headers, `${projectName.value}风机点位.xlsx`, '风机点位');
+    }
+    // 导出发电量Excel
+    const exportDataPower = () => {
+        const fields = ['label', 'x', 'y', 'z', 'energyDensity', 'theoryPower', 'powerWithWake', 'yearPower', 'fullPowerHours', 'avgWindSpeed', 'rateWithWake', 'airDensity']
+        const headers = ['标签', 'X', 'Y', 'Z', '能量密度（W/m²）', '理论发电量（MWh/a）', '考虑尾流发电量（MWh/a）', '年上网电量（万kWh）', '满发小时数（h）', '平均风速（m/s）', '尾流折减率（%）', '空气密度（kg/m³）'];
+        exportExcel(powerData.value, fields, headers, `${projectName.value}发电量表.xlsx`, '发电量表');
+    }
     onBeforeMount(() => {
         projectId.value = sessionStorage.getItem('projectID');
+        projectName.value = sessionStorage.getItem('projectName');
         if (projectId.value) {
             // 请求主要数据
             getDeviceDataEvent();

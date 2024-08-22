@@ -388,6 +388,8 @@
             user_info_id: sessionStorage.getItem('userId'),
             project_info_id: file.id,
         });
+        console.log(file);
+        sessionStorage.setItem('projectName', file.projectName);
         sessionStorage.setItem('projectID', file.id);
         router.push({
             path: '/autoMapResult'
