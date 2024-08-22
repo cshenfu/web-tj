@@ -237,14 +237,17 @@
                     if (res.data.windTurbineList) {
                         fanData = res.data.windTurbineList.filter((ele) => ele.type == 1);
                         fan1Data = res.data.windTurbineList.filter((ele) => ele.type == 2);
-                        res.data.windTurbineList.length && res.data.windTurbineList.map(ele => {
-                            if (ele.type == 1) {
-                                ele.label = `${ele.label}（推荐风机）`;
-                            } else {
-                                ele.label = `${ele.label}（备选风机）`;
-                            }
-                            fanExcelData.value.push(ele);
-                        })
+                        if (res.data.windTurbineList.length) {
+                            const windTurbineList = JSON.parse(JSON.stringify(res.data.windTurbineList));
+                            windTurbineList.map(ele => {
+                                if (ele.type == 1) {
+                                    ele.label = `${ele.label}（推荐风机）`;
+                                } else {
+                                    ele.label = `${ele.label}（备选风机）`;
+                                }
+                                fanExcelData.value.push(ele);
+                            })
+                        }
                     }
                     nextTick(() => {
                         formatDevicePoint(pointData, cftData, fanData, fan1Data);

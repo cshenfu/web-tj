@@ -178,14 +178,12 @@
         map.centerAndZoom(new T.LngLat(target.or.lng, target.or.lat));
         eventBus.emit('setWinInfo', target.options.info);
     };
+    // 发电量表传过来的信息，对应的风机显示label
     const getSelectFanToWinInfo = (label) => {
-        console.log(label);
         const allMarkers = map.getOverlays();
-        console.log(allMarkers, '获取所有的风机');
         allMarkers.length && allMarkers.map(ele => {
             if (ele.options) {
                 if (ele.options.info === label) {
-                    console.log(ele);
                     setWinInfo(ele, ele);
                 }
             }
