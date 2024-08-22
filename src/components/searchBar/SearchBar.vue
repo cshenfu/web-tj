@@ -99,7 +99,7 @@
         //     window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth,
         // );
         window.onresize = () => {
-            showMoreKey.value = searchCont.value.offsetHeight > 50;
+            searchCont.value && (showMoreKey.value = searchCont.value.offsetHeight > 50);
         };
     });
 </script>

@@ -38,12 +38,14 @@ const router = useRouter();
 const leftMenuActiveIndex = ref()
 // 计算出菜单
 const getLeftMenuData = computed(() => {
+  publicDataStore.headActiveKey = route.meta?.parentActiveKey;
   let activeKeyRoutes = []
   let leftMenuData = []
   if (publicDataStore.headActiveKey !== -1) {
     activeKeyRoutes = findActiveKeyRoutes(routes[0]['children'], publicDataStore.headActiveKey)
     leftMenuData = activeKeyRoutes.filter(route => route.meta?.leftMenu);
   }
+  console.log(leftMenuData, '计算结果');
   return leftMenuData
 })
 const findActiveKeyRoutes = (routes, activeKey) => {
@@ -64,6 +66,7 @@ const goPath = (item) => {
 }
 watch(() => route, (newVal) => {
   if(newVal.meta?.leftActive) {
+    publicDataStore.headActiveKey = newVal.meta?.parentActiveKey;
     leftMenuActiveIndex.value = newVal.meta?.leftActive
   }else {
     leftMenuActiveIndex.value = newVal.path

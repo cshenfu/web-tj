@@ -2,7 +2,7 @@
     <div class="head-component">
         <div class="head-logo">
             <!-- <img src="@/assets/img/login/login-logo-new.png" alt="" /> -->
-            <img style="cursor: pointer;" src="@/assets/img/login/login-logo.png" alt="" @click="goHome" />
+            <img style="cursor: pointer;" src="@/assets/img/login/login-logo.png" alt="" @click="goJump(menu[0])" />
             <!-- <span>风电可研Ai平台</span> -->
         </div>
         <div class="head-menu">
@@ -83,12 +83,6 @@
             });
         }
     };
-    // 跳转首页
-    const goHome = () => {
-        router.push({
-            path: '/styleAI/home',
-        });
-    };
     const visibleChange = (value) => {
         isShow.value = value;
     };
@@ -116,24 +110,8 @@
         }
         isShow.value = false;
     };
-    // 退出登录
-    const  userLogout = async()=> {
-        try {
-            let res = await logout()
-            console.log('退出登录',res);
-            if(res.data){
-                sessionStorage.clear();
-                router.push({
-                    path: '/wh/login',
-                });
-            }
-            
-        }catch(err){
-            message.error(err.msg)
-        }
-    }
     onBeforeMount(()=> {
-        menu.value =routes[0]['children'].filter((item)=>!item.meta.isShowHeadMenu)
+        menu.value = routes[0]['children'].filter((item)=>!item.meta.isShowHeadMenu)
     })
     onMounted(() => {
         // 获取用户信息
@@ -165,8 +143,11 @@
     return null; // 如果未找到匹配的路径，返回null
 }
     //监听路由
-    // watch(()=>router.currentRoute.value.path,(nl)=> {
-    // },{immediate:true,deep:true})
+    watch(()=>router.currentRoute.value.path,(nl)=> {
+        console.log(router.currentRoute.value.path);
+        const currentRoute = router.currentRoute.value.path;
+        findParentRoute(menu.value,currentRoute,null);
+    },{immediate:true,deep:true})
     onUnmounted(() => {
     })
 </script>
