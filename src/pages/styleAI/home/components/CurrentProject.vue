@@ -132,7 +132,7 @@ const getUpdateList = (val) => {
 }
 // 调整
 const handleChangeFile = async(file) => {
-    let path = file.itemType == 1 ? '/styleAI/create' : ''
+    let path = file.itemType == 1 ? '/styleAI/create' : '/styleAI/createAuto'
     // 用户行为日志--调整
     gtag('event', 'adjust_project', {
         user_info_id: sessionStorage.getItem('userId'),
