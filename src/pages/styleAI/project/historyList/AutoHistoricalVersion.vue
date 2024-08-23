@@ -48,7 +48,7 @@
                         <template #content>
                             <p class="error-reason">{{ record.reason }}</p>
                         </template>
-                        <iconpark-icon name="bangzhu" style="color: #036b64"></iconpark-icon>
+                        <iconpark-icon name="bangzhu" style="color: #036b64;cursor: pointer;"></iconpark-icon>
                     </a-popover>
                 </div>
                 <!-- 审核计算已完成 -->
@@ -163,20 +163,19 @@
     import {
         MY_AUTO_TABLE_LIST_CLOUMN,
         getAreaData,
-        PROJECT_STATUS,
+        removeEmpty
     } from '../project';
     import { message, Modal } from 'ant-design-vue';
     import { useRouter,useRoute } from 'vue-router';
     import {} from '@/api/modules/project';
-    import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     import dayjs from 'dayjs';
-    import { useProjectHandle } from '../useProject.js';
     import eventBus from '@/utils/eventBus';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
-    import { useObsUpload } from '@/components/obsClient/obsUpload.js';
     import {PACKAGE_TYPE,} from '@/assets/js/static.js';
     import {getProjectListIsCheck} from '@/api/modules/home.js';
-    const obsUpload = useObsUpload();
+    import {
+        getHistoryList,
+    } from '@/api/modules/project';
     const props = defineProps({
         automaticTotal: {
             type: Number,
@@ -222,14 +221,33 @@
         initData();
     };
     // 初始化数据
-    const initData = async () => {
-        searchCont.value.itemType = PACKAGE_TYPE.auto;
-        let { initDataList } = await useProjectHandle();
-        await initDataList(searchCont.value, page).then((res) => {
-            dataList.value = res.dataLists.value;
-            page.value.totalNum = res.total.value;
-            loading.value = res.loading.value;
-            emits('update:automaticTotal', res.total.value);
+       // 初始化数据
+       const initData = () => {
+        loading.value = true;
+        let searchData = {
+            projectId: route.query.id,
+            provinceCode: searchKey.areaCode?.length > 0 ? searchKey.areaCode[0] : '',
+            cityCode: searchKey.areaCode?.length > 0 ? searchKey.areaCode[1] : '',
+            countyCode: searchKey.areaCode?.length > 0 ? searchKey.areaCode[2] : '',
+            projectStatus: searchKey.projectStatus,
+            minCurrentProjectCapacity: searchKey.minCurrentProjectCapacity,
+            maxCurrentProjectCapacity: searchKey.maxCurrentProjectCapacity,
+            startTime: searchKey.dataTime?.length > 0 ? searchKey.dataTime[0] : '',
+            endTime: searchKey.dataTime?.length > 0 ? searchKey.dataTime[1] : '',
+            projectName: searchKey.projectName,
+            pageNo: page.value.pageNo,
+            pageSize: page.value.pageSize,
+            
+        };
+        searchData.itemType = PACKAGE_TYPE.auto
+        let data = removeEmpty(searchData);
+        getHistoryList(data).then((res) => {
+            dataList.value = res.data?.list?.map((item) => {
+                item.areaName = item.provinceName? `${item.provinceName}/${item.cityName}/${item.districtName}` : '--'
+                return item;
+            });
+            page.value.totalNum = res.data?.total;
+            loading.value = false;
         });
     };
     // 预览文件

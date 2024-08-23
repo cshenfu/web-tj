@@ -46,7 +46,7 @@
                         <template #content>
                             <p class="error-reason">{{ record.reason }}</p>
                         </template>
-                        <iconpark-icon name="bangzhu" style="color: #036b64"></iconpark-icon>
+                        <iconpark-icon name="bangzhu" style="color: #036b64;cu"></iconpark-icon>
                     </a-popover>
                 </div>
                 <!-- 审核计算已完成 -->
@@ -312,10 +312,7 @@
         let data = removeEmpty(searchData);
         getHistoryList(data).then((res) => {
             dataList.value = res.data?.list?.map((item) => {
-                item.areaName = getAreaName(
-                    [item.provinceCode, item.cityCode, item.districtCode],
-                    areaCodeOptions.value,
-                );
+                item.areaName = item.provinceName? `${item.provinceName}/${item.cityName}/${item.districtName}` : '--'
                 return item;
             });
             page.value.totalNum = res.data?.total;

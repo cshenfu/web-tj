@@ -161,7 +161,7 @@
                         <template #content>
                             <p class="error-reason">{{ record.reason }}</p>
                         </template>
-                        <iconpark-icon name="bangzhu" style="color: #036b64"></iconpark-icon>
+                        <iconpark-icon name="bangzhu" style="color: #036b64; cursor: pointer;"></iconpark-icon>
                     </a-popover>
                 </div>
                 <!-- 审核计算已完成 -->

@@ -1,3 +1,5 @@
+import createProject from '@/pages/styleAI/home/createProject.vue';
+import createAutoProject from '@/pages/styleAI/home/createAutoProject.vue';
 export const routes = [
     {
         path: '/',
@@ -30,7 +32,8 @@ export const routes = [
                     {
                         path: '/styleAI/create',
                         name: 'createProject',
-                        component: () => import('@/pages/styleAI/home/createProject.vue'),
+                        // component: () => import('@/pages/styleAI/home/createProject.vue'),
+                        component: createProject,
                         meta: {
                             title: '创建一键可研项目',
                             isShowLeftMenu: 'no', // 是否展示左侧菜单
@@ -40,7 +43,8 @@ export const routes = [
                     {
                         path: '/styleAI/createAuto',
                         name: 'createAutoProject',
-                        component: () => import('@/pages/styleAI/home/createAutoProject.vue'),
+                        // component: () => import('@/pages/styleAI/home/createAutoProject.vue'),
+                        component:createAutoProject,
                         meta: {
                             title: '创建自动布机项目',
                             isShowLeftMenu: 'no', // 是否展示左侧菜单
@@ -97,6 +101,8 @@ export const routes = [
                         component: () => import('@/pages/resultReport/ReportResult.vue'),
                         meta: {
                             title: '项目结果页',
+                            leftActive:'/styleAI/project',
+                            parentActiveKey:'wind',
                         },
                     },
                     {
@@ -113,6 +119,8 @@ export const routes = [
                         component: () => import('@/pages/resultReport/AutoResult.vue'),
                         meta: {
                             title: '自动布机项目结果页',
+                            leftActive:'/styleAI/project',
+                            parentActiveKey:'wind',
                         },
                     },
                    {

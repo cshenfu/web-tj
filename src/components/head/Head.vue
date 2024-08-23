@@ -144,9 +144,7 @@
 }
     //监听路由
     watch(()=>router.currentRoute.value.path,(nl)=> {
-        console.log(router.currentRoute.value.path);
-        const currentRoute = router.currentRoute.value.path;
-        findParentRoute(menu.value,currentRoute,null);
+        findParentRoute(menu.value,nl,null);
     },{immediate:true,deep:true})
     onUnmounted(() => {
     })
