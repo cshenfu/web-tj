@@ -8,8 +8,8 @@
             class="login-bg"
         />
         <div class="logo-box">
-            <img src="@/assets/img/login/login-logo-new.png" alt="" />
-            <!-- <img src="@/assets/img/login/login-logo.png" alt="" /> -->
+            <!-- <img src="@/assets/img/login/login-logo-new.png" alt="" /> -->
+            <img src="@/assets/img/login/login-logo.png" alt="" />
             <!-- <span> 中国大唐集团有限公司 </span> -->
         </div>
         <div class="login-content">
