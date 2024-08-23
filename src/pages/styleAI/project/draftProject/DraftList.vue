@@ -1,7 +1,6 @@
 <template>
     <div class="project-list">
-        <template v-if="draftListTotal || automaticTotal">
-            <div class="project-tabs">
+        <div class="project-tabs" v-show="isShowList">
                 <ul class="project-tabs-ul">
                     <li
                         v-if="draftListTotal"
@@ -19,7 +18,7 @@
                     >
                 </ul>
             </div>
-            <div class="project-content">
+            <div class="project-content" v-show="isShowList">
                 <draft-project-list
                     v-show="activeKey == 1"
                     v-model:draftListTotal="draftListTotal"
@@ -30,8 +29,7 @@
                 
                 ></draft-auto-project-list>
             </div>
-        </template>
-        <div class="empty-img-wrap" v-else>
+        <div class="empty-img-wrap" v-show="!isShowList">
             <img src="@/assets/img/index/empty-home.png" class="empty-img" alt="">
             <p>暂无数据</p>
         </div>
@@ -64,9 +62,9 @@
     const draftListTotal = ref(0);
     const automaticTotal = ref(0); // 自动布机
     const activeKey = ref(draftListTotal.value?'1':'2'); // 默认显示一键可研
-    /**
-     * 路由对象
-     */
+    const isShowList = computed(() => {
+        return draftListTotal.value || automaticTotal.value;
+    })
     const route = useRoute();
     /**
      * 路由实例

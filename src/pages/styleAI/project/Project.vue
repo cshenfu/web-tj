@@ -1,7 +1,6 @@
 <template>
     <div class="project-list">
-        <template  v-if="projectListTotal || automaticTotal">
-            <div class="project-tabs">
+            <div class="project-tabs"  v-show="isShowList">
                 <ul class="project-tabs-ul">
                     <li
                         v-if="projectListTotal"
@@ -19,15 +18,14 @@
                     >
                 </ul>
             </div>
-            <div class="project-content">
+            <div class="project-content"  v-show="isShowList">
+                <automatic-list   v-show="activeKey == 2" v-model:automaticTotal="automaticTotal"></automatic-list>
                 <my-project-list
                     v-show="activeKey == 1"
                     v-model:projectListTotal="projectListTotal"
                 ></my-project-list>
-                <automatic-list   v-show="activeKey == 2" v-model:automaticTotal="automaticTotal"></automatic-list>
             </div>
-        </template>
-        <div class="empty-img-wrap" v-else>
+        <div class="empty-img-wrap" v-show="!isShowList">
             <img src="@/assets/img/index/empty-home.png" class="empty-img" alt="">
             <p>暂无数据</p>
         </div>
@@ -60,6 +58,9 @@
     const projectListTotal = ref(0); //一键可研
     const automaticTotal = ref(0); // 自动布机
     const activeKey = ref(projectListTotal.value?'1':'2'); // 默认显示一键可研
+    const isShowList = computed(() => {
+        return projectListTotal.value || automaticTotal.value;
+    })
     /**
      * 路由对象
      */
