@@ -70,7 +70,7 @@ import printJS from 'print-js';
 import {message} from 'ant-design-vue';
 import {getSimpleCapacityList,getProjectListIsCheck} from '@/api/modules/home';
 import dayjs from 'dayjs';
-import {postLogPreview, postLogPrint, postLogDownload} from '@/api/modules/userLog.js';
+import {postLog} from '@/api/modules/userLog.js';
 const obsUpload = useObsUpload();
 const route = useRoute();
 const router = useRouter();
@@ -164,7 +164,7 @@ const checkFile = (data) => {
         project_info_id: data.id
     });
     // 用户行为日志--预览报告（给后端记录）
-    postLogPreview();
+    postLog({type: 1});
     if (!data.pdfReportObjectKey) {
             message.error('暂无生成报告');
             return;
@@ -183,7 +183,7 @@ const downFile = async (file) => {
         project_info_id: file.id,
     });
     // 用户行为日志--下载报告（给后端记录）
-    postLogDownload();
+    postLog({type: 3});
     if (!file.pdfReportObjectKey) {
         message.error('暂无生成报告');
         return;
@@ -204,7 +204,7 @@ const printFile = (file) => {
         user_info_id: sessionStorage.getItem('userId'),
         project_info_id: file.id,
     });
-    postLogPrint();
+    postLog({type: 2});
     if (!file.pdfReportObjectKey) {
         message.error('暂无生成报告');
         return;
@@ -235,7 +235,7 @@ const checkAutoFile = (data) => {
         user_info_id: sessionStorage.getItem('userId'),
         project_info_id: data.id,
     });
-    postLogPreview();
+    postLog({type: 1});
     sessionStorage.setItem('projectID', data.id);
     sessionStorage.setItem('projectName', data.projectName);
     router.push({
