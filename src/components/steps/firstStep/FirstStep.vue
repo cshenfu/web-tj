@@ -1280,24 +1280,31 @@
                 const element = infoDatas.avoidAreaFileGroupList[index];
                 const subIndex = element.files.findIndex((ele) => ele.fileSuffix == 'shp');
                 if (subIndex > -1) {
-                    console.log(index);
+                    
                     // const res = await obsClient.getFileUrl(element.files[subIndex]['filePath']);
                     try {
-                        const rew = await obsClient.copyFile(
+                        await obsClient.copyFile(
                             'shpCopy/' + element.files[subIndex]['filePath'],
                             obsClientInfo.bucketname + '/' + element.files[subIndex]['filePath'],
                         );
-                        const geojson = await shp(
-                            'https://' +
+                        console.log(element.files[subIndex]['filePath']);
+                        // const geojson = await shp(
+                        //     'https://' +
+                        //         obsClientInfo.publicBucketname +
+                        //         '.obs.cn-north-4.myhuaweicloud.com/shpCopy/' +
+                        //         element.files[subIndex]['filePath'],
+                        // );
+                        shp('https://' +
                                 obsClientInfo.publicBucketname +
                                 '.obs.cn-north-4.myhuaweicloud.com/shpCopy/' +
-                                element.files[subIndex]['filePath'],
-                        );
-                        eventBus.emit('uploadAvoid', {
-                            data: geojson,
-                            name: 'name',
-                            type: 'AreaOfAvoidance',
-                        });
+                                element.files[subIndex]['filePath']).then(res => {
+                                    console.log(res);
+                                })
+                        // eventBus.emit('uploadAvoid', {
+                        //     data: geojson,
+                        //     name: 'name',
+                        //     type: 'AreaOfAvoidance',
+                        // });
                         // 经纬度渲染完需要删除copy过的文件
                         const rea = await obsClient.delFile(
                             obsClientInfo.publicBucketname,

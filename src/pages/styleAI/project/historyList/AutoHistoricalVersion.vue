@@ -175,6 +175,7 @@
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
     import { useObsUpload } from '@/components/obsClient/obsUpload.js';
     import {PACKAGE_TYPE,} from '@/assets/js/static.js';
+    import {getProjectListIsCheck} from '@/api/modules/home.js';
     const obsUpload = useObsUpload();
     const props = defineProps({
         automaticTotal: {
@@ -248,12 +249,18 @@
         window.open(location.origin + '/pdfPreview');
     };
     // 调整
-    const handleChangeFile = (file) => {
+    const handleChangeFile = async(file) => {
         // 用户行为日志--调整
         gtag('event', 'adjust_project', {
             user_info_id: sessionStorage.getItem('userId'),
             project_info_id: file.id,
         });
+        // 验证此项目是否可以调整
+        const res = getProjectListIsCheck(file.id);
+        if (res.code !== 200 || !res.data) {
+            message.warning('目前存在该项目其他版本计算，暂不能调整');
+            return false;
+        }
         sessionStorage.setItem('projectID', file.id);
         console.log(eventBus);
         router.push({

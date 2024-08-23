@@ -28,32 +28,34 @@
 
     .step-one-active {
         background: url(@/assets/img/step/step-one-active.png) no-repeat;
-        background-size: auto 100%;
+        background-size: 100% 100%;
         color: #ffffff;
     }
 
     .step-two {
         background: url(@/assets/img/step/step-two.png) no-repeat;
-        background-size: auto 100%;
-        margin-left: -18px;
+        background-size: 100% 100%;
+        margin-left: -12px;
     }
 
     .step-two-active {
         background: url(@/assets/img/step/step-two-active.png) no-repeat;
-        background-size: auto 100%;
+        background-size: 100% 100%;
         color: #ffffff;
+        margin-left: -12px;
     }
 
     .step-three {
         background: url(@/assets/img/step/step-three.png) no-repeat;
-        background-size: auto 100%;
-        margin-left: -18px;
+        background-size: 100% 100%;
+        margin-left: -12px;
     }
 
     .step-three-active {
         background: url(@/assets/img/step/step-three-active.png) no-repeat;
-        background-size: auto 100%;
+        background-size: 100% 100%;
         color: #ffffff;
+        margin-left: -12px;
     }
 }
 

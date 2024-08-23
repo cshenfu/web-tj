@@ -97,6 +97,7 @@
     // 上传前验证
     const beforeUpload = async (file) => {
         let uploadResult = await obsUpload.uploadFile(file, props.obsFilePath);
+        console.log(uploadResult, 'obs传过来的额结果');
         fileList.value.push({
             url: uploadResult.obsPath,
             file: file,

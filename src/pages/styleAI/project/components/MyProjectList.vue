@@ -1,62 +1,112 @@
 <template>
     <div class="my-project-list">
-        <SearchBar :searchKey="searchKey" @handleSearch="(e) => handleSearch(e)" @resetSearch="resetSearch">
+        <SearchBar
+            :searchKey="searchKey"
+            @handleSearch="(e) => handleSearch(e)"
+            @resetSearch="resetSearch"
+        >
             <a-flex :vertical="false" wrap="wrap" class="my-project-list-search">
-                <a-cascader @dropdownVisibleChange="(e) => openDropDown(e, 'first')" v-model:value="searchKey.areaCode"
-                    style="width: 140px; margin-right: 10px; margin-bottom: 12px" placeholder="所属区域" allowClear
+                <a-cascader
+                    @dropdownVisibleChange="(e) => openDropDown(e, 'first')"
+                    v-model:value="searchKey.areaCode"
+                    style="width: 140px; margin-right: 10px; margin-bottom: 12px"
+                    placeholder="所属区域"
+                    allowClear
                     :fieldNames="{
-            label: 'regionName',
-            value: 'regionCode',
-            children: 'subList',
-        }" :options="areaCodeOptions">
+                        label: 'regionName',
+                        value: 'regionCode',
+                        children: 'subList',
+                    }"
+                    :options="areaCodeOptions"
+                >
                     <template #suffixIcon>
                         <iconpark-icon name="xiala" v-if="!isSelectOpen.first"></iconpark-icon>
-                        <iconpark-icon name="shouqi" v-if="isSelectOpen.first"
-                            :class="isSelectOpen.first ? 'green' : ''"></iconpark-icon>
+                        <iconpark-icon
+                            name="shouqi"
+                            v-if="isSelectOpen.first"
+                            :class="isSelectOpen.first ? 'green' : ''"
+                        ></iconpark-icon>
                     </template>
                 </a-cascader>
-                <a-select @dropdownVisibleChange="(e) => openDropDown(e, 'second')"
-                    v-model:value="searchKey.projectStatus" style="width: 140px; margin-right: 10px" placeholder="全部状态"
-                    allowClear>
+                <a-select
+                    @dropdownVisibleChange="(e) => openDropDown(e, 'second')"
+                    v-model:value="searchKey.projectStatus"
+                    style="width: 140px; margin-right: 10px"
+                    placeholder="全部状态"
+                    allowClear
+                >
                     <template #suffixIcon>
                         <iconpark-icon name="xiala" v-if="!isSelectOpen.second"></iconpark-icon>
-                        <iconpark-icon name="shouqi" v-if="isSelectOpen.second"
-                            :class="isSelectOpen.second ? 'green' : ''"></iconpark-icon>
+                        <iconpark-icon
+                            name="shouqi"
+                            v-if="isSelectOpen.second"
+                            :class="isSelectOpen.second ? 'green' : ''"
+                        ></iconpark-icon>
                     </template>
-                    <a-select-option v-for="(item, index) in PROJECT_STATUS" :value="item.value" :key="item.value">{{
-            item.label
-        }}</a-select-option>
+                    <a-select-option
+                        v-for="(item, index) in PROJECT_STATUS"
+                        :value="item.value"
+                        :key="item.value"
+                        >{{ item.label }}</a-select-option
+                    >
                 </a-select>
                 <div class="search-item">
                     <span class="search-label-self">本期容量</span>
-                    <div class="range-number-cont" :class="isError ? 'error' : isActive ? 'active' : 'unActive'">
+                    <div
+                        class="range-number-cont"
+                        :class="isError ? 'error' : isActive ? 'active' : 'unActive'"
+                    >
                         <div class="range-number-input">
-                            <a-input-number style="width: 100%; height: 34px" @mouseover="mouseover"
-                                @mouseout="mouseout" @focus="(isActive = true), (isFocus = true)" @blur="blur"
-                                :controls="false" placeholder="最小值" :min="0"
-                                v-model:value="searchKey.minCurrentProjectCapacity"></a-input-number>
+                            <a-input-number
+                                style="width: 100%; height: 34px"
+                                @mouseover="mouseover"
+                                @mouseout="mouseout"
+                                @focus="(isActive = true), (isFocus = true)"
+                                @blur="blur"
+                                :controls="false"
+                                placeholder="最小值"
+                                :min="0"
+                                v-model:value="searchKey.minCurrentProjectCapacity"
+                            ></a-input-number>
                         </div>
                         <span class="custom-icon">~</span>
                         <div class="range-number-input">
-                            <a-input-number style="width: 100%; height: 34px" @mouseover="mouseover"
-                                @mouseout="mouseout" @focus="(isActive = true), (isFocus = true)" @blur="blur"
-                                :controls="false" placeholder="最大值"
-                                v-model:value="searchKey.maxCurrentProjectCapacity"></a-input-number>
+                            <a-input-number
+                                style="width: 100%; height: 34px"
+                                @mouseover="mouseover"
+                                @mouseout="mouseout"
+                                @focus="(isActive = true), (isFocus = true)"
+                                @blur="blur"
+                                :controls="false"
+                                placeholder="最大值"
+                                v-model:value="searchKey.maxCurrentProjectCapacity"
+                            ></a-input-number>
                         </div>
                     </div>
                 </div>
                 <div class="search-item">
                     <span class="search-label-self">创建时间</span>
-                    <a-range-picker inputReadOnly class="custom-time-picker" v-model:value="searchKey.dataTime"
-                        :format="dateFormat" :valueFormat="dateFormat" show-time allowClear>
+                    <a-range-picker
+                        inputReadOnly
+                        class="custom-time-picker"
+                        v-model:value="searchKey.dataTime"
+                        :format="dateFormat"
+                        :valueFormat="dateFormat"
+                        show-time
+                        allowClear
+                    >
                         <template #suffixIcon>
                             <iconpark-icon name="riqi"></iconpark-icon>
                         </template>
                     </a-range-picker>
                 </div>
                 <div class="search-item">
-                    <a-input v-model:value="searchKey.projectName" placeholder="项目名称"
-                        style="width: 220px; text-align: center" allowClear>
+                    <a-input
+                        v-model:value="searchKey.projectName"
+                        placeholder="项目名称"
+                        style="width: 220px; text-align: center"
+                        allowClear
+                    >
                         <template #suffix>
                             <iconpark-icon name="sousuo" size="12"></iconpark-icon>
                         </template>
@@ -64,8 +114,15 @@
                 </div>
             </a-flex>
         </SearchBar>
-        <table-list class="project-table " id="projectTable" :loading="loading" :tableData="dataList"
-            :tableColumn="MY_TABLE_LIST_CLOUMN" :page="page" @changePage="changePage">
+        <table-list
+            class="project-table"
+            id="projectTable"
+            :loading="loading"
+            :tableData="dataList"
+            :tableColumn="MY_TABLE_LIST_CLOUMN"
+            :page="page"
+            @changePage="changePage"
+        >
             <!-- DRAFT(1, "草稿", List.of(1)),
         QUEUE(2, "排队中", List.of(2，3，8)),
         ING(3, "计算中", List.of(4, 7)),
@@ -75,20 +132,29 @@
                 <!-- 状态为1的草稿数据 -->
                 <div class="status-tag default-icon" v-if="record.projectStatus == 1">草稿</div>
                 <!-- 计算中（包含： 初始化、计算中、文件待解析、计算完成） -->
-                <div v-if="record.projectStatus == 3
-            " class="status-content" @click.stop="goToResult(record)">
+                <div
+                    v-if="record.projectStatus == 3"
+                    class="status-content"
+                    @click.stop="goToResult(record)"
+                >
                     <div class="status-tag compute-icon">计算中</div>
                     <div class="long-time">( 预计还剩 {{ record.unDoneHours }} 个小时 )</div>
                 </div>
                 <!-- 排队中 -->
-                <div v-if="record.projectStatus == 2" class="status-tag pending-icon status-content"
-                    @click.stop="goToResult(record)">
+                <div
+                    v-if="record.projectStatus == 2"
+                    class="status-tag pending-icon status-content"
+                    @click.stop="goToResult(record)"
+                >
                     排队中
                 </div>
                 <!-- 计算停止（包含：异常暂停、计算终止） -->
-                <div style="display: flex; align-items:center" v-if="record.projectStatus == 4">
-                    <div class="status-content status-tag error-icon" @click.stop="goToResult(record)"
-                        style="margin-right: 8px;">
+                <div style="display: flex; align-items: center" v-if="record.projectStatus == 4">
+                    <div
+                        class="status-content status-tag error-icon"
+                        @click.stop="goToResult(record)"
+                        style="margin-right: 8px"
+                    >
                         计算停止
                     </div>
                     <a-popover placement="topRight" v-if="record.reason">
@@ -99,8 +165,12 @@
                     </a-popover>
                 </div>
                 <!-- 审核计算已完成 -->
-                <div class="status-tag finish-icon status-content" v-if="record.projectStatus == 5"
-                    @click.stop="goToResult(record)">已完成</div>
+                <div
+                    class="status-tag finish-icon status-content"
+                    v-if="record.projectStatus == 5"
+                    @click.stop="goToResult(record)"
+                    >已完成</div
+                >
             </template>
             <template #projectName="record">
                 <a-popover overlay-class-name="name-popover-self">
@@ -138,7 +208,8 @@
                 <span v-if="!record.internalRateReturnAfterTax">--</span>
             </template>
             <template #yieldRate="record">
-                <div>{{ record.yieldRate }}
+                <div
+                    >{{ record.yieldRate }}
                     <span v-if="!record.yieldRate">--</span>
                     <span v-else>%</span>
                 </div>
@@ -159,62 +230,123 @@
             </template>
             <template #reportFinishTime="record">
                 <div>{{
-            record.reportFinishTime
-                ? dayjs(record.reportFinishTime).format('YYYY-MM-DD HH:mm:ss')
-                : '--'
-        }}</div>
+                    record.reportFinishTime
+                        ? dayjs(record.reportFinishTime).format('YYYY-MM-DD HH:mm:ss')
+                        : '--'
+                }}</div>
             </template>
             <template #createTime="record">
                 <div>{{
-            record.createTime
-                ? dayjs(record.createTime).format('YYYY-MM-DD HH:mm:ss')
-                : '--'
-        }}</div>
+                    record.createTime
+                        ? dayjs(record.createTime).format('YYYY-MM-DD HH:mm:ss')
+                        : '--'
+                }}</div>
             </template>
             <template #installedCapacity="record">
-                <div>{{record.installedCapacity? record.installedCapacity: '--'}}</div>
+                <div>{{ record.installedCapacity ? record.installedCapacity : '--' }}</div>
             </template>
             <template #deviceCapacity="record">
-                <div>{{record.deviceCapacity? record.deviceCapacity: '--'}} / {{ record.deviceNum?record.deviceNum: '--' }}</div>
+                <div
+                    >{{ record.deviceCapacity ? record.deviceCapacity : '--' }} /
+                    {{ record.deviceNum ? record.deviceNum : '--' }}</div
+                >
             </template>
             <template #yearPower="record">
-                <div>{{record.yearPower? record.yearPower: '--'}}</div>
+                <div>{{ record.yearPower ? record.yearPower : '--' }}</div>
             </template>
             <template #fullLoadHours="record">
-                <div>{{record.fullLoadHours? record.fullLoadHours: '--'}}</div>
+                <div>{{ record.fullLoadHours ? record.fullLoadHours : '--' }}</div>
             </template>
             <template #correctionCoefficient="record">
-                <div>{{record.correctionCoefficient? record.correctionCoefficient: '--'}}</div>
+                <div>{{ record.correctionCoefficient ? record.correctionCoefficient : '--' }}</div>
             </template>
             <template #historyCount="record">
                 <div @click="goToHistory(record)" class="history-num">
                     {{ record.historyCount }}
-                    <iconpark-icon name="chakan" size="12" v-if="record.historyCount > 0"
-                        class="num-icon"></iconpark-icon>
+                    <iconpark-icon
+                        name="chakan"
+                        size="12"
+                        v-if="record.historyCount > 0"
+                        class="num-icon"
+                    ></iconpark-icon>
                 </div>
             </template>
             <template #operation="record">
                 <!-- 只有审核计算完成、计算停止状态才显示按钮 -->
-                <div class="operation-btn" v-if="record.projectStatus == 5 || record.projectStatus == 4">
-                    <span class="operation-btn-item" v-softDog="{ callback: checkFile, params: record, packageType:PACKAGE_TYPE.default}"
-                        v-if="record.projectStatus == 5">预览</span>
-                    <span class="operation-btn-item" v-softDog="{ callback: downloadFile, params: record, packageType:PACKAGE_TYPE.default }"
-                        v-if="record.projectStatus == 5">下载</span>
-                    <span class="operation-btn-item"
-                        v-softDog="{ callback: handleChangeFile, params: record, packageType: PACKAGE_TYPE.default }">调整</span>
-                    <span class="operation-btn-item" v-softDog="{ callback: handleDeleteFile, params: record, packageType:PACKAGE_TYPE.default}"
-                        v-if="record.projectStatus !== 5">
+                <div
+                    class="operation-btn"
+                    v-if="record.projectStatus == 5 || record.projectStatus == 4"
+                >
+                    <span
+                        class="operation-btn-item"
+                        v-softDog="{
+                            callback: checkFile,
+                            params: record,
+                            packageType: PACKAGE_TYPE.default,
+                        }"
+                        v-if="record.projectStatus == 5"
+                        >预览</span
+                    >
+                    <span
+                        class="operation-btn-item"
+                        v-softDog="{
+                            callback: downloadFile,
+                            params: record,
+                            packageType: PACKAGE_TYPE.default,
+                        }"
+                        v-if="record.projectStatus == 5"
+                        >下载</span
+                    >
+                    <span
+                        class="operation-btn-item"
+                        v-softDog="{
+                            callback: handleChangeFile,
+                            params: record,
+                            packageType: PACKAGE_TYPE.default,
+                        }"
+                        >调整</span
+                    >
+                    <span
+                        class="operation-btn-item"
+                        v-softDog="{
+                            callback: handleDeleteFile,
+                            params: record,
+                            packageType: PACKAGE_TYPE.default,
+                        }"
+                        v-if="record.projectStatus !== 5"
+                    >
                         删除
                     </span>
                     <DropDownList class="operation-btn-item" v-if="record.projectStatus == 5">
                         <template #dropDownContent>
                             <ul class="operation-btn-more">
-                                <li class="operation-btn-more-li"
-                                    v-softDog="{ callback: handleChangeAllFile, params: record, packageType:PACKAGE_TYPE.default}">一键优化</li>
-                                <li class="operation-btn-more-li"
-                                v-softDog="{ callback: printFile, params: record, packageType:PACKAGE_TYPE.default }">打印</li>
-                                <li class="operation-btn-more-li"
-                                    v-softDog="{ callback: handleDeleteFile, params: record, packageType:PACKAGE_TYPE.default}">删除</li>
+                                <li
+                                    class="operation-btn-more-li"
+                                    v-softDog="{
+                                        callback: handleChangeAllFile,
+                                        params: record,
+                                        packageType: PACKAGE_TYPE.default,
+                                    }"
+                                    >一键优化</li
+                                >
+                                <li
+                                    class="operation-btn-more-li"
+                                    v-softDog="{
+                                        callback: printFile,
+                                        params: record,
+                                        packageType: PACKAGE_TYPE.default,
+                                    }"
+                                    >打印</li
+                                >
+                                <li
+                                    class="operation-btn-more-li"
+                                    v-softDog="{
+                                        callback: handleDeleteFile,
+                                        params: record,
+                                        packageType: PACKAGE_TYPE.default,
+                                    }"
+                                    >删除</li
+                                >
                             </ul>
                         </template>
                     </DropDownList>
@@ -222,370 +354,383 @@
             </template>
         </table-list>
         <!-- 删除项目 -->
-        <delete-modal-project ref="openDeleteModalRef" msg="确定删除此项目及所有历史版本么？删除后不可恢复" @updateList="getUpdateList"
-            v-if="openDeleteModal">
+        <delete-modal-project
+            ref="openDeleteModalRef"
+            msg="确定删除此项目及所有历史版本么？删除后不可恢复"
+            @updateList="getUpdateList"
+            v-if="openDeleteModal"
+        >
         </delete-modal-project>
         <!-- 一键优化 -->
-        <optimization-modal ref="openTuningModalRef" v-if="openTuningModal" @updateList="getUpdateList"></optimization-modal>
-        <projectPackage :TipsDialogVisible="TipsDialogVisible" :messageType="messageType"
-            @changeShowKey="TipsDialogVisible = false"></projectPackage>
+        <optimization-modal
+            ref="openTuningModalRef"
+            v-if="openTuningModal"
+            @updateList="getUpdateList"
+        ></optimization-modal>
+        <projectPackage
+            :TipsDialogVisible="TipsDialogVisible"
+            :messageType="messageType"
+            @changeShowKey="TipsDialogVisible = false"
+        ></projectPackage>
     </div>
 </template>
 
 <script setup>
-import { ref, reactive, nextTick, onBeforeMount, onMounted, watch, computed } from 'vue';
-import SearchBar from '@/components/searchBar/SearchBar.vue';
-import TableList from '@/components/tableList/TableList.vue';
-import DropDownList from '@/components/tableList/components/DropDownList.vue';
-import TipsModal from './TipsModal.vue';
-import DeleteModalProject from './DeleteModalProject.vue';
-import OptimizationModal from  './OptimizationModal.vue';
-import {
-    MY_TABLE_LIST_CLOUMN,
-    PROJECT_STATUS,
-} from '../project';
-import { message, Modal } from 'ant-design-vue';
-import { useRouter } from 'vue-router';
-import printJS from 'print-js';
-import {PACKAGE_TYPE,} from '@/assets/js/static.js';
-import { checkPackageEffective } from '@/api/modules/reportIndex.js';
-import dayjs from 'dayjs';
-import { useProjectHandle } from '../useProject.js';
-import useAreaDataStore from '@/pinia/modules/areaData';
-import eventBus from '@/utils/eventBus';
-import projectPackage from '@/components/projectPackage/projectPackage.vue';
-import { useObsUpload } from '@/components/obsClient/obsUpload.js';
-import {postLogDownload, postLogPreview, postLogPrint} from '@/api/modules/userLog.js';
-
-const obsUpload = useObsUpload();
-const props = defineProps({
-    projectListTotal: {
-        type: Number,
-        default: 0,
-    },
-});
-const emits = defineEmits(['update:projectListTotal']);
-const router = useRouter();
-const TipsDialogVisible = ref(false);
-const messageType = ref(4);
-// 一键优化参数变量
-const tuningTips = ref(null);
-let validateCheckAdjusting = async (_rule, value) => {
-    if (!value && value !== 0) {
-        return Promise.reject('请输入项目收益');
-    } else {
-        // 检查
-        if (tuningTips.value) {
-            if (
-                Number(value) > tuningTips.value.maxYield ||
-                Number(value) < tuningTips.value.minYield
-            ) {
-                return Promise.reject(
-                    `收益率值需在${tuningTips.value.minYield}%~${tuningTips.value.maxYield}%范围内，请重新合理调整～`,
-                );
-            } else if (Number(value) == tuningTips.value.nowYield) {
-                return Promise.reject('输入收益率值与原收益率值相同，请重新合理调整～');
+    import { ref, reactive, nextTick, onBeforeMount, onMounted, watch, computed } from 'vue';
+    import SearchBar from '@/components/searchBar/SearchBar.vue';
+    import TableList from '@/components/tableList/TableList.vue';
+    import DropDownList from '@/components/tableList/components/DropDownList.vue';
+    import TipsModal from './TipsModal.vue';
+    import DeleteModalProject from './DeleteModalProject.vue';
+    import OptimizationModal from './OptimizationModal.vue';
+    import { MY_TABLE_LIST_CLOUMN, PROJECT_STATUS } from '../project';
+    import { message, Modal } from 'ant-design-vue';
+    import { useRouter } from 'vue-router';
+    import printJS from 'print-js';
+    import { PACKAGE_TYPE } from '@/assets/js/static.js';
+    import { checkPackageEffective } from '@/api/modules/reportIndex.js';
+    import dayjs from 'dayjs';
+    import { useProjectHandle } from '../useProject.js';
+    import useAreaDataStore from '@/pinia/modules/areaData';
+    import eventBus from '@/utils/eventBus';
+    import projectPackage from '@/components/projectPackage/projectPackage.vue';
+    import { useObsUpload } from '@/components/obsClient/obsUpload.js';
+    import { postLogDownload, postLogPreview, postLogPrint } from '@/api/modules/userLog.js';
+    import { getProjectListIsCheck } from '@/api/modules/home.js';
+    const obsUpload = useObsUpload();
+    const props = defineProps({
+        projectListTotal: {
+            type: Number,
+            default: 0,
+        },
+    });
+    const emits = defineEmits(['update:projectListTotal']);
+    const router = useRouter();
+    const TipsDialogVisible = ref(false);
+    const messageType = ref(4);
+    // 一键优化参数变量
+    const tuningTips = ref(null);
+    let validateCheckAdjusting = async (_rule, value) => {
+        if (!value && value !== 0) {
+            return Promise.reject('请输入项目收益');
+        } else {
+            // 检查
+            if (tuningTips.value) {
+                if (
+                    Number(value) > tuningTips.value.maxYield ||
+                    Number(value) < tuningTips.value.minYield
+                ) {
+                    return Promise.reject(
+                        `收益率值需在${tuningTips.value.minYield}%~${tuningTips.value.maxYield}%范围内，请重新合理调整～`,
+                    );
+                } else if (Number(value) == tuningTips.value.nowYield) {
+                    return Promise.reject('输入收益率值与原收益率值相同，请重新合理调整～');
+                } else {
+                    return Promise.resolve();
+                }
             } else {
                 return Promise.resolve();
             }
-        } else {
-            return Promise.resolve();
         }
-    }
-};
-const rules = {
-    optimizeIncome: [
-        { required: true, max: 100, trigger: ['blur'], validator: validateCheckAdjusting },
-    ],
-};
-let areaDataStore = useAreaDataStore();
-const areaCodeOptions = ref([]);
-const searchKey = ref({
-    areaCode: [],
-    projectStatus: null,
-    minCurrentProjectCapacity: '',
-    maxCurrentProjectCapacity: '',
-    dataTime: [],
-    projectName: '',
-});
-const searchCont = ref({});
-const chooseListDetil = ref({});
-const isSelectOpen = ref({
-    first: false,
-    second: false,
-});
-const openDropDown = (open, type) => {
-    isSelectOpen.value[type] = open;
-};
-const isActive = ref(false);
-const isError = ref(false);
-const isFocus = ref(false);
-const mouseover = () => {
-    isActive.value = true;
-};
-const mouseout = () => {
-    isActive.value = isFocus.value;
-};
-const blur = () => {
-    isActive.value = false;
-    isFocus.value = false;
-};
-const dataList = ref([]);
-const page = ref({
-    pageNo: 1,
-    pageSize: 10,
-    totalNum: 0,
-});
-const dateFormat = 'YYYY-MM-DD HH:mm:ss';
-const loading = ref(true);
-// 搜索
-const handleSearch = (e, val) => {
-    searchCont.value = { ...e };
-    page.value.pageNo = val || 1;
-    initData();
-};
-// 初始化数据
-const initData = async () => {
-    searchCont.value.itemType = PACKAGE_TYPE.default
-    let { initDataList } = await useProjectHandle();
-    await initDataList(searchCont.value, page, 1).then((res) => {
-        dataList.value = res.dataLists.value;
-        page.value.totalNum = res.total.value;
-        loading.value = res.loading.value;
-        emits('update:projectListTotal', res.total.value);
+    };
+    const rules = {
+        optimizeIncome: [
+            { required: true, max: 100, trigger: ['blur'], validator: validateCheckAdjusting },
+        ],
+    };
+    let areaDataStore = useAreaDataStore();
+    const areaCodeOptions = ref([]);
+    const searchKey = ref({
+        areaCode: [],
+        projectStatus: null,
+        minCurrentProjectCapacity: '',
+        maxCurrentProjectCapacity: '',
+        dataTime: [],
+        projectName: '',
     });
-};
-// 重置
-const resetSearch = () => {
-    page.value.pageNo = 1;
-    page.value.pageSize = 10;
-    for (const key in searchKey.value) {
-        if (Object.hasOwnProperty.call(searchKey.value, key)) {
-            searchKey.value[key] = null;
-        }
-    }
-    searchKey.value.areaCode = [];
-    searchKey.value.dataTime = [];
-    handleSearch(searchKey.value, 1);
-};
-// 预览文件
-const checkFile = (data) => {
-    // 用户行为日志--预览报告
-    gtag('event', 'report_preview', {
-        user_info_id: sessionStorage.getItem('userId'),
-        project_info_id: data.id
+    const searchCont = ref({});
+    const chooseListDetil = ref({});
+    const isSelectOpen = ref({
+        first: false,
+        second: false,
     });
-    // 用户行为日志--预览报告（给后端记录）
-    postLogPreview();
-    chooseListDetil.value = data;
-    console.log('预览', data);
-    if (!data.pdfReportObjectKey) {
-        message.error('暂无生成报告');
-        return;
-    }
-    sessionStorage.setItem('pdfReportObjectKey', data.pdfReportObjectKey || '');
-    window.open(location.origin + '/pdfPreview');
-};
-// 下载
-const downloadFile = async(file) => {
-    let { checkPackage } = await useProjectHandle();
-    // 用户行为日志--下载报告
-    gtag('event', 'report_download', {
-        user_info_id: sessionStorage.getItem('userId'),
-        project_info_id: file.id
+    const openDropDown = (open, type) => {
+        isSelectOpen.value[type] = open;
+    };
+    const isActive = ref(false);
+    const isError = ref(false);
+    const isFocus = ref(false);
+    const mouseover = () => {
+        isActive.value = true;
+    };
+    const mouseout = () => {
+        isActive.value = isFocus.value;
+    };
+    const blur = () => {
+        isActive.value = false;
+        isFocus.value = false;
+    };
+    const dataList = ref([]);
+    const page = ref({
+        pageNo: 1,
+        pageSize: 10,
+        totalNum: 0,
     });
-    // 用户行为日志--下载报告（给后端记录）
-    postLogDownload();
-
-    if (!file.pdfReportObjectKey) {
-        message.error('暂无生成报告');
-        return;
-    }
-    // 试用用户无法使用下载功能
-    checkPackage().then((res) => {
-        console.log(res);
-        if (res.isEffective) {
-            file.pdfReportObjectKey &&
-            obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
-                window.open(res);
-            });
-        }
-    })
-}
-// 打印
-const printFile = (file) => {
-    chooseListDetil.value = file;
-    console.log(file);
-    // 用户行为日志--打印报告
-    gtag('event', 'report_print', {
-        user_info_id: sessionStorage.getItem('userId'),
-        project_info_id: file.id
-    });
-    // 用户行为日志--打印报告（给后端记录）
-    postLogPrint();
-    if (!file.pdfReportObjectKey) {
-        message.error('暂无生成报告');
-        return;
-    }
-    file.pdfReportObjectKey &&
-        obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
-            printJS({
-                // printable:
-                //     'https://test-dt.obs.cn-east-3.myhuaweicloud.com/c1/Final-%E5%8D%97%E5%B1%B1%E5%BE%AE%E8%AF%BE%E9%A1%B9%E7%9B%AE%E6%96%B0%E9%97%BB%E7%A8%BF-1211.pdf',
-                printable: res,
-                type: 'pdf',
-                header: null,
-                showModal: true,
-                modalMessage: '打印加载中，请稍后...',
-                targetStyles: ['*'],
-                style: '@page {margin:0 10mm}',
-                onLoadingEnd: function () {
-                    console.log('打印加载完成');
-                },
-            });
+    const dateFormat = 'YYYY-MM-DD HH:mm:ss';
+    const loading = ref(true);
+    // 搜索
+    const handleSearch = (e, val) => {
+        searchCont.value = { ...e };
+        page.value.pageNo = val || 1;
+        initData();
+    };
+    // 初始化数据
+    const initData = async () => {
+        searchCont.value.itemType = PACKAGE_TYPE.default;
+        let { initDataList } = await useProjectHandle();
+        await initDataList(searchCont.value, page, 1).then((res) => {
+            dataList.value = res.dataLists.value;
+            page.value.totalNum = res.total.value;
+            loading.value = res.loading.value;
+            emits('update:projectListTotal', res.total.value);
         });
-};
-// 调整
-const handleChangeFile = async(file) => {
-    // 用户行为日志--调整
-    gtag('event', 'adjust_project', {
-        user_info_id: sessionStorage.getItem('userId'),
-        project_info_id: file.id,
-    });
-    sessionStorage.setItem('projectID', file.id);
-    console.log(eventBus);
-    router.push({
-        path: '/styleAI/create',
-        query: {
-            type: 'edit',
-        },
-    });
-};
-// 一键优化--打开弹窗
-const openTuningModal = ref(false);
-const openTuningModalRef = ref(null)
-const handleChangeAllFile = async(file) => {
-    let { checkPackage } = await useProjectHandle();
-    // 用户行为日志--项目一键优化
-    gtag('event', 'optimize_project', {
-        user_info_id: sessionStorage.getItem('userId'),
-        project_info_id: file.id
-    });
-    openTuningModal.value = true;
-    nextTick(()=> {
-        openTuningModalRef.value.openTuningModalFn(file)
-    })
-// checkPackage().then((res) => {
-    //     if (res.isEffective) {
-    //         openTuningModal.value = true;
-    //         nextTick(()=> {
-    //             openTuningModalRef.value.openTuningModalFn(file)
-    //         })
-    //     }else{
-    //         messageType.value = res.messageType;
-    //         TipsDialogVisible.value = res.TipsDialogVisible;
-    //     }
-    // });
-};
-
-// 删除
-const openDeleteModal = ref(false);
-const openDeleteModalRef = ref(null)
-const handleDeleteFile = (file) => {
-    // 用户行为日志--项目删除
-    gtag('event', 'delete_project', {
+    };
+    // 重置
+    const resetSearch = () => {
+        page.value.pageNo = 1;
+        page.value.pageSize = 10;
+        for (const key in searchKey.value) {
+            if (Object.hasOwnProperty.call(searchKey.value, key)) {
+                searchKey.value[key] = null;
+            }
+        }
+        searchKey.value.areaCode = [];
+        searchKey.value.dataTime = [];
+        handleSearch(searchKey.value, 1);
+    };
+    // 预览文件
+    const checkFile = (data) => {
+        // 用户行为日志--预览报告
+        gtag('event', 'report_preview', {
+            user_info_id: sessionStorage.getItem('userId'),
+            project_info_id: data.id,
+        });
+        // 用户行为日志--预览报告（给后端记录）
+        postLogPreview();
+        chooseListDetil.value = data;
+        console.log('预览', data);
+        if (!data.pdfReportObjectKey) {
+            message.error('暂无生成报告');
+            return;
+        }
+        sessionStorage.setItem('pdfReportObjectKey', data.pdfReportObjectKey || '');
+        window.open(location.origin + '/pdfPreview');
+    };
+    // 下载
+    const downloadFile = async (file) => {
+        let { checkPackage } = await useProjectHandle();
+        // 用户行为日志--下载报告
+        gtag('event', 'report_download', {
             user_info_id: sessionStorage.getItem('userId'),
             project_info_id: file.id,
         });
-    openDeleteModal.value = true;
-    nextTick(() => {
-        openDeleteModalRef.value.openDeleteModalFn(file)
-    })
-};
-// 弹窗操作之后更新列表
-const getUpdateList = (val) => {
-    openDeleteModal.value = false;
-    openTuningModal.value = false;
-    if (val) {
-        initData()
-    }
-}
-// 获取页面分页
-const changePage = (val) => {
-    let { pageNo, pageSize } = val;
-    page.value.pageNo = pageNo;
-    page.value.pageSize = pageSize;
-    handleSearch(searchKey.value, pageNo);
-};
+        // 用户行为日志--下载报告（给后端记录）
+        postLogDownload();
 
-// 查看报告结果生成页
-const goToResult = (record) => {
-    sessionStorage.setItem('projectID', record.id);
-    router.push({
-        path: '/reportResult',
-        query: {
-            projectType: 1
+        if (!file.pdfReportObjectKey) {
+            message.error('暂无生成报告');
+            return;
         }
-    });
-};
-// 查看历史版本
-const goToHistory = (record) => {
-    router.push({
-        path: '/historical',
-        query: {
-            id: record.id,
-            projectTitle: record.projectName,
-        },
-    });
-};
+        // 试用用户无法使用下载功能
+        checkPackage().then((res) => {
+            console.log(res);
+            if (res.isEffective) {
+                file.pdfReportObjectKey &&
+                    obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
+                        window.open(res);
+                    });
+            }
+        });
+    };
+    // 打印
+    const printFile = (file) => {
+        chooseListDetil.value = file;
+        console.log(file);
+        // 用户行为日志--打印报告
+        gtag('event', 'report_print', {
+            user_info_id: sessionStorage.getItem('userId'),
+            project_info_id: file.id,
+        });
+        // 用户行为日志--打印报告（给后端记录）
+        postLogPrint();
+        if (!file.pdfReportObjectKey) {
+            message.error('暂无生成报告');
+            return;
+        }
+        file.pdfReportObjectKey &&
+            obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
+                printJS({
+                    // printable:
+                    //     'https://test-dt.obs.cn-east-3.myhuaweicloud.com/c1/Final-%E5%8D%97%E5%B1%B1%E5%BE%AE%E8%AF%BE%E9%A1%B9%E7%9B%AE%E6%96%B0%E9%97%BB%E7%A8%BF-1211.pdf',
+                    printable: res,
+                    type: 'pdf',
+                    header: null,
+                    showModal: true,
+                    modalMessage: '打印加载中，请稍后...',
+                    targetStyles: ['*'],
+                    style: '@page {margin:0 10mm}',
+                    onLoadingEnd: function () {
+                        console.log('打印加载完成');
+                    },
+                });
+            });
+    };
+    // 调整
+    const handleChangeFile = async (file) => {
+        // 用户行为日志--调整
+        gtag('event', 'adjust_project', {
+            user_info_id: sessionStorage.getItem('userId'),
+            project_info_id: file.id,
+        });
+        // 验证此项目是否可以调整
+        const res = getProjectListIsCheck(file.id);
+        if (res.code !== 200 || !res.data) {
+            message.warning('目前存在该项目其他版本计算，暂不能调整');
+            return false;
+        }
+        sessionStorage.setItem('projectID', file.id);
+        console.log(eventBus);
+        router.push({
+            path: '/styleAI/create',
+            query: {
+                type: 'edit',
+            },
+        });
+    };
+    // 一键优化--打开弹窗
+    const openTuningModal = ref(false);
+    const openTuningModalRef = ref(null);
+    const handleChangeAllFile = async (file) => {
+        let { checkPackage } = await useProjectHandle();
+        // 用户行为日志--项目一键优化
+        gtag('event', 'optimize_project', {
+            user_info_id: sessionStorage.getItem('userId'),
+            project_info_id: file.id,
+        });
+        openTuningModal.value = true;
+        nextTick(() => {
+            openTuningModalRef.value.openTuningModalFn(file);
+        });
+        // checkPackage().then((res) => {
+        //     if (res.isEffective) {
+        //         openTuningModal.value = true;
+        //         nextTick(()=> {
+        //             openTuningModalRef.value.openTuningModalFn(file)
+        //         })
+        //     }else{
+        //         messageType.value = res.messageType;
+        //         TipsDialogVisible.value = res.TipsDialogVisible;
+        //     }
+        // });
+    };
 
-watch(
-    () => areaDataStore.areaArr,
-    (val) => {
-        areaCodeOptions.value = val;
-        if (val.length > 0) {
+    // 删除
+    const openDeleteModal = ref(false);
+    const openDeleteModalRef = ref(null);
+    const handleDeleteFile = (file) => {
+        // 用户行为日志--项目删除
+        gtag('event', 'delete_project', {
+            user_info_id: sessionStorage.getItem('userId'),
+            project_info_id: file.id,
+        });
+        openDeleteModal.value = true;
+        nextTick(() => {
+            openDeleteModalRef.value.openDeleteModalFn(file);
+        });
+    };
+    // 弹窗操作之后更新列表
+    const getUpdateList = (val) => {
+        openDeleteModal.value = false;
+        openTuningModal.value = false;
+        if (val) {
             initData();
         }
-    },
-    { deep: true },
-);
-onBeforeMount(() => { });
-onMounted(async () => {
-    await obsUpload.getFileUrl(
-        'test/fd/pro-485688/20240612183702886673/od/绥宁实测2000图-0715.dwg',
+    };
+    // 获取页面分页
+    const changePage = (val) => {
+        let { pageNo, pageSize } = val;
+        page.value.pageNo = pageNo;
+        page.value.pageSize = pageSize;
+        handleSearch(searchKey.value, pageNo);
+    };
+
+    // 查看报告结果生成页
+    const goToResult = (record) => {
+        sessionStorage.setItem('projectID', record.id);
+        router.push({
+            path: '/reportResult',
+            query: {
+                projectType: 1,
+            },
+        });
+    };
+    // 查看历史版本
+    const goToHistory = (record) => {
+        router.push({
+            path: '/historical',
+            query: {
+                id: record.id,
+                projectTitle: record.projectName,
+            },
+        });
+    };
+
+    watch(
+        () => areaDataStore.areaArr,
+        (val) => {
+            areaCodeOptions.value = val;
+            if (val.length > 0) {
+                initData();
+            }
+        },
+        { deep: true },
     );
-    console.log(obsUpload.urlPath);
-});
+    onBeforeMount(() => {});
+    onMounted(async () => {
+        await obsUpload.getFileUrl(
+            'test/fd/pro-485688/20240612183702886673/od/绥宁实测2000图-0715.dwg',
+        );
+        console.log(obsUpload.urlPath);
+    });
 </script>
 <style scoped lang="scss">
-@import '../project.scss';
+    @import '../project.scss';
 
-.my-project-list {
+    .my-project-list {
+        .my-project-list-search {
+            display: flex;
+            align-items: flex-start;
+        }
 
-    .my-project-list-search {
-        display: flex;
-        align-items: flex-start;
-    }
+        .history-num {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            color: #036b64;
 
-    .history-num {
-        display: flex;
-        align-items: center;
-        cursor: pointer;
-        color: #036b64;
+            .num-icon {
+                margin-left: 5px;
+            }
+        }
 
-        .num-icon {
-            margin-left: 5px;
+        .green {
+            color: #036b64;
         }
     }
 
-    .green {
-        color: #036b64;
+    .error-reason {
+        display: inline-block;
+        max-width: 200px;
+        word-break: break-all;
     }
-}
-
-.error-reason {
-    display: inline-block;
-    max-width: 200px;
-    word-break: break-all;
-}
 </style>

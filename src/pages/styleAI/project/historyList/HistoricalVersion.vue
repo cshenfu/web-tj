@@ -216,7 +216,7 @@
     import {useObsUpload} from '@/components/obsClient/obsUpload.js';
     import { useProjectHandle } from '../useProject.js';
     import {postLogDownload, postLogPreview, postLogPrint} from '@/api/modules/userLog.js';
-
+    import {getProjectListIsCheck} from '@/api/modules/home.js';
     const obsUpload = useObsUpload();
     const router = useRouter();
     const route = useRoute();
@@ -405,6 +405,12 @@
             user_info_id: sessionStorage.getItem('userId'),
             project_info_id: file.id,
         });
+        // 验证此项目是否可以调整
+        const res = getProjectListIsCheck(file.id);
+        if (res.code !== 200 || !res.data) {
+            message.warning('目前存在该项目其他版本计算，暂不能调整');
+            return false;
+        }
         sessionStorage.setItem('projectID', file.id);
         router.push({
             path: '/styleAI/create',

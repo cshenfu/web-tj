@@ -102,7 +102,7 @@
     const resizeStyle = () => {
         customEleStyle.value = {
             top: window.innerHeight - 174 + 'px',
-            left: window.innerWidth - 94 + 'px',
+            left: window.innerWidth - 74 + 'px',
         };
         if (customEleStyle.value.left < window.innerWidth / 2) {
             serviceEleStyle.value.left = 180 + 'px';
