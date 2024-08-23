@@ -215,7 +215,7 @@
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
     import {useObsUpload} from '@/components/obsClient/obsUpload.js';
     import { useProjectHandle } from '../useProject.js';
-    import {postLogDownload, postLogPreview, postLogPrint} from '@/api/modules/userLog.js';
+    import {postLog} from '@/api/modules/userLog.js';
     import {getProjectListIsCheck} from '@/api/modules/home.js';
     const obsUpload = useObsUpload();
     const router = useRouter();
@@ -329,7 +329,7 @@
             project_info_id: file.id,
         });
         // 用户行为日志--预览报告（给后端记录）
-        postLogPreview();
+        postLog({type: 1});
         if (!file.pdfReportObjectKey) {
             message.error('暂无生成报告');
             return;
@@ -346,7 +346,7 @@
             project_info_id: file.id
         });
         // 用户行为日志--下载报告（给后端记录）
-        postLogDownload();
+        postLog({type: 3});
         if (!file.pdfReportObjectKey) {
             message.error('暂无生成报告');
             return;
@@ -372,7 +372,7 @@
             project_info_id: file.id,
         });
         // 用户行为日志--打印报告（给后端记录）
-        postLogPrint();
+        postLog({type: 2});
         if (!file.pdfReportObjectKey) {
             message.error('暂无生成报告');
             return;

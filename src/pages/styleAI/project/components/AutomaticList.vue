@@ -299,7 +299,7 @@
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
     import { useObsUpload } from '@/components/obsClient/obsUpload.js';
     import {PACKAGE_TYPE,} from '@/assets/js/static.js';
-    import { postLogPreview } from '@/api/modules/userLog';
+    import { postLog } from '@/api/modules/userLog';
     import {getProjectListIsCheck} from '@/api/modules/home.js';
     const obsUpload = useObsUpload();
     const props = defineProps({
@@ -390,7 +390,7 @@
             project_info_id: file.id,
         });
         // 用户行为日志———预览报告（给后端用）
-        postLogPreview();
+        postLog({type: 1});
         console.log(file);
         sessionStorage.setItem('projectName', file.projectName);
         sessionStorage.setItem('projectID', file.id);
