@@ -1,12 +1,11 @@
 <template>
     <div class="step-component">
-        <div class="step-one-active step-item" @click="stepCount = 0">
+        <div class="step-one-active step-item">
             <span>1</span>
             <span>项目基本信息</span>
         </div>
         <div
             class="step-item"
-            @click="stepCount >= 1 && (stepCount = 1)"
             :class="stepCount >= 1 ? 'step-two-active' : 'step-two'"
         >
             <span>2</span>
