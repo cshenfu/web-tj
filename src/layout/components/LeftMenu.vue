@@ -43,7 +43,9 @@ const getLeftMenuData = computed(() => {
   let leftMenuData = []
   if (publicDataStore.headActiveKey !== -1) {
     activeKeyRoutes = findActiveKeyRoutes(routes[0]['children'], publicDataStore.headActiveKey)
-    leftMenuData = activeKeyRoutes.filter(route => route.meta?.leftMenu);
+    if (activeKeyRoutes) {
+      leftMenuData = activeKeyRoutes.filter(route => route.meta?.leftMenu);
+    }
   }
   console.log(leftMenuData, '计算结果');
   return leftMenuData
