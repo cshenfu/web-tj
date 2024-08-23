@@ -100,7 +100,6 @@ const tabLists = ref([])
 const getAllPackageEvent = async() => {
   try {
     let res = await getAllPackage()
-    console.log('所有数据',res);
     if(res.data) {
       tabLists.value = ALL_PACAKAGE_DATA.filter(item => res.data.includes(item.value));
       tabIndex.value = tabLists.value[0]['value']
@@ -140,8 +139,8 @@ const getPackageDetailInfoEvent = () => {
     }
   })
 }
-onBeforeMount(() => {
-  getAllPackageEvent()
+onBeforeMount(async() => {
+  await getAllPackageEvent()
   //console.log('2.组件挂载页面之前执行----onBeforeMount')
   getCompanyPackageInfo();
 })

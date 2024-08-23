@@ -234,7 +234,7 @@
                     v-softDog="{
                         callback: onSubmitForm,
                         params: 1,
-                        packageType: PACKAGE_TYPE.default,
+                        packageType: PACKAGE_TYPE.auto,
                     }"
                     v-if="route.query.type !== 'edit'"
                 >
@@ -244,7 +244,7 @@
                     v-softDog="{
                         callback: onSubmitForm,
                         params: 2,
-                        packageType: PACKAGE_TYPE.default,
+                        packageType: PACKAGE_TYPE.auto,
                     }"
                     class="step-next"
                 >

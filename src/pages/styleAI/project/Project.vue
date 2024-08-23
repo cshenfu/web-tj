@@ -1,28 +1,35 @@
 <template>
     <div class="project-list">
-        <div class="project-tabs">
-            <ul class="project-tabs-ul">
-                <li
-                    class="project-tabs-li"
-                    @click="chooseTabs(1)"
-                    :class="activeKey == 1 ? 'active' : ''"
-                    >一键可研({{ projectListTotal }})</li
-                >
-                <li
-                    v-if="automaticTotal"
-                    class="project-tabs-li"
-                    @click="chooseTabs(2)"
-                    :class="activeKey == 2 ? 'active' : ''"
-                    >自动布机({{ automaticTotal }})</li
-                >
-            </ul>
-        </div>
-        <div class="project-content">
-            <my-project-list
-                v-show="activeKey == 1"
-                v-model:projectListTotal="projectListTotal"
-            ></my-project-list>
-            <automatic-list   v-show="activeKey == 2" v-model:automaticTotal="automaticTotal"></automatic-list>
+        <template  v-if="projectListTotal || automaticTotal">
+            <div class="project-tabs">
+                <ul class="project-tabs-ul">
+                    <li
+                        v-if="projectListTotal"
+                        class="project-tabs-li"
+                        @click="chooseTabs(1)"
+                        :class="activeKey == 1 ? 'active' : ''"
+                        >一键可研({{ projectListTotal }})</li
+                    >
+                    <li
+                        v-if="automaticTotal"
+                        class="project-tabs-li"
+                        @click="chooseTabs(2)"
+                        :class="activeKey == 2 ? 'active' : ''"
+                        >自动布机({{ automaticTotal }})</li
+                    >
+                </ul>
+            </div>
+            <div class="project-content">
+                <my-project-list
+                    v-show="activeKey == 1"
+                    v-model:projectListTotal="projectListTotal"
+                ></my-project-list>
+                <automatic-list   v-show="activeKey == 2" v-model:automaticTotal="automaticTotal"></automatic-list>
+            </div>
+        </template>
+        <div class="empty-img-wrap" v-else>
+            <img src="@/assets/img/index/empty-home.png" class="empty-img" alt="">
+            <p>暂无数据</p>
         </div>
     </div>
 </template>
@@ -34,7 +41,6 @@
     import { getProvince } from '@/api/modules/base';
     import useAreaDataStore from '@/pinia/modules/areaData';
     let areaDataStore = useAreaDataStore();
-    const activeKey = ref('1');
     const chooseTabs = (index) => {
         if (index == 1) {
           console.log('项目列表查看');
@@ -52,8 +58,8 @@
         activeKey.value = index;
     };
     const projectListTotal = ref(0); //一键可研
-    const draftListTotal = ref(0);
     const automaticTotal = ref(0); // 自动布机
+    const activeKey = ref(projectListTotal.value?'1':'2'); // 默认显示一键可研
     /**
      * 路由对象
      */

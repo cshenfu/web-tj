@@ -216,6 +216,7 @@
                                     );
                                 }
                             });
+                            console.log('登录成功',res);
                             // 加密狗业务逻辑验证
                             softDog.beforeMount(null, {
                                 value: {
@@ -224,6 +225,7 @@
                                             path: '/styleAI',
                                         });
                                     },
+                                    isExistPackage: `${res.data?.isExistPackage}`
                                 },
                             });
                         } else {

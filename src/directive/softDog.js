@@ -148,13 +148,18 @@ export default {
         const {
             callback,
             params,
-            packageType
+            packageType,
+            isExistPackage
         } = binding.value;
         const checkEvent = async() => {
             // 如果加密狗没有开放就直接执行callback
             if (sessionStorage.getItem('dogKey') == 0) {
                 checkEffectiveness(callback, params);
                 return;
+            }
+            if(isExistPackage) {
+                checkEffectiveness(callback, params);
+                return
             }
             // 如果用户是试用套餐也要放行执行callback
             const isTry = await checkPackage(packageType);
