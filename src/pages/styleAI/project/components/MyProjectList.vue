@@ -593,7 +593,8 @@
             project_info_id: file.id,
         });
         // 验证此项目是否可以调整
-        const res = getProjectListIsCheck(file.id);
+        const res = await getProjectListIsCheck(file.id);
+        console.log(res);
         if (res.code !== 200 || !res.data) {
             message.warning('目前存在该项目其他版本计算，暂不能调整');
             return false;
