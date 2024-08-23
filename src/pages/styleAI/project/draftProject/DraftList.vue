@@ -63,6 +63,7 @@
     const automaticTotal = ref(0); // 自动布机
     const activeKey = ref(!automaticTotal.value?'1':'2'); // 默认显示一键可研
     const isShowList = computed(() => {
+        activeKey.value = !automaticTotal.value?'1':'2'
         return draftListTotal.value || automaticTotal.value;
     })
     const route = useRoute();
