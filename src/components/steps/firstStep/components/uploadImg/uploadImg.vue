@@ -1,5 +1,5 @@
 <template>
-    <div class="flex-horizontal">
+    <div class="flex-horizontal" v-loading="[checkUpLoading, true]">
         <a-upload
             class="uploadImg"
             list-type="picture-card"
@@ -36,6 +36,7 @@
     import { obsClientInfo } from '@/assets/js/static.js';
     import { getCertificate } from '@/api/modules/base.js';
     let obsClient = null;
+    const checkUpLoading = ref(false);
 
     const getObsClient = async () => {
         await getCertificate().then((res) => {
@@ -96,8 +97,8 @@
     const fileListInfo = ref([]);
     // 上传前验证
     const beforeUpload = async (file) => {
+        checkUpLoading.value = true;
         let uploadResult = await obsUpload.uploadFile(file, props.obsFilePath);
-        console.log(uploadResult, 'obs传过来的额结果');
         fileList.value.push({
             url: uploadResult.obsPath,
             file: file,
@@ -107,8 +108,7 @@
             filePath: uploadResult.obsPath,
             suffix: '.' + file.name.split('.')[file.name.split('.').length - 1],
         });
-        console.log(fileList.value);
-        console.log(fileListInfo.value);
+        checkUpLoading.value = false;
     };
     // 删除图片
     const delFileItem = (index) => {
