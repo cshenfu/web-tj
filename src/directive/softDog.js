@@ -150,14 +150,14 @@ export default {
             params,
             packageType,
             isExistPackage
-        } = binding.value;
+        } = binding.value;        
         const checkEvent = async() => {
             // 如果加密狗没有开放就直接执行callback
             if (sessionStorage.getItem('dogKey') == 0) {
                 checkEffectiveness(callback, params);
                 return;
             }
-            if(isExistPackage) {
+            if(isExistPackage && isExistPackage=='false') {
                 checkEffectiveness(callback, params);
                 return
             }
