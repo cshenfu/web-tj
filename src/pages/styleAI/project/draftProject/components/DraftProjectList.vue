@@ -160,7 +160,7 @@
             default: 0,
         },
     });
-    const emits= defineEmits(['update:draftListTotal']);
+    const emits= defineEmits([]);
     const router = useRouter();
     const messageType = ref(4);
     const TipsDialogVisible = ref(false);
@@ -214,7 +214,6 @@
             dataList.value = res.dataLists.value;
             page.value.totalNum = res.total.value;
             loading.value = res.loading.value;
-            emits('update:draftListTotal',res.total.value);
          })
     };
     // 重置
@@ -264,33 +263,8 @@
         page.value.pageSize = pageSize;
         handleSearch(searchKey.value,pageNo);
     };
-    // 验证服务的有效性
-    const checkPackage = async() => {
-        let isEffective = true;
-       await checkPackageEffective({
-            companyId: sessionStorage.getItem('userId'),
-            itemType: 1, // 字符串类型 1风电可研 2光伏可研
-        }).then(res => {
-            if (res.code == 200) {
-                sessionStorage.setItem('isInitiate', res.data.isInitiate);
-                if (res.data.isInitiate) {
-                    // 可以去创建模板
-                    isEffective = true;
-                } else {
-                    if (res.data.notInitiateType) {
-                        messageType.value = res.data.notInitiateType;
-                        TipsDialogVisible.value = true;
-                    }
-                    isEffective = false;
-                }
-            } else {
-                // isShowLoading.value = false;
-            }
-        })
-        return isEffective;
-    }
     onBeforeMount(async() => {
-        initData();
+        handleSearch(searchKey.value,1);
     });
     onMounted(() => {
     });

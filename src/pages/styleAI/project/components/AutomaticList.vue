@@ -303,12 +303,8 @@
     import {getProjectListIsCheck} from '@/api/modules/home.js';
     const obsUpload = useObsUpload();
     const props = defineProps({
-        automaticTotal: {
-            type: Number,
-            default: 0,
-        },
     });
-    const emits = defineEmits(['update:automaticTotal']);
+    const emits = defineEmits([]);
     const router = useRouter();
     const TipsDialogVisible = ref(false);
     const messageType = ref(4);
@@ -366,7 +362,6 @@
             dataList.value = res.dataLists.value;
             page.value.totalNum = res.total.value;
             loading.value = res.loading.value;
-            emits('update:automaticTotal', res.total.value);
         });
     };
     // 重置
@@ -462,17 +457,18 @@
         });
     };
     // watch(
-    //     () => areaDataStore.areaArr,
+    //     () => props.activeKey,
     //     (val) => {
-    //         areaCodeOptions.value = val;
-    //         if (val.length > 0) {
-    //             initData();
+    //         areaCodeOptions.value = areaDataStore.areaArr;
+    //         if(val==2){
+    //             handleSearch(searchKey.value, 1);
     //         }
     //     },
-    //     { deep: true },
+    //     {immediate:true },
     // );
     onBeforeMount(() => {
-        initData();
+        areaCodeOptions.value = areaDataStore.areaArr;
+        handleSearch(searchKey.value, 1);
     });
     onMounted(async () => {
         

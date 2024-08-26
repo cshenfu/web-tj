@@ -1,36 +1,31 @@
 <template>
     <div class="project-list">
-        <div class="project-tabs" v-show="isShowList">
+        <template v-if="isShowList">
+            <div class="project-tabs">
                 <ul class="project-tabs-ul">
                     <li
-                        v-if="draftListTotal"
+                        v-if="windTypeDraftNum"
                         class="project-tabs-li"
                         @click="chooseTabs(1)"
                         :class="activeKey == 1 ? 'active' : ''"
-                        >一键可研({{ draftListTotal }})</li
+                        >一键可研({{ windTypeDraftNum }})</li
                     >
                     <li
-                        v-if="automaticTotal"
+                        v-if="autoTypeDraftNum"
                         class="project-tabs-li"
                         @click="chooseTabs(2)"
                         :class="activeKey == 2 ? 'active' : ''"
-                        >自动布机({{ automaticTotal }})</li
+                        >自动布机({{ autoTypeDraftNum }})</li
                     >
                 </ul>
             </div>
-            <div class="project-content" v-show="isShowList">
-                <draft-project-list
-                    v-show="activeKey == 1"
-                    v-model:draftListTotal="draftListTotal"
-                ></draft-project-list>
-                <draft-auto-project-list
-                    v-show="activeKey == 2"
-                    v-model:automaticTotal="automaticTotal"
-                
-                ></draft-auto-project-list>
+            <div class="project-content">
+                <draft-project-list v-if="activeKey == 1"></draft-project-list>
+                <draft-auto-project-list v-if="activeKey == 2"></draft-auto-project-list>
             </div>
-        <div class="empty-img-wrap" v-show="!isShowList">
-            <img src="@/assets/img/index/empty-home.png" class="empty-img" alt="">
+        </template>
+        <div class="empty-img-wrap" v-if="!isShowList">
+            <img src="@/assets/img/index/empty-home.png" class="empty-img" alt="" />
             <p>暂无数据</p>
         </div>
     </div>
@@ -42,10 +37,11 @@
     import { useRoute, useRouter } from 'vue-router';
     import { getProvince } from '@/api/modules/base';
     import useAreaDataStore from '@/pinia/modules/areaData';
+    import {getDataStatistics} from '@/api/modules/project';
     let areaDataStore = useAreaDataStore();
     const chooseTabs = (index) => {
         if (index == 1) {
-          console.log('项目列表查看');
+            console.log('项目列表查看');
             // 用户行为日志--项目列表查看
             gtag('event', 'view_project_list', {
                 user_info_id: sessionStorage.getItem('userId'),
@@ -59,13 +55,12 @@
 
         activeKey.value = index;
     };
-    const draftListTotal = ref(0);
-    const automaticTotal = ref(0); // 自动布机
-    const activeKey = ref(!automaticTotal.value?'1':'2'); // 默认显示一键可研
+    const windTypeDraftNum = ref(0);
+    const autoTypeDraftNum = ref(0); // 自动布机
+    const activeKey = ref(0); // 默认显示一键可研
     const isShowList = computed(() => {
-        activeKey.value = draftListTotal.value?'1':'2'
-        return draftListTotal.value || automaticTotal.value;
-    })
+        return windTypeDraftNum.value || autoTypeDraftNum.value;
+    });
     const route = useRoute();
     /**
      * 路由实例
@@ -80,7 +75,29 @@
             }
         });
     };
+    const getAllCount = async () => {
+        try {
+            let data = sessionStorage.getItem('userId');
+            const res = await getDataStatistics(data);
+            if (res.code === 200 && res.data) {
+                areaDataStore.allDataCount  =res.data
+                windTypeDraftNum.value = res.data?.windTypeProjectCount?.windTypeDraftNum;
+                autoTypeDraftNum.value = res.data?.autoTypeProjectCount?.autoTypeDraftNum;
+                activeKey.value = windTypeDraftNum.value ? 1 : 2;
+            } else {
+                windTypeDraftNum.value = 0;
+                autoTypeDraftNum.value = 0;
+            }
+        } catch (error) {}
+    };
     onBeforeMount(async () => {
+        if(areaDataStore.allDataCount?.windTypeProjectCount || areaDataStore.allDataCount?.autoTypeProjectCount){
+            windTypeDraftNum.value = areaDataStore.allDataCount?.windTypeProjectCount?.windTypeDraftNum;
+            autoTypeDraftNum.value = areaDataStore.allDataCount?.autoTypeProjectCount.autoTypeDraftNum;
+            activeKey.value = windTypeDraftNum.value? 1 : 2;
+        }else {
+            getAllCount();
+        }
         await getAllAreaData();
     });
     onMounted(() => {});
