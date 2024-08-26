@@ -86,6 +86,8 @@
     import { obsClientInfo, dogKey } from '@/assets/js/static.js';
     import softDog from '../../directive/softDog';
     import eventBus from '../../utils/eventBus';
+    import useAreaDataStore from '@/pinia/modules/areaData';
+    let areaDataStore = useAreaDataStore();
     const btnDisabled = ref(false);
     // let CPU = 1;
 
@@ -145,6 +147,7 @@
     const data = reactive({});
     onBeforeMount(() => {
         //console.log('2.组件挂载页面之前执行----onBeforeMount')
+        areaDataStore.allDataCount= {}
     });
     
     const loginBgLeft = ref(0);
