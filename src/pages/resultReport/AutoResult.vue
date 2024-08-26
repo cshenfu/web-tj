@@ -1,5 +1,6 @@
 <template>
-    <div class="report-result">
+    <div class="report-result-template">
+        <div class="report-result">
         <div class="result-logo">
             <!-- 如果项目过程异常状态 -->
             <template v-if="projectStatus == 4">
@@ -118,6 +119,8 @@
             <div class="report-tip">温馨提示：您可关闭该页面，不会影响报告生成</div>
         </template>
     </div>
+    </div>
+    
 </template>
 
 <script setup>
@@ -280,6 +283,11 @@
     });
 </script>
 <style scoped lang="scss">
+.report-result-template{
+    overflow: auto;
+    background-color: #fff;
+    height: calc(100vh - 50px);
+}
     .report-result {
         width: 429px;
         margin: 120px auto 0 auto;

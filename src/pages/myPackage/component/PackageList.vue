@@ -5,6 +5,7 @@
         :tableData="dataList"
         :tableColumn="tableColumn"
         :page="page"
+        :height="windowHeight - 520"
         @changePage="changePage"
     >
         <template #payWay="record">
@@ -48,6 +49,7 @@
     });
     const route = useRoute();
     const router = useRouter();
+    const windowHeight = ref(window.innerHeight);
     const tableColumn = ref([]);
     const loading = ref(false);
     const dataList = ref([]);

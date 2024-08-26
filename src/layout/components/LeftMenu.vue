@@ -28,7 +28,7 @@ const siderStyle = {
   textAlign: 'left',
   color: '#363B4D',
   backgroundColor: '#fff',
-  boxShadow: '0px 0px 6px 6px rgba(235,235,235,0.1)',
+  boxShadow: '0px 0px 6px 6px rgba(235,235,235,0.3)',
   overflow: 'auto',
 };
 const publicDataStore = usePublicDataStore()

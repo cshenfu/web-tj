@@ -1,186 +1,218 @@
 <template>
-    <div class="report-result" v-if="projectStatus">
-        <div class="report-result-content" >
-            <div class="result-logo-title">
-                <template v-if="projectStatus == 4">
-                    <iconpark-icon :size="32" name="tingzhi"></iconpark-icon>
-                    <div class="report-title">计算停止</div>
-                </template>
-                <div class="result-logo" v-else>
-                    <!-- 如果项目过程异常状态 -->
-                    <!-- 项目计算过程正常状态 -->
-                    <img
-                        v-if="projectStatus !== 5"
-                        src="@/assets/img/GIF2.gif"
-                        alt=""
-                        class="report-gif"
-                    />
-                    <iconpark-icon v-else name="wancheng" :size="32"  style="color: #10B510"></iconpark-icon>
+    <div class="report-result-template">
+        <div class="report-result" v-if="projectStatus">
+            <div class="report-result-content">
+                <div class="result-logo-title">
+                    <template v-if="projectStatus == 4">
+                        <iconpark-icon :size="32" name="tingzhi"></iconpark-icon>
+                        <div class="report-title">计算停止</div>
+                    </template>
+                    <div class="result-logo" v-else>
+                        <!-- 如果项目过程异常状态 -->
+                        <!-- 项目计算过程正常状态 -->
+                        <img
+                            v-if="projectStatus !== 5"
+                            src="@/assets/img/GIF2.gif"
+                            alt=""
+                            class="report-gif"
+                        />
+                        <iconpark-icon
+                            v-else
+                            name="wancheng"
+                            :size="32"
+                            style="color: #10b510"
+                        ></iconpark-icon>
+                    </div>
+                    <template v-if="projectStatus !== 4">
+                        <div class="report-title" v-if="projectStatus == 5">报告已生成</div>
+                        <div class="report-title" v-else>{{
+                            projectStatus == 2 ? '排队中...' : '报告生成中...'
+                        }}</div>
+                    </template>
                 </div>
-                <template v-if="projectStatus !== 4">
-                    <div class="report-title" v-if="projectStatus == 5">报告已生成</div>
-                    <div class="report-title" v-else>{{
-                        projectStatus == 2 ? '排队中...' : '报告生成中...'
-                    }}</div>
-                </template>
-            </div>
-            <div class="report-progress" v-if="projectStatus !== 2">
-                <div class="progress-bar">
-                    <div class="progress-bar__outer">
-                        <div
-                            class="progress-bar__inner"
-                            :style="projectStatus == 4 ? errorBarStyle : barStyle"
-                        >
+                <div class="report-progress" v-if="projectStatus !== 2">
+                    <div class="progress-bar">
+                        <div class="progress-bar__outer">
                             <div
-                                class="progress__text"
-                                :style="{ '--border-color': fontSizeMargin }"
+                                class="progress-bar__inner"
+                                :style="projectStatus == 4 ? errorBarStyle : barStyle"
+                            >
+                                <div
+                                    class="progress__text"
+                                    :style="{ '--border-color': fontSizeMargin }"
+                                    v-if="projectStatus !== 4"
+                                >
+                                    {{ percentage }}%
+                                </div>
+                            </div>
+                            <div
+                                :style="barIconStyle"
+                                class="progress-icon-content"
                                 v-if="projectStatus !== 4"
                             >
-                                {{ percentage }}%
+                                <iconpark-icon
+                                    v-if="projectStatus !== 5"
+                                    name="huojian"
+                                    class="progress-icon"
+                                ></iconpark-icon>
                             </div>
-                        </div>
-                        <div
-                            :style="barIconStyle"
-                            class="progress-icon-content"
-                            v-if="projectStatus !== 4"
-                        >
-                            <iconpark-icon
-                                v-if="projectStatus !== 5"
-                                name="huojian"
-                                class="progress-icon"
-                            ></iconpark-icon>
                         </div>
                     </div>
                 </div>
+                <template v-if="projectStatus == 4">
+                    <div
+                        class="report-reason"
+                        style="line-height: 1.5"
+                        v-if="projectStatusIsErrorReason"
+                        v-html="
+                            '原因：' + projectStatusIsErrorReason + '<br/>如有疑问可联系平台客服'
+                        "
+                    ></div>
+                </template>
+                <template v-else>
+                    <div class="report-content" v-if="projectStatus !== 5">
+                        {{ projectStatus == 2 ? '若报告开始计算，' : '' }} 预计<span
+                            class="report-content-time"
+                            >{{ dayLong }}</span
+                        >个小时可完成报告生成，会以短信方式推送您报告生成结果，您也可到<span
+                            class="report-content-item"
+                            @click="goMyItem"
+                            >【我的项目】</span
+                        >中查看报告生成状态及报告文件
+                    </div>
+                    <div class="report-content" v-else>
+                        可到<span class="report-content-item" @click="goMyItem">【我的项目】</span
+                        >中查看报告生成状态及报告文件
+                    </div>
+                    <div class="report-tel" v-if="projectStatus !== 5">
+                        <div class="report-tel-title">推送报告结果的手机号</div>
+                        <a-input
+                            placeholder="请输入手机号"
+                            :class="isError ? 'is-error' : ''"
+                            :maxlength="11"
+                            v-model:value="tel"
+                            :disabled="disabledTel"
+                            style="width: 158px; height: 32px; margin: 0 12px 0 16px"
+                        ></a-input>
+                        <template v-if="disabledTel">
+                            <span class="pointer-span" @click="disabledTel = false">调整</span>
+                        </template>
+                        <template v-else>
+                            <span
+                                class="pointer-span"
+                                @click="(disabledTel = true), (tel = originTel)"
+                            >
+                                <iconpark-icon
+                                    style="color: #999"
+                                    size="15"
+                                    name="guanbi"
+                                ></iconpark-icon>
+                            </span>
+                            <span class="pointer-span" @click="saveTel">
+                                <iconpark-icon
+                                    style="color: #036b64; margin-top: 1px; margin-left: 8px"
+                                    size="14"
+                                    name="wancheng"
+                                ></iconpark-icon>
+                            </span>
+                        </template>
+                    </div>
+                </template>
             </div>
-            <template v-if="projectStatus == 4">
-                <div
-                    class="report-reason"
-                    v-if="projectStatusIsErrorReason"
-                    v-html="'原因：' + projectStatusIsErrorReason + '<br/>如有疑问可联系平台客服'"
-                ></div>
-            </template>
-            <template v-else>
-                <div class="report-content" v-if="projectStatus !== 5">
-                    {{ projectStatus == 2 ? '若报告开始计算，' : '' }} 预计<span
-                        class="report-content-time"
-                        >{{ dayLong }}</span
-                    >个小时可完成报告生成，会以短信方式推送您报告生成结果，您也可到<span
-                        class="report-content-item"
-                        @click="goMyItem"
-                        >【我的项目】</span
-                    >中查看报告生成状态及报告文件
-                </div>
-                <div class="report-content" v-else>
-                    可到<span class="report-content-item" @click="goMyItem">【我的项目】</span
-                    >中查看报告生成状态及报告文件
-                </div>
-                <div class="report-tel" v-if="projectStatus !== 5">
-                    <div class="report-tel-title">推送报告结果的手机号</div>
-                    <a-input
-                        placeholder="请输入手机号"
-                        :class="isError ? 'is-error' : ''"
-                        :maxlength="11"
-                        v-model:value="tel"
-                        :disabled="disabledTel"
-                        style="width: 158px; height: 32px; margin: 0 12px 0 16px"
-                    ></a-input>
-                    <template v-if="disabledTel">
-                        <span class="pointer-span" @click="disabledTel = false">调整</span>
-                    </template>
-                    <template v-else>
-                        <span class="pointer-span" @click="disabledTel = true, tel = originTel">
-                            <iconpark-icon
-                                style="color: #666"
-                                size="15"
-                                name="guanbi"
-                            ></iconpark-icon>
-                        </span>
-                        <span class="pointer-span" @click="saveTel">
-                            <iconpark-icon
-                                style="color: #036b64; margin-top: 1px; margin-left: 8px"
-                                size="14"
-                                name="wancheng"
-                            ></iconpark-icon>
-                        </span>
-                    </template>
-                </div>
-            </template>
-        </div>
-        <div class="report-tips" style="text-align: center">
-            <div>
-                <header>项目版本说明</header>
-                <p>您可自定义项目版本说明</p>
-                <a-textarea
-                    style="width: 386px"
-                    v-model:value="version"
-                    :disabled="disabledTips"
-                    placeholder="可输入此次版本的说明"
-                    :rows="4"
-                />
-            </div>
-            <a-button v-if="disabledTips" type="primary" @click="disabledTips = false">
-                调整
-            </a-button>
-            <div v-else>
-                <a-button @click="disabledTips = true, version = originVersion" style="margin-right: 12px">取消</a-button>
-                <a-button type="primary" @click="saveTips">保存</a-button>
-            </div>
-        </div>
-    </div>
-    <div class="report-cover">
-        <!-- 报告封面 -->
-        <header>您可选择报告封面</header>
-        <div class="report-cover-content">
-            <a-row :gutter="[20, 20]" align="middle" justify="center" v-if="coverList.length">
-                <a-col :span="8">
-                    <img
-                        v-if="reportCoverIndex || reportCoverIndex === 0"
-                        :src="coverList[reportCoverIndex]['picUrl']"
-                        alt=""
-                        class="report-cover-img-main"
+            <div class="report-tips" style="text-align: center">
+                <div>
+                    <header>项目版本说明</header>
+                    <p>您可自定义项目版本说明</p>
+                    <a-textarea
+                        style="width: 386px"
+                        v-model:value="version"
+                        :disabled="disabledTips"
+                        placeholder="可输入此次版本的说明"
+                        :rows="4"
                     />
-                    <img class="report-cover-img-main" v-else-if="reportCoverSelectIndex || reportCoverSelectIndex === 0" :src="coverList[reportCoverSelectIndex]['picUrl']" alt="">
-                    <img class="report-cover-img-main" v-else :src="coverList[0]['picUrl']" alt="">
-                </a-col>
-                <a-col :span="16">
-                    <a-row :gutter="[20, 20]" justify="start" :wrap="true" v-if="coverList.length">
-                        <a-col
-                            :span="6"
-                            v-for="(item, itemIndex) in coverList"
-                            @mouseover="review(itemIndex)"
-                            @mouseout="review(null)"
-                            :class="
-                                reportCoverIndex === itemIndex
-                                    ? 'report-cover-item-box report-cover-item-box-active'
-                                    : 'report-cover-item-box'
-                            "
+                </div>
+                <a-button v-if="disabledTips" type="primary" @click="disabledTips = false">
+                    调整
+                </a-button>
+                <div v-else>
+                    <a-button
+                        @click="(disabledTips = true), (version = originVersion)"
+                        style="margin-right: 12px"
+                        >取消</a-button
+                    >
+                    <a-button type="primary" @click="saveTips">保存</a-button>
+                </div>
+            </div>
+        </div>
+        <div class="report-cover">
+            <!-- 报告封面 -->
+            <header>您可选择报告封面</header>
+            <div class="report-cover-content">
+                <a-row :gutter="[20, 20]" align="middle" justify="center" v-if="coverList.length">
+                    <a-col :span="8">
+                        <img
+                            v-if="reportCoverIndex || reportCoverIndex === 0"
+                            :src="coverList[reportCoverIndex]['picUrl']"
+                            alt=""
+                            class="report-cover-img-main"
+                        />
+                        <img
+                            class="report-cover-img-main"
+                            v-else-if="reportCoverSelectIndex || reportCoverSelectIndex === 0"
+                            :src="coverList[reportCoverSelectIndex]['picUrl']"
+                            alt=""
+                        />
+                        <img
+                            class="report-cover-img-main"
+                            v-else
+                            :src="coverList[0]['picUrl']"
+                            alt=""
+                        />
+                    </a-col>
+                    <a-col :span="16">
+                        <a-row
+                            :gutter="[20, 20]"
+                            justify="start"
+                            :wrap="true"
+                            v-if="coverList.length"
                         >
-                            <img :src="item.picUrl" alt="" class="report-cover-img" />
-                            <template v-if="reportCoverSelectIndex === itemIndex">
-                                <div class="cover-item-selected">
-                                    <img src="../../assets/img/select-icon.png" alt="" />
-                                </div>
-                            </template>
-                            <template v-else>
-                                <div class="cover-item-handle">
-                                    <span @click.stop="saveCoverEvent(itemIndex)">
-                                        设为封面
-                                    </span>
-                                </div>
-                            </template>
-                        </a-col>
-                    </a-row>
-                </a-col>
-            </a-row>
-            <a-row :gutter="[20, 20]" justify="center">
-                <a-col :span="8" align="center">
-                    <span class="report-cover-desc">已选择封面预览</span>
-                </a-col>
-                <a-col :span="16" align="center">
-                    <span class="report-cover-desc">如需自定义封面，可联系平台客服</span>
-                </a-col>
-            </a-row>
+                            <a-col
+                                :span="6"
+                                v-for="(item, itemIndex) in coverList"
+                                @mouseover="review(itemIndex)"
+                                @mouseout="review(null)"
+                                :class="
+                                    reportCoverIndex === itemIndex
+                                        ? 'report-cover-item-box report-cover-item-box-active'
+                                        : 'report-cover-item-box'
+                                "
+                            >
+                                <img :src="item.picUrl" alt="" class="report-cover-img" />
+                                <template v-if="reportCoverSelectIndex === itemIndex">
+                                    <div class="cover-item-selected">
+                                        <img src="../../assets/img/select-icon.png" alt="" />
+                                    </div>
+                                </template>
+                                <template v-else>
+                                    <div class="cover-item-handle">
+                                        <span @click.stop="saveCoverEvent(itemIndex)">
+                                            设为封面
+                                        </span>
+                                    </div>
+                                </template>
+                            </a-col>
+                        </a-row>
+                    </a-col>
+                </a-row>
+                <a-row :gutter="[20, 20]" justify="center">
+                    <a-col :span="8" align="center">
+                        <span class="report-cover-desc">已选择封面预览</span>
+                    </a-col>
+                    <a-col :span="16" align="center">
+                        <span class="report-cover-desc">如需自定义封面，可联系平台客服</span>
+                    </a-col>
+                </a-row>
+            </div>
         </div>
     </div>
 </template>
@@ -329,7 +361,7 @@
     };
     // 根据项目ID查封面
     const getDefaultCoverEvent = () => {
-        getDefaultCover({projectId: sessionStorage.getItem('projectID')}).then(res => {
+        getDefaultCover({ projectId: sessionStorage.getItem('projectID') }).then((res) => {
             console.log(res);
             if (res.code == 200) {
                 if (res.data) {
@@ -341,8 +373,8 @@
                     reportCoverSelectIndex.value = null;
                 }
             }
-        })
-    }
+        });
+    };
     // 获取封面列表
     const getCoverListEvent = () => {
         getCoverList().then((res) => {
@@ -365,7 +397,7 @@
                 // getDefaultCoverEvent();
             }
         });
-    }
+    };
 
     const review = (index) => {
         reportCoverIndex.value = index;
@@ -385,6 +417,11 @@
     });
 </script>
 <style scoped lang="scss">
+.report-result-template{
+    overflow-y: auto;
+    overflow-x: hidden;
+    height: calc(100vh - 64px);
+}
     .report-result {
         margin: 24px 32px;
         display: flex;
@@ -488,6 +525,7 @@
             .report-content-time {
                 color: #fc5f55;
                 margin: 0 6px;
+                font-size: 18px;
                 // cursor: pointer;
             }
             .report-content-item {
@@ -586,20 +624,21 @@
     }
 
     // 封面样式
-    .report-cover-item-box,.report-cover-item-box-active{
+    .report-cover-item-box,
+    .report-cover-item-box-active {
         position: relative;
-        .cover-item-selected{
+        .cover-item-selected {
             position: absolute;
             left: 10px;
             right: 10px;
             top: 0;
             bottom: 0;
-            >img{
+            > img {
                 position: absolute;
                 right: 0px;
             }
         }
-        .cover-item-handle{
+        .cover-item-handle {
             position: absolute;
             left: 10px;
             right: 10px;
@@ -608,12 +647,12 @@
             display: none;
             justify-content: center;
             align-items: center;
-            background: rgba(54,59,77,0.28);
-            >span{
+            background: rgba(54, 59, 77, 0.28);
+            > span {
                 flex: none;
                 width: 80px;
                 height: 32px;
-                background: linear-gradient( 90deg, #0F9B90 0%, #34B280 100%);
+                background: linear-gradient(90deg, #0f9b90 0%, #34b280 100%);
                 border-radius: 4px;
                 line-height: 30px;
                 color: #ffffff;
@@ -621,12 +660,12 @@
             }
         }
     }
-    .report-cover-item-box-active{
-        .cover-item-handle{
+    .report-cover-item-box-active {
+        .cover-item-handle {
             display: flex;
         }
     }
-    .pointer-span{
+    .pointer-span {
         cursor: pointer;
         color: #035c56;
     }

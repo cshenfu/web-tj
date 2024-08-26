@@ -319,6 +319,8 @@
         });
     };
     const goBackList = () => {
+        // 为了回到列表时，默认选中“自动布机”项
+        sessionStorage.setItem('activeIndex', 2);
         router.go(-1);
     };
     onBeforeMount(() => {
