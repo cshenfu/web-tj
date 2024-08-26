@@ -399,12 +399,11 @@
     import { getProjectListIsCheck } from '@/api/modules/home.js';
     const obsUpload = useObsUpload();
     const props = defineProps({
-        projectListTotal: {
-            type: Number,
-            default: 0,
+        activeKey: {
+            type: Number
         },
     });
-    const emits = defineEmits(['update:projectListTotal']);
+    const emits = defineEmits([]);
     const router = useRouter();
     const TipsDialogVisible = ref(false);
     const messageType = ref(4);
@@ -492,7 +491,6 @@
             dataList.value = res.dataLists.value;
             page.value.totalNum = res.total.value;
             loading.value = res.loading.value;
-            emits('update:projectListTotal', res.total.value);
         });
     };
     // 重置
@@ -686,22 +684,11 @@
         });
     };
 
-    watch(
-        () => areaDataStore.areaArr,
-        (val) => {
-            areaCodeOptions.value = val;
-            if (val.length > 0) {
-                initData();
-            }
-        },
-        { deep: true },
-    );
-    onBeforeMount(() => {});
+    onBeforeMount(() => {
+        areaCodeOptions.value = areaDataStore.areaArr;
+        handleSearch(searchKey.value, 1);
+    });
     onMounted(async () => {
-        await obsUpload.getFileUrl(
-            'test/fd/pro-485688/20240612183702886673/od/绥宁实测2000图-0715.dwg',
-        );
-        console.log(obsUpload.urlPath);
     });
 </script>
 <style scoped lang="scss">

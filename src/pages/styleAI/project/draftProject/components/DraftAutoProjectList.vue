@@ -148,12 +148,8 @@
     import {PACKAGE_TYPE,} from '@/assets/js/static.js';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
     const props = defineProps({
-        automaticTotal: {
-            type: Number,
-            default: 0,
-        },
     });
-    const emits= defineEmits(['update:automaticTotal']);
+    const emits= defineEmits([]);
     const router = useRouter();
     const messageType = ref(4);
     const TipsDialogVisible = ref(false);
@@ -207,7 +203,6 @@
             dataList.value = res.dataLists.value;
             page.value.totalNum = res.total.value;
             loading.value = res.loading.value;
-            emits('update:automaticTotal',res.total.value);
          })
     };
     // 重置
@@ -258,7 +253,7 @@
         handleSearch(searchKey.value,pageNo);
     };
     onBeforeMount(async() => {
-        initData();
+        handleSearch(searchKey.value,1);
     });
     onMounted(() => {
     });

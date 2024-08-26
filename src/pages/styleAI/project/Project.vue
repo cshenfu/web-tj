@@ -1,35 +1,31 @@
 <template>
     <div class="project-list">
-        <div class="project-tabs" v-show="isShowList">
-            <ul class="project-tabs-ul">
-                <li
-                    v-if="projectListTotal"
-                    class="project-tabs-li"
-                    @click="chooseTabs(1)"
-                    :class="activeKey == 1 ? 'active' : ''"
-                    >一键可研({{ projectListTotal }})</li
-                >
-                <li
-                    v-if="automaticTotal"
-                    class="project-tabs-li"
-                    @click="chooseTabs(2)"
-                    :class="activeKey == 2 ? 'active' : ''"
-                    >自动布机({{ automaticTotal }})</li
-                >
-            </ul>
-        </div>
-        <div class="project-content" v-show="isShowList">
-            <my-project-list
-                v-show="activeKey == 1"
-                v-model:projectListTotal="projectListTotal"
-            ></my-project-list>
-            <automatic-list
-                v-show="activeKey == 2"
-                v-model:automaticTotal="automaticTotal"
-            ></automatic-list>
-        </div>
-        <div class="empty-img-wrap" v-show="!isShowList">
-            <img src="@/assets/img/index/empty-home.png" class="empty-img" alt="" />
+        <template v-if="isShowList">
+            <div class="project-tabs"  >
+                <ul class="project-tabs-ul">
+                    <li
+                        v-if="windTypeNum"
+                        class="project-tabs-li"
+                        @click="chooseTabs(1)"
+                        :class="activeKey == 1 ? 'active' : ''"
+                        >一键可研({{ windTypeNum }})</li
+                    >
+                    <li
+                        v-if="autoTypeNum"
+                        class="project-tabs-li"
+                        @click="chooseTabs(2)"
+                        :class="activeKey == 2 ? 'active' : ''"
+                        >自动布机({{ autoTypeNum }})</li
+                    >
+                </ul>
+            </div>
+            <div class="project-content">
+                <my-project-list v-if="activeKey == 1"></my-project-list>
+                <automatic-list  v-if="activeKey == 2"></automatic-list>
+            </div>
+        </template>
+        <div class="empty-img-wrap" v-if="!isShowList">
+            <img src="@/assets/img/index/empty-home.png" class="empty-img" alt="">
             <p>暂无数据</p>
         </div>
     </div>
@@ -50,6 +46,7 @@
     import { useRoute, useRouter } from 'vue-router';
     import { getProvince } from '@/api/modules/base';
     import useAreaDataStore from '@/pinia/modules/areaData';
+    import {getDataStatistics} from '@/api/modules/project';
     let areaDataStore = useAreaDataStore();
     const chooseTabs = (index) => {
         if (index == 1) {
@@ -67,18 +64,12 @@
 
         activeKey.value = index;
     };
-    const projectListTotal = ref(0); //一键可研
-    const automaticTotal = ref(0); // 自动布机
-    const activeKey = ref(!automaticTotal.value ? '1' : '2'); // 默认显示一键可研
+    const windTypeNum = ref(0); //一键可研
+    const autoTypeNum = ref(0); // 自动布机
+    const activeKey = ref(0); // 默认显示一键可研
     const isShowList = computed(() => {
-        // activeKey.value = projectListTotal.value ? '1' : '2';
-        // 用于自动布机历史版本返回项目列表tab 展示对应位置
-        if (sessionStorage.getItem('activeIndex')) {
-            activeKey.value = sessionStorage.getItem('activeIndex');
-            sessionStorage.removeItem('activeIndex');
-        }
-        return projectListTotal.value || automaticTotal.value;
-    });
+        return windTypeNum.value || autoTypeNum.value;
+    })
     /**
      * 路由对象
      */
@@ -96,7 +87,37 @@
             }
         });
     };
+    const getAllCount = async () => {
+        try {
+            let data =sessionStorage.getItem('userId')
+            const res = await getDataStatistics(data);
+            if (res.code === 200 && res.data) {
+                areaDataStore.allDataCount  =res.data
+                windTypeNum.value = res.data?.windTypeProjectCount?.windTypeNum;
+                autoTypeNum.value = res.data?.autoTypeProjectCount?.autoTypeNum;
+                activeKey.value = windTypeNum.value? 1 : 2;
+            }else {
+                windTypeNum.value = 0;
+                autoTypeNum.value =0;
+            }
+        } catch (error) {
+            
+        }
+    }
     onBeforeMount(async () => {
+        console.log('我就是kk',areaDataStore.allDataCount);
+        if(areaDataStore.allDataCount?.windTypeProjectCount || areaDataStore.allDataCount?.autoTypeProjectCount){
+            windTypeNum.value = areaDataStore.allDataCount?.windTypeProjectCount?.windTypeNum;
+            autoTypeNum.value = areaDataStore.allDataCount?.autoTypeProjectCount.autoTypeNum;
+            activeKey.value = windTypeNum.value? 1 : 2;
+            // 用于自动布机历史版本回到列表，tab回显
+            if (sessionStorage.getItem('activeIndex')) {
+                activeKey.value = Number(sessionStorage.getItem('activeIndex'));
+                sessionStorage.removeItem('activeIndex');
+            }
+        }else {
+            getAllCount();
+        }
         await getAllAreaData();
     });
     onMounted(() => {

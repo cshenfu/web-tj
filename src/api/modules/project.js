@@ -24,3 +24,7 @@ export async function getYieldByProjectId(data) {
 export async function saveYieldByProjectId(data) {
     return await publicService.post('/web/project/optimize/one_click_optimization_save', data);
 }
+// 获取数据统计
+export async function getDataStatistics(data) {
+    return await publicService.get(`/web/project/count/${data}`);
+}
