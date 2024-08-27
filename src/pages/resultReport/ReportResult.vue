@@ -633,6 +633,7 @@
             right: 10px;
             top: 0;
             bottom: 0;
+            border: 2px solid #035c56;
             > img {
                 position: absolute;
                 right: 0px;

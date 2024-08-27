@@ -497,6 +497,7 @@
     }
     .error-reason {
         display: inline-block;
-        width: 200px;
+        max-width: 200px;
+        word-break: break-all;
     }
 </style>

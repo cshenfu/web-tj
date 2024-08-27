@@ -161,7 +161,7 @@
         transition: all ease 0.2s;
         .return-back-icon {
             position: fixed;
-            left: 24px;
+            left: 26px;
             cursor: pointer;
             z-index: 999;
         }
