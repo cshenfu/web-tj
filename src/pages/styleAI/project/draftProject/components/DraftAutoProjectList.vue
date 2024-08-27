@@ -132,7 +132,7 @@
 </template>
 
 <script setup>
-    import { ref,onBeforeMount, onMounted, watch, } from 'vue';
+    import { ref,onBeforeMount, onMounted, watch, nextTick} from 'vue';
     import SearchBar from '@/components/searchBar/SearchBar.vue';
     import TableList from '@/components/tableList/TableList.vue';
     // import TipsModal from './TipsModal.vue';
@@ -236,7 +236,7 @@
     const handleDeleteFile = (file) => {
         openDraftDeleteModal.value = !openDraftDeleteModal.value;
         nextTick(()=> {
-            openDeleteModalRef.value.openDeleteModalFn(file)
+            openDeleteModalRef.value && openDeleteModalRef.value.openDeleteModalFn(file)
         })
     };
     const getUpdateList = (val)=> {

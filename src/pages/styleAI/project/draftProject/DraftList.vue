@@ -26,18 +26,19 @@
         </template>
         <div class="empty-img-wrap" v-if="!isShowList">
             <img src="@/assets/img/index/empty-home.png" class="empty-img" alt="" />
-            <p>暂无数据</p>
-        </div>
+            <p>您最近暂无创建项目</p>
+        </div> 
     </div>
 </template>
 <script setup>
-    import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
+    import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed, onBeforeUnmount } from 'vue';
     import DraftProjectList from './components/DraftProjectList.vue';
     import DraftAutoProjectList from './components/DraftAutoProjectList.vue';
     import { useRoute, useRouter } from 'vue-router';
     import { getProvince } from '@/api/modules/base';
     import useAreaDataStore from '@/pinia/modules/areaData';
     import {getDataStatistics} from '@/api/modules/project';
+    import eventBus from '@/utils/eventBus.js';
     let areaDataStore = useAreaDataStore();
     const chooseTabs = (index) => {
         if (index == 1) {
@@ -54,6 +55,7 @@
         }
 
         activeKey.value = index;
+        sessionStorage.setItem('activeIndex', activeKey.value);
     };
     const windTypeDraftNum = ref(0);
     const autoTypeDraftNum = ref(0); // AI找风资源
@@ -76,6 +78,7 @@
         });
     };
     const getAllCount = async () => {
+        console.log('看看请求了几次草稿数据');
         try {
             let data = sessionStorage.getItem('userId');
             const res = await getDataStatistics(data);
@@ -84,6 +87,11 @@
                 windTypeDraftNum.value = res.data?.windTypeProjectCount?.windTypeDraftNum;
                 autoTypeDraftNum.value = res.data?.autoTypeProjectCount?.autoTypeDraftNum;
                 activeKey.value = windTypeDraftNum.value ? 1 : 2;
+                // 用于AI找风资源历史版本回到列表，tab回显
+                if (sessionStorage.getItem('activeIndex')) {
+                    activeKey.value = Number(sessionStorage.getItem('activeIndex'));
+                    sessionStorage.removeItem('activeIndex');
+                }
             } else {
                 windTypeDraftNum.value = 0;
                 autoTypeDraftNum.value = 0;
@@ -91,16 +99,25 @@
         } catch (error) {}
     };
     onBeforeMount(async () => {
-        if(areaDataStore.allDataCount?.windTypeProjectCount || areaDataStore.allDataCount?.autoTypeProjectCount){
-            windTypeDraftNum.value = areaDataStore.allDataCount?.windTypeProjectCount?.windTypeDraftNum;
-            autoTypeDraftNum.value = areaDataStore.allDataCount?.autoTypeProjectCount.autoTypeDraftNum;
-            activeKey.value = windTypeDraftNum.value? 1 : 2;
-        }else {
-            getAllCount();
-        }
+        // if(areaDataStore.allDataCount?.windTypeProjectCount || areaDataStore.allDataCount?.autoTypeProjectCount){
+        //     windTypeDraftNum.value = areaDataStore.allDataCount?.windTypeProjectCount?.windTypeDraftNum;
+        //     autoTypeDraftNum.value = areaDataStore.allDataCount?.autoTypeProjectCount.autoTypeDraftNum;
+        //     activeKey.value = windTypeDraftNum.value? 1 : 2;
+        // }else {
+        //     getAllCount();
+        // }
+        sessionStorage.removeItem('activeIndex');
+        getAllCount();
         await getAllAreaData();
     });
-    onMounted(() => {});
+    onMounted(() => {
+        eventBus.on('updateDraftCount', () => {
+            getAllCount();
+        });
+    });
+    onBeforeUnmount(() => {
+        eventBus.off('updateDraftCount');
+    })
 </script>
 <style scoped lang="scss">
     @import '../project.scss';

@@ -26,7 +26,7 @@
         </template>
         <div class="empty-img-wrap" v-if="!isShowList">
             <img src="@/assets/img/index/empty-home.png" class="empty-img" alt="">
-            <p>暂无数据</p>
+            <p>您最近暂无创建项目</p>
         </div>
     </div>
 </template>
@@ -40,6 +40,7 @@
         watchEffect,
         computed,
         nextTick,
+        onBeforeUnmount
     } from 'vue';
     import MyProjectList from './components/MyProjectList.vue';
     import AutomaticList from './components/AutomaticList.vue';
@@ -47,6 +48,7 @@
     import { getProvince } from '@/api/modules/base';
     import useAreaDataStore from '@/pinia/modules/areaData';
     import {getDataStatistics} from '@/api/modules/project';
+    import eventBus from '@/utils/eventBus.js';
     let areaDataStore = useAreaDataStore();
     const chooseTabs = (index) => {
         if (index == 1) {
@@ -63,6 +65,7 @@
         }
 
         activeKey.value = index;
+        sessionStorage.setItem('activeIndex', activeKey.value);
     };
     const windTypeNum = ref(0); //一键可研
     const autoTypeNum = ref(0); // AI找风资源
@@ -88,6 +91,7 @@
         });
     };
     const getAllCount = async () => {
+        console.log('看看请求了几次');
         try {
             let data =sessionStorage.getItem('userId')
             const res = await getDataStatistics(data);
@@ -95,7 +99,17 @@
                 areaDataStore.allDataCount  =res.data
                 windTypeNum.value = res.data?.windTypeProjectCount?.windTypeNum;
                 autoTypeNum.value = res.data?.autoTypeProjectCount?.autoTypeNum;
-                activeKey.value = windTypeNum.value? 1 : 2;
+                activeKey.value = windTypeNum.value ? 1 : 2;
+                // 用于删除操作tab回到原来状态
+                if (sessionStorage.getItem('activeIndex')) {
+                    activeKey.value = Number(sessionStorage.getItem('activeIndex'));
+                    sessionStorage.removeItem('activeIndex');
+                }
+                // 用于AI找风资源历史版本回到列表，tab回显
+                if (sessionStorage.getItem('activeHistoryIndex')) {
+                    activeKey.value = Number(sessionStorage.getItem('activeHistoryIndex'));
+                    sessionStorage.removeItem('activeHistoryIndex');
+                }
             }else {
                 windTypeNum.value = 0;
                 autoTypeNum.value =0;
@@ -106,23 +120,31 @@
     }
     onBeforeMount(async () => {
         console.log('我就是kk',areaDataStore.allDataCount);
-        if(areaDataStore.allDataCount?.windTypeProjectCount || areaDataStore.allDataCount?.autoTypeProjectCount){
-            windTypeNum.value = areaDataStore.allDataCount?.windTypeProjectCount?.windTypeNum;
-            autoTypeNum.value = areaDataStore.allDataCount?.autoTypeProjectCount.autoTypeNum;
-            activeKey.value = windTypeNum.value? 1 : 2;
-            // 用于AI找风资源历史版本回到列表，tab回显
-            if (sessionStorage.getItem('activeIndex')) {
-                activeKey.value = Number(sessionStorage.getItem('activeIndex'));
-                sessionStorage.removeItem('activeIndex');
-            }
-        }else {
-            getAllCount();
-        }
+        // if(areaDataStore.allDataCount?.windTypeProjectCount || areaDataStore.allDataCount?.autoTypeProjectCount){
+        //     windTypeNum.value = areaDataStore.allDataCount?.windTypeProjectCount?.windTypeNum;
+        //     autoTypeNum.value = areaDataStore.allDataCount?.autoTypeProjectCount.autoTypeNum;
+        //     activeKey.value = windTypeNum.value? 1 : 2;
+        //     // 用于AI找风资源历史版本回到列表，tab回显
+        //     if (sessionStorage.getItem('activeIndex')) {
+        //         activeKey.value = Number(sessionStorage.getItem('activeIndex'));
+        //         sessionStorage.removeItem('activeIndex');
+        //     }
+        // }else {
+        //     getAllCount();
+        // }
+        sessionStorage.removeItem('activeIndex');
+        getAllCount();
         await getAllAreaData();
     });
     onMounted(() => {
+        eventBus.on('updateProjectCount', () => {
+            getAllCount();
+        });
         nextTick(() => {});
     });
+    onBeforeUnmount(() => {
+        eventBus.off('updateProjectCount');
+    })
 </script>
 <style scoped lang="scss">
     @import './project.scss';

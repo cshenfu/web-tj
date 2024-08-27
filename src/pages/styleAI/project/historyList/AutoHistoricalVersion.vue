@@ -323,7 +323,7 @@
     };
     const goBackList = () => {
         // 为了回到列表时，默认选中“AI找风资源”项
-        sessionStorage.setItem('activeIndex', 2);
+        sessionStorage.setItem('activeHistoryIndex', 2);
         router.go(-1);
     };
     onBeforeMount(() => {

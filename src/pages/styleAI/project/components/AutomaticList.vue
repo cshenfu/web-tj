@@ -262,7 +262,6 @@
                     <span
                         class="operation-btn-item"
                         v-softDog="{ callback: handleDeleteFile, params: record, packageType:PACKAGE_TYPE.auto }"
-                        v-if="record.projectStatus !== 5"
                     >
                         删除
                     </span>
@@ -282,7 +281,7 @@
 </template>
 
 <script setup>
-    import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed } from 'vue';
+    import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed, nextTick } from 'vue';
     import SearchBar from '@/components/searchBar/SearchBar.vue';
     import TableList from '@/components/tableList/TableList.vue';
     import DeleteModalProject from './DeleteModalProject.vue';

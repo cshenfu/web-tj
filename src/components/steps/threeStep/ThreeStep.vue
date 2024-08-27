@@ -13,7 +13,9 @@
                 v-softDog="{ callback: onSubmitForm, params: 1, packageType: PACKAGE_TYPE.default }"
                 >保存草稿</a-button
             >
-            <a-button class="step-next" v-softDog="{ callback: onSubmitForm, params: 2, packageType:PACKAGE_TYPE.default }"
+            <a-button
+                class="step-next"
+                v-softDog="{ callback: onSubmitForm, params: 2, packageType: PACKAGE_TYPE.default }"
                 >一键生成报告</a-button
             >
         </div>
@@ -36,7 +38,7 @@
     import eventBus from '../../../utils/eventBus';
     import projectPackage from '../../projectPackage/projectPackage.vue';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
-    import {PACKAGE_TYPE,} from '@/assets/js/static.js';
+    import { PACKAGE_TYPE } from '@/assets/js/static.js';
     // 提交loading
     const formLoading = ref(false);
     const route = useRoute();

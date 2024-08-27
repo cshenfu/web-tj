@@ -253,10 +253,6 @@
                 ></iconpark-icon>
             </div>
             <div class="handle-submit-group">
-                <!-- <a-button v-if="route.query.type !== 'edit'" @click.prevent="onSubmitForm(1)"
-                    >保存草稿</a-button
-                >
-                <a-button class="step-next" @click.prevent="onSubmitForm(2)">下一步</a-button> -->
                 <a-button
                     v-softDog="{
                         callback: onSubmitForm,
