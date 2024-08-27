@@ -422,6 +422,7 @@ const pointList = ref([]); // 校验测风塔文件之后返回的坐标
                     position: absolute;
                     top: -10px;
                     right: -10px;
+                    color: #bbb;
                 }
                 &:hover {
                     .upload-img-shanchu {

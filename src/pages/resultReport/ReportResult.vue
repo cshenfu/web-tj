@@ -420,7 +420,8 @@
 .report-result-template{
     overflow-y: auto;
     overflow-x: hidden;
-    height: calc(100vh - 64px);
+    height: calc(100vh - 50px);
+    background-color: #fff;
 }
     .report-result {
         margin: 24px 32px;

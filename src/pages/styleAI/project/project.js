@@ -7,7 +7,7 @@ const MY_TABLE_LIST_CLOUMN = [
     },
     {
         title: '项目名称',
-        width: 200,
+        width: 250,
         scopedSlots: 'projectName',
     },
     {
@@ -110,17 +110,17 @@ const DRAFT_TABLE_LIST_CLOUMN = [
     },
     {
         title: '项目名称',
-        width: 200,
+        width: 300,
         scopedSlots: 'projectName',
     },
     {
         title: '项目区域',
-        width: 200,
+        width: 250,
         scopedSlots: 'areaCode',
     },
     {
         title: '总容量/本期容量(MW)',
-        width: 200,
+        width: 250,
         scopedSlots: 'capacity',
     },
 
@@ -143,12 +143,12 @@ const DRAFT_AUTO_TABLE_LIST_CLOUMN = [
     },
     {
         title: '项目名称',
-        width: 200,
+        width: 250,
         scopedSlots: 'projectName',
     },
     {
         title: '项目区域',
-        width: 200,
+        width: 250,
         scopedSlots: 'areaCode',
     },
     {

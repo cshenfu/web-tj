@@ -15,6 +15,7 @@
                         name="shangchuanwenjian"
                         size="20"
                         class="up-load-file-icon"
+                        style="color: #bbb;"
                     ></iconpark-icon>
                 </div>
             </a-upload>
@@ -471,6 +472,7 @@
                         top: -10px;
                         right: -3px;
                         cursor: pointer;
+                        color: #bbb;
                     }
 
                     .upload-error {
