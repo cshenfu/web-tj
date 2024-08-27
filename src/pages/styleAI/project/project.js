@@ -277,7 +277,7 @@ const PROJECT_STATUS = [
         value: 5
     }
 ]
-// 自动布机列表表头
+// AI找风资源列表表头
 const MY_AUTO_TABLE_LIST_CLOUMN = [
     {
         title: '项目编号',

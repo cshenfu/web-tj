@@ -1,7 +1,7 @@
 <template>
     <div class="project-list history-list">
         <div class="my-project-header">
-            <span class="static-title" @click="goBackList">自动布机 / </span>
+            <span class="static-title" @click="goBackList">AI找风资源 / </span>
             <span class="auto-title">{{ projectTitle }}</span>
         </div>
         <table-list
@@ -319,7 +319,7 @@
         });
     };
     const goBackList = () => {
-        // 为了回到列表时，默认选中“自动布机”项
+        // 为了回到列表时，默认选中“AI找风资源”项
         sessionStorage.setItem('activeIndex', 2);
         router.go(-1);
     };

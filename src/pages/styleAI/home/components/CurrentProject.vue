@@ -44,6 +44,7 @@
     </ul>
     <div class="empty-img-wrap" v-else>
         <img src="@/assets/img/index/empty-home.png" class="empty-img" alt="">
+        <p>您最近暂无创建项目</p>
     </div>
     <!-- 删除项目 -->
     <delete-modal-project ref="openDeleteModalRef" msg="确定删除此项目及所有历史版本么？删除后不可恢复" @updateList="getUpdateList"
@@ -85,7 +86,7 @@ const tagOptions = {
     },
     2: {
         tagClass: 'wind-auto',
-        name: '自动布机'
+        name: 'AI找风资源'
     }
 }
 // 编辑
@@ -228,7 +229,7 @@ const printFile = (file) => {
     });
 
 }
-// 自动布机预览
+// AI找风资源预览
 const checkAutoFile = (data) => {
     // 用户行为日志--预览报告
     gtag('event', 'report_preview', {

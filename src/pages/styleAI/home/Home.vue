@@ -20,8 +20,8 @@
                     <div class="style-home-left">
                         <img src="@/assets/img/index/wind-auto-bg.png" alt="">
                         <div class="style-home-left-title">
-                            <p>自动布置风电机组</p>
-                            <span>陆上风电场</span>
+                            <p>AI找风资源</p>
+                            <span>风机自动选址及发电量计算</span>
                         </div>
                     </div>
                     <div class="style-home-right hove-bg"  v-softDog="{ callback: reporting, params: 2,packageType:PACKAGE_TYPE.auto }">
@@ -62,7 +62,7 @@
         // 进入前验证用户服务是否失效，失效给出相应提示
         const params = {
             companyId: sessionStorage.getItem('userId'),
-            itemType: type, // 字符串类型 1风电可研 2自动布机
+            itemType: type, // 字符串类型 1风电可研 2AI找风资源
         };
         try {
             const data = await checkPackageEffective(params);

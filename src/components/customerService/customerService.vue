@@ -348,12 +348,23 @@
         text-align: center;
         img{
             margin-bottom: 12px;
+            border: 2px solid transparent;
         }
         p{
             font-weight: 400;
             color: #7C8294;
             font-size: 12px;
             margin: 0;
+        }
+        &:hover{
+            img{
+                border-color: #036b64;
+                box-sizing: border-box;
+            }
+            p{
+                color: #036b64;
+                font-weight: 500;
+            }
         }
     }
 </style>

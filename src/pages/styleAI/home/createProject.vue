@@ -1,6 +1,9 @@
 <template>
     <div class="create-project-template">
-        <div class="create-project-box">
+        <div
+            class="create-project-box"
+            :class="isFull ? 'create-project-box full-step' : 'create-project-box'"
+        >
             <iconpark-icon
                 class="return-back-icon"
                 name="fanhui"
@@ -63,6 +66,17 @@
                     接入站
                 </span>
             </div>
+            <div class="tdmap-control-header">
+                <span @click="tdMapNewRef.zoomMap(1)">
+                    <iconpark-icon size="14" name="jia"></iconpark-icon>
+                </span>
+                <span @click="tdMapNewRef.zoomMap(-1)">
+                    <iconpark-icon size="14" name="jian"></iconpark-icon>
+                </span>
+                <span @click="tdMapNewRef.zoomMap()">
+                    <iconpark-icon size="14" name="huidaoyuandian"></iconpark-icon>
+                </span>
+            </div>
         </tdMapNew>
     </div>
 </template>
@@ -85,8 +99,7 @@
     const goHome = () => {
         router.go(-1);
     };
-    onBeforeMount(async () => {
-    });
+    onBeforeMount(async () => {});
     watchEffect(() => {});
     const handleBeforeUnload = (event) => {
         // 阻止默认行为，以防止页面刷新或跳转
@@ -103,15 +116,18 @@
     });
 </script>
 <style scoped lang="less">
-.create-project-template{
-    position: fixed;
-    top: 50px;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background-color: #fff;
-    overflow-y: auto;
-}
+    .full-step {
+        transform: translateX(-80%);
+    }
+    .create-project-template {
+        position: fixed;
+        top: 50px;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background-color: #fff;
+        overflow-y: auto;
+    }
     .report-title {
         text-align: center;
         font-size: 24px;
@@ -123,6 +139,7 @@
     .create-project-box {
         width: calc(60% - 40px);
         position: relative;
+        transition: all ease 0.2s;
         .return-back-icon {
             position: fixed;
             left: 24px;
@@ -175,6 +192,38 @@
             border-inline-start-color: rgba(255, 255, 255, 0.3);
             top: 0;
             height: 18px;
+        }
+    }
+    .tdmap-control-header {
+        position: fixed;
+        right: 24px;
+        top: 100px;
+        display: flex;
+        z-index: 999;
+        span {
+            flex: none;
+            width: 36px;
+            height: 32px;
+            background: rgba(0, 0, 0, 0.24);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            iconpark-icon {
+                margin-right: 0;
+            }
+            &:last-child {
+                width: 32px;
+                margin-left: 16px;
+                border-radius: 4px;
+            }
+            &:first-child {
+                border-right: 1px solid rgba(255, 255, 255, 0.28);
+                border-radius: 4px 0 0 4px;
+            }
+            &:nth-child(2) {
+                border-radius: 0 4px 4px 0;
+            }
         }
     }
 </style>

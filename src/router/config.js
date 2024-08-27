@@ -14,13 +14,14 @@ export const routes = [
                 redirect: '/styleAI/home',
                 meta: {
                     title: '风范AI',
-                    activeKey:'wind' // head选中标识
+                    activeKey:'wind', // head选中标识
+                    isBeta: true
                 },
                 children:[
                     {
                         path: '/styleAI/home',
                         name: 'Home',
-                        component: () => import('@/pages/styleAI/home/Home.vue'),
+                        component: () => import('@/pages/styleAI/home/Home.vue'),                        
                         meta: {
                             title: '风范首页',
                             parentActiveKey:'wind',
@@ -46,7 +47,7 @@ export const routes = [
                         // component: () => import('@/pages/styleAI/home/createAutoProject.vue'),
                         component:createAutoProject,
                         meta: {
-                            title: '创建自动布机项目',
+                            title: '创建AI找风资源项目',
                             isShowLeftMenu: 'no', // 是否展示左侧菜单
                             parentActiveKey:'wind',
                         },
@@ -90,7 +91,7 @@ export const routes = [
                         name: 'autoHistoricalVersion',
                         component: () => import('@/pages/styleAI/project/historyList/AutoHistoricalVersion.vue'),
                         meta: {
-                            title: '自动布机历史版本',
+                            title: 'AI找风资源历史版本',
                             leftActive:'/styleAI/project',
                             parentActiveKey:'wind',
                         },
@@ -118,7 +119,7 @@ export const routes = [
                         name: 'autoResult',
                         component: () => import('@/pages/resultReport/AutoResult.vue'),
                         meta: {
-                            title: '自动布机项目结果页',
+                            title: 'AI找风资源项目结果页',
                             leftActive:'/styleAI/project',
                             parentActiveKey:'wind',
                         },
@@ -136,7 +137,7 @@ export const routes = [
                         name: 'autoMapResult',
                         component: () => import('@/pages/styleAI/projectResult/TdMapResult.vue'),
                         meta: {
-                            title: '自动布机项目地图结果页',
+                            title: 'AI找风资源项目地图结果页',
                         },
                     }
                 ]

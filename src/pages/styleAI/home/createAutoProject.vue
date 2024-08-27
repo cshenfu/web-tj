@@ -1,13 +1,16 @@
 <template>
     <div class="create-project-template">
-        <div class="create-project-box">
+        <div
+            class="create-project-box"
+            :class="isFull ? 'create-project-box full-step' : 'create-project-box'"
+        >
             <iconpark-icon
                 class="return-back-icon"
                 name="fanhui"
                 size="24"
                 @click="goHome"
             ></iconpark-icon>
-            <div class="report-title">自动布机</div>
+            <div class="report-title">AI找风资源</div>
             <AutoStep></AutoStep>
         </div>
         <tdMapNew
@@ -42,6 +45,17 @@
                 <span>
                     <iconpark-icon size="14" name="fengji" style="color: #ffd72b"></iconpark-icon>
                     风机
+                </span>
+            </div>
+            <div class="tdmap-control-header">
+                <span @click="tdMapNewRef.zoomMap(1)">
+                    <iconpark-icon size="14" name="jia"></iconpark-icon>
+                </span>
+                <span @click="tdMapNewRef.zoomMap(-1)">
+                    <iconpark-icon size="14" name="jian"></iconpark-icon>
+                </span>
+                <span @click="tdMapNewRef.zoomMap()">
+                    <iconpark-icon size="14" name="huidaoyuandian"></iconpark-icon>
                 </span>
             </div>
         </tdMapNew>
@@ -121,15 +135,18 @@
     });
 </script>
 <style scoped lang="less">
-.create-project-template{
-    position: fixed;
-    top: 50px;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background-color: #fff;
-    overflow-y: auto;
-}
+    .full-step {
+        transform: translateX(-80%);
+    }
+    .create-project-template {
+        position: fixed;
+        top: 50px;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background-color: #fff;
+        overflow-y: auto;
+    }
     .report-title {
         text-align: center;
         font-size: 24px;
@@ -141,10 +158,12 @@
     .create-project-box {
         width: 60%;
         position: relative;
+        transition: all ease 0.2s;
         .return-back-icon {
             position: fixed;
             left: 24px;
             cursor: pointer;
+            z-index: 999;
         }
     }
     .tdMap-template {
@@ -193,6 +212,38 @@
             border-inline-start-color: rgba(255, 255, 255, 0.3);
             top: 0;
             height: 18px;
+        }
+    }
+    .tdmap-control-header {
+        position: fixed;
+        right: 24px;
+        top: 100px;
+        display: flex;
+        z-index: 999;
+        span {
+            flex: none;
+            width: 36px;
+            height: 32px;
+            background: rgba(0, 0, 0, 0.24);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            iconpark-icon {
+                margin-right: 0;
+            }
+            &:last-child {
+                width: 32px;
+                margin-left: 16px;
+                border-radius: 4px;
+            }
+            &:first-child {
+                border-right: 1px solid rgba(255, 255, 255, 0.28);
+                border-radius: 4px 0 0 4px;
+            }
+            &:nth-child(2) {
+                border-radius: 0 4px 4px 0;
+            }
         }
     }
 </style>

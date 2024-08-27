@@ -15,7 +15,7 @@
                         class="project-tabs-li"
                         @click="chooseTabs(2)"
                         :class="activeKey == 2 ? 'active' : ''"
-                        >自动布机({{ autoTypeDraftNum }})</li
+                        >AI找风资源({{ autoTypeDraftNum }})</li
                     >
                 </ul>
             </div>
@@ -56,7 +56,7 @@
         activeKey.value = index;
     };
     const windTypeDraftNum = ref(0);
-    const autoTypeDraftNum = ref(0); // 自动布机
+    const autoTypeDraftNum = ref(0); // AI找风资源
     const activeKey = ref(0); // 默认显示一键可研
     const isShowList = computed(() => {
         return windTypeDraftNum.value || autoTypeDraftNum.value;

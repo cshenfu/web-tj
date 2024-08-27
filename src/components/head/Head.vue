@@ -17,7 +17,7 @@
                     <img src="@/assets/img/head/wind.png" alt=""/>
                     <img
                         class="ment-icon"
-                        v-if="item.isBeta"
+                        v-if="item.meta.isBeta"
                         src="@/assets/img/index/beta.png"
                         alt=""
                     />

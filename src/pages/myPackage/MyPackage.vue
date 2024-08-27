@@ -91,7 +91,7 @@ const ALL_PACAKAGE_DATA = [
     value:1,
   },
   {
-    name:'自动布机',
+    name:'AI找风资源',
     value:2,
   }
 ]

@@ -15,7 +15,7 @@
                         class="project-tabs-li"
                         @click="chooseTabs(2)"
                         :class="activeKey == 2 ? 'active' : ''"
-                        >自动布机({{ autoTypeNum }})</li
+                        >AI找风资源({{ autoTypeNum }})</li
                     >
                 </ul>
             </div>
@@ -65,7 +65,7 @@
         activeKey.value = index;
     };
     const windTypeNum = ref(0); //一键可研
-    const autoTypeNum = ref(0); // 自动布机
+    const autoTypeNum = ref(0); // AI找风资源
     const activeKey = ref(0); // 默认显示一键可研
     const isShowList = computed(() => {
         return windTypeNum.value || autoTypeNum.value;
@@ -110,7 +110,7 @@
             windTypeNum.value = areaDataStore.allDataCount?.windTypeProjectCount?.windTypeNum;
             autoTypeNum.value = areaDataStore.allDataCount?.autoTypeProjectCount.autoTypeNum;
             activeKey.value = windTypeNum.value? 1 : 2;
-            // 用于自动布机历史版本回到列表，tab回显
+            // 用于AI找风资源历史版本回到列表，tab回显
             if (sessionStorage.getItem('activeIndex')) {
                 activeKey.value = Number(sessionStorage.getItem('activeIndex'));
                 sessionStorage.removeItem('activeIndex');
