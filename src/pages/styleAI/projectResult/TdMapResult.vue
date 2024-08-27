@@ -359,6 +359,9 @@
                         &:nth-child(2) {
                             border-radius: 0 4px 4px 0;
                         }
+                        &:hover{
+                            background: #4f4f4f;
+                        }
                     }
                 }
             }

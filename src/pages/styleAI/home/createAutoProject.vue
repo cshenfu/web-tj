@@ -232,6 +232,9 @@
             iconpark-icon {
                 margin-right: 0;
             }
+            &:hover {
+                background: #4F4F4F;
+            }
             &:last-child {
                 width: 32px;
                 margin-left: 16px;

@@ -181,6 +181,9 @@
             <template #capacity="record">
                 <div> {{ record.currentProjectCapacity }}</div>
             </template>
+            <template #installedCapacity="record">
+                <div>{{ record.installedCapacity ? record.installedCapacity : '--' }}</div>
+            </template>
             <template #yieldRate="record">
                 <div
                     >{{ record.yieldRate }}

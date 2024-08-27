@@ -78,7 +78,7 @@
     }
 </style>
 <script setup>
-    import { ref, onMounted } from 'vue';
+    import { ref, onMounted, onBeforeMount } from 'vue';
     const emits = defineEmits(['handleSearch', 'resetSearch'])
     const props = defineProps({
         searchKey: {
@@ -91,6 +91,14 @@
     const searchCont = ref();
     let showMore = ref(false);
     let showMoreKey = ref();
+    // 检测1280，小于默认展开
+    const checkWindowInnerWidth = () => {
+      window.innerWidth < 1280 ? showMore.value = true : showMore.value = false;
+      showMoreKey.value = true;
+    }
+    onBeforeMount(() => {
+        checkWindowInnerWidth();
+    })
     onMounted(() => {
         if (searchCont.value) {
             showMoreKey.value = searchCont.value.offsetHeight > 50;
@@ -100,6 +108,7 @@
         // );
         window.onresize = () => {
             searchCont.value && (showMoreKey.value = searchCont.value.offsetHeight > 50);
+            checkWindowInnerWidth();
         };
     });
 </script>

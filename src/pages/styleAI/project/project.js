@@ -29,7 +29,6 @@ const MY_TABLE_LIST_CLOUMN = [
         title: '实际装机MW',
         width: 180,
         scopedSlots: 'installedCapacity',
-       
     },
     {
         title: '机型/台数|MW/台',
@@ -152,11 +151,10 @@ const DRAFT_AUTO_TABLE_LIST_CLOUMN = [
         scopedSlots: 'areaCode',
     },
     {
-        title: '本期容量(MW)',
+        title: '规划容量MW',
         width: 200,
         scopedSlots: 'capacity',
     },
-
     {
         title: '创建时间',
         scopedSlots: 'createTime',
@@ -300,9 +298,14 @@ const MY_AUTO_TABLE_LIST_CLOUMN = [
         scopedSlots: 'projectStatus',
     },
     {
-        title: '本期容量(MW)',
+        title: '规划容量MW',
         width: 180,
         scopedSlots: 'capacity',
+    },
+    {
+        title: '实际装机MW',
+        width: 180,
+        scopedSlots: 'installedCapacity',
     },
     {
         title: '机型/台数|MW/台',

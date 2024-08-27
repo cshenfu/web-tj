@@ -53,7 +53,7 @@
 </template>
 
 <script setup>
-    import { ref, reactive, watch, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
+    import { ref, reactive, watch, onBeforeMount, onMounted, onBeforeUnmount, computed } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import usePublicDataStore from '@/pinia/modules/public';
     import { routes } from '@/router/config';
@@ -113,6 +113,10 @@
         });
         console.log(e);
     };
+    // 检测1280，小于缩进菜单
+    const checkWindowInnerWidth = () => {
+      window.innerWidth < 1280 ? collapsed.value = true : collapsed.value = false;
+    }
     watch(
         () => route,
         (newVal) => {
@@ -126,8 +130,15 @@
         },
         { immediate: true, deep: true },
     );
-    onBeforeMount(() => {});
-    onMounted(() => {});
+    onBeforeMount(() => {
+      checkWindowInnerWidth();
+    });
+    onMounted(() => {
+      window.addEventListener('resize', checkWindowInnerWidth)
+    });
+    onBeforeUnmount(() => {
+      window.removeEventListener('resize', checkWindowInnerWidth)
+    })
 </script>
 <style scoped lang="scss">
     .left-menu {

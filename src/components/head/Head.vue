@@ -53,6 +53,11 @@
 </template>
 <style scoped lang="scss">
     @import './Head.scss';
+    :deep(.ant-dropdown-menu-item:hover) {
+        color: #036B64;
+        font-weight: bold;
+        background-color: #f2f7f7;
+    }
 </style>
 <script setup>
     import { reactive, ref,onBeforeMount, onMounted, onUnmounted,watch } from 'vue';
