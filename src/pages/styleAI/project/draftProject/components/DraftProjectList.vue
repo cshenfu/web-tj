@@ -227,6 +227,8 @@
         }
         searchKey.value.areaCode = [];
         searchKey.value.dataTime = [];
+        searchKey.value.minCurrentProjectCapacity = '';
+        searchKey.value.maxCurrentProjectCapacity = '';
         handleSearch(searchKey.value,1);
     };
 

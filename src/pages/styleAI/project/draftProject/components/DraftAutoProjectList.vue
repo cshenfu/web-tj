@@ -154,7 +154,7 @@
     const messageType = ref(4);
     const TipsDialogVisible = ref(false);
     let areaDataStore = useAreaDataStore();
-    const  areaCodeOptions = ref(areaDataStore.areaArr);
+    const areaCodeOptions = ref(areaDataStore.areaArr);
     const searchKey = ref({
         areaCode: [],
         minCurrentProjectCapacity:'',
@@ -216,6 +216,8 @@
         }
         searchKey.value.areaCode = [];
         searchKey.value.dataTime = [];
+        searchKey.value.minCurrentProjectCapacity = '';
+        searchKey.value.maxCurrentProjectCapacity = '';
         handleSearch(searchKey.value,1);
     };
 
