@@ -370,8 +370,8 @@
             formState.value.currentProjectCapacity = '';
             return Promise.reject('请输入规划装机容量');
         } else {
-            if (formateValue < 50 || formateValue > 200) {
-                return Promise.reject('规划装机容量范围为50~200,若您有需要可联系平台客服处理');
+            if (formateValue < 5 || formateValue > 1000) {
+                return Promise.reject('规划装机容量范围为5~1000,若您有需要可联系平台客服处理');
             } else {
                 formState.value.currentProjectCapacity = formateValue.toFixed(2);
                 return Promise.resolve();
