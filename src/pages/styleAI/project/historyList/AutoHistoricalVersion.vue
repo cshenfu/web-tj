@@ -261,7 +261,6 @@
             project_info_id: data.id
         });
         chooseListDetil.value = data;
-        console.log('预览', data);
         if (!data.pdfReportObjectKey) {
             message.error('暂无生成报告');
             return;
@@ -283,7 +282,6 @@
             return false;
         }
         sessionStorage.setItem('projectID', file.id);
-        console.log(eventBus);
         router.push({
             path: '/styleAI/createAuto',
             query: {

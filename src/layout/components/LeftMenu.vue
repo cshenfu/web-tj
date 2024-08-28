@@ -27,8 +27,9 @@
         </ul> -->
         <a-menu
             @select="onSelectMenuEvent"
+            mode="inline"
             v-model:selectedKeys="selectedKeys"
-            :inline-collapsed="collapsed"
+            :collapsed="collapsed"
             style="margin-top: 12px;"
         >
             <a-menu-item :key="item.path" v-for="item in getLeftMenuData">
@@ -111,7 +112,6 @@
         router.push({
             path: e.key,
         });
-        console.log(e);
     };
     // 检测1280，小于缩进菜单
     const checkWindowInnerWidth = () => {
@@ -126,6 +126,12 @@
             } else {
                 leftMenuActiveIndex.value = newVal.path;
                 selectedKeys.value = [newVal.path];
+            }
+            const menus = getLeftMenuData.value;
+            const index = menus.findIndex((item) => item.path === newVal.path);
+            if (index == -1) {
+                leftMenuActiveIndex.value = null;
+                selectedKeys.value = [];
             }
         },
         { immediate: true, deep: true },

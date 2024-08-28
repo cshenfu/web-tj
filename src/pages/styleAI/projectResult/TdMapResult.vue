@@ -130,7 +130,6 @@
     const getDeviceDataEvent = () => {
         getDeviceData(projectId.value).then((res) => {
             if (res.code === 200) {
-                console.log(res);
                 if (res.data) {
                     masterData.value.map((ele) => {
                         if(ele.dataIndex == 'mainWindDir/secondWindDir') {
@@ -151,7 +150,6 @@
     const getPowerListEvent = () => {
         getPowerList(projectId.value).then((res) => {
             if (res.code === 200) {
-                console.log(res);
                 powerData.value = res.data || [];
             }
         });
@@ -165,7 +163,6 @@
                 }
                 pointResult[ele.regionCode].push([ele.latitude * 1, ele.longitude * 1]);
             });
-            console.log(Object.values(pointResult));
             eventBus.emit('uploadPoint', Object.values(pointResult));
         }
         if (cftData && cftData.length > 0) {
@@ -173,7 +170,6 @@
         }
         if (fanData && fanData.length > 0) {
             const fanResult = [];
-            console.log(fanData, 'fanData');
             fanData.map((ele) => {
                 fanResult.push({
                     longitude: ele.lng,

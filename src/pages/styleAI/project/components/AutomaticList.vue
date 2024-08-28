@@ -388,7 +388,6 @@
         });
         // 用户行为日志———预览报告（给后端用）
         postLog({type: 1});
-        console.log(file);
         sessionStorage.setItem('projectName', file.projectName);
         sessionStorage.setItem('projectID', file.id);
         router.push({

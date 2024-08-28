@@ -71,7 +71,7 @@
     }
 </style>
 <script setup>
-    import { ref, watch, onMounted, onBeforeUnmount } from 'vue';
+    import { ref, onMounted, onBeforeUnmount } from 'vue';
     import eventBus from '@/utils/eventBus';
     const props = defineProps({
         powerData: {
@@ -110,12 +110,7 @@
             dataIndex: 'avgWindSpeed',
         },
     ]);
-    watch(() => activeIndex.value, (newVal) => {
-        console.log('activeIndex', newVal);
-    })
     const updateActiveIndex = (value) => {
-        console.log(value);
-        console.log(props.powerData);
         const index = props.powerData.findIndex(ele => ele.label == value);
         if (index > -1) {
             activeIndex.value = index;
@@ -123,7 +118,6 @@
         }
     }
     const emitFanInfo = (index) => {
-        console.log(props.powerData[index]);
         eventBus.emit('setFanInfo', props.powerData[index]['label']);
     }
     onMounted(() => {

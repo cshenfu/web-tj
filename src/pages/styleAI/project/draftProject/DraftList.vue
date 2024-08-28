@@ -42,7 +42,6 @@
     let areaDataStore = useAreaDataStore();
     const chooseTabs = (index) => {
         if (index == 1) {
-            console.log('项目列表查看');
             // 用户行为日志--项目列表查看
             gtag('event', 'view_project_list', {
                 user_info_id: sessionStorage.getItem('userId'),
@@ -78,7 +77,6 @@
         });
     };
     const getAllCount = async () => {
-        console.log('看看请求了几次草稿数据');
         try {
             let data = sessionStorage.getItem('userId');
             const res = await getDataStatistics(data);

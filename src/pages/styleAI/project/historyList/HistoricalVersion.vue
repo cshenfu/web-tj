@@ -322,7 +322,6 @@
     // 预览文件
     const checkFile = (file) => {
         chooseListDetil.value = file;
-        console.log('预览', file);
         // 用户行为日志--预览报告
         gtag('event', 'report_preview', {
             user_info_id: sessionStorage.getItem('userId'),
@@ -353,7 +352,6 @@
         }
         // 试用用户无法使用下载功能
         checkPackage().then((res) => {
-            console.log(res);
             if (res.isEffective) {
                 file.pdfReportObjectKey &&
                 obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
@@ -365,7 +363,6 @@
     // 打印
     const printFile = (file) => {
         chooseListDetil.value = file;
-        console.log('预览', file);
         // 用户行为日志--打印报告
         gtag('event', 'report_print', {
             user_info_id: sessionStorage.getItem('userId'),

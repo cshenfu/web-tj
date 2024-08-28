@@ -91,7 +91,6 @@
         });
     };
     const getAllCount = async () => {
-        console.log('看看请求了几次');
         try {
             let data =sessionStorage.getItem('userId')
             const res = await getDataStatistics(data);

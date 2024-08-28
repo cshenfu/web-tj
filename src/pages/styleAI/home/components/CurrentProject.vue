@@ -99,7 +99,6 @@ const editFile = (file) => {
             type: 'draft',
         },
     });
-    console.log('home编辑', file);
 }
 // 一键优化--打开弹窗
 const openTuningModal = ref(false);
@@ -176,7 +175,6 @@ const checkFile = (data) => {
 };
 // 下载
 const downFile = async (file) => {
-    console.log('一键可研下载', file);
     let { checkPackage } = await useProjectHandle();
     // 用户行为日志--项目一键优化
     gtag('event', 'report_download', {

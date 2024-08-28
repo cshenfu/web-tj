@@ -69,13 +69,11 @@ const rules = {
 };
 // 获取项目一键优化收益范围值
 const openTuningModalFn = (file) => {
-    console.log('这是什么',file);
     getTuningTips(file);
 }
 // 获取原始数据
 const getTuningTips = (file)=> {
     getYieldByProjectId({ projectId: file.id }).then((res) => {
-        console.log(res);
         if (res.code == 200) {
             tuningTips.value = res.data;
             chooseListDetil.value = file;

@@ -516,7 +516,6 @@
         // 用户行为日志--预览报告（给后端记录）
         postLog({type: 1});
         chooseListDetil.value = data;
-        console.log('预览', data);
         if (!data.pdfReportObjectKey) {
             message.error('暂无生成报告');
             return;
@@ -541,7 +540,6 @@
         }
         // 试用用户无法使用下载功能
         checkPackage().then((res) => {
-            console.log(res);
             if (res.isEffective) {
                 file.pdfReportObjectKey &&
                     obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
@@ -553,7 +551,6 @@
     // 打印
     const printFile = (file) => {
         chooseListDetil.value = file;
-        console.log(file);
         // 用户行为日志--打印报告
         gtag('event', 'report_print', {
             user_info_id: sessionStorage.getItem('userId'),
@@ -592,13 +589,11 @@
         });
         // 验证此项目是否可以调整
         const res = await getProjectListIsCheck(file.id);
-        console.log(res);
         if (res.code !== 200 || !res.data) {
             message.warning('目前存在该项目其他版本计算，暂不能调整');
             return false;
         }
         sessionStorage.setItem('projectID', file.id);
-        console.log(eventBus);
         router.push({
             path: '/styleAI/create',
             query: {
