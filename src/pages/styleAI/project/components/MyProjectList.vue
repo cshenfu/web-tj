@@ -438,7 +438,10 @@
         ],
     };
     let areaDataStore = useAreaDataStore();
-    const areaCodeOptions = ref([]);
+ 
+    const areaCodeOptions = computed(() => {
+        return areaDataStore.areaArr;
+    })
     const searchKey = ref({
         areaCode: [],
         projectStatus: null,
@@ -680,7 +683,6 @@
     };
 
     onBeforeMount(() => {
-        areaCodeOptions.value = areaDataStore.areaArr;
         handleSearch(searchKey.value, 1);
     });
     onMounted(async () => {
