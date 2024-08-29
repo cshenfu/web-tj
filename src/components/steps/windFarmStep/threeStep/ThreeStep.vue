@@ -29,14 +29,14 @@
 <script setup>
     import { ref, reactive, onMounted, onUnmounted } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
-    import EditTable from '../../editTable/EditTable.vue';
+    import EditTable from '@/components/editTable/EditTable.vue';
     import {
         getThreeStepParam, // 获取第三步骤默认值
     } from '@/api/modules/threeStep';
     import { saveFormData, updateFormData, selectProjectInfoById } from '@/api/modules/firstStep';
     import { message } from 'ant-design-vue';
-    import eventBus from '../../../utils/eventBus';
-    import projectPackage from '../../projectPackage/projectPackage.vue';
+    import eventBus from '@/utils/eventBus';
+    import projectPackage from '@/components/projectPackage/projectPackage.vue';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     import { PACKAGE_TYPE } from '@/assets/js/static.js';
     // 提交loading

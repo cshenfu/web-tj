@@ -32,7 +32,7 @@
 <script setup>
     import { ref, onMounted } from 'vue';
     import ObsClient from 'esdk-obs-browserjs';
-    import { useObsUpload } from '../../../../obsClient/obsUpload';
+    import { useObsUpload } from '@/components/obsClient/obsUpload';
     import { obsClientInfo } from '@/assets/js/static.js';
     import { getCertificate } from '@/api/modules/base.js';
     let obsClient = null;

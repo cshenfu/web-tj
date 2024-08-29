@@ -505,18 +505,17 @@
     import { useDebounceFn } from '@vueuse/core';
     import { reactive, ref, toRaw, nextTick, onMounted, watch, h } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
-    import eventBus from '../../../utils/eventBus';
+    import eventBus from '@/utils/eventBus';
     import {
         FILE_TYPES,
         LAYING_METHOD_OPTIONS,
         ICE_THICKNESS_OPTIONS,
         POWER_GRID_OPTIONS,
     } from './secondStep';
-    import { useShowBtn } from '../step';
-    import Upload from '../../upload/Upload.vue';
-    import AnemometerTower from '../../upload/AnemometerTower.vue';
-    import ClimateTip from '../components/ClimateTip.vue';
-    import AnemometerTowerUpload from '../components/AnemometerTowerUpload.vue';
+    import { useShowBtn } from '../../step';
+    import Upload from '@/components/upload/Upload.vue';
+    import AnemometerTower from '@/components/upload/AnemometerTower.vue';
+    import ClimateTip from '../../components/ClimateTip.vue';
     import { message, Modal } from 'ant-design-vue';
     import {
         checkWindTowerFileData,
@@ -524,11 +523,11 @@
         checkClimateFile,
     } from '@/api/modules/secondStep';
     import { saveFormData, updateFormData } from '@/api/modules/firstStep';
-    import { useObsUpload } from '../../obsClient/obsUpload';
+    import { useObsUpload } from '@/components/obsClient/obsUpload';
     import { selectProjectInfoById } from '@/api/modules/firstStep';
     const { imgShowBtnIndex, showImgDelteBtn, hideImgDelteBtn } = useShowBtn();
     import { cloneDeep } from 'lodash-es';
-    import uploadFolder from '../components/UploadFolder.vue';
+    import uploadFolder from '../../components/UploadFolder.vue';
     import {templatePath,PACKAGE_TYPE} from '@/assets/js/static.js';
     import { coverPoints } from '@/api/modules/base.js';
     import usefieldFanDataStore from '@/pinia/modules/fieldFanData.js';

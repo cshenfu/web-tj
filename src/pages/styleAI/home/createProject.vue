@@ -83,10 +83,10 @@
 
 <script setup>
     import { onBeforeMount, onMounted, watchEffect, onBeforeUnmount, ref } from 'vue';
-    import secondStep from '@/components/steps/secondStep/secondStep.vue';
+    import secondStep from '@/components/steps/windFarmStep/secondStep/secondStep.vue';
     import steps from '@/components/steps/Steps.vue';
-    import ThreeStep from '@/components/steps/threeStep/ThreeStep.vue';
-    import FirstStep from '@/components/steps/firstStep/FirstStep.vue';
+    import ThreeStep from '@/components/steps/windFarmStep/threeStep/ThreeStep.vue';
+    import FirstStep from '@/components/steps/windFarmStep/firstStep/FirstStep.vue';
     import { useRouter } from 'vue-router';
     import useUserStore from '@/pinia/modules/login';
     import tdMapNew from '@/components/polyMap/tdMapNew.vue';

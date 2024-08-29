@@ -259,7 +259,7 @@
     import { useDebounceFn } from '@vueuse/core';
     import { reactive, ref, onMounted, watch, h, nextTick } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
-    import fanClassify from '../firstStep/components/fanClassify/fanClassify.vue';
+    import fanClassify from '../components/fanClassify/fanClassify.vue';
     import { message, Modal } from 'ant-design-vue';
     import eventBus from '@/utils/eventBus';
     import AnemometerTower from '@/components/upload/AnemometerTower.vue';
@@ -272,8 +272,8 @@
     } from '@/api/modules/autoStep';
     import { PACKAGE_TYPE, obsClientInfo } from '@/assets/js/static.js';
     import { coverPoints } from '@/api/modules/base.js';
-    import fieldPoint from '../firstStep/components/fieldPoint/fieldPoint.vue';
-    import fanPoint from '../firstStep/components/fanPoint/fanPoint.vue';
+    import fieldPoint from '../components/fieldPoint/fieldPoint.vue';
+    import fanPoint from '../components/fanPoint/fanPoint.vue';
     import usefieldFanDataStore from '@/pinia/modules/fieldFanData.js';
     import { useObsUpload } from '@/components/obsClient/obsUpload.js';
     import shp from 'https://unpkg.com/shpjs@latest/dist/shp.esm.js';
@@ -1394,7 +1394,7 @@
 </script>
 <style scoped lang="scss">
     @import './AutoStep.scss';
-    @import '../firstStep/components/handlePoint/handlePoint.scss';
+    @import '../components/handlePoint/handlePoint.scss';
 </style>
 <style>
     .modal-content-div p:first-child {

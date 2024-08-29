@@ -280,10 +280,10 @@
     import { useDebounceFn } from '@vueuse/core';
     import { reactive, ref, onMounted, watch, h, nextTick } from 'vue';
     import { useRoute } from 'vue-router';
-    import fanClassify from './components/fanClassify/fanClassify.vue';
-    import uploadImg from './components/uploadImg/uploadImg.vue';
+    import fanClassify from '../../components/fanClassify/fanClassify.vue';
+    import uploadImg from '../../components/uploadImg/uploadImg.vue';
     import { message, Modal } from 'ant-design-vue';
-    import eventBus from '../../../utils/eventBus';
+    import eventBus from '@/utils/eventBus';
     import {
         uniqueIdentification, // 生成唯一标识
         saveFormData, // 保存更新提交表单（新增）
@@ -292,8 +292,8 @@
     } from '@/api/modules/firstStep';
     import { PACKAGE_TYPE } from '@/assets/js/static.js';
     import { coverPoints } from '@/api/modules/base.js';
-    import fieldPoint from './components/fieldPoint/fieldPoint.vue';
-    import fanPoint from './components/fanPoint/fanPoint.vue';
+    import fieldPoint from '../../components/fieldPoint/fieldPoint.vue';
+    import fanPoint from '../../components/fanPoint/fanPoint.vue';
     import usefieldFanDataStore from '@/pinia/modules/fieldFanData.js';
     import { useObsUpload } from '@/components/obsClient/obsUpload.js';
     import shp from 'https://unpkg.com/shpjs@latest/dist/shp.esm.js';
@@ -1346,7 +1346,7 @@
 </script>
 <style scoped lang="scss">
     @import './FirstStep.scss';
-    @import './components/handlePoint/handlePoint.scss';
+    @import '../../components/handlePoint/handlePoint.scss';
 </style>
 <style>
     .modal-content-div p:first-child {
