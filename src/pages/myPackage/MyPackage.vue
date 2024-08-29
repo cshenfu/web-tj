@@ -93,6 +93,10 @@ const ALL_PACAKAGE_DATA = [
   {
     name:'AI找风资源',
     value:2,
+  },
+  {
+    name: '项目建议书',
+    value:3
   }
 ]
 const tabLists = ref([])

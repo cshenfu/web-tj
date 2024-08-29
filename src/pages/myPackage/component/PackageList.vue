@@ -5,7 +5,7 @@
         :tableData="dataList"
         :tableColumn="tableColumn"
         :page="page"
-        :height="windowHeight - 520"
+        :height="windowHeight - 570"
         @changePage="changePage"
     >
         <template #payWay="record">
