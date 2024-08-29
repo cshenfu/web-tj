@@ -1,44 +1,49 @@
 <template>
     <div class="step-component">
-        <div class="step-one-active step-item">
-            <span>1</span>
-            <span>项目基本信息</span>
-        </div>
-        <div
-            class="step-item"
-            :class="stepCount >= 1 ? 'step-two-active' : 'step-two'"
-        >
-            <span>2</span>
-            <span>项目建设信息</span>
-        </div>
-        <div class="step-item" :class="stepCount >= 2 ? 'step-three-active' : 'step-three'">
-            <span>3</span>
-            <span>项目投资设置</span>
-        </div>
+        <template v-if="props.type == 1">
+            <div class="step-one-active step-item">
+                <span>1</span>
+                <span>项目基本信息</span>
+            </div>
+            <div
+                class="step-item"
+                :class="stepCount >= 1 ? 'step-two-active' : 'step-two'"
+            >
+                <span>2</span>
+                <span>项目建设信息</span>
+            </div>
+            <div class="step-item" :class="stepCount >= 2 ? 'step-three-active' : 'step-three'">
+                <span>3</span>
+                <span>项目投资设置</span>
+            </div>
+        </template>
+        <template v-else>
+            <div class="step-one-active step-item">
+                <span>1</span>
+                <span>项目基本信息</span>
+            </div>
+            <div class="step-item" :class="stepCount >= 1 ? 'step-three-active' : 'step-three'">
+                <span>2</span>
+                <span>项目投资设置</span>
+            </div>
+        </template>
+        
     </div>
     <slot name="header" :stepCount="stepCount"></slot>
-    <!-- <div class="step-handle">
-        <a-button @click="validate(2)">保存</a-button>
-        <a-button @click="validate(1)" class="step-next" v-if="stepCount < 2" type="primary"  html-type="submit">下一步</a-button>
-        <a-button class="step-next" v-else type="primary">一键生成报告</a-button>
-    </div> -->
-    <!-- <ObsClient></ObsClient> -->
 </template>
 <style scoped lang="scss">
     @import './Steps.scss';
 </style>
 <script setup>
-    import eventBus from '../../utils/eventBus';
+    import eventBus from '@/utils/eventBus';
     import { reactive, ref, onMounted, onUnmounted } from 'vue';
     // import ObsClient from '@/components/obsClient/obsClient.vue'; 
     let stepCount = ref(0);
     const props = defineProps({
-        resultData: {
-            type: Object,
-            deep: true,
-            default: () => {
-                return {};
-            },
+        // 1 风电可研 2 项目建议书
+        type: {
+            type: Number,
+            default: 1
         },
     });
     onMounted(() => {

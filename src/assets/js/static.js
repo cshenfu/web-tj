@@ -24,10 +24,11 @@ const fileIconList = {
     'domain': 'whln.obs.cn-north-4.myhuaweicloud.com',
     'publicBucketname': process.env.NODE_ENV == "production" ? 'whln-prod-public': 'whln-public',
   }
-  // 校验套餐 1.一键可研 2AI找风资源
+  // 校验套餐 1.一键可研 2AI找风资源 3项目建议书
   const PACKAGE_TYPE = {
     'default':  1,
-    'auto': 2
+    'auto': 2,
+    'proposal': 3
   }
   // 天地图Key
   const tdKey = '429657aadca28e2e467243852a0b388d';

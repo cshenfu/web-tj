@@ -15,6 +15,11 @@
         margin-right: 18px;
         &:hover{
             box-shadow: 0px 0px 30px 0px rgba(111,121,157,0.18);
+            background-image: url('@/assets/img/index/wind-bg-hover.png');
+            background-repeat: no-repeat;
+            background-position: right;
+            background-size:100% 100%;
+            background-color: #fff;
         }
         .style-home-left {
             display: flex;
@@ -39,6 +44,21 @@
                     color: #7C8294;
                     line-height: 14px;
                 }
+                img{
+                    cursor: pointer;
+                    width: auto;
+                    height: 20px;
+                    opacity: 1;
+                    margin-top: 12px;
+                }
+            }
+            .style-home-center-title{
+                position: absolute;
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
             }
             
         }
@@ -51,18 +71,18 @@
             padding-right: 24px;
             cursor: pointer;
             .wind-btn{
-                width: 102px;
+                width: auto;
                 height: 20px;
             }
             .wind-auto-btn {
-                width: 74px;
+                width: auto;
                 height: 20px;
                
             }
         }
         &:hover{
             .style-home-left{
-                img{
+                >img{
                     opacity: 0.4;
                 }
             }
@@ -114,6 +134,9 @@
             }
             .wind-auto {
                 background: linear-gradient( 270deg, #68BBF0 0%, #6E8EFC 100%);
+            }
+            .proposal {
+                background: linear-gradient( 90deg, #FF8411 0%, #FEA047 100%);
             }
             p {
                 font-weight: bold;

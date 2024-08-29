@@ -1,5 +1,6 @@
 import createProject from '@/pages/styleAI/home/createProject.vue';
 import createAutoProject from '@/pages/styleAI/home/createAutoProject.vue';
+import createProposalProject from '@/pages/styleAI/home/createProposalProject.vue';
 export const routes = [
     {
         path: '/',
@@ -48,6 +49,17 @@ export const routes = [
                         component:createAutoProject,
                         meta: {
                             title: '创建AI找风资源项目',
+                            isShowLeftMenu: 'no', // 是否展示左侧菜单
+                            parentActiveKey:'wind',
+                        },
+                    },
+                    {
+                        path: '/styleAI/createProposal',
+                        name: 'createProposalProject',
+                        // component: () => import('@/pages/styleAI/home/createAutoProject.vue'),
+                        component:createProposalProject,
+                        meta: {
+                            title: '创建风电项目建议书',
                             isShowLeftMenu: 'no', // 是否展示左侧菜单
                             parentActiveKey:'wind',
                         },

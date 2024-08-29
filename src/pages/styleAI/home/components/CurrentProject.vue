@@ -87,6 +87,10 @@ const tagOptions = {
     2: {
         tagClass: 'wind-auto',
         name: 'AI找风资源'
+    },
+    3: {
+        tagClass: 'proposal',
+        name: '项目建议书'
     }
 }
 // 编辑
@@ -248,6 +252,21 @@ const btnsList = {
             class: 'draft-state',
             name: '草稿'
         },
+        proposalBtns: [
+            {
+                btnNme: '编辑',
+                icon: 'bianji',
+                packageType: PACKAGE_TYPE.proposal,
+                clickEvents: (e) => editFile(e),
+            },
+            {
+                btnNme: '删除',
+                icon: 'shanchu',
+                specialClass: 'delete-icon',
+                packageType: PACKAGE_TYPE.proposal,
+                clickEvents: (e) => handleDeleteFile(e)
+            }
+        ],
         autoBtns: [
             {
                 btnNme: '编辑',
@@ -299,6 +318,21 @@ const btnsList = {
             name: '计算停止',
             infoIcon: 'tishi'
         },
+        proposalBtns: [
+            {
+                btnNme: '调整',
+                icon: 'bianji',
+                packageType: PACKAGE_TYPE.proposal,
+                clickEvents: (e) => handleChangeFile(e),
+            },
+            {
+                btnNme: '删除',
+                icon: 'shanchu',
+                specialClass: 'delete-icon',
+                packageType: PACKAGE_TYPE.proposal,
+                clickEvents: (e) => handleDeleteFile(e)
+            }
+        ],
         autoBtns: [
             {
                 btnNme: '调整',
@@ -336,6 +370,32 @@ const btnsList = {
             class: 'finish-state',
             name: '已完成'
         },
+        proposalBtns: [
+            {
+                btnNme: '预览',
+                icon: 'xianshi',
+                packageType: PACKAGE_TYPE.proposal,
+                clickEvents: (e) => checkFile(e)
+            },
+            {
+                btnNme: '下载',
+                icon: 'xiazai',
+                packageType: PACKAGE_TYPE.proposal,
+                clickEvents: (e) => downFile(e)
+            },
+            {
+                btnNme: '调整',
+                icon: 'bianji',
+                packageType: PACKAGE_TYPE.proposal,
+                clickEvents: (e) => handleChangeFile(e)
+            },
+            {
+                btnNme: '打印',
+                icon: 'dayin',
+                packageType: PACKAGE_TYPE.proposal,
+                clickEvents: (e) => printFile(e)
+            },
+        ],
         autoBtns: [
             {
                 btnNme: '预览',
@@ -348,6 +408,13 @@ const btnsList = {
                 icon: 'bianji',
                 packageType: PACKAGE_TYPE.auto,
                 clickEvents: (e) => handleChangeFile(e)
+            },
+            {
+                btnNme: '删除',
+                icon: 'shanchu',
+                specialClass: 'delete-icon',
+                packageType: PACKAGE_TYPE.auto,
+                clickEvents: (e) => handleDeleteFile(e)
             }
         ],
         btns: [
@@ -381,7 +448,13 @@ const btnsList = {
                 packageType: PACKAGE_TYPE.default,
                 clickEvents: (e) => printFile(e)
             },
-
+            {
+                btnNme: '删除',
+                icon: 'shanchu',
+                specialClass: 'delete-icon',
+                packageType: PACKAGE_TYPE.default,
+                clickEvents: (e) => handleDeleteFile(e)
+            }
         ]
 
     }

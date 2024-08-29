@@ -17,6 +17,13 @@
                         :class="activeKey == 2 ? 'active' : ''"
                         >AI找风资源({{ autoTypeDraftNum }})</li
                     >
+                    <li
+                        v-if="proposalTypeDraftNum"
+                        class="project-tabs-li"
+                        @click="chooseTabs(3)"
+                        :class="activeKey == 3 ? 'active' : ''"
+                        >项目建议书({{ proposalTypeDraftNum }})</li
+                    >
                 </ul>
             </div>
             <div class="project-content">
@@ -58,9 +65,10 @@
     };
     const windTypeDraftNum = ref(0);
     const autoTypeDraftNum = ref(0); // AI找风资源
+    const proposalTypeDraftNum = ref(0); // 项目建议书
     const activeKey = ref(0); // 默认显示一键可研
     const isShowList = computed(() => {
-        return windTypeDraftNum.value || autoTypeDraftNum.value;
+        return windTypeDraftNum.value || autoTypeDraftNum.value || proposalTypeDraftNum.value;
     });
     const route = useRoute();
     /**
@@ -84,6 +92,7 @@
                 areaDataStore.allDataCount  =res.data
                 windTypeDraftNum.value = res.data?.windTypeProjectCount?.windTypeDraftNum;
                 autoTypeDraftNum.value = res.data?.autoTypeProjectCount?.autoTypeDraftNum;
+                proposalTypeDraftNum.value = res.data?.proposalTypeProjectCount?.proposalTypeDraftNum;
                 activeKey.value = windTypeDraftNum.value ? 1 : 2;
                 // 用于AI找风资源历史版本回到列表，tab回显
                 if (sessionStorage.getItem('activeIndex')) {
@@ -93,6 +102,7 @@
             } else {
                 windTypeDraftNum.value = 0;
                 autoTypeDraftNum.value = 0;
+                proposalTypeDraftNum.value = 0;
             }
         } catch (error) {}
     };

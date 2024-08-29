@@ -358,6 +358,279 @@ const MY_AUTO_TABLE_LIST_CLOUMN = [
         fixed: 'right',
     },
 ];
+// 项目建议书列表表头
+const MY_TABLE_PROPOSAL_LIST_CLOUMN = [
+    {
+        title: '项目编号',
+        dataIndex: 'projectCode',
+        width: 150,
+    },
+    {
+        title: '项目名称',
+        width: 250,
+        scopedSlots: 'projectName',
+    },
+    {
+        title: '项目区域',
+        width: 200,
+        scopedSlots: 'areaCode',
+    },
+    {
+        title: '状态',
+        width: 160,
+        scopedSlots: 'projectStatus',
+    },
+    {
+        title: '总容量/本期容量(MW)',
+        width: 180,
+        scopedSlots: 'capacity',
+    },
+    // {
+    //     title: '实际装机MW',
+    //     width: 180,
+    //     scopedSlots: 'installedCapacity',
+    // },
+    // {
+    //     title: '机型/台数|MW/台',
+    //     scopedSlots: 'deviceCapacity',
+    //     width: 150,
+    //     selfHeader: 'selfName',
+    // },
+    // {
+    //     title: '年上网电量|万kW·h',
+    //     scopedSlots: 'yearPower',
+    //     width: 150,
+    //     selfHeader: 'selfName2',
+    // },
+    // {
+    //     title: '等效满负荷h',
+    //     scopedSlots: 'fullLoadHours',
+    //     width: 150,
+    //     selfHeader: 'selfName3',
+    // },
+    // {
+    //     title: '综合折减系数%',
+    //     scopedSlots: 'correctionCoefficient',
+    //     width: 150,
+    //     selfHeader: 'selfName4',
+    // },
+    {
+        title: '单位静态投资(元/kW)',
+        width: 150,
+        scopedSlots: 'totalInvestmentAmount',
+    },
+    {
+        title: '总投资金额(万元)',
+        width: 150,
+        scopedSlots: 'totalInvestmentAmount',
+    },
+    {
+        title: '年上网电量|万kW·h',
+        scopedSlots: 'yearPower',
+        width: 150,
+        selfHeader: 'selfName2',
+    },
+    {
+        title: '等效满负荷h',
+        scopedSlots: 'fullLoadHours',
+        width: 150,
+        selfHeader: 'selfName3',
+    },
+    {
+        title: '资金比例(%)',
+        width: 150,
+        scopedSlots: 'fundingRatio',
+    },
+    {
+        title: '资金本财务内部收益率(%)',
+        width: 200,
+        scopedSlots: 'internalRateReturnAfterTax',
+    },
+    {
+        title: '项目投资财务内部收益率(%)(所得税前)',
+        width: 200,
+        scopedSlots: 'internalRateReturnBeforeTax',
+    },
+    {
+        title: '版本说明',
+        width: 200,
+        scopedSlots: 'version',
+    },
+    {
+        title: '历史版本',
+        width: 100,
+        scopedSlots: 'historyCount',
+    },
+    {
+        title: '计算完成',
+        width: 170,
+        scopedSlots: 'reportFinishTime',
+    },
+    {
+        title: '创建时间',
+        width: 170,
+        scopedSlots: 'createTime',
+    },
+    {
+        title: '操作',
+        scopedSlots: 'operation',
+        width: 116,
+        fixed: 'right',
+    },
+];
+// 项目建议书草稿列表表头
+const DRAFT_TABLE_PROPOSAL_LIST_CLOUMN = [
+    {
+        title: '项目编号',
+        width: 200,
+        dataIndex: 'projectCode',
+    },
+    {
+        title: '项目名称',
+        width: 300,
+        scopedSlots: 'projectName',
+    },
+    {
+        title: '项目区域',
+        width: 250,
+        scopedSlots: 'areaCode',
+    },
+    {
+        title: '总容量/本期容量(MW)',
+        width: 250,
+        scopedSlots: 'capacity',
+    },
+
+    {
+        title: '创建时间',
+        scopedSlots: 'createTime',
+    },
+    {
+        title: '操作',
+        scopedSlots: 'operation',
+        fixed: 'right',
+    },
+];
+// 项目建议书历史版本列表表头
+const HISTORY_TABLE_PROPOSAL_LIST_CLOUMN = [
+    {
+        title: '项目编号',
+        dataIndex: 'projectCode',
+        width: 150,
+    },
+    {
+        title: '项目名称',
+        width: 250,
+        scopedSlots: 'projectName',
+    },
+    {
+        title: '项目区域',
+        width: 200,
+        scopedSlots: 'areaCode',
+    },
+    {
+        title: '状态',
+        width: 160,
+        scopedSlots: 'projectStatus',
+    },
+    {
+        title: '总容量/本期容量(MW)',
+        width: 180,
+        scopedSlots: 'capacity',
+    },
+    // {
+    //     title: '实际装机MW',
+    //     width: 180,
+    //     scopedSlots: 'installedCapacity',
+    // },
+    // {
+    //     title: '机型/台数|MW/台',
+    //     scopedSlots: 'deviceCapacity',
+    //     width: 150,
+    //     selfHeader: 'selfName',
+    // },
+    // {
+    //     title: '年上网电量|万kW·h',
+    //     scopedSlots: 'yearPower',
+    //     width: 150,
+    //     selfHeader: 'selfName2',
+    // },
+    // {
+    //     title: '等效满负荷h',
+    //     scopedSlots: 'fullLoadHours',
+    //     width: 150,
+    //     selfHeader: 'selfName3',
+    // },
+    // {
+    //     title: '综合折减系数%',
+    //     scopedSlots: 'correctionCoefficient',
+    //     width: 150,
+    //     selfHeader: 'selfName4',
+    // },
+    {
+        title: '单位静态投资(元/kW)',
+        width: 150,
+        scopedSlots: 'totalInvestmentAmount',
+    },
+    {
+        title: '总投资金额(万元)',
+        width: 150,
+        scopedSlots: 'totalInvestmentAmount',
+    },
+    {
+        title: '年上网电量|万kW·h',
+        scopedSlots: 'yearPower',
+        width: 150,
+        selfHeader: 'selfName2',
+    },
+    {
+        title: '等效满负荷h',
+        scopedSlots: 'fullLoadHours',
+        width: 150,
+        selfHeader: 'selfName3',
+    },
+    {
+        title: '资金比例(%)',
+        width: 150,
+        scopedSlots: 'fundingRatio',
+    },
+    {
+        title: '资金本财务内部收益率(%)',
+        width: 200,
+        scopedSlots: 'internalRateReturnAfterTax',
+    },
+    {
+        title: '项目投资财务内部收益率(%)(所得税前)',
+        width: 200,
+        scopedSlots: 'internalRateReturnBeforeTax',
+    },
+    {
+        title: '版本说明',
+        width: 200,
+        scopedSlots: 'version',
+    },
+    {
+        title: '历史版本',
+        width: 100,
+        scopedSlots: 'historyCount',
+    },
+    {
+        title: '计算完成',
+        width: 170,
+        scopedSlots: 'reportFinishTime',
+    },
+    {
+        title: '创建时间',
+        width: 170,
+        scopedSlots: 'createTime',
+    },
+    {
+        title: '操作',
+        scopedSlots: 'operation',
+        width: 116,
+        fixed: 'right',
+    },
+];
 // 获取省市区数据
 const getAreaData = async () => {
     let  areaData =[] 
@@ -421,5 +694,8 @@ export {
     getAreaName,
     PROJECT_STATUS,
     MY_AUTO_TABLE_LIST_CLOUMN,
-    DRAFT_AUTO_TABLE_LIST_CLOUMN
+    DRAFT_AUTO_TABLE_LIST_CLOUMN,
+    MY_TABLE_PROPOSAL_LIST_CLOUMN,
+    DRAFT_TABLE_PROPOSAL_LIST_CLOUMN,
+    HISTORY_TABLE_PROPOSAL_LIST_CLOUMN
 };

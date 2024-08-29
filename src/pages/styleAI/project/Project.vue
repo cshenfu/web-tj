@@ -17,11 +17,19 @@
                         :class="activeKey == 2 ? 'active' : ''"
                         >AI找风资源({{ autoTypeNum }})</li
                     >
+                    <li
+                        v-if="proposalTypeNum"
+                        class="project-tabs-li"
+                        @click="chooseTabs(3)"
+                        :class="activeKey == 3 ? 'active' : ''"
+                        >项目建议书({{ proposalTypeNum }})</li
+                    >
                 </ul>
             </div>
             <div class="project-content">
                 <my-project-list v-if="activeKey == 1"></my-project-list>
                 <automatic-list  v-if="activeKey == 2"></automatic-list>
+                <proposal-list v-if="activeKey == 3"></proposal-list>
             </div>
         </template>
         <div class="empty-img-wrap" v-if="!isShowList">
@@ -44,6 +52,7 @@
     } from 'vue';
     import MyProjectList from './components/MyProjectList.vue';
     import AutomaticList from './components/AutomaticList.vue';
+    import ProposalList from './components/ProposalList.vue';
     import { useRoute, useRouter } from 'vue-router';
     import { getProvince } from '@/api/modules/base';
     import useAreaDataStore from '@/pinia/modules/areaData';
@@ -51,27 +60,18 @@
     import eventBus from '@/utils/eventBus.js';
     let areaDataStore = useAreaDataStore();
     const chooseTabs = (index) => {
-        if (index == 1) {
-            console.log('项目列表查看');
-            // 用户行为日志--项目列表查看
-            gtag('event', 'view_project_list', {
+        gtag('event', 'view_project_list', {
                 user_info_id: sessionStorage.getItem('userId'),
-            });
-        } else {
-            // 用户行为日志--项目草稿查看
-            gtag('event', 'view_project_draft', {
-                user_info_id: sessionStorage.getItem('userId'),
-            });
-        }
-
+        });
         activeKey.value = index;
         sessionStorage.setItem('activeIndex', activeKey.value);
     };
     const windTypeNum = ref(0); //一键可研
     const autoTypeNum = ref(0); // AI找风资源
+    const proposalTypeNum = ref(0); //  项目建议书
     const activeKey = ref(0); // 默认显示一键可研
     const isShowList = computed(() => {
-        return windTypeNum.value || autoTypeNum.value;
+        return windTypeNum.value || autoTypeNum.value || proposalTypeNum.value;
     })
     /**
      * 路由对象
@@ -98,6 +98,7 @@
                 areaDataStore.allDataCount  =res.data
                 windTypeNum.value = res.data?.windTypeProjectCount?.windTypeNum;
                 autoTypeNum.value = res.data?.autoTypeProjectCount?.autoTypeNum;
+                proposalTypeNum.value = res.data?.proposalTypeProjectCount?.proposalTypeNum;
                 activeKey.value = windTypeNum.value ? 1 : 2;
                 // 用于删除操作tab回到原来状态
                 if (sessionStorage.getItem('activeIndex')) {
@@ -112,6 +113,7 @@
             }else {
                 windTypeNum.value = 0;
                 autoTypeNum.value =0;
+                proposalTypeNum.value =0;
             }
         } catch (error) {
             

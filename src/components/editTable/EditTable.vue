@@ -3,6 +3,7 @@
         <a-table :pagination="false" :columns="props.columns" :data-source="props.dataSource" bordered>
             <template #bodyCell="{ column, text, record }">
                 <template v-if="column.isEdit">
+                  
                     <a-input-number
                         v-if="column.type"
                         :min="record.min"
@@ -10,7 +11,9 @@
                         v-model:value="record[column.dataIndex]"
                         :controls="false"
                         style="margin: -5px 0"
+                        :parser="value => record.isParseInt ? parseInt(value) : value"
                     />
+                     
                     <a-input v-else v-model:value="record[column.dataIndex]" style="margin: -5px 0" />
                 </template>
             </template>
