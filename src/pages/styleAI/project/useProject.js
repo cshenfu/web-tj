@@ -58,8 +58,8 @@ const checkPackage = async (val) => {
             if (res.data.isInitiate) {
                 // 可以去创建模板
                 obj.isEffective = true;
-                // 试用服务不允许使用调整和一键优化功能，计鹏除外
-                if (res.data.isTry && sessionStorage.getItem('userId') !== 19) {
+                // 试用服务不允许使用特定功能
+                if (res.data.isTry) {
                     Modal.warning({
                         title: '操作提示',
                         content: '该功能暂未对试用服务开放，如需使用可联系客服：155-6259-8617 / 133-3115-8355',

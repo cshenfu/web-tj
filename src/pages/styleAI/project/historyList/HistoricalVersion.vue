@@ -131,7 +131,7 @@
                     >
                     <span
                         class="operation-btn-item"
-                        v-softDog="{ callback: printFile, params: record, packageType:PACKAGE_TYPE.default}"
+                        v-softDog="{ callback: downloadFile, params: record, packageType:PACKAGE_TYPE.default}"
                         v-if="record.projectStatus == 5"
                         >下载</span
                     >
@@ -351,7 +351,7 @@
             return;
         }
         // 试用用户无法使用下载功能
-        checkPackage().then((res) => {
+        checkPackage(1).then((res) => {
             if (res.isEffective) {
                 file.pdfReportObjectKey &&
                 obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
