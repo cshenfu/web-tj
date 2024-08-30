@@ -542,7 +542,7 @@
             return;
         }
         // 试用用户无法使用下载功能
-        checkPackage().then((res) => {
+        checkPackage(1).then((res) => {
             if (res.isEffective) {
                 file.pdfReportObjectKey &&
                     obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
