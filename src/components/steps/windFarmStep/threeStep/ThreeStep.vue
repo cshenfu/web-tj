@@ -59,7 +59,7 @@
         {
             name: '风电机组5MW',
             dataIndex: 'windGroupJson',
-            unit: '元/台',
+            unit: '元/kW',
             default: '--',
             price: null,
             min: 1300,
@@ -69,7 +69,7 @@
         {
             name: '塔筒387.21t',
             dataIndex: 'towerJson',
-            unit: '元/台',
+            unit: '元/t',
             default: '--',
             price: null,
             min: 9800,
@@ -154,7 +154,7 @@
         {
             name: '材料费（质保期内）',
             dataIndex: 'warrantyInMaterial',
-            unit: '元/kM',
+            unit: '元/kW',
             default: 5,
             price: null,
             min: 0,
@@ -163,7 +163,7 @@
         {
             name: '材料费（质保期外）',
             dataIndex: 'warrantyOutMaterial',
-            unit: '元/kM',
+            unit: '元/kW',
             default: 11,
             price: null,
             min: 0,
@@ -172,7 +172,7 @@
         {
             name: '其他费',
             dataIndex: 'otherFee',
-            unit: '元/kM',
+            unit: '元/kW',
             default: 30,
             price: null,
             min: 0,
@@ -190,7 +190,7 @@
         {
             name: '修理费（质保期内）',
             dataIndex: 'warrantyInFix',
-            unit: '元/kM',
+            unit: '元/kW',
             default: 16,
             price: null,
             min: 0,

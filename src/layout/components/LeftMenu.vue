@@ -199,6 +199,8 @@
       width: 100%;
       border-radius: 0;
       border-left: 3px solid transparent;
+      height: 44px;
+      line-height: 44px;
     }
     :deep(.ant-menu-item-selected) {
       background-color: #f2f7f7;

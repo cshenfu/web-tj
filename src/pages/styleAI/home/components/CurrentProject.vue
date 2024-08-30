@@ -5,25 +5,127 @@
     </div>
     <ul class="home-project-list" v-if="projectList.length">
         <a-row :gutter="[16, 20]">
-            <a-col :span="12" v-for="(item, index) in projectList" :key="index">
+            <a-col :span="8" v-for="(item, index) in projectList" :key="index">
                 <li class="project-list-li">
                     <div class="list-li-title">
-                        <span class="li-tag" :class="tagOptions[item.itemType].tagClass">{{
-                            tagOptions[item.itemType].name
-                        }}</span>
                         <p> {{ item.projectName }}</p>
+                        <div>
+                            <span class="li-tag">
+                                {{ tagOptions[item.itemType].name }}
+                            </span>
+                            <div
+                                class="state-tag"
+                                :class="btnsList[item.projectStatus]['stateName']['class']"
+                            >
+                                {{ btnsList[item.projectStatus]['stateName']['name'] }}
+                                <template v-if="item.projectStatus == 4">
+                                    <a-popover placement="topRight" v-if="item.reason">
+                                        <template #content>
+                                            <p class="error-reason">{{ item.reason }}</p>
+                                        </template>
+                                        <iconpark-icon
+                                            class="info-icon"
+                                            :name="
+                                                btnsList[item.projectStatus]['stateName'][
+                                                    'infoIcon'
+                                                ]
+                                            "
+                                        ></iconpark-icon>
+                                    </a-popover>
+                                </template>
+                            </div>
+                        </div>
                     </div>
-                    <div class="li-memo">
-                        <span
-                            ><iconpark-icon name="shijian" class="memo-icon"></iconpark-icon>
-                            {{ item.createTimeName }}</span
-                        >
-                        <span v-if="item.areaName !== '--'"
-                            ><iconpark-icon name="weizhi" class="memo-icon"></iconpark-icon>
-                            {{ item.areaName }}</span
-                        >
-                    </div>
-                    <ul
+                    <a-row :gutter="{ xs: 8, sm: 16, md: 24, lg: 32 }">
+                        <a-col class="gutter-row" :span="18">
+                            <div class="li-memo">
+                                <span
+                                    ><iconpark-icon
+                                        name="shijian"
+                                        class="memo-icon"
+                                    ></iconpark-icon>
+                                    <i>{{ item.createTimeName }}</i>
+                                </span>
+                                <span>
+                                    <iconpark-icon
+                                        style="margin-left: -1px"
+                                        size="16"
+                                        name="weizhi"
+                                        class="memo-icon"
+                                    ></iconpark-icon>
+                                    <i>
+                                        {{ item.areaName }}
+                                    </i>
+                                </span>
+                            </div>
+                        </a-col>
+                        <a-col class="gutter-row" :span="6">
+                            <ul
+                                class="state-btns"
+                                v-if="
+                                    item.projectStatus == 1 ||
+                                    item.projectStatus == 5 ||
+                                    item.projectStatus == 4
+                                "
+                            >
+                                <!-- 超过两个按钮时，只显示第一个按钮，点击后显示更多按钮 -->
+                                <template v-if="getStatusBtns(item).length > 2">
+                                    <li
+                                        v-for="(m, btnIndex) in [getStatusBtns(item)[0]]"
+                                        v-softDog="{
+                                            callback: m.clickEvents,
+                                            params: item,
+                                            packageType: m.packageType,
+                                        }"
+                                    >
+                                        <span :class="m.specialClass ? m.specialClass : ''">{{
+                                            m.btnNme
+                                        }}</span>
+                                    </li>
+                                    <li>
+                                        <DropDownList class="operation-btn-item">
+                                            <template #dropDownContent>
+                                                <ul class="operation-btn-more">
+                                                    <template
+                                                        v-for="(m, btnIndex) in getStatusBtns(item)"
+                                                    >
+                                                        <li
+                                                            v-if="btnIndex !== 0"
+                                                            class="operation-btn-more-li"
+                                                            v-softDog="{
+                                                                callback: m.clickEvents,
+                                                                params: item,
+                                                                packageType: m.packageType,
+                                                            }"
+                                                        >
+                                                            <span> {{ m.btnNme }}</span>
+                                                        </li>
+                                                    </template>
+                                                </ul>
+                                            </template>
+                                        </DropDownList>
+                                    </li>
+                                </template>
+                                <template v-else>
+                                    <li
+                                        v-for="m in getStatusBtns(item)"
+                                        v-softDog="{
+                                            callback: m.clickEvents,
+                                            params: item,
+                                            packageType: m.packageType,
+                                        }"
+                                    >
+                                        <span :class="m.specialClass ? m.specialClass : ''">{{
+                                            m.btnNme
+                                        }}</span>
+                                    </li>
+                                </template>
+                            </ul>
+                        </a-col>
+                    </a-row>
+                    <div class="list-li-content"> </div>
+
+                    <!-- <ul
                         class="state-btns"
                         v-if="
                             item.projectStatus == 1 ||
@@ -49,24 +151,7 @@
                                 m.btnNme
                             }}</span>
                         </li>
-                    </ul>
-                    <div
-                        class="state-tag"
-                        :class="btnsList[item.projectStatus]['stateName']['class']"
-                    >
-                        {{ btnsList[item.projectStatus]['stateName']['name'] }}
-                        <template v-if="item.projectStatus == 4">
-                            <a-popover placement="topRight" v-if="item.reason">
-                                <template #content>
-                                    <p class="error-reason">{{ item.reason }}</p>
-                                </template>
-                                <iconpark-icon
-                                    class="info-icon"
-                                    :name="btnsList[item.projectStatus]['stateName']['infoIcon']"
-                                ></iconpark-icon>
-                            </a-popover>
-                        </template>
-                    </div>
+                    </ul> -->
                 </li>
             </a-col>
         </a-row>
@@ -111,6 +196,7 @@
     import { getSimpleCapacityList, getProjectListIsCheck } from '@/api/modules/home';
     import dayjs from 'dayjs';
     import { postLog } from '@/api/modules/userLog.js';
+    import DropDownList from '@/components/tableList/components/DropDownList.vue';
     const obsUpload = useObsUpload();
     const route = useRoute();
     const router = useRouter();
@@ -126,10 +212,6 @@
         2: {
             tagClass: 'wind-auto',
             name: 'AI找风资源',
-        },
-        3: {
-            tagClass: 'proposal',
-            name: '项目建议书',
         },
     };
     // 编辑
@@ -288,21 +370,6 @@
                 class: 'draft-state',
                 name: '草稿',
             },
-            proposalBtns: [
-                {
-                    btnNme: '编辑',
-                    icon: 'bianji',
-                    packageType: PACKAGE_TYPE.proposal,
-                    clickEvents: (e) => editFile(e),
-                },
-                {
-                    btnNme: '删除',
-                    icon: 'shanchu',
-                    specialClass: 'delete-icon',
-                    packageType: PACKAGE_TYPE.proposal,
-                    clickEvents: (e) => handleDeleteFile(e),
-                },
-            ],
             autoBtns: [
                 {
                     btnNme: '编辑',
@@ -354,21 +421,6 @@
                 name: '计算停止',
                 infoIcon: 'tishi',
             },
-            proposalBtns: [
-                {
-                    btnNme: '调整',
-                    icon: 'bianji',
-                    packageType: PACKAGE_TYPE.proposal,
-                    clickEvents: (e) => handleChangeFile(e),
-                },
-                {
-                    btnNme: '删除',
-                    icon: 'shanchu',
-                    specialClass: 'delete-icon',
-                    packageType: PACKAGE_TYPE.proposal,
-                    clickEvents: (e) => handleDeleteFile(e),
-                },
-            ],
             autoBtns: [
                 {
                     btnNme: '调整',
@@ -405,32 +457,6 @@
                 class: 'finish-state',
                 name: '已完成',
             },
-            proposalBtns: [
-                {
-                    btnNme: '预览',
-                    icon: 'xianshi',
-                    packageType: PACKAGE_TYPE.proposal,
-                    clickEvents: (e) => checkFile(e),
-                },
-                {
-                    btnNme: '下载',
-                    icon: 'xiazai',
-                    packageType: PACKAGE_TYPE.proposal,
-                    clickEvents: (e) => downFile(e),
-                },
-                {
-                    btnNme: '调整',
-                    icon: 'bianji',
-                    packageType: PACKAGE_TYPE.proposal,
-                    clickEvents: (e) => handleChangeFile(e),
-                },
-                {
-                    btnNme: '打印',
-                    icon: 'dayin',
-                    packageType: PACKAGE_TYPE.proposal,
-                    clickEvents: (e) => printFile(e),
-                },
-            ],
             autoBtns: [
                 {
                     btnNme: '预览',
@@ -443,13 +469,6 @@
                     icon: 'bianji',
                     packageType: PACKAGE_TYPE.auto,
                     clickEvents: (e) => handleChangeFile(e),
-                },
-                {
-                    btnNme: '删除',
-                    icon: 'shanchu',
-                    specialClass: 'delete-icon',
-                    packageType: PACKAGE_TYPE.auto,
-                    clickEvents: (e) => handleDeleteFile(e),
                 },
             ],
             btns: [
@@ -482,13 +501,6 @@
                     icon: 'dayin',
                     packageType: PACKAGE_TYPE.default,
                     clickEvents: (e) => printFile(e),
-                },
-                {
-                    btnNme: '删除',
-                    icon: 'shanchu',
-                    specialClass: 'delete-icon',
-                    packageType: PACKAGE_TYPE.default,
-                    clickEvents: (e) => handleDeleteFile(e),
                 },
             ],
         },

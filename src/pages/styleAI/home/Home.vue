@@ -3,13 +3,13 @@
         <a-row :gutter="[18,0]">
             <template v-for="item in paramsList">
                 <a-col :span="(paramsList.length == 2 || paramsList.length == 4 ? 12 : 8 )">
-                    <div class="style-home">
+                    <div class="style-home" v-softDog="{ callback: reporting, params: item.params,packageType:PACKAGE_TYPE[item.type] }" v-if="!(paramsList.length == 2 || paramsList.length == 4)">
                         <div class="style-home-left">
                             <img :src="item.bg" alt="">
                             <div class="style-home-left-title" :class="paramsList.length == 2 || paramsList.length == 4 ? 'style-home-left-title' : 'style-home-left-title style-home-center-title'">
                                 <p>{{item.title}}</p>
                                 <span>{{item.subTitle}}</span>
-                                <div v-softDog="{ callback: reporting, params: item.params,packageType:PACKAGE_TYPE[item.type] }" v-if="!(paramsList.length == 2 || paramsList.length == 4)">
+                                <div>
                                     <img class="wind-btn" :src="item.btn" alt="">
                                 </div>
                             </div>
