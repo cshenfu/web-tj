@@ -121,7 +121,21 @@
                 sessionStorage.setItem('isInitiate', data.data.isInitiate);
                 if (data.data.isInitiate) {
                     // 可以去创建模板
-                    let path = type ==1?'/styleAI/create':'/styleAI/createAuto';
+                    // let path = type ==1?'/styleAI/create':'/styleAI/createAuto';
+                    let path = '';
+                    switch (type) {
+                        case 1:
+                            path = '/styleAI/create';
+                            break;
+                        case 2:
+                            path = '/styleAI/createAuto';
+                            break;
+                        case 3:
+                            path = '/styleAI/createProposal';
+                            break;
+                        default:
+                            break;
+                    }
                     router.push({
                         path:path,
                     });
