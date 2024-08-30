@@ -819,13 +819,11 @@
         if (formState.value.boosterLocation) {
             const res = await formatLatLng(formState.value.boosterStationLocations, 'lng', 'lat');
             formatBoosterLocationData = res;
-            console.log(res, '升压站');
-            formatBoosterLocationData.length &&
-                formatBoosterLocationData.map((ele, eleIndex) => {
-                    ele.lng = ele.lng * 1;
-                    ele.lat = ele.lat * 1;
-                    ele['isBest'] = formState.value.boosterStationLocations[eleIndex]['isBest'];
-                });
+            formatBoosterLocationData.length && formatBoosterLocationData.map((ele, eleIndex) =>  {
+                ele['lng'] = ele['lng'] * 1;
+                ele['lat'] = ele['lat'] * 1;
+                ele['isBest'] = formState.value.boosterStationLocations[eleIndex]['isBest']
+            })
         }
         // 基础没有高级参数设置情况下
         const params = {
