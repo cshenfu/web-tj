@@ -312,7 +312,7 @@
             return;
         }
         checkPackage(file.itemType).then((res) => {
-            if (res) {
+            if (res.isEffective) {
                 file.pdfReportObjectKey &&
                     obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
                         window.open(res);
