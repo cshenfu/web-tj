@@ -132,7 +132,7 @@
 </template>
 
 <script setup>
-    import { ref,onBeforeMount, onMounted, watch, nextTick} from 'vue';
+    import { ref,onBeforeMount, onMounted, watch, nextTick, computed} from 'vue';
     import SearchBar from '@/components/searchBar/SearchBar.vue';
     import TableList from '@/components/tableList/TableList.vue';
     // import TipsModal from './TipsModal.vue';
@@ -154,7 +154,9 @@
     const messageType = ref(4);
     const TipsDialogVisible = ref(false);
     let areaDataStore = useAreaDataStore();
-    const areaCodeOptions = ref(areaDataStore.areaArr);
+    const areaCodeOptions = computed(() => {
+        return areaDataStore.areaArr;
+    });
     const searchKey = ref({
         areaCode: [],
         minCurrentProjectCapacity:'',
@@ -211,13 +213,11 @@
         page.value.pageSize = 10;
         for (const key in searchKey.value) {
             if (Object.hasOwnProperty.call(searchKey.value, key)) {
-                searchKey[key] = null;
+                searchKey.value[key] = null;
             }
         }
         searchKey.value.areaCode = [];
         searchKey.value.dataTime = [];
-        searchKey.value.minCurrentProjectCapacity = '';
-        searchKey.value.maxCurrentProjectCapacity = '';
         handleSearch(searchKey.value,1);
     };
 

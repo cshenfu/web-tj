@@ -311,7 +311,9 @@
     const TipsDialogVisible = ref(false);
     const messageType = ref(4);
     let areaDataStore = useAreaDataStore();
-    const areaCodeOptions = ref([]);
+    const areaCodeOptions = computed(() => {
+        return areaDataStore.areaArr;
+    });
     const searchKey = ref({
         areaCode: [],
         projectStatus: null,
@@ -468,7 +470,6 @@
     //     {immediate:true },
     // );
     onBeforeMount(() => {
-        areaCodeOptions.value = areaDataStore.areaArr;
         handleSearch(searchKey.value, 1);
     });
     onMounted(async () => {

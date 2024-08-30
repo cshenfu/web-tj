@@ -120,7 +120,6 @@
         }
     }
     onBeforeMount(async () => {
-        console.log('我就是kk',areaDataStore.allDataCount);
         // if(areaDataStore.allDataCount?.windTypeProjectCount || areaDataStore.allDataCount?.autoTypeProjectCount){
         //     windTypeNum.value = areaDataStore.allDataCount?.windTypeProjectCount?.windTypeNum;
         //     autoTypeNum.value = areaDataStore.allDataCount?.autoTypeProjectCount.autoTypeNum;
