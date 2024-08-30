@@ -134,6 +134,11 @@
                     masterData.value.map((ele) => {
                         if(ele.dataIndex == 'mainWindDir/secondWindDir') {
                             ele['data'] = `${res.data['mainWindDir'] ? res.data['mainWindDir'] : '--'}/${res.data['secondWindDir'] ? res.data['secondWindDir'] : '--'}`
+                        } else if (ele.dataIndex == 'correctionCoefficient') {
+                            ele['data'] =
+                            res.data[ele.dataIndex] || res.data[ele.dataIndex] === 0
+                                ? `${res.data[ele.dataIndex] * 100}%`
+                                : '--';
                         } else {
                             ele['data'] =
                             res.data[ele.dataIndex] || res.data[ele.dataIndex] === 0
