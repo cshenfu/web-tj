@@ -2,7 +2,7 @@
     <div class="style-home-content">
         <a-row :gutter="[18,0]">
             <a-col :span=12 >
-                <div class="style-home">
+                <div class="style-home" v-softDog="{ callback: reporting, params: 1,packageType:PACKAGE_TYPE.default }">
                     <div class="style-home-left">
                         <img src="@/assets/img/index/wind-bg.png" alt="">
                         <div class="style-home-left-title">
@@ -10,13 +10,13 @@
                             <span>陆上风电场</span>
                         </div>
                     </div>
-                    <div class="style-home-right hove-bg"  v-softDog="{ callback: reporting, params: 1,packageType:PACKAGE_TYPE.default }">
+                    <div class="style-home-right hove-bg" >
                         <img class="wind-btn" src="@/assets/img/index/wind-btn.png" alt="">
                     </div>
                 </div>
             </a-col>
             <a-col :span=12>
-                <div class="style-home">
+                <div class="style-home" v-softDog="{ callback: reporting, params: 2,packageType:PACKAGE_TYPE.auto }">
                     <div class="style-home-left">
                         <img src="@/assets/img/index/wind-auto-bg.png" alt="">
                         <div class="style-home-left-title">
@@ -24,7 +24,7 @@
                             <span>风机自动选址及发电量计算</span>
                         </div>
                     </div>
-                    <div class="style-home-right hove-bg"  v-softDog="{ callback: reporting, params: 2,packageType:PACKAGE_TYPE.auto }">
+                    <div class="style-home-right hove-bg" >
                         <img class="wind-auto-btn" src="@/assets/img/index/wind-auto-btn.png" alt="">
                     </div>
                 </div>
