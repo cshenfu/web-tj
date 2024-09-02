@@ -1,11 +1,16 @@
 <template>
     <div class="tdmap-result-template">
+        <header class="pdf-header">
+            <div class="head-logo">
+                <img src="@/assets/img/login/login-logo.png" alt="" />
+            </div>
+        </header>
         <tdMapNew :showWinInfo="true" ref="tdMapNewRef" class="tdmap-result-map">
             <div class="result-content-header">
                 <header>
                     <span>
                         <iconpark-icon name="xiangmutubiao" size="20"></iconpark-icon>
-                        {{projectName}}</span
+                        {{ projectName }}</span
                     >
                     <div class="group-button">
                         <a-button @click="exportDataFan">
@@ -67,7 +72,7 @@
     import { ref, nextTick, onBeforeMount } from 'vue';
     import eventBus from '@/utils/eventBus.js';
     import { getDeviceData, getPowerList, getDevicePoint } from '@/api/modules/autoResult.js';
-    import { exportExcel } from '@/utils/exportExcel'
+    import { exportExcel } from '@/utils/exportExcel';
     const activeKey = ref('1');
     const tdMapNewRef = ref(null);
     const projectId = ref(null);
@@ -132,20 +137,21 @@
             if (res.code === 200) {
                 if (res.data) {
                     masterData.value.map((ele) => {
-                        if(ele.dataIndex == 'mainWindDir/secondWindDir') {
-                            ele['data'] = `${res.data['mainWindDir'] ? res.data['mainWindDir'] : '--'}/${res.data['secondWindDir'] ? res.data['secondWindDir'] : '--'}`
+                        if (ele.dataIndex == 'mainWindDir/secondWindDir') {
+                            ele['data'] = `${
+                                res.data['mainWindDir'] ? res.data['mainWindDir'] : '--'
+                            }/${res.data['secondWindDir'] ? res.data['secondWindDir'] : '--'}`;
                         } else if (ele.dataIndex == 'correctionCoefficient') {
                             ele['data'] =
-                            res.data[ele.dataIndex] || res.data[ele.dataIndex] === 0
-                                ? `${res.data[ele.dataIndex] * 100}%`
-                                : '--';
+                                res.data[ele.dataIndex] || res.data[ele.dataIndex] === 0
+                                    ? `${res.data[ele.dataIndex] * 100}%`
+                                    : '--';
                         } else {
                             ele['data'] =
-                            res.data[ele.dataIndex] || res.data[ele.dataIndex] === 0
-                                ? res.data[ele.dataIndex]
-                                : '--';
-                        };
-                        
+                                res.data[ele.dataIndex] || res.data[ele.dataIndex] === 0
+                                    ? res.data[ele.dataIndex]
+                                    : '--';
+                        }
                     });
                 }
             }
@@ -239,15 +245,17 @@
                         fanData = res.data.windTurbineList.filter((ele) => ele.type == 1);
                         fan1Data = res.data.windTurbineList.filter((ele) => ele.type == 2);
                         if (res.data.windTurbineList.length) {
-                            const windTurbineList = JSON.parse(JSON.stringify(res.data.windTurbineList));
-                            windTurbineList.map(ele => {
+                            const windTurbineList = JSON.parse(
+                                JSON.stringify(res.data.windTurbineList),
+                            );
+                            windTurbineList.map((ele) => {
                                 if (ele.type == 1) {
                                     ele.label = `${ele.label}（推荐风机）`;
                                 } else {
                                     ele.label = `${ele.label}（备选风机）`;
                                 }
                                 fanExcelData.value.push(ele);
-                            })
+                            });
                         }
                     }
                     nextTick(() => {
@@ -259,16 +267,54 @@
     };
     // 导出风机点位Excel
     const exportDataFan = () => {
-        const fields = ['label', 'lng', 'lat']
-        const headers = ['标签', 'X', 'Y']
-        exportExcel(fanExcelData.value, fields, headers, `${projectName.value}风机点位.xlsx`, '风机点位');
-    }
+        const fields = ['label', 'lng', 'lat'];
+        const headers = ['标签', 'X', 'Y'];
+        exportExcel(
+            fanExcelData.value,
+            fields,
+            headers,
+            `${projectName.value}风机点位.xlsx`,
+            '风机点位',
+        );
+    };
     // 导出发电量Excel
     const exportDataPower = () => {
-        const fields = ['label', 'x', 'y', 'z', 'energyDensity', 'theoryPower', 'powerWithWake', 'yearPower', 'fullPowerHours', 'avgWindSpeed', 'rateWithWake', 'airDensity']
-        const headers = ['标签', 'X', 'Y', 'Z', '能量密度（W/m²）', '理论发电量（MWh/a）', '考虑尾流发电量（MWh/a）', '年上网电量（万kWh）', '满发小时数（h）', '平均风速（m/s）', '尾流折减率（%）', '空气密度（kg/m³）'];
-        exportExcel(powerData.value, fields, headers, `${projectName.value}发电量表.xlsx`, '发电量表');
-    }
+        const fields = [
+            'label',
+            'x',
+            'y',
+            'z',
+            'energyDensity',
+            'theoryPower',
+            'powerWithWake',
+            'yearPower',
+            'fullPowerHours',
+            'avgWindSpeed',
+            'rateWithWake',
+            'airDensity',
+        ];
+        const headers = [
+            '标签',
+            'X',
+            'Y',
+            'Z',
+            '能量密度（W/m²）',
+            '理论发电量（MWh/a）',
+            '考虑尾流发电量（MWh/a）',
+            '年上网电量（万kWh）',
+            '满发小时数（h）',
+            '平均风速（m/s）',
+            '尾流折减率（%）',
+            '空气密度（kg/m³）',
+        ];
+        exportExcel(
+            powerData.value,
+            fields,
+            headers,
+            `${projectName.value}发电量表.xlsx`,
+            '发电量表',
+        );
+    };
     onBeforeMount(() => {
         projectId.value = sessionStorage.getItem('projectID');
         projectName.value = sessionStorage.getItem('projectName');
@@ -283,6 +329,49 @@
     });
 </script>
 <style scoped lang="scss">
+    .pdf-header {
+        position: fixed;
+        left: 0;
+        right: 0;
+        height: 50px;
+        z-index: 999999;
+        box-shadow: 0px 2px 8px 0px rgba(201, 201, 201, 0.5);
+        background-color: #fff;
+        display: flex;
+        align-items: center;
+        .head-logo {
+            display: flex;
+            align-items: center;
+            margin-left: 24px;
+            img {
+                height: 34px;
+            }
+            span {
+                color: #293462;
+                font-size: 14px;
+                font-weight: 600;
+                position: relative;
+                flex: none;
+                max-width: 180px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+                padding-left: 18px;
+                &::after {
+                    content: '';
+                    position: absolute;
+                    width: 4px;
+                    height: 4px;
+                    border-radius: 100%;
+                    top: 0;
+                    bottom: 0;
+                    margin: auto;
+                    left: 8px;
+                    background: #293462;
+                }
+            }
+        }
+    }
     .tdmap-result-template {
         position: relative;
         :deep(.ant-tabs .ant-tabs-tab) {
@@ -360,7 +449,7 @@
                         &:nth-child(2) {
                             border-radius: 0 4px 4px 0;
                         }
-                        &:hover{
+                        &:hover {
                             background: #4f4f4f;
                         }
                     }

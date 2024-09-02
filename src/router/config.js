@@ -1,33 +1,30 @@
 import createProject from '@/pages/styleAI/home/createProject.vue';
 import createAutoProject from '@/pages/styleAI/home/createAutoProject.vue';
 import createProposalProject from '@/pages/styleAI/home/createProposalProject.vue';
-export const routes = [
-    {
+export const routes = [{
         path: '/',
         name: 'layout',
         component: () => import('@/layout/Layout.vue'),
         redirect: '/wh/login',
-        children:[
-            {
+        children: [{
                 path: '/styleAI',
                 name: 'styleAI',
                 component: () => import('@/pages/styleAI/Index.vue'),
                 redirect: '/styleAI/home',
                 meta: {
                     title: '风范AI',
-                    activeKey:'wind', // head选中标识
-                    isBeta: true
+                    activeKey: 'wind', // head选中标识
+                    isBeta: false
                 },
-                children:[
-                    {
+                children: [{
                         path: '/styleAI/home',
                         name: 'Home',
-                        component: () => import('@/pages/styleAI/home/Home.vue'),                        
+                        component: () => import('@/pages/styleAI/home/Home.vue'),
                         meta: {
                             title: '风范首页',
-                            parentActiveKey:'wind',
-                            iconActive:'shouyexuanzhong',
-                            icon:'shouyemoren',
+                            parentActiveKey: 'wind',
+                            iconActive: 'shouyexuanzhong',
+                            icon: 'shouyemoren',
                             leftMenu: true //左侧菜单标识
                         },
                     },
@@ -39,29 +36,29 @@ export const routes = [
                         meta: {
                             title: '创建一键可研项目',
                             isShowLeftMenu: 'no', // 是否展示左侧菜单
-                            parentActiveKey:'wind',
+                            parentActiveKey: 'wind',
                         },
                     },
                     {
                         path: '/styleAI/createAuto',
                         name: 'createAutoProject',
                         // component: () => import('@/pages/styleAI/home/createAutoProject.vue'),
-                        component:createAutoProject,
+                        component: createAutoProject,
                         meta: {
                             title: '创建AI找风资源项目',
                             isShowLeftMenu: 'no', // 是否展示左侧菜单
-                            parentActiveKey:'wind',
+                            parentActiveKey: 'wind',
                         },
                     },
                     {
                         path: '/styleAI/createProposal',
                         name: 'createProposalProject',
                         // component: () => import('@/pages/styleAI/home/createAutoProject.vue'),
-                        component:createProposalProject,
+                        component: createProposalProject,
                         meta: {
                             title: '创建风电项目建议书',
                             isShowLeftMenu: 'no', // 是否展示左侧菜单
-                            parentActiveKey:'wind',
+                            parentActiveKey: 'wind',
                         },
                     },
                     {
@@ -71,9 +68,9 @@ export const routes = [
                         meta: {
                             title: '我的项目',
                             leftMenu: true,
-                            iconActive:'wodexiangmuxuanzhong',
-                            icon:'wodexiangmumoren',
-                            parentActiveKey:'wind',
+                            iconActive: 'wodexiangmuxuanzhong',
+                            icon: 'wodexiangmumoren',
+                            parentActiveKey: 'wind',
                         },
                     },
                     {
@@ -83,9 +80,9 @@ export const routes = [
                         meta: {
                             title: '项目草稿',
                             leftMenu: true,
-                            iconActive:'xiangmucaogaoxuanzhong',
-                            icon:'xiangmucaogaomoren',
-                            parentActiveKey:'wind',
+                            iconActive: 'xiangmucaogaoxuanzhong',
+                            icon: 'xiangmucaogaomoren',
+                            parentActiveKey: 'wind',
                         },
                     },
                     {
@@ -94,8 +91,8 @@ export const routes = [
                         component: () => import('@/pages/styleAI/project/historyList/HistoricalVersion.vue'),
                         meta: {
                             title: '一键可研历史版本',
-                            leftActive:'/styleAI/project',
-                            parentActiveKey:'wind',
+                            leftActive: '/styleAI/project',
+                            parentActiveKey: 'wind',
                         },
                     },
                     {
@@ -104,8 +101,8 @@ export const routes = [
                         component: () => import('@/pages/styleAI/project/historyList/AutoHistoricalVersion.vue'),
                         meta: {
                             title: 'AI找风资源历史版本',
-                            leftActive:'/styleAI/project',
-                            parentActiveKey:'wind',
+                            leftActive: '/styleAI/project',
+                            parentActiveKey: 'wind',
                         },
                     },
                     {
@@ -114,8 +111,8 @@ export const routes = [
                         component: () => import('@/pages/resultReport/ReportResult.vue'),
                         meta: {
                             title: '项目结果页',
-                            leftActive:'/styleAI/project',
-                            parentActiveKey:'wind',
+                            leftActive: '/styleAI/project',
+                            parentActiveKey: 'wind',
                         },
                     },
                     {
@@ -132,11 +129,11 @@ export const routes = [
                         component: () => import('@/pages/resultReport/AutoResult.vue'),
                         meta: {
                             title: 'AI找风资源项目结果页',
-                            leftActive:'/styleAI/project',
-                            parentActiveKey:'wind',
+                            leftActive: '/styleAI/project',
+                            parentActiveKey: 'wind',
                         },
                     },
-                   {
+                    {
                         path: '/resourceMap',
                         name: 'resourceMap',
                         component: () => import('@/pages/resourceMap/ResourceMap.vue'),
@@ -144,14 +141,6 @@ export const routes = [
                             title: '项目生成中',
                         },
                     },
-                    {
-                        path: '/autoMapResult',
-                        name: 'autoMapResult',
-                        component: () => import('@/pages/styleAI/projectResult/TdMapResult.vue'),
-                        meta: {
-                            title: 'AI找风资源项目地图结果页',
-                        },
-                    }
                 ]
             },
             {
@@ -160,22 +149,20 @@ export const routes = [
                 component: () => import('@/pages/photovoltaicAI/Index.vue'),
                 meta: {
                     title: '光御AI',
-                    activeKey:'light',
-                    disabled:   true
+                    activeKey: 'light',
+                    disabled: true
                 },
-                children: [
-                    {
-                        path: '/pv/home',
-                        name: 'pvHome',
-                        component: () => import('@/pages/photovoltaicAI/home/Home.vue'),
-                        meta: {
-                            title: '首页',
-                            parentActiveKey:'pv',
-                            leftMenu: true
-                        },
-                    }
-                ]
-            }, 
+                children: [{
+                    path: '/pv/home',
+                    name: 'pvHome',
+                    component: () => import('@/pages/photovoltaicAI/home/Home.vue'),
+                    meta: {
+                        title: '首页',
+                        parentActiveKey: 'pv',
+                        leftMenu: true
+                    },
+                }]
+            },
             {
                 path: '/myPackage',
                 name: 'myPackage',
@@ -194,6 +181,14 @@ export const routes = [
         component: () => import('@/pages/pdfPreview/pdfPreview.vue'),
         meta: {
             title: '项目预览',
+        },
+    },
+    {
+        path: '/autoMapResult',
+        name: 'autoMapResult',
+        component: () => import('@/pages/styleAI/projectResult/TdMapResult.vue'),
+        meta: {
+            title: 'AI找风资源项目地图结果页',
         },
     },
     {

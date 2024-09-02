@@ -392,9 +392,10 @@
         postLog({type: 1});
         sessionStorage.setItem('projectName', file.projectName);
         sessionStorage.setItem('projectID', file.id);
-        router.push({
-            path: '/autoMapResult'
-        })
+        // router.push({
+        //     path: '/autoMapResult'
+        // })
+        window.open(location.origin + '/autoMapResult');
     };
     // 调整
     const handleChangeFile = async(file) => {
