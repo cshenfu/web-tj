@@ -142,6 +142,7 @@
         fanPointFileInfo.value = [];
         fanPointFileData.value = [];
         fanLocationErrorInfos.value = [];
+        fieldFanDataStore.fanFile = [];
         try {
             fanLocationRef.value.deleteItem(0); 
         } catch (error) {
@@ -155,6 +156,7 @@
             if (!fanFile.value.length) {
                 // 用户删除风机文件，对应的风机坐标数据也要删除
                 fanPointFileData.value = [];
+                fanDisabled.value = false;
                 eventBus.emit('uploadFan', []);
             }
         },
