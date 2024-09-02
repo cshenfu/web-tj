@@ -73,7 +73,7 @@
     <link rel="resource" type="application/l10n" :href="pdfViewConfigurationPath" />
     <header class="pdf-header">
         <div class="head-logo">
-            <img src="@/assets/img/login/login-logo-new.png" alt="" />
+            <img src="@/assets/img/login/login-logo.png" alt="" />
         </div>
     </header>
     <!-- <WaterMark :text="'Wuhuan Greenenergy'" :fontSize="12"> -->

@@ -131,14 +131,6 @@ export const routes = [
                         meta: {
                             title: '项目生成中',
                         },
-                    },
-                    {
-                        path: '/autoMapResult',
-                        name: 'autoMapResult',
-                        component: () => import('@/pages/styleAI/projectResult/TdMapResult.vue'),
-                        meta: {
-                            title: 'AI找风资源项目地图结果页',
-                        },
                     }
                 ]
             },
@@ -182,6 +174,14 @@ export const routes = [
         component: () => import('@/pages/pdfPreview/pdfPreview.vue'),
         meta: {
             title: '项目预览',
+        },
+    },
+    {
+        path: '/autoMapResult',
+        name: 'autoMapResult',
+        component: () => import('@/pages/styleAI/projectResult/TdMapResult.vue'),
+        meta: {
+            title: 'AI找风资源项目地图结果页',
         },
     },
     {

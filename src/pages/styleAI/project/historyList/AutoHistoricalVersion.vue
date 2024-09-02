@@ -128,7 +128,7 @@
                 <div class="operation-btn" v-if="record.projectStatus == 5 || record.projectStatus == 4">
                     <span
                         class="operation-btn-item"
-                        v-softDog="{ callback: checkFile, params: record, packageType:PACKAGE_TYPE.auto}"
+                        v-softDog="{ callback: previewResult, params: record, packageType:PACKAGE_TYPE.auto}"
                         v-if="record.projectStatus == 5"
                         >预览</span
                     >
@@ -267,6 +267,22 @@
         }
         sessionStorage.setItem('pdfReportObjectKey', data.pdfReportObjectKey || '');
         window.open(location.origin + '/pdfPreview');
+    };
+    // 预览文件
+    const previewResult = (file) => {
+        // 用户行为日志--预览报告
+        gtag('event', 'report_preview', {
+            user_info_id: sessionStorage.getItem('userId'),
+            project_info_id: file.id,
+        });
+        // 用户行为日志———预览报告（给后端用）
+        postLog({type: 1});
+        sessionStorage.setItem('projectName', file.projectName);
+        sessionStorage.setItem('projectID', file.id);
+        // router.push({
+        //     path: '/autoMapResult'
+        // })
+        window.open(location.origin + '/autoMapResult');
     };
     // 调整
     const handleChangeFile = async(file) => {
