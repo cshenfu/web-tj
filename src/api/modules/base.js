@@ -36,3 +36,7 @@ export async function coverPoints(data) {
 export async function getTempUrlByObjectKey(data) {
     return await publicService.get('/web/obs/get/temp-url',data);
 }
+// 字典接口
+export async function getDictionary(data) {
+    return await publicService.get('/web/dict/getDictValueByDictType',data);
+}
