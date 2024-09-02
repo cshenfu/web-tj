@@ -53,13 +53,14 @@ const checkPackage = async (val) => {
         companyId: sessionStorage.getItem('userId'),
         itemType: val, // 字符串类型 1风电可研 2光伏可研
     }).then((res) => {
+        console.log(res);
         if (res.code == 200) {
             sessionStorage.setItem('isInitiate', res.data.isInitiate);
             if (res.data.isInitiate) {
                 // 可以去创建模板
                 obj.isEffective = true;
-                // 试用服务不允许使用调整和一键优化功能，计鹏除外
-                if (res.data.isTry && sessionStorage.getItem('userId') !== 19) {
+                // 试用服务不允许使用部分功能
+                if (res.data.isTry) {
                     Modal.warning({
                         title: '操作提示',
                         content: '该功能暂未对试用服务开放，如需使用可联系客服：155-6259-8617 / 133-3115-8355',
@@ -77,6 +78,7 @@ const checkPackage = async (val) => {
             // isShowLoading.value = false;
         }
     });
+    console.log(obj);
     return obj;
 };
     return {

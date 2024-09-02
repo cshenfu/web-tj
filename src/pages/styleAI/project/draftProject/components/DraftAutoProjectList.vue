@@ -132,7 +132,7 @@
 </template>
 
 <script setup>
-    import { ref,onBeforeMount, onMounted, watch, nextTick} from 'vue';
+    import { ref,onBeforeMount, onMounted, watch, nextTick, computed} from 'vue';
     import SearchBar from '@/components/searchBar/SearchBar.vue';
     import TableList from '@/components/tableList/TableList.vue';
     // import TipsModal from './TipsModal.vue';
