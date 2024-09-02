@@ -15,7 +15,7 @@ export const routes = [
                 meta: {
                     title: '风范AI',
                     activeKey:'wind', // head选中标识
-                    isBeta: true
+                    isBeta: false
                 },
                 children:[
                     {
