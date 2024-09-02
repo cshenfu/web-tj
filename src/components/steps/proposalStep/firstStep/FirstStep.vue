@@ -49,6 +49,21 @@
                     </a-row>
                 </a-form-item>
             </div>
+            <div class="left-indent" style="margin-bottom: 10px" v-if="formState.energyStorage === 2">
+                <a-form-item class="auto-form-item" label="费用支付方式" name="rentalPayType">
+                    <a-select
+                        class="special-select"
+                        v-model:value="formState.rentalPayType"
+                        placeholder=""
+                    >
+                        <a-select-option
+                            v-for="item in payTypeOptions"
+                            :value="item['value']"
+                            >{{ item['label'] }}</a-select-option
+                        >
+                    </a-select>
+                </a-form-item>
+            </div>
             <div
                 class="left-indent"
                 style="margin-bottom: -20px"
@@ -140,23 +155,19 @@
         selectProjectInfoById, //根据项目ID进行信息回显
     } from '@/api/modules/firstStep';
     import { PACKAGE_TYPE } from '@/assets/js/static.js';
-    import { coverPoints } from '@/api/modules/base.js';
+    import { coverPoints, getDictionary } from '@/api/modules/base.js';
     import fieldPoint from '../../components/fieldPoint/fieldPoint.vue';
     import usefieldFanDataStore from '@/pinia/modules/fieldFanData.js';
     import { useObsUpload } from '@/components/obsClient/obsUpload.js';
-    import shp from 'https://unpkg.com/shpjs@latest/dist/shp.esm.js';
-    import { obsClientInfo } from '@/assets/js/static.js';
-    const obsClient = useObsUpload();
     const fieldFanDataStore = usefieldFanDataStore();
     const fieldPointRef = ref(null);
-    const fanPointRef = ref(null);
     const route = useRoute();
     // 表单REF
     const formRef = ref(); // 整体表单
     const handlePointRef = ref(null); // 手动填写场区坐标点组件
-    const fanClassifyRef = ref(null); // 风机类型填写组件
-    const uploadImgLandformRef = ref(null); // 上传地形图组件
     const labelCol = { style: { width: '270px', marginRight: '16px' } };
+    // 支付方式
+    const payTypeOptions = ref([]);
     // 表单数据变量
     let formState = ref({
         step: 1, // step第一步
@@ -168,6 +179,7 @@
         storageHours: '', // 配置容量储电时长
         geology: 1, // 场区地形
         rentalUnitPrice: '', // 配置容量租借单价
+        rentalPayType: null, // 费用支付方式
         pointType: 0, // 场区坐标类型 0批量导入 1手动录入
     });
     // 验证表单的loading
@@ -211,6 +223,7 @@
     // 客服信息
     const customInfos = ref();
     onMounted(() => {
+        getPayDictionary();
         if (sessionStorage.getItem('customerInfo')) {
             customInfos.value = JSON.parse(sessionStorage.getItem('customerInfo'));
         }
@@ -414,6 +427,12 @@
                 trigger: 'blur',
             },
         ],
+        // 支付方式
+        rentalPayType: [
+            {
+                required: true,
+            },
+        ],
     });
     // 是否显示高级参数
     let showMoreKey = ref(false);
@@ -471,6 +490,19 @@
             span: 14,
         },
     };
+    const getPayDictionary = async() => {
+        try {
+            let params = {
+                dictType: 'rental_pay_type',
+            }
+            let res = await getDictionary(params);
+            if((res.code === 200) && (res.data && res.data.length)){
+                payTypeOptions.value = res.data;
+            }
+        } catch (error) {
+            
+        }
+    }
     // 自定义验证逻辑
     const customValidate = () => {
         console.log('没进来？');
@@ -618,6 +650,9 @@
             // 把旧的项目ID存到临时缓存里面
             sessionStorage.setItem('originProjectID', sessionStorage.getItem('projectID'));
         }
+        if(formState.value.energyStorage ==2) {
+            params['rentalPayType'] = Number(formState.value.rentalPayType) // 支付方式
+        }
         // 将整理好的入参，通过接口传给后台
         console.log(params);
         debugger;
@@ -700,7 +735,8 @@
                     rentalUnitPrice: infos.rentalUnitPrice ? infos.rentalUnitPrice : '', // 配置容量����单价
                     capacityProportion: infos.capacityProportion,
                     storageHours: infos.storageHours,
-                    geology: infos.geology
+                    geology: infos.geology,
+                    rentalPayType:`${infos.rentalPayType}`, // 支付方式
                 },
                 {},
             );

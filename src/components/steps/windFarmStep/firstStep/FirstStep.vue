@@ -38,7 +38,7 @@
             <a-form-item label="储能系统" name="energyStorage">
                 <a-radio-group v-model:value="formState.energyStorage" :options="storageOptions" />
             </a-form-item>
-            <div class="left-indent" style="margin-bottom: 0" v-if="formState.energyStorage === 2">
+            <div class="left-indent" style="margin-bottom: 10px" v-if="formState.energyStorage === 2">
                 <a-form-item class="auto-form-item" label="租借单价" name="rentalUnitPrice">
                     <a-row type="flex" align="middle">
                         <a-input-number
@@ -47,6 +47,21 @@
                         ></a-input-number>
                         <span style="margin-left: 12px">万元 MWH/年</span>
                     </a-row>
+                </a-form-item>
+            </div>
+            <div class="left-indent" style="margin-bottom: 10px" v-if="formState.energyStorage === 2">
+                <a-form-item class="auto-form-item" label="费用支付方式" name="rentalPayType">
+                    <a-select
+                        class="special-select"
+                        v-model:value="formState.rentalPayType"
+                        placeholder=""
+                    >
+                        <a-select-option
+                            v-for="item in payTypeOptions"
+                            :value="item['value']"
+                            >{{ item['label'] }}</a-select-option
+                        >
+                    </a-select>
                 </a-form-item>
             </div>
             <div
@@ -278,7 +293,7 @@
 <script setup>
     import dayjs from 'dayjs';
     import { useDebounceFn } from '@vueuse/core';
-    import { reactive, ref, onMounted, watch, h, nextTick } from 'vue';
+    import { reactive, ref, onMounted, watch, h, nextTick,onBeforeMount} from 'vue';
     import { useRoute } from 'vue-router';
     import fanClassify from '../../components/fanClassify/fanClassify.vue';
     import uploadImg from '../../components/uploadImg/uploadImg.vue';
@@ -291,7 +306,7 @@
         selectProjectInfoById, //根据项目ID进行信息回显
     } from '@/api/modules/firstStep';
     import { PACKAGE_TYPE } from '@/assets/js/static.js';
-    import { coverPoints } from '@/api/modules/base.js';
+    import { coverPoints,getDictionary } from '@/api/modules/base.js';
     import fieldPoint from '../../components/fieldPoint/fieldPoint.vue';
     import fanPoint from '../../components/fanPoint/fanPoint.vue';
     import usefieldFanDataStore from '@/pinia/modules/fieldFanData.js';
@@ -323,6 +338,7 @@
         boosterLocation: 0, // 升压站点位
         boosterStationLocations: [{}],
         preferHubHeight: 120, // 倾向轮毂高度
+        rentalPayType:null, // 费用支付方式
     });
     // 验证表单的loading
     const checkFormLoading = ref(false);
@@ -362,6 +378,9 @@
             eventBus.emit('fanDisabled', false);
         }
     };
+    onBeforeMount(()=> {
+        getPayDictionary();
+    })
     // 客服信息
     const customInfos = ref();
     onMounted(() => {
@@ -643,6 +662,12 @@
                 required: true,
             },
         ],
+        // 支付方式
+        rentalPayType: [
+            {
+                required: true,
+            },
+        ],
     });
     // 是否显示高级参数
     let showMoreKey = ref(false);
@@ -691,6 +716,8 @@
             value: 1,
         },
     ];
+    // 支付方式
+    const payTypeOptions = ref([])
     // 场区坐标手动录入结果验证，用于控制风机点位上传disabled
     const handleDisabled = ref(false);
     // 场区对应的腾讯地图数据变量
@@ -819,13 +846,11 @@
         if (formState.value.boosterLocation) {
             const res = await formatLatLng(formState.value.boosterStationLocations, 'lng', 'lat');
             formatBoosterLocationData = res;
-            console.log(res, '升压站');
-            formatBoosterLocationData.length &&
-                formatBoosterLocationData.map((ele, eleIndex) => {
-                    ele.lng = ele.lng * 1;
-                    ele.lat = ele.lat * 1;
-                    ele['isBest'] = formState.value.boosterStationLocations[eleIndex]['isBest'];
-                });
+            formatBoosterLocationData.length && formatBoosterLocationData.map((ele, eleIndex) =>  {
+                ele['lng'] = ele['lng'] * 1;
+                ele['lat'] = ele['lat'] * 1;
+                ele['isBest'] = formState.value.boosterStationLocations[eleIndex]['isBest']
+            })
         }
         // 基础没有高级参数设置情况下
         const params = {
@@ -909,6 +934,9 @@
             params['id'] = sessionStorage.getItem('projectID');
             // 把旧的项目ID存到临时缓存里面
             sessionStorage.setItem('originProjectID', sessionStorage.getItem('projectID'));
+        }
+        if(formState.value.energyStorage ==2) {
+            params['rentalPayType'] = Number(formState.value.rentalPayType) // 支付方式
         }
         // 将整理好的入参，通过接口传给后台
         console.log(params);
@@ -1080,6 +1108,7 @@
                     boosterLocation: JSON.parse(infos.boosterStationLocations).length ? 1 : 0, // 升压站点位单选
                     boosterStationLocations: JSON.parse(infos.boosterStationLocations), // 升压站点位数据
                     preferHubHeight: infos.preferHubHeight || 120, // 轮毂高度
+                    rentalPayType:`${infos.rentalPayType}`, // 支付方式
                 },
                 {},
             );
@@ -1343,10 +1372,22 @@
             }
         }
     };
+    const getPayDictionary = async() => {
+        try {
+            let params = {
+                dictType: 'rental_pay_type',
+            }
+            let res = await getDictionary(params);
+            if((res.code === 200) && (res.data && res.data.length)){
+                payTypeOptions.value = res.data;
+            }
+        } catch (error) {
+            
+        }
+    }
 </script>
 <style scoped lang="scss">
     @import './FirstStep.scss';
-    @import '../../components/handlePoint/handlePoint.scss';
 </style>
 <style>
     .modal-content-div p:first-child {
