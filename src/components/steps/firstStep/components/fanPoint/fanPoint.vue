@@ -142,6 +142,7 @@
         fanPointFileInfo.value = [];
         fanPointFileData.value = [];
         fanLocationErrorInfos.value = [];
+        fieldFanDataStore.fanFile = [];
         try {
             fanLocationRef.value.deleteItem(0); 
         } catch (error) {
