@@ -209,6 +209,7 @@
     };
     // 初始化数据
     const initData = async() => {
+        dataList.value = [];
         searchCont.value.projectStatus = 1;
         searchCont.value.itemType = PACKAGE_TYPE.default;
         let {initDataList} = await useProjectHandle();
