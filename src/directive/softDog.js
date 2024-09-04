@@ -176,9 +176,7 @@ export default {
                         class: 'softdog-modal-description'
                     }, ['', h('div', ['如有问题可联系平台客服：', h('span', {
                         class: 'self-bar'
-                    }, '155-6259-8617 / 133-3115-8355')])]), h('span', '点击此处可'), h('a', {
-                        onClick: () => window.open(configurationPath[CPU])
-                    }, '下载加密驱动程序')]),
+                    }, '155-6259-8617 / 133-3115-8355')])])]),
                 });
                 return false;
             }
