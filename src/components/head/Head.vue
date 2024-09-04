@@ -3,6 +3,7 @@
         <div class="head-logo">
             <!-- <img src="@/assets/img/login/login-logo-new.png" alt="" /> -->
             <img style="cursor: pointer;" src="@/assets/img/login/login-logo.png" alt="" @click="goJump(menu[0])" />
+            <img style="height: 24px;margin-left: 12px" src="@/assets/img/head/guoqi.png" alt="">
             <!-- <span>风电可研Ai平台</span> -->
         </div>
         <div class="head-menu">

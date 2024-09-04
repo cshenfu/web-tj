@@ -417,7 +417,7 @@ const MY_TABLE_PROPOSAL_LIST_CLOUMN = [
     {
         title: '单位静态投资(元/kW)',
         width: 150,
-        scopedSlots: 'totalInvestmentAmount',
+        scopedSlots: 'unitStaticInvestment',
     },
     {
         title: '总投资金额(万元)',
@@ -570,7 +570,7 @@ const HISTORY_TABLE_PROPOSAL_LIST_CLOUMN = [
     {
         title: '单位静态投资(元/kW)',
         width: 150,
-        scopedSlots: 'totalInvestmentAmount',
+        scopedSlots: 'unitStaticInvestment',
     },
     {
         title: '总投资金额(万元)',

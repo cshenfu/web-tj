@@ -245,13 +245,17 @@
     watch(
         () => pointFile.value.length,
         () => {
+            console.log(props.pointType);
             if (!pointFile.value.length) {
+                
                 fieldFanDataStore.pointFile = [];
+                fieldFanDataStore.pointData = [];
                 eventBus.emit('uploadPoint', []);
                 eventBus.emit('uploadFan', []);
                 // (通知风机组件清除表单验证，eventBus风机传空数组，数据清空)
             }
             nextTick(() => {
+                console.log(props.pointType);
                 !props.pointType && eventBus.emit('fanDisabled', !pointFile.value.length);
             });
         },

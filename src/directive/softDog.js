@@ -27,6 +27,7 @@ const errorMsg = {
     '9007': '检测到UKey设备与当前账号未能有效匹配，请重新插入与账号匹配的UKey设备。'
 }
 let infos = null;
+let notInitiateType = 0;
 const checkCPU = () => {
     let result = 1;
     const agent = navigator.userAgent.toLowerCase();
@@ -52,6 +53,7 @@ if (sessionStorage.getItem('customerInfo')) {
     infos = JSON.parse(sessionStorage.getItem('customerInfo'));
 }
 const checkEffectiveness = (callback, params, HashData, randomStr) => {
+    console.log('近这里面了？');
     if (HashData) {
         // 后端验证HashData与用户是否匹对
         verifySign({
@@ -127,8 +129,9 @@ const checkPackage = async (packageType) => {
         companyId: sessionStorage.getItem('userId'),
         itemType: packageType ?packageType : PACKAGE_TYPE.default, // 字符串类型 1风电可研 2光伏可研
     }).then((res) => {
-        if (res.code == 200 && res.data.isTry) {
-            isTry = true;
+        if (res.code == 200) {
+            isTry = res.data.isTry;
+            notInitiateType = res.data.notInitiateType
         }
     })
     return isTry;
@@ -163,6 +166,20 @@ export default {
             }
             // 如果用户是试用套餐也要放行执行callback
             const isTry = await checkPackage(packageType);
+            // 用户没有买这个套餐
+            if (notInitiateType == 2) {
+                Modal.error({
+                    title: '服务购买提示',
+                    content: h('div', {
+                        class: 'softdog-modal-content'
+                    }, [h('p', '您未购买此功能的服务，请联系平台客服进行服务购买'), h('p', {
+                        class: 'softdog-modal-description'
+                    }, ['', h('div', ['如有问题可联系平台客服：', h('span', {
+                        class: 'self-bar'
+                    }, '155-6259-8617 / 133-3115-8355')])])]),
+                });
+                return false;
+            }
             if (isTry) {
                 checkEffectiveness(callback, params);
                 return;
