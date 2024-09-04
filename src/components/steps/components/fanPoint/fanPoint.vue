@@ -156,6 +156,7 @@
             if (!fanFile.value.length) {
                 // 用户删除风机文件，对应的风机坐标数据也要删除
                 fanPointFileData.value = [];
+                fanDisabled.value = false;
                 eventBus.emit('uploadFan', []);
             }
         },

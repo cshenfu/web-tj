@@ -360,6 +360,7 @@
     };
     // 初始化数据
     const initData = async () => {
+        dataList.value = [];
         searchCont.value.itemType = PACKAGE_TYPE.auto;
         let { initDataList } = await useProjectHandle();
         await initDataList(searchCont.value, page).then((res) => {
