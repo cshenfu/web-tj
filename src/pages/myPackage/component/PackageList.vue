@@ -75,7 +75,6 @@
             pageNo: page.value.pageNo,
             pageSize: page.value.pageSize,
         };
-        console.log(data);
         try {
             let res =
                 props.activeKey == 1 ? await getPackageOrder(data) : await getPackageDetail(data);
@@ -103,7 +102,6 @@
     watch(
         [() => props.activeKey, () => props.itemType],
         (nl, ol) => {
-            console.log(nl);
             dataList.value = [];
             page.value.pageNo = 1;
             if (nl[0] == 1) {
