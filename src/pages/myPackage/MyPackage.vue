@@ -2,7 +2,7 @@
   <div class="my-package">
     <template v-if="isHasBuy">
       <ul class="my-package-tab">
-        <li v-for="(item,index) in tabLists" :key="index"  :class="tabIndex == item.value? 'tab-active' : ''" @click="chooseTab(item.value)">{{item.name}}</li>
+        <li v-for="(item,index) in tabLists" :key="index"  :class="tabIndex == item.value? 'tab-active' : ''" @click="chooseTab(item)">{{item.name}}</li>
       </ul>
       <div class="package-content">
         <div class="package-content-left">
@@ -35,15 +35,21 @@
             <h4>使用说明</h4>
           </div>
           <ul class="package-content-right-ul">
-            <li>
+            <!-- <li>
               1、创建新项目记为消耗1次
             </li>
             <li>
               2、当调整项目场区坐标、测风塔、本期规划容量时，存在以下情况一种或多种时，均记为消耗1次<br />
               <div class="li-second-list">
                 ①若调整后的场区总面积与调整前总面积重合度占比比例（=重合的面积值/调整后总面积）小于70%的<br />
-                <!-- ② 调整测风塔，若存在调整的测风塔坐标不在场区范围内的<br /> -->
+                ② 调整测风塔，若存在调整的测风塔坐标不在场区范围内的<br />
                 ②调整本期规划容量，超过原本期规划容量数值 ±10% 的<br />
+              </div>
+            </li> -->
+            <li v-for="(item,index) in memoList" :key=index>
+              {{ item.content }}
+              <div class="li-second-list" v-for="(child,childIndex) in item.children" >
+                {{ child }}<br/>
               </div>
             </li>
           </ul>
@@ -70,14 +76,17 @@ import { useRoute, useRouter } from 'vue-router';
 import PackageList from './component/PackageList.vue';
 import dayjs from 'dayjs';
 import {checkPackageEffective,getPackageDetailInfo,getAllPackage} from '@/api/modules/reportIndex';
+import {MEMO_LIST} from './myPackage'
 /**
 * 路由对象
 */
 const route = useRoute();
 const isHasBuy=ref(false);
 const tabIndex = ref(1);
-const chooseTab = (index) => {
-  tabIndex.value = index;
+const memoList =ref([])
+const chooseTab = (item) => {
+  tabIndex.value = item.value;
+  memoList.value = MEMO_LIST[item.memo]
   getCompanyPackageInfo();
 }
 const activeKey = ref(1);
@@ -89,14 +98,17 @@ const ALL_PACAKAGE_DATA = [
   {
     name:'一键可研',
     value:1,
+    memo:'default'
   },
   {
     name:'AI找风资源',
     value:2,
+    memo:'default'
   },
   {
     name: '项目建议书',
-    value:3
+    value:3,
+    memo:'proposal'
   }
 ]
 const tabLists = ref([])
@@ -107,6 +119,7 @@ const getAllPackageEvent = async() => {
     if(res.data) {
       tabLists.value = ALL_PACAKAGE_DATA.filter(item => res.data.includes(item.value));
       tabIndex.value = tabLists.value[0]['value']
+      memoList.value = MEMO_LIST[tabLists.value[0]['memo']]
     }else {
       return;
     }
@@ -138,7 +151,6 @@ const getPackageDetailInfoEvent = () => {
     itemType: tabIndex.value
   }).then(res => {
     if (res.code == 200) {
-      console.log(res);
       packageInfo.value = res.data;
     }
   })
