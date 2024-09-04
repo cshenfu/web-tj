@@ -250,9 +250,11 @@
     };
     // 弹窗操作之后更新列表
     const getUpdateList = (val) => {
+        console.log(val);
         openDeleteModal.value = false;
         openTuningModal.value = false;
         if (val) {
+            console.log('没走？')
             initData();
         }
     };
@@ -519,6 +521,7 @@
     };
     // 初始化项目列表
     const initData = async () => {
+        projectList.value = [];
         try {
             let userId = sessionStorage.getItem('userId');
             let res = await getSimpleCapacityList(userId);
