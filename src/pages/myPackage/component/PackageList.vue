@@ -68,6 +68,7 @@
 
     // 初始化数据
     const initData = async () => {
+        dataList.value = [];
         let data = {
             itemType: props.itemType,
             companyId: sessionStorage.getItem('userId'),

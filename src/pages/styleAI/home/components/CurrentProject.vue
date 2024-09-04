@@ -359,9 +359,10 @@
         postLog({ type: 1 });
         sessionStorage.setItem('projectID', data.id);
         sessionStorage.setItem('projectName', data.projectName);
-        router.push({
-            path: '/autoMapResult',
-        });
+        // router.push({
+        //     path: '/autoMapResult',
+        // });
+        window.open(location.origin + '/autoMapResult');
     };
     // 操作按钮数据 1草稿 2排队中 3计算中 4计算终止 5已完成
     const btnsList = {

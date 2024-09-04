@@ -292,6 +292,7 @@
     };
     // 初始化数据
     const initData = () => {
+        dataList.value = [];
         loading.value = true;
         let searchData = {
             projectId: route.query.id,
