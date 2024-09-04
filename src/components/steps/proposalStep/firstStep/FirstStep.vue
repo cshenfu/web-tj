@@ -104,7 +104,7 @@
                 </a-form-item>
             </div>
             <a-form-item label="地区地形" name="energyStorage">
-                <a-radio-group v-model:value="formState.geology" :options="geologyOptions" />
+                <a-radio-group v-model:value="formState.terrainType" :options="terrainTypeOptions" />
             </a-form-item>
             <a-form-item label="场区坐标" name="pointType">
                 <a-radio-group v-model:value="formState.pointType" :options="pointOptions" />
@@ -153,7 +153,7 @@
         saveFormData, // 保存更新提交表单（新增）
         updateFormData, // 调整保存或者更新表单（调整）
         selectProjectInfoById, //根据项目ID进行信息回显
-    } from '@/api/modules/firstStep';
+    } from '@/api/modules/proposalStep';
     import { PACKAGE_TYPE } from '@/assets/js/static.js';
     import { coverPoints, getDictionary } from '@/api/modules/base.js';
     import fieldPoint from '../../components/fieldPoint/fieldPoint.vue';
@@ -177,7 +177,7 @@
         energyStorage: 3, // 储能系统
         storageRatio: null, // 配置容量占本期比例
         storageHours: '', // 配置容量储电时长
-        geology: 1, // 场区地形
+        terrainType: 1, // 场区地形
         rentalUnitPrice: '', // 配置容量租借单价
         rentalPayType: null, // 费用支付方式
         pointType: 0, // 场区坐标类型 0批量导入 1手动录入
@@ -452,7 +452,7 @@
         },
     ];
     // 地区地形
-    const geologyOptions = [
+    const terrainTypeOptions = [
         {
             label: '山地',
             value: 1,
@@ -600,6 +600,7 @@
         // 基础没有高级参数设置情况下
         const params = {
             step: 1, // 当前步骤
+            proposalStep: 1,
             projectAdjustOneStepFlag: true, // 是否是第一步
             projectAdjustFlag: !!route.query.type, // 项目调整标识
             uniqueIdentification: fieldFanDataStore.uniqueIdentificationUUID, // 用于绑定场区和风机文件关联性的唯一标识
@@ -614,6 +615,7 @@
             storageHours: formState.value.energyStorage !== 3 ? formState.value.storageHours : 0, // 储能配置电量时长
             preferDeviceCodes: '',
             obsPath: obsFilePath.value,
+            terrainType: formState.value.terrainType // 地形类型
         };
         // 场区坐标数据格式处理
         if (formState.value.pointType == 0) {
@@ -644,11 +646,25 @@
         // 如果是项目调整(或者草稿编辑)的话，需要传项目ID
         if (route.query.type) {
             // 草稿、编辑 + 用于解决用户在第一步点击保存草稿又点击下一步
+            params['adjustProposalId'] = sessionStorage.getItem('projectID');
             params['projectAdjustId'] = sessionStorage.getItem('projectID');
             params['projectId'] = sessionStorage.getItem('projectID');
             params['id'] = sessionStorage.getItem('projectID');
+            params['proposalId'] = sessionStorage.getItem('projectID');
             // 把旧的项目ID存到临时缓存里面
             sessionStorage.setItem('originProjectID', sessionStorage.getItem('projectID'));
+            if (route.query.type == 'edit') {
+                params['isDraft'] = false;
+            } else {
+                params['isDraft'] = true;
+            }
+        } else {
+            if (type == 1) {
+                // 新增草稿
+                params['isDraft'] = true;
+            } else {
+                params['isDraft'] = false;
+            }
         }
         if(formState.value.energyStorage ==2) {
             params['rentalPayType'] = Number(formState.value.rentalPayType) // 支付方式
@@ -735,7 +751,7 @@
                     rentalUnitPrice: infos.rentalUnitPrice ? infos.rentalUnitPrice : '', // 配置容量����单价
                     capacityProportion: infos.capacityProportion,
                     storageHours: infos.storageHours,
-                    geology: infos.geology,
+                    terrainType: infos.terrainType,
                     rentalPayType:`${infos.rentalPayType}`, // 支付方式
                 },
                 {},

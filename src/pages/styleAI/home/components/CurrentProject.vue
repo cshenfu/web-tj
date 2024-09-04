@@ -519,6 +519,7 @@
     };
     // 初始化项目列表
     const initData = async () => {
+        projectList.value = [];
         try {
             let userId = sessionStorage.getItem('userId');
             let res = await getSimpleCapacityList(userId);

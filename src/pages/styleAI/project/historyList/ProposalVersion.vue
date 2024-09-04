@@ -13,7 +13,11 @@
             @changePage="changePage"
         >
             <template #areaCode="record">
-                <div>{{ record.areaName }}</div>
+                <template v-if="record.provinceName">{{ record.provinceName }}/</template>
+                    <template v-if="record.cityName">{{ record.cityName }}/</template>
+                    <template v-else>--</template>
+                    <template v-if="record.districtName">{{ record.districtName }}</template>
+                <!-- <div>{{ record.areaName }}</div> -->
             </template>
             <template #projectStatus="record">
                 <!-- 状态为1的草稿数据 -->

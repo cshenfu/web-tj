@@ -156,16 +156,19 @@
             if (!fanFile.value.length) {
                 // 用户删除风机文件，对应的风机坐标数据也要删除
                 fanPointFileData.value = [];
-                fanDisabled.value = false;
+                // fanDisabled.value = false;
                 eventBus.emit('uploadFan', []);
             }
         },
     );
+    watch(() => fieldFanDataStore.pointData, () => {
+        fanDisabled.value = !fieldFanDataStore.pointData.length;
+    }, {
+        deep: true,
+        immediate: true
+    })
     onBeforeMount(() => {
         // 场区为文件传入，并且有拐点数据，开放上传按钮
-        if (!props.pointType && fieldFanDataStore.pointFile.length) {
-            fanDisabled.value = false;
-        }
         eventBus.on('fanDisabled', getFanDisabled);
         // 监听场区文件删除，需要清除风机数据
         eventBus.on('clearFanData', clearFanDataEvent)

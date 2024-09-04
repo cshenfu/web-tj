@@ -74,6 +74,7 @@
     <header class="pdf-header">
         <div class="head-logo">
             <img src="@/assets/img/login/login-logo.png" alt="" />
+            <img style="height: 24px;margin-left: 12px" src="@/assets/img/head/guoqi.png" alt="">
         </div>
     </header>
     <!-- <WaterMark :text="'Wuhuan Greenenergy'" :fontSize="12"> -->

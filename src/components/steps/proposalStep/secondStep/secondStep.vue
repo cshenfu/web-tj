@@ -33,7 +33,7 @@
     import {
         getThreeStepParam, // 获取第三步骤默认值
     } from '@/api/modules/threeStep';
-    import { saveFormData, updateFormData, selectProjectInfoById } from '@/api/modules/firstStep';
+    import { saveFormData, updateFormData, selectProjectInfoById } from '@/api/modules/proposalStep.js';
     import { message } from 'ant-design-vue';
     import eventBus from '@/utils/eventBus';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
@@ -58,7 +58,7 @@
         },
         {
             name: '单位静态投资(不含储能)',
-            dataIndex: 'fundingRatio',
+            dataIndex: 'unitStaticInvestment',
             unit: '元/kW',
             default: 5000,
             price: null,
@@ -68,7 +68,7 @@
         },
         {
             name: '储能单位静态投资',
-            dataIndex: 'fundingRatio',
+            dataIndex: 'investmentEnergyStorageUnits',
             unit: '元/kW',
             default: 800,
             price: null,
@@ -433,18 +433,22 @@
                 });
                 const params = {
                     id: sessionStorage.getItem('projectID'),
-                    step: 3,
+                    step: 2,
+                    proposalStep: 2,
                     uniqueIdentification: sessionStorage.getItem('uniqueIdentification'),
                     projectAdjustOneStepFlag: false,
                     projectAdjustFlag: route.query.type == 'edit',
                     projectDetail: formateResult,
                 };
                 // 如果是草稿传特殊字段
-                type == 1 && (params.isDraft = true);
                 if (route.query.type == 'draft') {
+                    params.isDraft = true;
+                    params.proposalId = sessionStorage.getItem('proposalID');
                     params.projectDetail.id = projectDetailID.value;
                 }
                 if (route.query.type == 'edit') {
+                    params.isDraft = false;
+                    params.proposalId = sessionStorage.getItem('proposalID');
                     params.projectId = sessionStorage.getItem('projectID');
                     params.projectDetail.id = projectDetailID.value;
                     params.projectAdjustId = sessionStorage.getItem('originProjectID');
@@ -477,7 +481,7 @@
                 }
                 params.obsPath = sessionStorage.getItem('obsFilePath');
                 console.log(params);
-                // debugger;
+                debugger;
                 try {
                     const data =
                         route.query.type == 'edit'
