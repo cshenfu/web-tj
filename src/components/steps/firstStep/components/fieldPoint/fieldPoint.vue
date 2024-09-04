@@ -247,6 +247,7 @@
         () => {
             if (!pointFile.value.length) {
                 fieldFanDataStore.pointFile = [];
+                fieldFanDataStore.pointData = [];
                 eventBus.emit('uploadPoint', []);
                 eventBus.emit('uploadFan', []);
                 // (通知风机组件清除表单验证，eventBus风机传空数组，数据清空)
