@@ -338,7 +338,8 @@
         });
     };
     // 打印文件
-    const printFile = (file) => {
+    const printFile = async (file) => {
+        let { checkPackage } = await useProjectHandle();
         gtag('event', 'report_print', {
             user_info_id: sessionStorage.getItem('userId'),
             project_info_id: file.id,
@@ -348,23 +349,26 @@
             message.error('暂无生成报告');
             return;
         }
-        file.pdfReportObjectKey &&
-            obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
-                printJS({
-                    // printable:
-                    //     'https://test-dt.obs.cn-east-3.myhuaweicloud.com/c1/Final-%E5%8D%97%E5%B1%B1%E5%BE%AE%E8%AF%BE%E9%A1%B9%E7%9B%AE%E6%96%B0%E9%97%BB%E7%A8%BF-1211.pdf',
-                    printable: res,
-                    type: 'pdf',
-                    header: null,
-                    showModal: true,
-                    modalMessage: '打印加载中，请稍后...',
-                    targetStyles: ['*'],
-                    style: '@page {margin:0 10mm}',
-                    onLoadingEnd: function () {
-                        console.log('打印加载完成');
-                    },
+        checkPackage(file.itemType).then((res) => {
+            if (res.isEffective) {
+                obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
+                    printJS({
+                        // printable:
+                        //     'https://test-dt.obs.cn-east-3.myhuaweicloud.com/c1/Final-%E5%8D%97%E5%B1%B1%E5%BE%AE%E8%AF%BE%E9%A1%B9%E7%9B%AE%E6%96%B0%E9%97%BB%E7%A8%BF-1211.pdf',
+                        printable: res,
+                        type: 'pdf',
+                        header: null,
+                        showModal: true,
+                        modalMessage: '打印加载中，请稍后...',
+                        targetStyles: ['*'],
+                        style: '@page {margin:0 10mm}',
+                        onLoadingEnd: function () {
+                            console.log('打印加载完成');
+                        },
+                    });
                 });
-            });
+            }
+        });
     };
     // AI找风资源预览
     const checkAutoFile = (data) => {
@@ -389,7 +393,7 @@
                 name: '草稿',
             },
             proposalBtns: [
-            {
+                {
                     btnNme: '编辑',
                     icon: 'bianji',
                     packageType: PACKAGE_TYPE.default,
@@ -455,7 +459,7 @@
                 infoIcon: 'tishi',
             },
             proposalBtns: [
-            {
+                {
                     btnNme: '调整',
                     icon: 'bianji',
                     packageType: PACKAGE_TYPE.default,

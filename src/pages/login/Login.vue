@@ -212,6 +212,7 @@
                                     const customerInfo = {
                                         name: res.data.customerManagerName,
                                         phone: res.data.customerManagerPhone,
+                                        companyProfile: res.data.companyProfile
                                     };
                                     sessionStorage.setItem(
                                         'customerInfo',

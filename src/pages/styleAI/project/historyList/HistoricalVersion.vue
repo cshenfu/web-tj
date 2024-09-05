@@ -366,7 +366,8 @@
         })
     }
     // 打印
-    const printFile = (file) => {
+    const printFile = async (file) => {
+        let { checkPackage } = await useProjectHandle();
         chooseListDetil.value = file;
         // 用户行为日志--打印报告
         gtag('event', 'report_print', {
@@ -379,8 +380,10 @@
             message.error('暂无生成报告');
             return;
         }
-        file.pdfReportObjectKey &&
-            obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
+        // 试用用户无法使用下载功能
+        checkPackage(1).then((res) => {
+            if (res.isEffective) {
+                obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
                 printJS({
                     // printable:
                     //     'https://test-dt.obs.cn-east-3.myhuaweicloud.com/c1/Final-%E5%8D%97%E5%B1%B1%E5%BE%AE%E8%AF%BE%E9%A1%B9%E7%9B%AE%E6%96%B0%E9%97%BB%E7%A8%BF-1211.pdf',
@@ -396,6 +399,8 @@
                     },
                 });
             });
+            }
+        })  
     };
     // 调整
     const handleChangeFile = async(file) => {

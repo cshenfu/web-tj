@@ -115,7 +115,7 @@
                 @checkFormValidateFields="checkFormValidateFields"
             ></fieldPoint>
             <a-form-item label="企业简介" name="companyProfile">
-                <a-textarea disabled="true" :rows="4" placeholder="企业简介" />
+                <a-textarea disabled="true" v-model:value="formState.companyProfile" :rows="4" placeholder="企业简介" />
                 <div class="modal-content-desc">如需更改企业介绍，可联系平台客服</div>
             </a-form-item>
             <div class="handle-submit-group">
@@ -181,6 +181,7 @@
         rentalUnitPrice: '', // 配置容量租借单价
         rentalPayType: null, // 费用支付方式
         pointType: 0, // 场区坐标类型 0批量导入 1手动录入
+        companyProfile: JSON.parse(sessionStorage.getItem('customerInfo'))['companyProfile'] || '' , //企业简介
     });
     // 验证表单的loading
     const checkFormLoading = ref(false);

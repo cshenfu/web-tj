@@ -161,7 +161,10 @@
                         <template #content>
                             <p class="error-reason">{{ record.reason }}</p>
                         </template>
-                        <iconpark-icon name="bangzhu" style="color: #036b64; cursor: pointer;"></iconpark-icon>
+                        <iconpark-icon
+                            name="bangzhu"
+                            style="color: #036b64; cursor: pointer"
+                        ></iconpark-icon>
                     </a-popover>
                 </div>
                 <!-- 审核计算已完成 -->
@@ -182,9 +185,9 @@
             </template>
             <template #areaCode="record">
                 <template v-if="record.provinceName">{{ record.provinceName }}/</template>
-                    <template v-if="record.cityName">{{ record.cityName }}/</template>
-                    <template v-else>--</template>
-                    <template v-if="record.districtName">{{ record.districtName }}</template>
+                <template v-if="record.cityName">{{ record.cityName }}/</template>
+                <template v-else>--</template>
+                <template v-if="record.districtName">{{ record.districtName }}</template>
                 <!-- <div>{{ record.areaName }}</div> -->
             </template>
             <template #capacity="record">
@@ -544,7 +547,7 @@
             return;
         }
         // 试用用户无法使用下载功能
-        checkPackage().then((res) => {
+        checkPackage(3).then((res) => {
             if (res.isEffective) {
                 file.pdfReportObjectKey &&
                     obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
@@ -554,7 +557,8 @@
         });
     };
     // 打印
-    const printFile = (file) => {
+    const printFile = async (file) => {
+        let { checkPackage } = await useProjectHandle();
         chooseListDetil.value = file;
         // 用户行为日志--打印报告
         gtag('event', 'report_print', {
@@ -567,8 +571,9 @@
             message.error('暂无生成报告');
             return;
         }
-        file.pdfReportObjectKey &&
-            obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
+        checkPackage(3).then((res) => {
+            if (res.isEffective) {
+                obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
                 printJS({
                     // printable:
                     //     'https://test-dt.obs.cn-east-3.myhuaweicloud.com/c1/Final-%E5%8D%97%E5%B1%B1%E5%BE%AE%E8%AF%BE%E9%A1%B9%E7%9B%AE%E6%96%B0%E9%97%BB%E7%A8%BF-1211.pdf',
@@ -584,6 +589,9 @@
                     },
                 });
             });
+            }
+        });
+
     };
     // 调整
     const handleChangeFile = async (file) => {
