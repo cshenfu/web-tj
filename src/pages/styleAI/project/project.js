@@ -11,6 +11,11 @@ const MY_TABLE_LIST_CLOUMN = [
         scopedSlots: 'projectName',
     },
     {
+        title: '项目版本',
+        width: 100,
+        scopedSlots: 'historyCount',
+    },
+    {
         title: '项目区域',
         width: 200,
         scopedSlots: 'areaCode',
@@ -78,11 +83,6 @@ const MY_TABLE_LIST_CLOUMN = [
         title: '版本说明',
         width: 200,
         scopedSlots: 'version',
-    },
-    {
-        title: '历史版本',
-        width: 100,
-        scopedSlots: 'historyCount',
     },
     {
         title: '计算完成',
@@ -288,6 +288,11 @@ const MY_AUTO_TABLE_LIST_CLOUMN = [
         scopedSlots: 'projectName',
     },
     {
+        title: '项目版本',
+        width: 100,
+        scopedSlots: 'historyCount',
+    },
+    {
         title: '项目区域',
         width: 200,
         scopedSlots: 'areaCode',
@@ -336,11 +341,7 @@ const MY_AUTO_TABLE_LIST_CLOUMN = [
         width: 200,
         scopedSlots: 'version',
     },
-    {
-        title: '历史版本',
-        width: 100,
-        scopedSlots: 'historyCount',
-    },
+    
     {
         title: '计算完成',
         width: 170,
@@ -369,6 +370,11 @@ const MY_TABLE_PROPOSAL_LIST_CLOUMN = [
         title: '项目名称',
         width: 250,
         scopedSlots: 'projectName',
+    },
+    {
+        title: '项目版本',
+        width: 100,
+        scopedSlots: 'historyCount',
     },
     {
         title: '项目区域',
@@ -456,11 +462,7 @@ const MY_TABLE_PROPOSAL_LIST_CLOUMN = [
         width: 200,
         scopedSlots: 'version',
     },
-    {
-        title: '历史版本',
-        width: 100,
-        scopedSlots: 'historyCount',
-    },
+    
     {
         title: '计算完成',
         width: 170,
@@ -524,6 +526,11 @@ const HISTORY_TABLE_PROPOSAL_LIST_CLOUMN = [
         scopedSlots: 'projectName',
     },
     {
+        title: '项目版本',
+        width: 100,
+        scopedSlots: 'historyCount',
+    },
+    {
         title: '项目区域',
         width: 200,
         scopedSlots: 'areaCode',
@@ -609,11 +616,7 @@ const HISTORY_TABLE_PROPOSAL_LIST_CLOUMN = [
         width: 200,
         scopedSlots: 'version',
     },
-    {
-        title: '历史版本',
-        width: 100,
-        scopedSlots: 'historyCount',
-    },
+    
     {
         title: '计算完成',
         width: 170,
