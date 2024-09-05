@@ -559,7 +559,8 @@
         });
     };
     // 打印
-    const printFile = (file) => {
+    const printFile = async(file) => {
+        let { checkPackage } = await useProjectHandle();
         chooseListDetil.value = file;
         // 用户行为日志--打印报告
         gtag('event', 'report_print', {
@@ -568,27 +569,49 @@
         });
         // 用户行为日志--打印报告（给后端记录）
         postLog({type: 2});
+        // 临时处理
+        checkPackage(1).then((res) => {
+            if (res.isEffective) {
+                file.pdfReportObjectKey &&
+                    obsUpload.getFileUrl(file.pdfReportObjectKey).then((url) => {
+                        printJS({
+                        // printable:
+                        //     'https://test-dt.obs.cn-east-3.myhuaweicloud.com/c1/Final-%E5%8D%97%E5%B1%B1%E5%BE%AE%E8%AF%BE%E9%A1%B9%E7%9B%AE%E6%96%B0%E9%97%BB%E7%A8%BF-1211.pdf',
+                        printable: url,
+                        type: 'pdf',
+                        header: null,
+                        showModal: true,
+                        modalMessage: '打印加载中，请稍后...',
+                        targetStyles: ['*'],
+                        style: '@page {margin:0 10mm}',
+                        onLoadingEnd: function () {
+                            console.log('打印加载完成');
+                        },
+                    });
+                });
+            }
+        });
         if (!file.pdfReportObjectKey) {
             message.error('暂无生成报告');
             return;
         }
-        file.pdfReportObjectKey &&
-            obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
-                printJS({
-                    // printable:
-                    //     'https://test-dt.obs.cn-east-3.myhuaweicloud.com/c1/Final-%E5%8D%97%E5%B1%B1%E5%BE%AE%E8%AF%BE%E9%A1%B9%E7%9B%AE%E6%96%B0%E9%97%BB%E7%A8%BF-1211.pdf',
-                    printable: res,
-                    type: 'pdf',
-                    header: null,
-                    showModal: true,
-                    modalMessage: '打印加载中，请稍后...',
-                    targetStyles: ['*'],
-                    style: '@page {margin:0 10mm}',
-                    onLoadingEnd: function () {
-                        console.log('打印加载完成');
-                    },
-                });
-            });
+        // file.pdfReportObjectKey &&
+        //     obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
+        //         printJS({
+        //             // printable:
+        //             //     'https://test-dt.obs.cn-east-3.myhuaweicloud.com/c1/Final-%E5%8D%97%E5%B1%B1%E5%BE%AE%E8%AF%BE%E9%A1%B9%E7%9B%AE%E6%96%B0%E9%97%BB%E7%A8%BF-1211.pdf',
+        //             printable: res,
+        //             type: 'pdf',
+        //             header: null,
+        //             showModal: true,
+        //             modalMessage: '打印加载中，请稍后...',
+        //             targetStyles: ['*'],
+        //             style: '@page {margin:0 10mm}',
+        //             onLoadingEnd: function () {
+        //                 console.log('打印加载完成');
+        //             },
+        //         });
+        //     });
     };
     // 调整
     const handleChangeFile = async (file) => {
