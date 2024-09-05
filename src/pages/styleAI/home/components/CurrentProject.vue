@@ -213,6 +213,10 @@
             tagClass: 'wind-auto',
             name: 'AI找风资源',
         },
+        3: {
+            tagClass: 'wind-proposal',
+            name: '项目建议书',
+        }
     };
     // 编辑
     const editFile = (file) => {
