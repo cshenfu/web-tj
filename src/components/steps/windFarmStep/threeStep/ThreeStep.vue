@@ -283,7 +283,7 @@
     // 监听当前是第几步骤
     const onValidateStep = async (step) => {
         if (step == 3) {
-            onInitParam();
+           await onInitParam();
             // 调整回显
             if (route.query.type) {
                 echoData();

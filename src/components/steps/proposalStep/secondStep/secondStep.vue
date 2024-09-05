@@ -306,7 +306,7 @@
     // 监听当前是第几步骤
     const onValidateStep = async (step) => {
         if (step == 2) {
-            onInitParam();
+           await onInitParam();
             // 调整回显
             if (route.query.type) {
                 echoData();
@@ -344,44 +344,47 @@
         const data = await selectProjectInfoById({ id: sessionStorage.getItem('projectID') });
         if (data && data.code == 200) {
             const projectDetail = data.data.projectDetailDTO || {};
-            dataSource.value.map((ele) => {
+            console.log(dataSource.value, '回显的结果');
+            const originDataSource = [...dataSource.value];
+            originDataSource.map((ele) => {
                 if (projectDetail[ele.dataIndex] !== ele.default) {
                     ele.price = projectDetail[ele.dataIndex];
                 }
             });
-
+            dataSource.value = [...originDataSource];
             // 特殊字段（风电机组、塔筒、变压器、svg）数据处理
-            const formatSpeParData = (sourceData, dataIndexArr) => {
-                dataIndexArr.map((ele) => {
-                    const index = getIndex(ele);
-                    if (sourceData[ele]) {
-                        const jsons = JSON.parse(sourceData[ele]);
-                        if (index > -1) {
-                            dataSource.value[index].isEdit = true;
-                            dataSource.value[index].default = jsons.equipmentFee;
-                            dataSource.value[index].name = jsons.name;
-                            dataSource.value[index].unit = jsons.unit;
-                            dataSource.value[index].price = null;
-                            // 主变压器数据需要单独设置最大值最小值；
-                            if (ele == 'boosterJson') {
-                                dataSource.value[index].min = jsons.equipmentFee * 0.95;
-                                dataSource.value[index].max = jsons.equipmentFee * 1.1;
-                            }
-                        }
-                    } else {
-                        // 没有字段的，需要删除这条字段数据
-                        dataSource.value.splice(index, 1);
-                    }
-                });
-            };
-            if (route.query.type == 'edit') {
-                formatSpeParData(projectDetail, [
-                    'windGroupJson',
-                    'towerJson',
-                    'boosterJson',
-                    'svgGroupJson',
-                ]);
-            }
+            // const formatSpeParData = (sourceData, dataIndexArr) => {
+            //     dataIndexArr.map((ele) => {
+            //         const index = getIndex(ele);
+            //         if (sourceData[ele]) {
+            //             const jsons = JSON.parse(sourceData[ele]);
+            //             if (index > -1) {
+            //                 dataSource.value[index].isEdit = true;
+            //                 dataSource.value[index].default = jsons.equipmentFee;
+            //                 dataSource.value[index].name = jsons.name;
+            //                 dataSource.value[index].unit = jsons.unit;
+            //                 dataSource.value[index].price = null;
+            //                 // 主变压器数据需要单独设置最大值最小值；
+            //                 if (ele == 'boosterJson') {
+            //                     dataSource.value[index].min = jsons.equipmentFee * 0.95;
+            //                     dataSource.value[index].max = jsons.equipmentFee * 1.1;
+            //                 }
+            //             }
+            //         } else {
+            //             // 没有字段的，需要删除这条字段数据
+            //             dataSource.value.splice(index, 1);
+            //         }
+            //     });
+            // };
+            // if (route.query.type == 'edit') {
+            //     formatSpeParData(projectDetail, [
+            //         'windGroupJson',
+            //         'towerJson',
+            //         'boosterJson',
+            //         'svgGroupJson',
+            //     ]);
+            // }
+            
             projectDetailID.value = projectDetail.id || '';
         }
     };
