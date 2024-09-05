@@ -2,7 +2,7 @@
   <div class="my-package">
     <template v-if="isHasBuy">
       <ul class="my-package-tab">
-        <li v-for="(item,index) in tabLists" :key="index"  :class="tabIndex == item.value? 'tab-active' : ''" @click="chooseTab(item)">{{item.name}}</li>
+        <li v-for="(item,index) in tabLists" :key="index"  :class="tabIndex == item.value? 'tab-active' : ''" @click="chooseTab(item.value)">{{item.label}}</li>
       </ul>
       <div class="package-content">
         <div class="package-content-left">
@@ -35,17 +35,6 @@
             <h4>使用说明</h4>
           </div>
           <ul class="package-content-right-ul">
-            <!-- <li>
-              1、创建新项目记为消耗1次
-            </li>
-            <li>
-              2、当调整项目场区坐标、测风塔、本期规划容量时，存在以下情况一种或多种时，均记为消耗1次<br />
-              <div class="li-second-list">
-                ①若调整后的场区总面积与调整前总面积重合度占比比例（=重合的面积值/调整后总面积）小于70%的<br />
-                ② 调整测风塔，若存在调整的测风塔坐标不在场区范围内的<br />
-                ②调整本期规划容量，超过原本期规划容量数值 ±10% 的<br />
-              </div>
-            </li> -->
             <li v-for="(item,index) in memoList" :key=index>
               {{ item.content }}
               <div class="li-second-list" v-for="(child,childIndex) in item.children" >
@@ -77,6 +66,7 @@ import PackageList from './component/PackageList.vue';
 import dayjs from 'dayjs';
 import {checkPackageEffective,getPackageDetailInfo,getAllPackage} from '@/api/modules/reportIndex';
 import {MEMO_LIST} from './myPackage'
+import { getDictionary } from '@/api/modules/base.js';
 /**
 * 路由对象
 */
@@ -84,9 +74,9 @@ const route = useRoute();
 const isHasBuy=ref(false);
 const tabIndex = ref(1);
 const memoList =ref([])
-const chooseTab = (item) => {
-  tabIndex.value = item.value;
-  memoList.value = MEMO_LIST[item.memo]
+const chooseTab = (index) => {
+  tabIndex.value = index;
+  memoList.value = valueToDataMap.get(index)
   getCompanyPackageInfo();
 }
 const activeKey = ref(1);
@@ -94,34 +84,23 @@ const packageInfo = ref(null);
 const choosePackageTabs = (index) => {
   activeKey.value = index;
 }
-const ALL_PACAKAGE_DATA = [
-  {
-    name:'一键可研',
-    value:1,
-    memo:'default'
-  },
-  {
-    name:'AI找风资源',
-    value:2,
-    memo:'default'
-  },
-  {
-    name: '项目建议书',
-    value:3,
-    memo:'proposal'
-  }
-]
+const valueToDataMap = new Map([
+  [1, MEMO_LIST.default],
+  [2, MEMO_LIST.default],
+  [3, MEMO_LIST.proposal],
+])
+const allPackageData = ref([])
 const tabLists = ref([])
 // 获取所有的套餐
 const getAllPackageEvent = async() => {
   try {
     let res = await getAllPackage()
-    if(res.data) {
-      tabLists.value = ALL_PACAKAGE_DATA.filter(item => res.data.includes(item.value));
+    if(res.data && res.data.length) {
+      tabLists.value = allPackageData.value.filter(item => res.data.includes(item.value));
       tabIndex.value = tabLists.value[0]['value']
-      memoList.value = MEMO_LIST[tabLists.value[0]['memo']]
+      memoList.value = valueToDataMap.get(tabIndex.value)
     }else {
-      return;
+      memoList.value = []
     }
   }catch(e){
     console.log('套餐错误',e)
@@ -155,7 +134,28 @@ const getPackageDetailInfoEvent = () => {
     }
   })
 }
+// 获取到套餐字典数据
+const getAllPackageData = async ()=> {
+  try {
+      let params = {
+          dictType: 'item_type',
+      }
+      let res = await getDictionary(params);
+      if((res.code === 200) && (res.data && res.data.length)){
+        allPackageData.value = res.data.map(item => {
+          return {
+            ...item,
+            value: Number(item.value)
+          };
+        });
+        console.log('--sssss--',allPackageData.value);
+      }
+  } catch (error) {
+      
+  }
+}
 onBeforeMount(async() => {
+  await getAllPackageData()
   await getAllPackageEvent()
   //console.log('2.组件挂载页面之前执行----onBeforeMount')
   getCompanyPackageInfo();
