@@ -24,7 +24,7 @@
     @import './EditTable.scss';
 </style>
 <script setup>
-    import { reactive, ref, watch } from 'vue';
+    import { ref, watch } from 'vue';
     import { useRoute } from 'vue-router';
     const route = useRoute();
     const props = defineProps({
@@ -43,7 +43,7 @@
     });
     const dataList = ref([]);
     watch(() => props.dataSource, (newValue, oldValue) => {
-        console.log(newValue, oldValue, '结果对比');
+        // console.log(newValue, oldValue, '结果对比');
         const arrs = [];
         if (route.query.type == 'edit') {
             newValue && newValue.forEach(ele => {
@@ -63,8 +63,4 @@
         deep: true,
         immediate: true
     })
-    const filterResult = (column, data) => {
-        console.log(column);
-        console.log(data);
-    }
 </script>

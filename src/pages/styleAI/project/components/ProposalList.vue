@@ -608,7 +608,7 @@
         }
         sessionStorage.setItem('projectID', file.id);
         router.push({
-            path: '/styleAI/create',
+            path: '/styleAI/createProposal',
             query: {
                 type: 'edit',
             },

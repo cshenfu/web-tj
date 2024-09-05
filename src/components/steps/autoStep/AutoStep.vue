@@ -430,7 +430,6 @@
     // 风机点位文件验证
     let validateFanLocation = async (_rule, value) => {
         if (formState.value.fanLocation) {
-            console.log(fieldFanDataStore);
             if (fieldFanDataStore.fanFile && fieldFanDataStore.fanFile.length > 0) {
                 return Promise.resolve();
             } else {
@@ -446,7 +445,6 @@
             if (fieldFanDataStore.pointFile && fieldFanDataStore.pointFile.length > 0) {
                 return Promise.resolve();
             } else {
-                console.log('进来了？');
                 return Promise.reject('请上传场区坐标文件！');
             }
         } else {
@@ -463,7 +461,6 @@
     };
     // 验证避让区域文件
     const checkAvoidAreasFilePath = (rule, value, callback) => {
-        console.log(value, '文件数据');
         if (value.length > 0) {
             return new Promise((resolve, reject) => {
                 let isAllHasPassed = value.some((item) => item.errorMessage);
@@ -486,7 +483,6 @@
     };
     // 获取上传文件
     const getUploadFile = async (val, type) => {
-        console.log('val', val);
         formState.value[type] = [val];
         formRef.value.validateFields([type]);
     };
@@ -496,7 +492,6 @@
         if (val.length.length) {
             formRef.value.validateFields([type]);
         }
-        console.log('获取避让区域', val);
     };
     // 验证地形图文件
     const checkFilePathUpload = (rule, value, callback) => {
@@ -761,7 +756,6 @@
     };
     // 自定义验证逻辑
     const customValidate = () => {
-        console.log('没进来？');
         // 手动触发自己封装组件的验证情况，不通过会显示报错信息
         fanClassifyRef.value.getData();
         // 备选风机单独验证
@@ -785,7 +779,6 @@
                 return false;
             }
         } else {
-            console.log(fieldFanDataStore.pointData);
             if (fieldFanDataStore.pointData.length == 0) {
                 // message.error('请先上传场区坐标文件');
                 formRef.value.validateFields(['pointType']);
@@ -813,7 +806,6 @@
             })
             .catch((err) => {
                 // 表单验证没通过
-                console.log(err);
                 // formRef.value.scrollToField(err.errorFields[0].name);
                 console.log('错误', err);
                 setTimeout(() => {
@@ -834,11 +826,9 @@
                     latitude: ele[latStr] + '',
                 });
             });
-        console.log({ points: formatData });
 
         try {
             const res = await coverPoints({ points: formatData });
-            console.log(res);
             if (res.code == 200) {
                 if (res.data && JSON.parse(res.data).length) {
                     JSON.parse(res.data).map((item) => {
@@ -847,7 +837,6 @@
                         objItem[latStr] = item.latitude;
                         result.push(objItem);
                     });
-                    console.log(result, '转完的结果');
                     return result;
                 }
             } else {
@@ -880,7 +869,6 @@
     };
     // 提交时，表单数据格式整理
     const formateSubmitFormData = async (type) => {
-        console.log('---------------------');
         // 项目名称格式处理，结尾没有工程、项目两个字要拼接“工程”
         const checkProjectName = (name) => {
             if (name.indexOf('项目') > -1 || name.indexOf('工程') > -1) {
@@ -999,7 +987,6 @@
             sessionStorage.setItem('originProjectID', sessionStorage.getItem('projectID'));
         }
         // 将整理好的入参，通过接口传给后台
-        console.log(params);
         // debugger;
         checkFormLoading.value = true;
         try {
@@ -1060,11 +1047,9 @@
     };
     // 手动触发表单场区验证\风机验证
     const checkFormValidateFields = () => {
-        console.log('表单场区验证');
         formRef.value.validateFields(['pointType']);
     };
     const checkFormValidateFieldsFan = () => {
-        console.log('表单风机验证');
         formRef.value.validateFields(['fanLocation']);
     };
     // 清除风机表单验证
@@ -1086,7 +1071,6 @@
         showMoreKey.value = result ? true : false;
     };
     const getObsImgPath2 = (path, index, childIndex, type) => {
-        console.log(path, index, childIndex, type);
         // if (type == 'anemometerTowerFile') {
         // 测风塔
         if (path.includes('http')) {
@@ -1098,7 +1082,6 @@
             .then((res) => {
                 formState.value.anemometerTowerFile[index].children[childIndex] = res;
             });
-        console.log(formState.value.anemometerTowerFile);
         // }
     };
     // 根据项目ID进行回显
@@ -1238,7 +1221,6 @@
                 const fanFile = infos.projectFileList.filter((ele) => {
                     return ele.fileType == 11;
                 });
-                console.log(fanFile, '------风机文件');
                 formState.value.fanLocation = fanFile.length > 0 ? 1 : 0;
 
                 reloadMapData(infos);
@@ -1270,7 +1252,6 @@
                             }
                         });
                         nextTick(() => {
-                            console.log(anemometerTowerFile);
                             anemometerTowerFileRef.value.recordData(
                                 formState.value.anemometerTowerFile,
                             );
@@ -1328,7 +1309,6 @@
                 const element = infoDatas.avoidAreaFileGroupList[index];
                 const subIndex = element.files.findIndex((ele) => ele.fileSuffix == 'shp');
                 if (subIndex > -1) {
-                    console.log(index);
                     // const res = await obsClient.getFileUrl(element.files[subIndex]['filePath']);
                     try {
                         const rew = await obsClient.copyFile(
@@ -1340,7 +1320,6 @@
                             obsClientInfo.publicBucketname +
                             '.obs.cn-north-4.myhuaweicloud.com/shpCopy/' +
                             element.files[subIndex]['filePath'];
-                        console.log(path);
                         const geojson = await shp(path);
                         eventBus.emit('uploadAvoid', {
                             data: geojson,
@@ -1362,7 +1341,6 @@
                 const element = infoDatas.canDeployableAreaGroupList[index];
                 const subIndex = element.files.findIndex((ele) => ele.fileSuffix == 'shp');
                 if (subIndex > -1) {
-                    console.log(index);
                     const objectKey = element.files[subIndex]['filePath'].split('?')[0];
                     // const res = await obsClient.getFileUrl(element.files[subIndex]['filePath']);
                     try {
@@ -1375,7 +1353,6 @@
                             obsClientInfo.publicBucketname +
                             '.obs.cn-north-4.myhuaweicloud.com/shpCopy/' +
                             element.files[subIndex]['filePath'];
-                        console.log(path);
                         const geojson = await shp(path);
                         eventBus.emit('uploadAvoid', {
                             data: geojson,

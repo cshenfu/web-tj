@@ -145,7 +145,7 @@
     import dayjs from 'dayjs';
     import { useDebounceFn } from '@vueuse/core';
     import { reactive, ref, onMounted, watch, h, nextTick } from 'vue';
-    import { useRoute } from 'vue-router';
+    import { routerKey, useRoute, useRouter } from 'vue-router';
     import { message, Modal } from 'ant-design-vue';
     import eventBus from '@/utils/eventBus';
     import {
@@ -162,6 +162,7 @@
     const fieldFanDataStore = usefieldFanDataStore();
     const fieldPointRef = ref(null);
     const route = useRoute();
+    const router = useRouter();
     // 表单REF
     const formRef = ref(); // 整体表单
     const handlePointRef = ref(null); // 手动填写场区坐标点组件
@@ -233,6 +234,7 @@
             getProjectInfoByID(sessionStorage.getItem('projectID'));
         } else {
             // 新增项目创建一个路径地址
+            sessionStorage.removeItem('projectID');
             obsFilePath.value =
                 sessionStorage.getItem('userName') +
                 '/fd/pro-' +
@@ -602,7 +604,7 @@
         const params = {
             proposalStep: 1,
             projectAdjustOneStepFlag: true, // 是否是第一步
-            projectAdjustFlag: !!route.query.type, // 项目调整标识
+            projectAdjustFlag: !!(route.query.type == 'edit'), // 项目调整标识
             uniqueIdentification: fieldFanDataStore.uniqueIdentificationUUID, // 用于绑定场区和风机文件关联性的唯一标识
             projectName: checkProjectName(formState.value.projectName), // 项目名称
             totalProjectCapacity: formState.value.totalProjectCapacity, // 总规划装机容量
@@ -644,9 +646,10 @@
             params.regionFilePath = JSON.stringify([]);
         }
         // 如果是项目调整(或者草稿编辑)的话，需要传项目ID
+        params['adjustProposalId'] = sessionStorage.getItem('projectID');
+        params['proposalId'] = sessionStorage.getItem('projectID');
         if (route.query.type) {
             // 草稿、编辑 + 用于解决用户在第一步点击保存草稿又点击下一步
-            params['adjustProposalId'] = sessionStorage.getItem('projectID');
             params['projectAdjustId'] = sessionStorage.getItem('projectID');
             params['projectId'] = sessionStorage.getItem('projectID');
             params['id'] = sessionStorage.getItem('projectID');
@@ -675,7 +678,7 @@
         checkFormLoading.value = true;
         try {
             const data =
-                route.query.type
+                route.query.type == 'edit'
                     ? await updateFormData(params)
                     : await saveFormData(params);
             if (data && data.code == 200) {
