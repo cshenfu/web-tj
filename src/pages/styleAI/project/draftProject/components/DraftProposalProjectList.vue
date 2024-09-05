@@ -127,8 +127,8 @@
             </template>
             <template #operation="record">
                 <div class="operation-btn">
-                    <span class="operation-btn-item" v-softDog="{callback: editFile, params: record, packageType:PACKAGE_TYPE.default}">编辑</span>
-                    <span class="operation-btn-item" v-softDog="{callback: handleDeleteFile, params: record, packageType:PACKAGE_TYPE.default}">删除</span>
+                    <span class="operation-btn-item" v-softDog="{callback: editFile, params: record, packageType:PACKAGE_TYPE.proposal}">编辑</span>
+                    <span class="operation-btn-item" v-softDog="{callback: handleDeleteFile, params: record, packageType:PACKAGE_TYPE.proposal}">删除</span>
                 </div>
             </template>
         </table-list>
@@ -215,7 +215,7 @@
         searchCont.value.projectStatus = 1;
         searchCont.value.itemType = PACKAGE_TYPE.proposal;
         let {initDataList} = await useProjectHandle();
-        await initDataList(searchCont.value,page).then((res)=> {
+        await initDataList(searchCont.value,page, PACKAGE_TYPE.proposal).then((res)=> {
             dataList.value = res.dataLists.value;
             page.value.totalNum = res.total.value;
             loading.value = res.loading.value;

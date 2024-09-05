@@ -29,6 +29,7 @@
             <div class="project-content">
                 <draft-project-list v-if="activeKey == 1"></draft-project-list>
                 <draft-auto-project-list v-if="activeKey == 2"></draft-auto-project-list>
+                <draft-proposal-project-list v-if="activeKey == 3"></draft-proposal-project-list>
             </div>
         </template>
         <div class="empty-img-wrap" v-if="!isShowList">
@@ -41,6 +42,7 @@
     import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed, onBeforeUnmount } from 'vue';
     import DraftProjectList from './components/DraftProjectList.vue';
     import DraftAutoProjectList from './components/DraftAutoProjectList.vue';
+    import DraftProposalProjectList from './components/DraftProposalProjectList.vue';
     import { useRoute, useRouter } from 'vue-router';
     import { getProvince } from '@/api/modules/base';
     import useAreaDataStore from '@/pinia/modules/areaData';

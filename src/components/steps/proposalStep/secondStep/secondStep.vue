@@ -6,7 +6,7 @@
                 >说明：系统提供以下费用项的默认值，您可根据公司项目进行相关费用的单价调整，也可不进行调整</span
             >
         </div>
-        <EditTable :columns="columns" :dataSource="filterDataSource(dataSource)"></EditTable>
+        <EditTable :columns="columns" :dataSource="dataSource"></EditTable>
         <div class="handle-submit-group">
             <a-button
                 v-if="route.query.type !== 'edit'"
@@ -60,21 +60,23 @@
             name: '单位静态投资(不含储能)',
             dataIndex: 'unitStaticInvestment',
             unit: '元/kW',
-            default: 5000,
+            default: null,
             price: null,
             min: 4000,
             max: 10000,
-            isParseInt: true
+            isParseInt: true,
+            isShow: true
         },
         {
             name: '储能单位静态投资',
             dataIndex: 'investmentEnergyStorageUnits',
             unit: '元/kW',
-            default: 800,
+            default: null,
             price: null,
             min: 700,
             max: 1200,
-            isParseInt: true
+            isParseInt: true,
+            isShow: true
         },
         // {
         //     name: '风电机组5MW',
@@ -319,16 +321,18 @@
         console.log(data);
         if (data && data.code == 200) {
             const requiredData = data.data;
-            dataSource.value.map((ele) => {
+            dataSource.value.map((ele, eleIndex) => {
                 ele.default = requiredData[ele.dataIndex];
             });
+            console.log(dataSource.value, '结果');
             // 如果是调整，需要渲染新的特殊字段（名称为动态）
             if (route.query.type == 'edit') {
             }
         }
     };
     const filterDataSource = (data) => {
-        return route.query.type == 'edit' ? data : data.filter((ele) => !ele.isEdit);
+        console.log(data.filter(ele => ele.default || ele.default == 0));
+        return route.query.type == 'edit' ? data.filter(ele => ele.default || ele.default == 0) : data.filter((ele) => !ele.isEdit);
     };
     // 根据字段名称查找对应的index
     const getIndex = (dataIndex) => {
@@ -428,27 +432,26 @@
                     projectId: sessionStorage.getItem('projectID'),
                 };
                 dataSource.value.map((ele) => {
-                    formateResult[ele.dataIndex] =
+                    if (ele.default || ele.default == 0) {
+                        formateResult[ele.dataIndex] =
                         ele.price || ele.price == 0 ? ele.price : ele.default;
+                    }
                 });
                 const params = {
                     id: sessionStorage.getItem('projectID'),
-                    step: 2,
                     proposalStep: 2,
                     uniqueIdentification: sessionStorage.getItem('uniqueIdentification'),
                     projectAdjustOneStepFlag: false,
                     projectAdjustFlag: route.query.type == 'edit',
                     projectDetail: formateResult,
+                    proposalId: sessionStorage.getItem('projectID'),
+                    isDraft: type == 1
                 };
                 // 如果是草稿传特殊字段
                 if (route.query.type == 'draft') {
-                    params.isDraft = true;
-                    params.proposalId = sessionStorage.getItem('proposalID');
                     params.projectDetail.id = projectDetailID.value;
                 }
                 if (route.query.type == 'edit') {
-                    params.isDraft = false;
-                    params.proposalId = sessionStorage.getItem('proposalID');
                     params.projectId = sessionStorage.getItem('projectID');
                     params.projectDetail.id = projectDetailID.value;
                     params.projectAdjustId = sessionStorage.getItem('originProjectID');
@@ -481,12 +484,10 @@
                 }
                 params.obsPath = sessionStorage.getItem('obsFilePath');
                 console.log(params);
-                debugger;
+                // return false;
                 try {
-                    const data =
-                        route.query.type == 'edit'
-                            ? await updateFormData(params)
-                            : await saveFormData(params);
+                    const data = await updateFormData(params)
+                    console.log(data);
                     if (data && data.code == 200) {
                         formLoading.value = false;
                         message.success('操作成功！');

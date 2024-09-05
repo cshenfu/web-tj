@@ -286,7 +286,7 @@
                         v-softDog="{
                             callback: checkFile,
                             params: record,
-                            packageType: PACKAGE_TYPE.default,
+                            packageType: PACKAGE_TYPE.proposal,
                         }"
                         v-if="record.projectStatus == 5"
                         >预览</span
@@ -296,7 +296,7 @@
                         v-softDog="{
                             callback: downloadFile,
                             params: record,
-                            packageType: PACKAGE_TYPE.default,
+                            packageType: PACKAGE_TYPE.proposal,
                         }"
                         v-if="record.projectStatus == 5"
                         >下载</span
@@ -306,7 +306,7 @@
                         v-softDog="{
                             callback: handleChangeFile,
                             params: record,
-                            packageType: PACKAGE_TYPE.default,
+                            packageType: PACKAGE_TYPE.proposal,
                         }"
                         >调整</span
                     >
@@ -315,7 +315,7 @@
                         v-softDog="{
                             callback: handleDeleteFile,
                             params: record,
-                            packageType: PACKAGE_TYPE.default,
+                            packageType: PACKAGE_TYPE.proposal,
                         }"
                         v-if="record.projectStatus !== 5"
                     >
@@ -329,7 +329,7 @@
                                     v-softDog="{
                                         callback: handleChangeAllFile,
                                         params: record,
-                                        packageType: PACKAGE_TYPE.default,
+                                        packageType: PACKAGE_TYPE.proposal,
                                     }"
                                     >一键优化</li
                                 > -->
@@ -338,7 +338,7 @@
                                     v-softDog="{
                                         callback: printFile,
                                         params: record,
-                                        packageType: PACKAGE_TYPE.default,
+                                        packageType: PACKAGE_TYPE.proposal,
                                     }"
                                     >打印</li
                                 >
@@ -347,7 +347,7 @@
                                     v-softDog="{
                                         callback: handleDeleteFile,
                                         params: record,
-                                        packageType: PACKAGE_TYPE.default,
+                                        packageType: PACKAGE_TYPE.proposal,
                                     }"
                                     >删除</li
                                 >
@@ -490,9 +490,9 @@
     // 初始化数据
     const initData = async () => {
         dataList.value = [];
-        searchCont.value.itemType = PACKAGE_TYPE.default;
+        searchCont.value.itemType = PACKAGE_TYPE.proposal;
         let { initDataList } = await useProjectHandle();
-        await initDataList(searchCont.value, page, 1).then((res) => {
+        await initDataList(searchCont.value, page, PACKAGE_TYPE.proposal).then((res) => {
             dataList.value = res.dataLists.value;
             page.value.totalNum = res.total.value;
             loading.value = res.loading.value;

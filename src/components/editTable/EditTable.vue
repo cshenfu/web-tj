@@ -1,6 +1,6 @@
 <template>
     <div class="edit-table-component">
-        <a-table :pagination="false" :columns="props.columns" :data-source="props.dataSource" bordered>
+        <a-table :pagination="false" :columns="props.columns" :data-source="dataList" bordered>
             <template #bodyCell="{ column, text, record }">
                 <template v-if="column.isEdit">
                   
@@ -24,8 +24,9 @@
     @import './EditTable.scss';
 </style>
 <script setup>
-    import { reactive, ref } from 'vue';
-
+    import { reactive, ref, watch } from 'vue';
+    import { useRoute } from 'vue-router';
+    const route = useRoute();
     const props = defineProps({
         columns: {
             type: Array,
@@ -40,7 +41,28 @@
             },
         }
     });
-    
+    const dataList = ref([]);
+    watch(() => props.dataSource, (newValue, oldValue) => {
+        console.log(newValue, oldValue, '结果对比');
+        const arrs = [];
+        if (route.query.type == 'edit') {
+            newValue && newValue.forEach(ele => {
+                if (ele.isEdit && (ele.default || ele.default == 0)) {
+                    arrs.push(ele);
+                }
+            });
+        } else {
+            newValue && newValue.forEach(ele => {
+                if (ele.default || ele.default == 0) {
+                    arrs.push(ele);
+                }
+            });
+        }
+        dataList.value = arrs;
+    }, {
+        deep: true,
+        immediate: true
+    })
     const filterResult = (column, data) => {
         console.log(column);
         console.log(data);

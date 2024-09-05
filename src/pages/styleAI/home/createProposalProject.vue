@@ -18,7 +18,6 @@
                         v-show="slotProps.stepCount == 1"
                         :stepProps="slotProps.stepCount"
                     ></second-step>
-                    <ThreeStep v-show="slotProps.stepCount == 2"></ThreeStep>
                 </template>
             </steps>
         </div>

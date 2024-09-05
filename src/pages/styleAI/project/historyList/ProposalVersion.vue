@@ -129,24 +129,24 @@
                 >
                     <span
                         class="operation-btn-item"
-                        v-softDog="{ callback: checkFile, params: record, packageType:PACKAGE_TYPE.default}"
+                        v-softDog="{ callback: checkFile, params: record, packageType:PACKAGE_TYPE.proposal}"
                         v-if="record.projectStatus == 5"
                         >预览</span
                     >
                     <span
                         class="operation-btn-item"
-                        v-softDog="{ callback: printFile, params: record, packageType:PACKAGE_TYPE.default}"
+                        v-softDog="{ callback: printFile, params: record, packageType:PACKAGE_TYPE.proposal}"
                         v-if="record.projectStatus == 5"
                         >下载</span
                     >
                     <span
                         class="operation-btn-item"
-                        v-softDog="{ callback: handleChangeFile, params: record, packageType:PACKAGE_TYPE.default}"
+                        v-softDog="{ callback: handleChangeFile, params: record, packageType:PACKAGE_TYPE.proposal}"
                         >调整</span
                     >
                     <span
                         class="operation-btn-item"
-                        v-softDog="{ callback: handleDeleteFile, params: record, packageType:PACKAGE_TYPE.default}"
+                        v-softDog="{ callback: handleDeleteFile, params: record, packageType:PACKAGE_TYPE.proposal}"
                         v-if="record.projectStatus !== 5"
                     >
                         删除
@@ -156,12 +156,12 @@
                             <ul class="operation-btn-more">
                                 <!-- <li
                                     class="operation-btn-more-li"
-                                    v-softDog="{ callback: handleChangeAllFile, params: record, packageType:PACKAGE_TYPE.default}"
+                                    v-softDog="{ callback: handleChangeAllFile, params: record, packageType:PACKAGE_TYPE.proposal}"
                                     >一键优化</li
                                 > -->
                                 <li
                                     class="operation-btn-more-li"
-                                    v-softDog="{ callback: printFile, params: record, packageType:PACKAGE_TYPE.default }"
+                                    v-softDog="{ callback: printFile, params: record, packageType:PACKAGE_TYPE.proposal }"
                                     >打印</li
                                 >
                                 <li
@@ -313,7 +313,7 @@
             pageSize: page.value.pageSize,
             
         };
-        searchData.itemType = PACKAGE_TYPE.default
+        searchData.itemType = PACKAGE_TYPE.proposal
         let data = removeEmpty(searchData);
         getHistoryList(data).then((res) => {
             dataList.value = res.data?.list?.map((item) => {

@@ -213,10 +213,27 @@
             tagClass: 'wind-auto',
             name: 'AI找风资源',
         },
+        3: {
+            tagClass: 'wind-proposal',
+            name: '项目建议书',
+        },
     };
     // 编辑
     const editFile = (file) => {
-        let path = file.itemType == 1 ? '/styleAI/create' : '/styleAI/createAuto';
+        let path = null;
+        switch (file.itemType) {
+            case 1:
+                path = '/styleAI/create';
+                break;
+            case 2:
+                path = '/styleAI/createAuto';
+                break;
+            case 3:
+                path = '/styleAI/createProposal';
+                break;
+            default:
+                break;
+        }
         sessionStorage.setItem('projectID', file.id);
         router.push({
             path: path,
@@ -371,6 +388,21 @@
                 class: 'draft-state',
                 name: '草稿',
             },
+            proposalBtns: [
+            {
+                    btnNme: '编辑',
+                    icon: 'bianji',
+                    packageType: PACKAGE_TYPE.default,
+                    clickEvents: (e) => editFile(e),
+                },
+                {
+                    btnNme: '删除',
+                    icon: 'shanchu',
+                    specialClass: 'delete-icon',
+                    packageType: PACKAGE_TYPE.default,
+                    clickEvents: (e) => handleDeleteFile(e),
+                },
+            ],
             autoBtns: [
                 {
                     btnNme: '编辑',
@@ -422,6 +454,21 @@
                 name: '计算停止',
                 infoIcon: 'tishi',
             },
+            proposalBtns: [
+            {
+                    btnNme: '调整',
+                    icon: 'bianji',
+                    packageType: PACKAGE_TYPE.default,
+                    clickEvents: (e) => handleChangeFile(e),
+                },
+                {
+                    btnNme: '删除',
+                    icon: 'shanchu',
+                    specialClass: 'delete-icon',
+                    packageType: PACKAGE_TYPE.default,
+                    clickEvents: (e) => handleDeleteFile(e),
+                },
+            ],
             autoBtns: [
                 {
                     btnNme: '调整',
@@ -458,6 +505,38 @@
                 class: 'finish-state',
                 name: '已完成',
             },
+            proposalBtns: [
+                {
+                    btnNme: '预览',
+                    icon: 'xianshi',
+                    packageType: PACKAGE_TYPE.default,
+                    clickEvents: (e) => checkFile(e),
+                },
+                {
+                    btnNme: '下载',
+                    icon: 'xiazai',
+                    packageType: PACKAGE_TYPE.default,
+                    clickEvents: (e) => downFile(e),
+                },
+                {
+                    btnNme: '调整',
+                    icon: 'bianji',
+                    packageType: PACKAGE_TYPE.default,
+                    clickEvents: (e) => handleChangeFile(e),
+                },
+                {
+                    btnNme: '一键优化',
+                    icon: 'youhua',
+                    packageType: PACKAGE_TYPE.default,
+                    clickEvents: (e) => handleChangeAllFile(e),
+                },
+                {
+                    btnNme: '打印',
+                    icon: 'dayin',
+                    packageType: PACKAGE_TYPE.default,
+                    clickEvents: (e) => printFile(e),
+                },
+            ],
             autoBtns: [
                 {
                     btnNme: '预览',
@@ -513,8 +592,10 @@
     const getStatusBtns = (val) => {
         if (val.itemType === 1) {
             return btnsList[val.projectStatus]['btns'];
-        } else {
+        } else if (val.itemType === 2) {
             return btnsList[val.projectStatus]['autoBtns'];
+        } else if (val.itemType === 3) {
+            return btnsList[val.projectStatus]['proposalBtns'];
         }
     };
     // 初始化项目列表

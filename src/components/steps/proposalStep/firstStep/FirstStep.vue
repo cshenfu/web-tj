@@ -599,7 +599,6 @@
         };
         // 基础没有高级参数设置情况下
         const params = {
-            step: 1, // 当前步骤
             proposalStep: 1,
             projectAdjustOneStepFlag: true, // 是否是第一步
             projectAdjustFlag: !!route.query.type, // 项目调整标识
@@ -675,7 +674,7 @@
         checkFormLoading.value = true;
         try {
             const data =
-                route.query.type == 'edit'
+                route.query.type
                     ? await updateFormData(params)
                     : await saveFormData(params);
             if (data && data.code == 200) {
