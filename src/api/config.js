@@ -2,8 +2,8 @@
 
 const requestConfig = {
     development: {
-        // publicServiceUrl: 'https://testapi.wh-ge.com/',
-        publicServiceUrl: 'http://172.16.12.99:10000/' // 晓勇本地
+        publicServiceUrl: 'https://testapi.wh-ge.com/',
+        // publicServiceUrl: 'http://172.16.12.99:10000/' // 晓勇本地
     },
     test: {
         publicServiceUrl: 'https://testapi.wh-ge.com/',
