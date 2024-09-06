@@ -479,7 +479,7 @@
         handleSearch(searchKey.value, 1);
     });
     onMounted(async () => {
-        
+      
     });
 </script>
 <style scoped lang="scss">

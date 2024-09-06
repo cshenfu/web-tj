@@ -1108,7 +1108,7 @@
                     boosterLocation: JSON.parse(infos.boosterStationLocations).length ? 1 : 0, // 升压站点位单选
                     boosterStationLocations: JSON.parse(infos.boosterStationLocations), // 升压站点位数据
                     preferHubHeight: infos.preferHubHeight || 120, // 轮毂高度
-                    rentalPayType:`${infos.rentalPayType}`, // 支付方式
+                    rentalPayType:infos.rentalPayType?`${infos.rentalPayType}`:null, // 支付方式
                 },
                 {},
             );

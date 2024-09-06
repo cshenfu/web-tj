@@ -184,6 +184,7 @@ export default {
                 checkEffectiveness(callback, params);
                 return;
             }
+            console.log(999999999);
             axios.post('http://127.0.0.1:1300/api/GenRandom', {
                 length: 32
             }).then(req => {

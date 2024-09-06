@@ -607,6 +607,7 @@
             message.warning('目前存在该项目其他版本计算，暂不能调整');
             return false;
         }
+        console.log(file);
         sessionStorage.setItem('projectID', file.id);
         router.push({
             path: '/styleAI/create',
