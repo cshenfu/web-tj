@@ -75,7 +75,7 @@
                                         v-softDog="{
                                             callback: m.clickEvents,
                                             params: item,
-                                            packageType: m.packageType,
+                                            packageType: item.itemType,
                                         }"
                                     >
                                         <span :class="m.specialClass ? m.specialClass : ''">{{
@@ -95,7 +95,7 @@
                                                             v-softDog="{
                                                                 callback: m.clickEvents,
                                                                 params: item,
-                                                                packageType: m.packageType,
+                                                                packageType: item.itemType,
                                                             }"
                                                         >
                                                             <span> {{ m.btnNme }}</span>
@@ -112,7 +112,7 @@
                                         v-softDog="{
                                             callback: m.clickEvents,
                                             params: item,
-                                            packageType: m.packageType,
+                                            packageType: item.itemType,
                                         }"
                                     >
                                         <span :class="m.specialClass ? m.specialClass : ''">{{
@@ -385,6 +385,50 @@
         // });
         window.open(location.origin + '/autoMapResult');
     };
+    // 通用按钮配置
+    const commonBtns = {
+        edit: {
+            btnNme: '编辑',
+            icon: 'bianji',
+            clickEvents: (e) => editFile(e),
+        },
+        delete: {
+            btnNme: '删除',
+            icon: 'shanchu',
+            specialClass: 'delete-icon',
+            clickEvents: (e) => handleDeleteFile(e),
+        },
+        adjust: {
+            btnNme: '调整',
+            icon: 'bianji',
+            clickEvents: (e) => handleChangeFile(e),
+        },
+        preview: {
+            btnNme: '预览',
+            icon: 'xianshi',
+            clickEvents: (e) => checkFile(e),
+        },
+        download: {
+            btnNme: '下载',
+            icon: 'xiazai',
+            clickEvents: (e) => downFile(e),
+        },
+        optimize: {
+            btnNme: '一键优化',
+            icon: 'youhua',
+            clickEvents: (e) => handleChangeAllFile(e),
+        },
+        print: {
+            btnNme: '打印',
+            icon: 'dayin',
+            clickEvents: (e) => printFile(e),
+        },
+        previewAtuo:  {
+            btnNme: '预览',
+            icon: 'xianshi',
+            clickEvents: (e) => checkAutoFile(e),
+        },
+    };
     // 操作按钮数据 1草稿 2排队中 3计算中 4计算终止 5已完成
     const btnsList = {
         1: {
@@ -392,51 +436,9 @@
                 class: 'draft-state',
                 name: '草稿',
             },
-            proposalBtns: [
-                {
-                    btnNme: '编辑',
-                    icon: 'bianji',
-                    packageType: PACKAGE_TYPE.proposal,
-                    clickEvents: (e) => editFile(e),
-                },
-                {
-                    btnNme: '删除',
-                    icon: 'shanchu',
-                    specialClass: 'delete-icon',
-                    packageType: PACKAGE_TYPE.proposal,
-                    clickEvents: (e) => handleDeleteFile(e),
-                },
-            ],
-            autoBtns: [
-                {
-                    btnNme: '编辑',
-                    icon: 'bianji',
-                    packageType: PACKAGE_TYPE.auto,
-                    clickEvents: (e) => editFile(e),
-                },
-                {
-                    btnNme: '删除',
-                    icon: 'shanchu',
-                    specialClass: 'delete-icon',
-                    packageType: PACKAGE_TYPE.auto,
-                    clickEvents: (e) => handleDeleteFile(e),
-                },
-            ],
-            btns: [
-                {
-                    btnNme: '编辑',
-                    icon: 'bianji',
-                    packageType: PACKAGE_TYPE.default,
-                    clickEvents: (e) => editFile(e),
-                },
-                {
-                    btnNme: '删除',
-                    icon: 'shanchu',
-                    specialClass: 'delete-icon',
-                    packageType: PACKAGE_TYPE.default,
-                    clickEvents: (e) => handleDeleteFile(e),
-                },
-            ],
+            proposalBtns: [commonBtns.edit, commonBtns.delete],
+            autoBtns: [commonBtns.edit, commonBtns.delete],
+            btns: [commonBtns.edit, commonBtns.delete],
         },
         2: {
             stateName: {
@@ -458,138 +460,23 @@
                 name: '计算停止',
                 infoIcon: 'tishi',
             },
-            proposalBtns: [
-                {
-                    btnNme: '调整',
-                    icon: 'bianji',
-                    packageType: PACKAGE_TYPE.proposal,
-                    clickEvents: (e) => handleChangeFile(e),
-                },
-                {
-                    btnNme: '删除',
-                    icon: 'shanchu',
-                    specialClass: 'delete-icon',
-                    packageType: PACKAGE_TYPE.proposal,
-                    clickEvents: (e) => handleDeleteFile(e),
-                },
-            ],
-            autoBtns: [
-                {
-                    btnNme: '调整',
-                    icon: 'bianji',
-                    packageType: PACKAGE_TYPE.auto,
-                    clickEvents: (e) => handleChangeFile(e),
-                },
-                {
-                    btnNme: '删除',
-                    icon: 'shanchu',
-                    specialClass: 'delete-icon',
-                    packageType: PACKAGE_TYPE.auto,
-                    clickEvents: (e) => handleDeleteFile(e),
-                },
-            ],
-            btns: [
-                {
-                    btnNme: '调整',
-                    icon: 'bianji',
-                    packageType: PACKAGE_TYPE.default,
-                    clickEvents: (e) => handleChangeFile(e),
-                },
-                {
-                    btnNme: '删除',
-                    icon: 'shanchu',
-                    specialClass: 'delete-icon',
-                    packageType: PACKAGE_TYPE.default,
-                    clickEvents: (e) => handleDeleteFile(e),
-                },
-            ],
+            proposalBtns: [commonBtns.adjust, commonBtns.delete],
+            autoBtns: [commonBtns.adjust, commonBtns.delete],
+            btns: [commonBtns.adjust, commonBtns.delete],
         },
         5: {
             stateName: {
                 class: 'finish-state',
                 name: '已完成',
             },
-            proposalBtns: [
-                {
-                    btnNme: '预览',
-                    icon: 'xianshi',
-                    packageType: PACKAGE_TYPE.proposal,
-                    clickEvents: (e) => checkFile(e),
-                },
-                {
-                    btnNme: '下载',
-                    icon: 'xiazai',
-                    packageType: PACKAGE_TYPE.proposal,
-                    clickEvents: (e) => downFile(e),
-                },
-                {
-                    btnNme: '调整',
-                    icon: 'bianji',
-                    packageType: PACKAGE_TYPE.proposal,
-                    clickEvents: (e) => handleChangeFile(e),
-                },
-                {
-                    btnNme: '一键优化',
-                    icon: 'youhua',
-                    packageType: PACKAGE_TYPE.proposal,
-                    clickEvents: (e) => handleChangeAllFile(e),
-                },
-                {
-                    btnNme: '打印',
-                    icon: 'dayin',
-                    packageType: PACKAGE_TYPE.proposal,
-                    clickEvents: (e) => printFile(e),
-                },
-            ],
+            proposalBtns: [commonBtns.preview, commonBtns.download, commonBtns.adjust, commonBtns.optimize, commonBtns.print],
             autoBtns: [
-                {
-                    btnNme: '预览',
-                    icon: 'xianshi',
-                    packageType: PACKAGE_TYPE.auto,
-                    clickEvents: (e) => checkAutoFile(e),
-                },
-                {
-                    btnNme: '调整',
-                    icon: 'bianji',
-                    packageType: PACKAGE_TYPE.auto,
-                    clickEvents: (e) => handleChangeFile(e),
-                },
+                commonBtns.previewAtuo,
+                commonBtns.adjust,
             ],
-            btns: [
-                {
-                    btnNme: '预览',
-                    icon: 'xianshi',
-                    packageType: PACKAGE_TYPE.default,
-                    clickEvents: (e) => checkFile(e),
-                },
-                {
-                    btnNme: '下载',
-                    icon: 'xiazai',
-                    packageType: PACKAGE_TYPE.default,
-                    clickEvents: (e) => downFile(e),
-                },
-                {
-                    btnNme: '调整',
-                    icon: 'bianji',
-                    packageType: PACKAGE_TYPE.default,
-                    clickEvents: (e) => handleChangeFile(e),
-                },
-                {
-                    btnNme: '一键优化',
-                    icon: 'youhua',
-                    packageType: PACKAGE_TYPE.default,
-                    clickEvents: (e) => handleChangeAllFile(e),
-                },
-                {
-                    btnNme: '打印',
-                    icon: 'dayin',
-                    packageType: PACKAGE_TYPE.default,
-                    clickEvents: (e) => printFile(e),
-                },
-            ],
+            btns: [commonBtns.preview, commonBtns.download, commonBtns.adjust, commonBtns.optimize, commonBtns.print],
         },
     };
-
     // 项目数据
     const projectList = ref([]);
     //获取项目状态对应的按钮
