@@ -528,12 +528,12 @@
                     packageType: PACKAGE_TYPE.proposal,
                     clickEvents: (e) => handleChangeFile(e),
                 },
-                {
-                    btnNme: '一键优化',
-                    icon: 'youhua',
-                    packageType: PACKAGE_TYPE.proposal,
-                    clickEvents: (e) => handleChangeAllFile(e),
-                },
+                // {
+                //     btnNme: '一键优化',
+                //     icon: 'youhua',
+                //     packageType: PACKAGE_TYPE.proposal,
+                //     clickEvents: (e) => handleChangeAllFile(e),
+                // },
                 {
                     btnNme: '打印',
                     icon: 'dayin',
