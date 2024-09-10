@@ -677,10 +677,11 @@
         // debugger;
         checkFormLoading.value = true;
         try {
-            const data =
-                route.query.type == 'edit'
-                    ? await updateFormData(params)
-                    : await saveFormData(params);
+            // const data =
+            //     route.query.type == 'edit'
+            //         ? await updateFormData(params)
+            //         : await saveFormData(params);
+            const data = await saveFormData(params);
             if (data && data.code == 200) {
                 checkFormLoading.value = false;
                 message.success('保存成功');
