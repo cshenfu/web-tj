@@ -15,6 +15,8 @@
     import iconImg5 from '@/assets/img/mapIcon/fan.png';
     import {tdKey} from '@/assets/js/static';
     import geoJsonData from './JBNT.json';
+    import { useGeoJsonData } from './useGeoJsonData';
+    const { geoJsonMapFormat, customGetGeoJsonData, geoJsonToMapAdaptiveAlgorithm, resetGeoJsonData } = useGeoJsonData()
     // import geoJsonData from './aaa.json';
     // import geoJsonData from './STHX.json';
     let map = null;
@@ -98,6 +100,16 @@
         map.addOverLay(countriesOverlay);
         countriesOverlay.bringToFront();
     };
+    // 渲染geoJsonData数据
+    const addGeoJsonData1 = (geoData, type) => {
+        customGetGeoJsonData(geoData).then((res) => {
+            if (res) {
+                geoJsonMapFormat.point?.forEach(point => {
+                    
+                })
+            }
+        });
+    }
     // 添加多边形拐点
     const addPolygon = async (pointData, type) => {
         const points = formatPolygonData(pointData);
@@ -125,6 +137,8 @@
                         fillOpacity: 0.1,
                         type: 'point',
                     });
+                    const handler = new T.PolygonTool(map, {});
+                    console.log(handler.getArea(polygon.getLngLats()[0]), '场区拐点面积');
                     map.addOverLay(polygon);
                 });
                 // 多维数组情况下需要转换成一维数组
@@ -310,28 +324,6 @@
             map.setZoom(zoom.value);
         }
     };
-    watch(
-        [() => props.sourceData, () => props.markerData],
-        ([source, mark], [sourceOld, markOld]) => {
-            if (typeof props.markerData !== 'string' && props.markerData.length) {
-                // addMarkerFan();
-            } else {
-                // try {
-                //     // 清除所有的风机标点
-                //     const allMarkers = map.getOverlays();
-                //     allMarkers.length &&
-                //         allMarkers.forEach((item) => {
-                //             if (item.options && item.options.type === 'point') {
-                //                 map.removeOverLay(item);
-                //             }
-                //         });
-                // } catch (error) {
-                //     console.log(error);
-                // }
-            }
-        },
-        { deep: true, immediate: true },
-    );
     onMounted(() => {
         nextTick(() => {
             onInitMap();

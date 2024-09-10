@@ -1397,5 +1397,6 @@
         margin-bottom: 5px;
         font-size: 12px;
         color: #7c8294;
+        word-break: break-all;
     }
 </style>
