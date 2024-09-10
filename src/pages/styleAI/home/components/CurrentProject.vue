@@ -275,7 +275,21 @@
     };
     // 调整
     const handleChangeFile = async (file) => {
-        let path = file.itemType == 1 ? '/styleAI/create' : '/styleAI/createAuto';
+        let path;
+        switch (file.itemType) {
+            case 1:
+                path = '/styleAI/create';
+                break;
+            case 2:
+                path = '/styleAI/createAuto';
+                break;
+            case 3:
+                path = '/styleAI/createProposal';
+                break;
+            default:
+                break;
+        }
+
         // 用户行为日志--调整
         gtag('event', 'adjust_project', {
             user_info_id: sessionStorage.getItem('userId'),
