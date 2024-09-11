@@ -331,8 +331,8 @@
             console.log(formState.value.energyStorage);
             formState.value.storageHours = formateValue;
             if (formState.value.energyStorage !== 3) {
-                if (formateValue <= 0) {
-                    return Promise.reject('配置小时数为正整数');
+                if (formateValue <= 0 || formateValue > 24) {
+                    return Promise.reject('配置小时数为0~24的正整数');
                 } else {
                     return Promise.resolve();
                 }
