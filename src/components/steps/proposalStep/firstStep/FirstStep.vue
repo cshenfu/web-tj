@@ -237,7 +237,7 @@
             sessionStorage.removeItem('projectID');
             obsFilePath.value =
                 sessionStorage.getItem('userName') +
-                '/fd/pro-' +
+                '/jys/pro-' +
                 createRandom(6) +
                 '/' +
                 getProjectRandom() +
