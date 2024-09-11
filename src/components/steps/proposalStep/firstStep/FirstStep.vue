@@ -18,7 +18,7 @@
                     show-count
                 />
             </a-form-item>
-            <a-form-item label="项目总规装机容量" name="totalProjectCapacity">
+            <a-form-item label="项目总规划装机容量" name="totalProjectCapacity">
                 <a-input
                     autocomplete="off"
                     placeholder="请输入总装机容量"
