@@ -342,7 +342,7 @@
             // 新增项目创建一个路径地址
             obsFilePath.value =
                 sessionStorage.getItem('userName') +
-                '/fd/pro-' +
+                '/zdbj/pro-' +
                 createRandom(6) +
                 '/' +
                 getProjectRandom() +
