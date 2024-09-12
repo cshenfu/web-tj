@@ -144,6 +144,7 @@
             position: fixed;
             left: 26px;
             cursor: pointer;
+            z-index: 999;
         }
     }
     .tdMap-template {
