@@ -5,7 +5,7 @@
                 <div class="result-logo-title">
                     <template v-if="projectStatus == 4">
                         <iconpark-icon :size="32" name="tingzhi"></iconpark-icon>
-                        <div class="report-title">计算停止</div>
+                        <div class="report-title">计算终止</div>
                     </template>
                     <div class="result-logo" v-else>
                         <!-- 如果项目过程异常状态 -->

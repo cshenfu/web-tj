@@ -267,7 +267,7 @@ const PROJECT_STATUS = [
         value: 3
     },
     {
-        label:'计算停止',
+        label:'计算终止',
         value: 4
     },
     {

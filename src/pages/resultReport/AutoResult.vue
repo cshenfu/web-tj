@@ -47,7 +47,7 @@
             </div>
         </div>
         <template v-if="projectStatus == 4">
-            <div class="report-title">计算停止</div>
+            <div class="report-title">计算终止</div>
             <div class="report-reason" v-if="projectStatusIsErrorReason" v-html="'原因：' + projectStatusIsErrorReason  + '<br/>如有疑问可联系平台客服'"></div>
         </template>
         <template v-else>

@@ -126,7 +126,7 @@
             <!-- DRAFT(1, "草稿", List.of(1)),
         QUEUE(2, "排队中", List.of(2，3，8)),
         ING(3, "计算中", List.of(4, 7)),
-        STOP(4, "计算停止", List.of(5, 6)),
+        STOP(4, "计算终止", List.of(5, 6)),
         FINISH(5, "已完成", List.of(9)); -->
             <template #projectStatus="record">
                 <!-- 状态为1的草稿数据 -->
@@ -148,14 +148,14 @@
                 >
                     排队中
                 </div>
-                <!-- 计算停止（包含：异常暂停、计算终止） -->
+                <!-- 计算终止（包含：异常暂停、计算终止） -->
                 <div style="display: flex; align-items: center" v-if="record.projectStatus == 4">
                     <div
                         class="status-content status-tag error-icon"
                         @click.stop="goToResult(record)"
                         style="margin-right: 8px"
                     >
-                        计算停止
+                        计算终止
                     </div>
                     <a-popover placement="topRight" v-if="record.reason">
                         <template #content>
@@ -279,7 +279,7 @@
                 </div>
             </template>
             <template #operation="record">
-                <!-- 只有审核计算完成、计算停止状态才显示按钮 -->
+                <!-- 只有审核计算完成、计算终止状态才显示按钮 -->
                 <div
                     class="operation-btn"
                     v-if="record.projectStatus == 5 || record.projectStatus == 4"

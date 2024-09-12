@@ -43,14 +43,12 @@
     });
     const dataList = ref([]);
     watch(() => props.dataSource, (newValue, oldValue) => {
-        console.log(newValue, oldValue, '结果对比');
         const arrs = [];
         props.dataSource && props.dataSource.forEach(ele => {
                 if (ele.default || ele.default == 0) {
                     arrs.push(ele);
                 }
         });
-        console.log(arrs, '结果');
         // debugger
         dataList.value = arrs;
     }, {

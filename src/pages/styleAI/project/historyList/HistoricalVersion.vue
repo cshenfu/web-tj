@@ -41,10 +41,10 @@
                 >
                     排队中
                 </div>
-                <!-- 计算停止（包含：异常暂停、计算终止） -->
+                <!-- 计算终止（包含：异常暂停、计算终止） -->
                 <div style="display: flex;align-items:center" v-if="record.projectStatus == 4">
                     <div class="status-content status-tag error-icon" @click.stop="goToResult(record)" style="margin-right: 8px;">
-                        计算停止
+                        计算终止
                     </div>
                     <a-popover placement="topRight" v-if="record.reason">
                         <template #content>

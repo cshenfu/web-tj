@@ -471,7 +471,7 @@
         4: {
             stateName: {
                 class: 'stop-state',
-                name: '计算停止',
+                name: '计算终止',
                 infoIcon: 'tishi',
             },
             proposalBtns: [commonBtns.adjust, commonBtns.delete],
