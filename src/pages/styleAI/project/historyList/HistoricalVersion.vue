@@ -376,26 +376,6 @@
         });
         // 用户行为日志--打印报告（给后端记录）
         postLog({type: 2});
-        // 试用用户无法使用下载功能
-        checkPackage(1).then((res) => {
-            if (res.isEffective) {
-                file.pdfReportObjectKey &&
-                obsUpload.getFileUrl(file.pdfReportObjectKey).then((url) => {
-                    printJS({
-                        printable: url,
-                        type: 'pdf',
-                        header: null,
-                        showModal: true,
-                        modalMessage: '打印加载中，请稍后...',
-                        targetStyles: ['*'],
-                        style: '@page {margin:0 10mm}',
-                        onLoadingEnd: function () {
-                            console.log('打印加载完成');
-                        },
-                    });
-                });
-            }
-        })
         if (!file.pdfReportObjectKey) {
             message.error('暂无生成报告');
             return;

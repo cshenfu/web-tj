@@ -311,7 +311,7 @@
     import fanPoint from '../../components/fanPoint/fanPoint.vue';
     import usefieldFanDataStore from '@/pinia/modules/fieldFanData.js';
     import { useObsUpload } from '@/components/obsClient/obsUpload.js';
-    import shp from 'https://unpkg.com/shpjs@latest/dist/shp.esm.js';
+    import shp from '@/assets/js/shp.esm.js';
     import { obsClientInfo } from '@/assets/js/static.js';
     const obsClient = useObsUpload();
     const fieldFanDataStore = usefieldFanDataStore();
