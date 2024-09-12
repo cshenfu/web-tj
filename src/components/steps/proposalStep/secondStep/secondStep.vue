@@ -10,12 +10,20 @@
         <div class="handle-submit-group">
             <a-button
                 v-if="route.query.type !== 'edit'"
-                v-softDog="{ callback: onSubmitForm, params: 1, packageType: PACKAGE_TYPE.proposal }"
+                v-softDog="{
+                    callback: onSubmitForm,
+                    params: 1,
+                    packageType: PACKAGE_TYPE.proposal,
+                }"
                 >保存草稿</a-button
             >
             <a-button
                 class="step-next"
-                v-softDog="{ callback: onSubmitForm, params: 2, packageType: PACKAGE_TYPE.proposal }"
+                v-softDog="{
+                    callback: onSubmitForm,
+                    params: 2,
+                    packageType: PACKAGE_TYPE.proposal,
+                }"
                 >一键生成</a-button
             >
         </div>
@@ -33,7 +41,11 @@
     import {
         getThreeStepParam, // 获取第三步骤默认值
     } from '@/api/modules/threeStep';
-    import { saveFormData, updateFormData, selectProjectInfoById } from '@/api/modules/proposalStep.js';
+    import {
+        saveFormData,
+        updateFormData,
+        selectProjectInfoById,
+    } from '@/api/modules/proposalStep.js';
     import { message } from 'ant-design-vue';
     import eventBus from '@/utils/eventBus';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
@@ -65,7 +77,7 @@
             min: 4000,
             max: 10000,
             isParseInt: true,
-            isShow: true
+            isShow: true,
         },
         {
             name: '储能单位静态投资',
@@ -76,7 +88,7 @@
             min: 700,
             max: 1200,
             isParseInt: true,
-            isShow: true
+            isShow: true,
         },
         // {
         //     name: '风电机组5MW',
@@ -136,7 +148,7 @@
             price: null,
             min: 1,
             max: 100,
-            isParseInt: true
+            isParseInt: true,
         },
         {
             name: '人工工资（不含福利）',
@@ -306,7 +318,7 @@
     // 监听当前是第几步骤
     const onValidateStep = async (step) => {
         if (step == 2) {
-           await onInitParam();
+            await onInitParam();
             // 调整回显
             if (route.query.type) {
                 echoData();
@@ -331,8 +343,10 @@
         }
     };
     const filterDataSource = (data) => {
-        console.log(data.filter(ele => ele.default || ele.default == 0));
-        return route.query.type == 'edit' ? data.filter(ele => ele.default || ele.default == 0) : data.filter((ele) => !ele.isEdit);
+        console.log(data.filter((ele) => ele.default || ele.default == 0));
+        return route.query.type == 'edit'
+            ? data.filter((ele) => ele.default || ele.default == 0)
+            : data.filter((ele) => !ele.isEdit);
     };
     // 根据字段名称查找对应的index
     const getIndex = (dataIndex) => {
@@ -384,7 +398,7 @@
             //         'svgGroupJson',
             //     ]);
             // }
-            
+
             projectDetailID.value = projectDetail.id || '';
         }
     };
@@ -393,7 +407,7 @@
         let isEffective = true;
         await checkPackageEffective({
             companyId: sessionStorage.getItem('userId'),
-            itemType: PACKAGE_TYPE.proposal, // 字符串类型 1风电可研 2自动布机 3项目建议书 
+            itemType: PACKAGE_TYPE.proposal, // 字符串类型 1风电可研 2自动布机 3项目建议书
         }).then((res) => {
             if (res.code == 200) {
                 sessionStorage.setItem('isInitiate', res.data.isInitiate);
@@ -427,87 +441,76 @@
                 project_info_id: sessionStorage.getItem('projectID'),
             });
         }
-        checkPackage().then(async (res) => {
-            // 套餐有效才能提交创建任务
-            if (res) {
-                formLoading.value = true;
-                const formateResult = {
-                    projectId: sessionStorage.getItem('projectID'),
-                };
-                dataSource.value.map((ele) => {
-                    if (ele.default || ele.default == 0) {
-                        formateResult[ele.dataIndex] =
-                        ele.price || ele.price == 0 ? ele.price : ele.default;
-                    }
-                });
-                const params = {
-                    id: sessionStorage.getItem('projectID'),
-                    proposalStep: 2,
-                    uniqueIdentification: sessionStorage.getItem('uniqueIdentification'),
-                    projectAdjustOneStepFlag: false,
-                    projectAdjustFlag: route.query.type == 'edit',
-                    projectDetail: formateResult,
-                    proposalId: sessionStorage.getItem('projectID'),
-                    isDraft: type == 1
-                };
-                // 如果是草稿传特殊字段
-                if (route.query.type == 'draft') {
-                    params.projectDetail.id = projectDetailID.value;
-                }
-                if (route.query.type == 'edit') {
-                    params.projectId = sessionStorage.getItem('projectID');
-                    params.projectDetail.id = projectDetailID.value;
-                    params.projectAdjustId = sessionStorage.getItem('originProjectID');
-                    const formatSpeParParams = (parsArr) => {
-                        parsArr.map((ele) => {
-                            const index = getIndex(ele);
-                            if (index > -1) {
-                                params.projectDetail[ele] = JSON.stringify({
-                                    name: dataSource.value[index].name,
-                                    equipmentFee:
-                                        dataSource.value[index].price ||
-                                        dataSource.value[index].default,
-                                    unit: dataSource.value[index].unit,
-                                });
-                            }
-                        });
-                    };
-                    // 四个字段特殊处理
-                    formatSpeParParams([
-                        'windGroupJson',
-                        'towerJson',
-                        'boosterJson',
-                        'svgGroupJson',
-                    ]);
-                } else {
-                    // 新增创建、草稿编辑不传这几个特殊字段数据
-                    ['windGroupJson', 'towerJson', 'boosterJson', 'svgGroupJson'].forEach((ele) => {
-                        delete params.projectDetail[ele];
-                    });
-                }
-                params.obsPath = sessionStorage.getItem('obsFilePath');
-                console.log(params);
-                // return false;
-                try {
-                    const data = await updateFormData(params)
-                    console.log(data);
-                    if (data && data.code == 200) {
-                        formLoading.value = false;
-                        message.success('操作成功！');
-                        if (type == 1) {
-                            // 保存成草稿停留在当前页面
-                        } else {
-                            router.push({ path: '/autoResult' });
-                        }
-                    } else {
-                        formLoading.value = false;
-                        message.error(data.msg);
-                    }
-                } catch (error) {
-                    formLoading.value = false;
-                }
+        formLoading.value = true;
+        const formateResult = {
+            projectId: sessionStorage.getItem('projectID'),
+        };
+        dataSource.value.map((ele) => {
+            if (ele.default || ele.default == 0) {
+                formateResult[ele.dataIndex] =
+                    ele.price || ele.price == 0 ? ele.price : ele.default;
             }
         });
+        const params = {
+            id: sessionStorage.getItem('projectID'),
+            proposalStep: 2,
+            uniqueIdentification: sessionStorage.getItem('uniqueIdentification'),
+            projectAdjustOneStepFlag: false,
+            projectAdjustFlag: route.query.type == 'edit',
+            projectDetail: formateResult,
+            proposalId: sessionStorage.getItem('projectID'),
+            isDraft: type == 1,
+        };
+        // 如果是草稿传特殊字段
+        if (route.query.type == 'draft') {
+            params.projectDetail.id = projectDetailID.value;
+        }
+        if (route.query.type == 'edit') {
+            params.projectId = sessionStorage.getItem('projectID');
+            params.projectDetail.id = projectDetailID.value;
+            params.projectAdjustId = sessionStorage.getItem('originProjectID');
+            const formatSpeParParams = (parsArr) => {
+                parsArr.map((ele) => {
+                    const index = getIndex(ele);
+                    if (index > -1) {
+                        params.projectDetail[ele] = JSON.stringify({
+                            name: dataSource.value[index].name,
+                            equipmentFee:
+                                dataSource.value[index].price || dataSource.value[index].default,
+                            unit: dataSource.value[index].unit,
+                        });
+                    }
+                });
+            };
+            // 四个字段特殊处理
+            formatSpeParParams(['windGroupJson', 'towerJson', 'boosterJson', 'svgGroupJson']);
+        } else {
+            // 新增创建、草稿编辑不传这几个特殊字段数据
+            ['windGroupJson', 'towerJson', 'boosterJson', 'svgGroupJson'].forEach((ele) => {
+                delete params.projectDetail[ele];
+            });
+        }
+        params.obsPath = sessionStorage.getItem('obsFilePath');
+        console.log(params);
+        // return false;
+        try {
+            const data = await updateFormData(params);
+            console.log(data);
+            if (data && data.code == 200) {
+                formLoading.value = false;
+                message.success('操作成功！');
+                if (type == 1) {
+                    // 保存成草稿停留在当前页面
+                } else {
+                    router.push({ path: '/autoResult' });
+                }
+            } else {
+                formLoading.value = false;
+                message.error(data.msg);
+            }
+        } catch (error) {
+            formLoading.value = false;
+        }
     };
 </script>
 <style lang="scss" scoped>

@@ -283,7 +283,7 @@
     // 监听当前是第几步骤
     const onValidateStep = async (step) => {
         if (step == 3) {
-           await onInitParam();
+            await onInitParam();
             // 调整回显
             if (route.query.type) {
                 echoData();
@@ -399,86 +399,74 @@
                 project_info_id: sessionStorage.getItem('projectID'),
             });
         }
-        checkPackage().then(async (res) => {
-            // 套餐有效才能提交创建任务
-            if (res) {
-                formLoading.value = true;
-                const formateResult = {
-                    projectId: sessionStorage.getItem('projectID'),
-                };
-                dataSource.value.map((ele) => {
-                    formateResult[ele.dataIndex] =
-                        ele.price || ele.price == 0 ? ele.price : ele.default;
-                });
-                const params = {
-                    id: sessionStorage.getItem('projectID'),
-                    step: 3,
-                    uniqueIdentification: sessionStorage.getItem('uniqueIdentification'),
-                    projectAdjustOneStepFlag: false,
-                    projectAdjustFlag: route.query.type == 'edit',
-                    projectDetail: formateResult,
-                };
-                // 如果是草稿传特殊字段
-                type == 1 && (params.isDraft = true);
-                if (route.query.type == 'draft') {
-                    params.projectDetail.id = projectDetailID.value;
-                }
-                if (route.query.type == 'edit') {
-                    params.projectId = sessionStorage.getItem('projectID');
-                    params.projectDetail.id = projectDetailID.value;
-                    params.projectAdjustId = sessionStorage.getItem('originProjectID');
-                    const formatSpeParParams = (parsArr) => {
-                        parsArr.map((ele) => {
-                            const index = getIndex(ele);
-                            if (index > -1) {
-                                params.projectDetail[ele] = JSON.stringify({
-                                    name: dataSource.value[index].name,
-                                    equipmentFee:
-                                        dataSource.value[index].price ||
-                                        dataSource.value[index].default,
-                                    unit: dataSource.value[index].unit,
-                                });
-                            }
-                        });
-                    };
-                    // 四个字段特殊处理
-                    formatSpeParParams([
-                        'windGroupJson',
-                        'towerJson',
-                        'boosterJson',
-                        'svgGroupJson',
-                    ]);
-                } else {
-                    // 新增创建、草稿编辑不传这几个特殊字段数据
-                    ['windGroupJson', 'towerJson', 'boosterJson', 'svgGroupJson'].forEach((ele) => {
-                        delete params.projectDetail[ele];
-                    });
-                }
-                params.obsPath = sessionStorage.getItem('obsFilePath');
-                console.log(params);
-                // debugger;
-                try {
-                    const data =
-                        route.query.type == 'edit'
-                            ? await updateFormData(params)
-                            : await saveFormData(params);
-                    if (data && data.code == 200) {
-                        formLoading.value = false;
-                        message.success('操作成功！');
-                        if (type == 1) {
-                            // 保存成草稿停留在当前页面
-                        } else {
-                            router.push({ path: '/reportResult' });
-                        }
-                    } else {
-                        formLoading.value = false;
-                        message.error(data.msg);
-                    }
-                } catch (error) {
-                    formLoading.value = false;
-                }
-            }
+        formLoading.value = true;
+        const formateResult = {
+            projectId: sessionStorage.getItem('projectID'),
+        };
+        dataSource.value.map((ele) => {
+            formateResult[ele.dataIndex] = ele.price || ele.price == 0 ? ele.price : ele.default;
         });
+        const params = {
+            id: sessionStorage.getItem('projectID'),
+            step: 3,
+            uniqueIdentification: sessionStorage.getItem('uniqueIdentification'),
+            projectAdjustOneStepFlag: false,
+            projectAdjustFlag: route.query.type == 'edit',
+            projectDetail: formateResult,
+        };
+        // 如果是草稿传特殊字段
+        type == 1 && (params.isDraft = true);
+        if (route.query.type == 'draft') {
+            params.projectDetail.id = projectDetailID.value;
+        }
+        if (route.query.type == 'edit') {
+            params.projectId = sessionStorage.getItem('projectID');
+            params.projectDetail.id = projectDetailID.value;
+            params.projectAdjustId = sessionStorage.getItem('originProjectID');
+            const formatSpeParParams = (parsArr) => {
+                parsArr.map((ele) => {
+                    const index = getIndex(ele);
+                    if (index > -1) {
+                        params.projectDetail[ele] = JSON.stringify({
+                            name: dataSource.value[index].name,
+                            equipmentFee:
+                                dataSource.value[index].price || dataSource.value[index].default,
+                            unit: dataSource.value[index].unit,
+                        });
+                    }
+                });
+            };
+            // 四个字段特殊处理
+            formatSpeParParams(['windGroupJson', 'towerJson', 'boosterJson', 'svgGroupJson']);
+        } else {
+            // 新增创建、草稿编辑不传这几个特殊字段数据
+            ['windGroupJson', 'towerJson', 'boosterJson', 'svgGroupJson'].forEach((ele) => {
+                delete params.projectDetail[ele];
+            });
+        }
+        params.obsPath = sessionStorage.getItem('obsFilePath');
+        console.log(params);
+        // debugger;
+        try {
+            const data =
+                route.query.type == 'edit'
+                    ? await updateFormData(params)
+                    : await saveFormData(params);
+            if (data && data.code == 200) {
+                formLoading.value = false;
+                message.success('操作成功！');
+                if (type == 1) {
+                    // 保存成草稿停留在当前页面
+                } else {
+                    router.push({ path: '/reportResult' });
+                }
+            } else {
+                formLoading.value = false;
+                message.error(data.msg);
+            }
+        } catch (error) {
+            formLoading.value = false;
+        }
     };
 </script>
 <style lang="scss" scoped>
