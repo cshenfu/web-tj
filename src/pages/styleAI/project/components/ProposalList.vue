@@ -684,7 +684,7 @@
     // 查看历史版本
     const goToHistory = (record) => {
         router.push({
-            path: '/historical',
+            path: '/proposalHistorical',
             query: {
                 id: record.id,
                 projectTitle: record.projectName,

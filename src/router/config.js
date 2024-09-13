@@ -106,6 +106,16 @@ export const routes = [{
                         },
                     },
                     {
+                        path: '/proposalHistorical',
+                        name: 'proposalHistoricalVersion',
+                        component: () => import('@/pages/styleAI/project/historyList/ProposalVersion.vue'),
+                        meta: {
+                            title: '项目建议书历史版本',
+                            leftActive: '/styleAI/project',
+                            parentActiveKey: 'wind',
+                        },
+                    },
+                    {
                         path: '/reportResult',
                         name: 'reportResult',
                         component: () => import('@/pages/resultReport/ReportResult.vue'),

@@ -12,18 +12,12 @@
             :page="page"
             @changePage="changePage"
         >
-            <template #areaCode="record">
-                <template v-if="record.provinceName">{{ record.provinceName }}/</template>
-                <template v-if="record.cityName">{{ record.cityName }}/</template>
-                <template v-else>--</template>
-                <template v-if="record.districtName">{{ record.districtName }}</template>
-                <!-- <div>{{ record.areaName }}</div> -->
-            </template>
+           
+
+
             <template #projectStatus="record">
                 <!-- 状态为1的草稿数据 -->
-                <div class="status-tag default-icon" v-if="record.projectStatus == 1">{{
-                    getProjectState(record.projectStatus)
-                }}</div>
+                <div class="status-tag default-icon" v-if="record.projectStatus == 1">草稿</div>
                 <!-- 计算中（包含： 初始化、计算中、文件待解析、计算完成） -->
                 <div
                     v-if="record.projectStatus == 3"
@@ -54,7 +48,10 @@
                         <template #content>
                             <p class="error-reason">{{ record.reason }}</p>
                         </template>
-                        <iconpark-icon name="bangzhu" style="color: #036b64;cu"></iconpark-icon>
+                        <iconpark-icon
+                            name="bangzhu"
+                            style="color: #036b64; cursor: pointer"
+                        ></iconpark-icon>
                     </a-popover>
                 </div>
                 <!-- 审核计算已完成 -->
@@ -62,8 +59,23 @@
                     class="status-tag finish-icon status-content"
                     v-if="record.projectStatus == 5"
                     @click.stop="goToResult(record)"
-                    >{{ getProjectState(record.projectStatus) }}</div
+                    >已完成</div
                 >
+            </template>
+            <template #projectName="record">
+                <a-popover overlay-class-name="name-popover-self">
+                    <template #content>
+                        {{ record.projectName }}
+                    </template>
+                    <div class="ellipsis-text-name">{{ record.projectName }}</div>
+                </a-popover>
+            </template>
+            <template #areaCode="record">
+                <template v-if="record.provinceName">{{ record.provinceName }}/</template>
+                <template v-if="record.cityName">{{ record.cityName }}/</template>
+                <template v-else>--</template>
+                <template v-if="record.districtName">{{ record.districtName }}</template>
+                <!-- <div>{{ record.areaName }}</div> -->
             </template>
             <template #capacity="record">
                 <div>{{ record.totalProjectCapacity }} / {{ record.currentProjectCapacity }}</div>
@@ -79,6 +91,7 @@
             <template #internalRateReturnAfterTax="record">
                 <!-- <div>{{ record.internalRateReturnAfterTax }}</div>
                 <span v-if="!record.internalRateReturnAfterTax">--</span> -->
+                <!-- 收益率后端数据取反了，暂时显示 -->
                 <div>{{ record.internalRateReturnBeforeTax }}</div>
                 <span v-if="!record.internalRateReturnBeforeTax">--</span>
             </template>
@@ -89,8 +102,11 @@
                 <span v-if="!record.internalRateReturnAfterTax">--</span>
             </template>
             <template #yieldRate="record">
-                <div>{{ record.yieldRate }}</div>
-                <span v-if="!record.yieldRate">--</span>
+                <div
+                    >{{ record.yieldRate }}
+                    <span v-if="!record.yieldRate">--</span>
+                    <span v-else>%</span>
+                </div>
             </template>
             <template #version="record">
                 <div>
@@ -101,14 +117,23 @@
                             <template #content>
                                 <p>{{ record.version }}</p>
                             </template>
-                            <span> {{ record.version.slice(0, 10) }} …</span>
+                            <span> {{ record.version.slice(0, 10) }}...</span>
                         </a-popover>
                     </div>
                 </div>
             </template>
+            <template #reportFinishTime="record">
+                <div>{{
+                    record.reportFinishTime
+                        ? dayjs(record.reportFinishTime).format('YYYY-MM-DD HH:mm:ss')
+                        : '--'
+                }}</div>
+            </template>
             <template #createTime="record">
                 <div>{{
-                    record.createTime ? dayjs(record.createTime).format('YYYY-MM-DD HH:mm:ss') : ''
+                    record.createTime
+                        ? dayjs(record.createTime).format('YYYY-MM-DD HH:mm:ss')
+                        : '--'
                 }}</div>
             </template>
             <template #installedCapacity="record">
@@ -129,10 +154,22 @@
             <template #correctionCoefficient="record">
                 <div>{{ record.correctionCoefficient ? record.correctionCoefficient : '--' }}</div>
             </template>
+            <template #historyCount="record">
+                <div @click="goToHistory(record)" class="history-num">
+                    {{ record.historyCount }}
+                    <iconpark-icon
+                        name="chakan"
+                        size="12"
+                        v-if="record.historyCount > 0"
+                        class="num-icon"
+                    ></iconpark-icon>
+                </div>
+            </template>
             <template #operation="record">
+                <!-- 只有审核计算完成、计算终止状态才显示按钮 -->
                 <div
                     class="operation-btn"
-                    v-if="record.projectStatus == 4 || record.projectStatus == 5"
+                    v-if="record.projectStatus == 5 || record.projectStatus == 4"
                 >
                     <span
                         class="operation-btn-item"
@@ -179,7 +216,11 @@
                             <ul class="operation-btn-more">
                                 <!-- <li
                                     class="operation-btn-more-li"
-                                    v-softDog="{ callback: handleChangeAllFile, params: record, packageType:PACKAGE_TYPE.proposal}"
+                                    v-softDog="{
+                                        callback: handleChangeAllFile,
+                                        params: record,
+                                        packageType: PACKAGE_TYPE.proposal,
+                                    }"
                                     >一键优化</li
                                 > -->
                                 <li
@@ -193,7 +234,11 @@
                                 >
                                 <li
                                     class="operation-btn-more-li"
-                                    v-softDog="{ callback: handleDeleteFile, params: record }"
+                                    v-softDog="{
+                                        callback: handleDeleteFile,
+                                        params: record,
+                                        packageType: PACKAGE_TYPE.proposal,
+                                    }"
                                     >删除</li
                                 >
                             </ul>
@@ -201,6 +246,7 @@
                     </DropDownList>
                 </div>
             </template>
+
         </table-list>
         <!-- 删除项目 -->
         <delete-modal-project
@@ -508,6 +554,7 @@
         });
     };
     const goBackList = () => {
+        sessionStorage.setItem('activeHistoryIndex', 3);
         router.go(-1);
     };
 
