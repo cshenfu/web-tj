@@ -1,5 +1,5 @@
 <template>
-    <a-modal :width="418" v-model:open="props.TipsDialogVisible" :footer="null">
+    <a-modal :width="418" v-model:open="props.TipsDialogVisible" :footer="null" @cancel="cancelEvent">
         <slot name="title">
             <span class="model-title-info">
                 <iconpark-icon
@@ -33,7 +33,7 @@
                         color: '#ffffff',
                         boxShadow: 'none'
                     }"
-                    @click.stop="TipsDialogVisible = false, emits('changeShowKey')"
+                    @click.stop="emits('changeShowKey')"
                     >我知道了</a-button
                 >
             </p>
@@ -54,6 +54,9 @@
     });
     const emits = defineEmits(['changeShowKey'])
     const customInfos = ref();
+    const cancelEvent = () => {
+        emits('changeShowKey');
+    }
     // const messageInfoData = {
     //     1: {
     //         type: 'warning',
