@@ -195,5 +195,10 @@ export const routes = [{
         path: '/wh/login',
         name: 'login',
         component: () => import('@/pages/login/Login.vue'),
+    },
+    {
+        path: '/guide',
+        name: 'guide',
+        component: () => import('@/pages/guide/Guide.vue'),
     }
 ];
