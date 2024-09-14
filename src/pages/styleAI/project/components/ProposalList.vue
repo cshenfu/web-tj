@@ -675,9 +675,9 @@
     const goToResult = (record) => {
         sessionStorage.setItem('projectID', record.id);
         router.push({
-            path: '/reportResult',
+            path: '/autoResult',
             query: {
-                projectType: 1,
+                projectType: 3,
             },
         });
     };

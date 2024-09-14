@@ -10,12 +10,12 @@
         <div class="handle-submit-group">
             <a-button
                 v-if="route.query.type !== 'edit'"
-                v-softDog="{ callback: onSubmitForm, params: 1, packageType: PACKAGE_TYPE.default }"
+                v-softDog="{ callback: onBeforeSubmitForm, params: 1, packageType: PACKAGE_TYPE.default }"
                 >保存草稿</a-button
             >
             <a-button
                 class="step-next"
-                v-softDog="{ callback: onSubmitForm, params: 2, packageType: PACKAGE_TYPE.default }"
+                v-softDog="{ callback: onBeforeSubmitForm, params: 2, packageType: PACKAGE_TYPE.default }"
                 >一键生成报告</a-button
             >
         </div>
@@ -385,8 +385,31 @@
         });
         return isEffective;
     };
-    // 提交数据操作
-    const onSubmitForm = async (type) => {
+    // 传数据到后台
+    const postData = async(type, params) => {
+        try {
+            const data =
+                route.query.type == 'edit'
+                    ? await updateFormData(params)
+                    : await saveFormData(params);
+            if (data && data.code == 200) {
+                formLoading.value = false;
+                message.success('操作成功！');
+                if (type == 1) {
+                    // 保存成草稿停留在当前页面
+                } else {
+                    router.push({ path: '/reportResult' });
+                }
+            } else {
+                formLoading.value = false;
+                message.error(data.msg);
+            }
+        } catch (error) {
+            formLoading.value = false;
+        }
+    }
+    // 提交数据前数据处理操作
+    const onBeforeSubmitForm = async (type) => {
         // 用户行为日志--草稿,生成项目
         if (type == 1) {
             gtag('event', 'save_draft', {
@@ -447,26 +470,13 @@
         params.obsPath = sessionStorage.getItem('obsFilePath');
         console.log(params);
         // debugger;
-        try {
-            const data =
-                route.query.type == 'edit'
-                    ? await updateFormData(params)
-                    : await saveFormData(params);
-            if (data && data.code == 200) {
-                formLoading.value = false;
-                message.success('操作成功！');
-                if (type == 1) {
-                    // 保存成草稿停留在当前页面
-                } else {
-                    router.push({ path: '/reportResult' });
-                }
-            } else {
-                formLoading.value = false;
-                message.error(data.msg);
-            }
-        } catch (error) {
-            formLoading.value = false;
+        if (route.query.type == 'edit') {
+            // 调整项目需要先判断是否需要扣除套餐次数，如果需要扣除，要验证套餐是否有效，有效再去发送数据到后台
+            postData(type, params);
+        } else {
+            postData(type, params);
         }
+        
     };
 </script>
 <style lang="scss" scoped>
