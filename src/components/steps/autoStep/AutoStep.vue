@@ -25,7 +25,11 @@
                     @change="onChangeCapacityMode"
                     style="margin-top: 6px; margin-bottom: 16px"
                 />
-                <a-form-item label="" name="currentProjectCapacity" v-if="formState.capacityMode == 1">
+                <a-form-item
+                    label=""
+                    name="currentProjectCapacity"
+                    v-if="formState.capacityMode == 1"
+                >
                     <a-input
                         autocomplete="off"
                         placeholder="请输入规划装机容量"
@@ -33,7 +37,11 @@
                         v-model:value="formState.currentProjectCapacity"
                     />
                 </a-form-item>
-                <a-form-item label="备选风机" name="spareDeviceNum" v-if="formState.capacityMode == 1">
+                <a-form-item
+                    label="备选风机"
+                    name="spareDeviceNum"
+                    v-if="formState.capacityMode == 1"
+                >
                     <a-input
                         autocomplete="off"
                         placeholder="请输入备选台数"
@@ -87,35 +95,11 @@
                         placeholder=""
                     >
                         <a-select-option
-                            v-for="item in [
-                                {
-                                    label: '100m',
-                                    value: 100,
-                                },
-                                {
-                                    label: '105m',
-                                    value: 105,
-                                },
-                                {
-                                    label: '110m',
-                                    value: 110,
-                                },
-                                {
-                                    label: '120m',
-                                    value: 120,
-                                },
-                                {
-                                    label: '130m',
-                                    value: 130,
-                                },
-                                {
-                                    label: '140m',
-                                    value: 140,
-                                },
-                            ]"
+                            v-for="item in preferHubHeightOptions"
                             :value="item['value']"
-                            >{{ item['label'] }}</a-select-option
                         >
+                            {{ item['label'] }}
+                        </a-select-option>
                     </a-select>
                 </a-form-item>
                 <a-form-item label="风机点位" name="fanLocation">
@@ -298,7 +282,32 @@
     const fanClassifyRef = ref(null); // 风机类型填写组件
 
     const labelCol = { style: { width: '270px', marginRight: '16px' } };
-
+    const preferHubHeightOptions = ref([
+        {
+            label: '100m',
+            value: 100,
+        },
+        {
+            label: '105m',
+            value: 105,
+        },
+        {
+            label: '110m',
+            value: 110,
+        },
+        {
+            label: '120m',
+            value: 120,
+        },
+        {
+            label: '130m',
+            value: 130,
+        },
+        {
+            label: '140m',
+            value: 140,
+        },
+    ]);
     // 表单数据变量
     let formState = ref({
         capacityMode: 1, // 1：指定容量 2：最大限度规划
@@ -698,7 +707,7 @@
         if (formState.value.capacityMode == 2) {
             formState.value.currentProjectCapacity = null;
         }
-    }
+    };
     // 校验测风塔文件
     const checkWindTowerFileIsPass = async () => {
         let result = false;

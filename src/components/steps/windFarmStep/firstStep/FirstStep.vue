@@ -38,7 +38,11 @@
             <a-form-item label="储能系统" name="energyStorage">
                 <a-radio-group v-model:value="formState.energyStorage" :options="storageOptions" />
             </a-form-item>
-            <div class="left-indent" style="margin-bottom: 10px" v-if="formState.energyStorage === 2">
+            <div
+                class="left-indent"
+                style="margin-bottom: 10px"
+                v-if="formState.energyStorage === 2"
+            >
                 <a-form-item class="auto-form-item" label="租借单价" name="rentalUnitPrice">
                     <a-row type="flex" align="middle">
                         <a-input-number
@@ -49,18 +53,20 @@
                     </a-row>
                 </a-form-item>
             </div>
-            <div class="left-indent" style="margin-bottom: 10px" v-if="formState.energyStorage === 2">
+            <div
+                class="left-indent"
+                style="margin-bottom: 10px"
+                v-if="formState.energyStorage === 2"
+            >
                 <a-form-item class="auto-form-item" label="费用支付方式" name="rentalPayType">
                     <a-select
                         class="special-select"
                         v-model:value="formState.rentalPayType"
                         placeholder=""
                     >
-                        <a-select-option
-                            v-for="item in payTypeOptions"
-                            :value="item['value']"
-                            >{{ item['label'] }}</a-select-option
-                        >
+                        <a-select-option v-for="item in payTypeOptions" :value="item['value']">{{
+                            item['label']
+                        }}</a-select-option>
                     </a-select>
                 </a-form-item>
             </div>
@@ -105,32 +111,7 @@
                         placeholder=""
                     >
                         <a-select-option
-                            v-for="item in [
-                                {
-                                    label: '100m',
-                                    value: 100,
-                                },
-                                {
-                                    label: '105m',
-                                    value: 105,
-                                },
-                                {
-                                    label: '110m',
-                                    value: 110,
-                                },
-                                {
-                                    label: '120m',
-                                    value: 120,
-                                },
-                                {
-                                    label: '130m',
-                                    value: 130,
-                                },
-                                {
-                                    label: '140m',
-                                    value: 140,
-                                },
-                            ]"
+                            v-for="item in preferHubHeightOptions"
                             :value="item['value']"
                             >{{ item['label'] }}</a-select-option
                         >
@@ -293,7 +274,7 @@
 <script setup>
     import dayjs from 'dayjs';
     import { useDebounceFn } from '@vueuse/core';
-    import { reactive, ref, onMounted, watch, h, nextTick,onBeforeMount} from 'vue';
+    import { reactive, ref, onMounted, watch, h, nextTick, onBeforeMount } from 'vue';
     import { useRoute } from 'vue-router';
     import fanClassify from '../../components/fanClassify/fanClassify.vue';
     import uploadImg from '../../components/uploadImg/uploadImg.vue';
@@ -306,7 +287,7 @@
         selectProjectInfoById, //根据项目ID进行信息回显
     } from '@/api/modules/firstStep';
     import { PACKAGE_TYPE } from '@/assets/js/static.js';
-    import { coverPoints,getDictionary } from '@/api/modules/base.js';
+    import { coverPoints, getDictionary } from '@/api/modules/base.js';
     import fieldPoint from '../../components/fieldPoint/fieldPoint.vue';
     import fanPoint from '../../components/fanPoint/fanPoint.vue';
     import usefieldFanDataStore from '@/pinia/modules/fieldFanData.js';
@@ -338,8 +319,35 @@
         boosterLocation: 0, // 升压站点位
         boosterStationLocations: [{}],
         preferHubHeight: 120, // 倾向轮毂高度
-        rentalPayType:null, // 费用支付方式
+        rentalPayType: null, // 费用支付方式
     });
+    // 倾向轮毂高度数据
+    const preferHubHeightOptions = ref([
+        {
+            label: '100m',
+            value: 100,
+        },
+        {
+            label: '105m',
+            value: 105,
+        },
+        {
+            label: '110m',
+            value: 110,
+        },
+        {
+            label: '120m',
+            value: 120,
+        },
+        {
+            label: '130m',
+            value: 130,
+        },
+        {
+            label: '140m',
+            value: 140,
+        },
+    ]);
     // 验证表单的loading
     const checkFormLoading = ref(false);
     // obs文件存储路径变量
@@ -378,9 +386,9 @@
             eventBus.emit('fanDisabled', false);
         }
     };
-    onBeforeMount(()=> {
+    onBeforeMount(() => {
         getPayDictionary();
-    })
+    });
     // 客服信息
     const customInfos = ref();
     onMounted(() => {
@@ -717,7 +725,7 @@
         },
     ];
     // 支付方式
-    const payTypeOptions = ref([])
+    const payTypeOptions = ref([]);
     // 场区坐标手动录入结果验证，用于控制风机点位上传disabled
     const handleDisabled = ref(false);
     // 场区对应的腾讯地图数据变量
@@ -846,11 +854,12 @@
         if (formState.value.boosterLocation) {
             const res = await formatLatLng(formState.value.boosterStationLocations, 'lng', 'lat');
             formatBoosterLocationData = res;
-            formatBoosterLocationData.length && formatBoosterLocationData.map((ele, eleIndex) =>  {
-                ele['lng'] = ele['lng'] * 1;
-                ele['lat'] = ele['lat'] * 1;
-                ele['isBest'] = formState.value.boosterStationLocations[eleIndex]['isBest']
-            })
+            formatBoosterLocationData.length &&
+                formatBoosterLocationData.map((ele, eleIndex) => {
+                    ele['lng'] = ele['lng'] * 1;
+                    ele['lat'] = ele['lat'] * 1;
+                    ele['isBest'] = formState.value.boosterStationLocations[eleIndex]['isBest'];
+                });
         }
         // 基础没有高级参数设置情况下
         const params = {
@@ -883,7 +892,8 @@
                       : '[]'
                 : '[]', // 风机点位文件
             boosterStationLocations: formState.value.boosterLocation
-                ? JSON.stringify(formatBoosterLocationData) : '[]', // 升压站点位数据
+                ? JSON.stringify(formatBoosterLocationData)
+                : '[]', // 升压站点位数据
             preferDeviceCodes: '',
             obsPath: obsFilePath.value,
             preferHubHeight: formState.value.preferHubHeight, // 倾向轮毂高度
@@ -935,8 +945,8 @@
             // 把旧的项目ID存到临时缓存里面
             sessionStorage.setItem('originProjectID', sessionStorage.getItem('projectID'));
         }
-        if(formState.value.energyStorage ==2) {
-            params['rentalPayType'] = Number(formState.value.rentalPayType) // 支付方式
+        if (formState.value.energyStorage == 2) {
+            params['rentalPayType'] = Number(formState.value.rentalPayType); // 支付方式
         }
         // 将整理好的入参，通过接口传给后台
         console.log(params);
@@ -1108,7 +1118,7 @@
                     boosterLocation: JSON.parse(infos.boosterStationLocations).length ? 1 : 0, // 升压站点位单选
                     boosterStationLocations: JSON.parse(infos.boosterStationLocations), // 升压站点位数据
                     preferHubHeight: infos.preferHubHeight || 120, // 轮毂高度
-                    rentalPayType:infos.rentalPayType?`${infos.rentalPayType}`:null, // 支付方式
+                    rentalPayType: infos.rentalPayType ? `${infos.rentalPayType}` : null, // 支付方式
                 },
                 {},
             );
@@ -1305,7 +1315,6 @@
                 const element = infoDatas.avoidAreaFileGroupList[index];
                 const subIndex = element.files.findIndex((ele) => ele.fileSuffix == 'shp');
                 if (subIndex > -1) {
-                    
                     // const res = await obsClient.getFileUrl(element.files[subIndex]['filePath']);
                     try {
                         await obsClient.copyFile(
@@ -1319,12 +1328,14 @@
                         //         '.obs.cn-north-4.myhuaweicloud.com/shpCopy/' +
                         //         element.files[subIndex]['filePath'],
                         // );
-                        shp('https://' +
+                        shp(
+                            'https://' +
                                 obsClientInfo.publicBucketname +
                                 '.obs.cn-north-4.myhuaweicloud.com/shpCopy/' +
-                                element.files[subIndex]['filePath']).then(res => {
-                                    console.log(res);
-                                })
+                                element.files[subIndex]['filePath'],
+                        ).then((res) => {
+                            console.log(res);
+                        });
                         // eventBus.emit('uploadAvoid', {
                         //     data: geojson,
                         //     name: 'name',
@@ -1372,19 +1383,17 @@
             }
         }
     };
-    const getPayDictionary = async() => {
+    const getPayDictionary = async () => {
         try {
             let params = {
                 dictType: 'rental_pay_type',
-            }
+            };
             let res = await getDictionary(params);
-            if((res.code === 200) && (res.data && res.data.length)){
+            if (res.code === 200 && res.data && res.data.length) {
                 payTypeOptions.value = res.data;
             }
-        } catch (error) {
-            
-        }
-    }
+        } catch (error) {}
+    };
 </script>
 <style scoped lang="scss">
     @import './FirstStep.scss';
