@@ -99,11 +99,14 @@
             gtag('event', 'user_logout', {
                 user_info_id: sessionStorage.getItem('userId')
             });
-            sessionStorage.clear();
-            // 退出操作
-            router.push({
-                path: '/wh/login',
-            });
+            logout().then(() => {
+                // message.success('退出成功')
+                sessionStorage.clear();
+                // 退出操作
+                router.push({
+                    path: '/wh/login',
+                });
+            })
         }
         if (key === 'package') {
             // 用户行为日志--我的服务查看
