@@ -756,7 +756,7 @@
                     capacityProportion: infos.capacityProportion,
                     storageHours: infos.storageHours,
                     terrainType: infos.terrainType,
-                    rentalPayType:`${infos.rentalPayType}`, // 支付方式
+                    rentalPayType:infos.rentalPayType?`${infos.rentalPayType}`:null, // 支付方式
                 },
                 {},
             );
