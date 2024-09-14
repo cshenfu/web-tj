@@ -95,7 +95,14 @@
                 windTypeDraftNum.value = res.data?.windTypeProjectCount?.windTypeDraftNum;
                 autoTypeDraftNum.value = res.data?.autoTypeProjectCount?.autoTypeDraftNum;
                 proposalTypeDraftNum.value = res.data?.proposalTypeProjectCount?.proposalTypeDraftNum;
-                activeKey.value = windTypeDraftNum.value ? 1 : 2;
+                // activeKey.value = windTypeDraftNum.value ? 1 : 2;
+                if (windTypeDraftNum.value) {
+                    activeKey.value = 1;
+                } else if (autoTypeDraftNum.value) {
+                    activeKey.value = 2;
+                } else if (proposalTypeDraftNum.value) {
+                    activeKey.value = 3;
+                }
                 // 用于AI找风资源历史版本回到列表，tab回显
                 if (sessionStorage.getItem('activeIndex')) {
                     activeKey.value = Number(sessionStorage.getItem('activeIndex'));

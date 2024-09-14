@@ -99,7 +99,13 @@
                 windTypeNum.value = res.data?.windTypeProjectCount?.windTypeNum;
                 autoTypeNum.value = res.data?.autoTypeProjectCount?.autoTypeNum;
                 proposalTypeNum.value = res.data?.proposalTypeProjectCount?.proposalTypeNum;
-                activeKey.value = windTypeNum.value ? 1 : 2;
+                if (windTypeNum.value) {
+                    activeKey.value = 1;
+                } else if (autoTypeNum.value) {
+                    activeKey.value = 2;
+                } else if (proposalTypeNum.value) {
+                    activeKey.value = 3;
+                }
                 // 用于删除操作tab回到原来状态
                 if (sessionStorage.getItem('activeIndex')) {
                     activeKey.value = Number(sessionStorage.getItem('activeIndex'));
