@@ -10,12 +10,20 @@
         <div class="handle-submit-group">
             <a-button
                 v-if="route.query.type !== 'edit'"
-                v-softDog="{ callback: onBeforeSubmitForm, params: 1, packageType: PACKAGE_TYPE.default }"
+                v-softDog="{
+                    callback: onBeforeSubmitForm,
+                    params: 1,
+                    packageType: PACKAGE_TYPE.default,
+                }"
                 >保存草稿</a-button
             >
             <a-button
                 class="step-next"
-                v-softDog="{ callback: onBeforeSubmitForm, params: 2, packageType: PACKAGE_TYPE.default }"
+                v-softDog="{
+                    callback: onBeforeSubmitForm,
+                    params: 2,
+                    packageType: PACKAGE_TYPE.default,
+                }"
                 >一键生成报告</a-button
             >
         </div>
@@ -27,18 +35,20 @@
     </div>
 </template>
 <script setup>
-    import { ref, reactive, onMounted, onUnmounted } from 'vue';
+    import { ref, reactive, onMounted, onUnmounted, h } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import EditTable from '@/components/editTable/EditTable.vue';
     import {
         getThreeStepParam, // 获取第三步骤默认值
     } from '@/api/modules/threeStep';
     import { saveFormData, updateFormData, selectProjectInfoById } from '@/api/modules/firstStep';
+    import { checkAdjustProjectIsDeductTimes } from '@/api/modules/project';
     import { message } from 'ant-design-vue';
     import eventBus from '@/utils/eventBus';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     import { PACKAGE_TYPE } from '@/assets/js/static.js';
+    import { Modal } from 'ant-design-vue';
     // 提交loading
     const formLoading = ref(false);
     const route = useRoute();
@@ -274,6 +284,9 @@
             type: 1,
         },
     ]);
+    // 是否扣减套餐次数
+    const isDeductTimes = ref(false);
+    const isDeductTimesRemark = ref('');
     onMounted(() => {
         eventBus.on('validateStep', onValidateStep);
     });
@@ -287,6 +300,20 @@
             // 调整回显
             if (route.query.type) {
                 echoData();
+                if (route.query.type == 'edit') {
+                    checkAdjustProjectIsDeductTimesEvent();
+                }
+            }
+        }
+    };
+    // 调整阶段判断该项目是否需要扣减次数
+    const checkAdjustProjectIsDeductTimesEvent = async () => {
+        const data = await checkAdjustProjectIsDeductTimes(sessionStorage.getItem('projectID'));
+        console.log(data, '验证套餐扣减接口');
+        if (data && data.code == 200) {
+            if (data.data) {
+                isDeductTimes.value = data.data?.flag;
+                isDeductTimesRemark.value = data.data?.remark;
             }
         }
     };
@@ -386,7 +413,7 @@
         return isEffective;
     };
     // 传数据到后台
-    const postData = async(type, params) => {
+    const postData = async (type, params) => {
         try {
             const data =
                 route.query.type == 'edit'
@@ -407,7 +434,7 @@
         } catch (error) {
             formLoading.value = false;
         }
-    }
+    };
     // 提交数据前数据处理操作
     const onBeforeSubmitForm = async (type) => {
         // 用户行为日志--草稿,生成项目
@@ -471,12 +498,64 @@
         console.log(params);
         // debugger;
         if (route.query.type == 'edit') {
-            // 调整项目需要先判断是否需要扣除套餐次数，如果需要扣除，要验证套餐是否有效，有效再去发送数据到后台
-            postData(type, params);
+            if (isDeductTimes.value) {
+                Modal.confirm({
+                    title: '套餐提示',
+                    content: h(
+                        'div',
+                        {
+                            class: 'softdog-modal-content',
+                        },
+                        [
+                            h(
+                                'p',
+                                '当前调整项目因达到扣减次数条件将扣减服务1个次数，确定调整该项目么？',
+                            ),
+                            h('p', '满足条件为：'),
+                            h('p', isDeductTimesRemark.value),
+                            h(
+                                'p',
+                                {
+                                    class: 'softdog-modal-description',
+                                },
+                                [
+                                    '',
+                                    h('div', [
+                                        '平台客服：',
+                                        h(
+                                            'span',
+                                            {
+                                                class: 'self-bar',
+                                            },
+                                            '155-6259-8617 / 133-3115-8355',
+                                        ),
+                                    ]),
+                                ],
+                            ),
+                        ],
+                    ),
+                    okText: '确定调整',
+                    cancelText: '再考虑下',
+                    onOk() {
+                        debugger;
+                        // 调整项目需要先判断是否需要扣除套餐次数，如果需要扣除，要验证套餐是否有效，有效再去发送数据到后台
+                        checkPackage().then((res) => {
+                            if (res) {
+                                postData(type, params);
+                            }
+                        });
+                    },
+                    onCancel() {
+                        console.log('Cancel');
+                    },
+                });
+            } else {
+                debugger;
+                postData(type, params);
+            }
         } else {
             postData(type, params);
         }
-        
     };
 </script>
 <style lang="scss" scoped>

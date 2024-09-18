@@ -28,3 +28,7 @@ export async function saveYieldByProjectId(data) {
 export async function getDataStatistics(data) {
     return await publicService.get(`/web/project/count/${data}`);
 }
+// 校验调整项目是否需要扣减套餐次数
+export async function checkAdjustProjectIsDeductTimes(projectId) {
+    return await publicService.get(`/web/project/queryIsDeductTimesByAdjustProjectId?projectId=${projectId}`);
+}

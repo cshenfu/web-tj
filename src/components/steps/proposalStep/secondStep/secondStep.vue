@@ -11,7 +11,7 @@
             <a-button
                 v-if="route.query.type !== 'edit'"
                 v-softDog="{
-                    callback: onSubmitForm,
+                    callback: onSubmitBeforeForm,
                     params: 1,
                     packageType: PACKAGE_TYPE.proposal,
                 }"
@@ -20,7 +20,7 @@
             <a-button
                 class="step-next"
                 v-softDog="{
-                    callback: onSubmitForm,
+                    callback: onSubmitBeforeForm,
                     params: 2,
                     packageType: PACKAGE_TYPE.proposal,
                 }"
@@ -35,12 +35,13 @@
     </div>
 </template>
 <script setup>
-    import { ref, reactive, onMounted, onUnmounted } from 'vue';
+    import { ref, reactive, onMounted, onUnmounted, h } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import EditTable from '@/components/editTable/EditTable.vue';
     import {
         getThreeStepParam, // 获取第三步骤默认值
     } from '@/api/modules/threeStep';
+    import { checkAdjustProjectIsDeductTimes } from '@/api/modules/project';
     import {
         saveFormData,
         updateFormData,
@@ -51,6 +52,7 @@
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     import { PACKAGE_TYPE } from '@/assets/js/static.js';
+    import { Modal } from 'ant-design-vue';
     // 提交loading
     const formLoading = ref(false);
     const route = useRoute();
@@ -309,6 +311,20 @@
             type: 1,
         },
     ]);
+    // 是否扣减套餐次数
+    const isDeductTimes = ref(false);
+    const isDeductTimesRemark = ref('');
+    // 调整阶段判断该项目是否需要扣减次数
+    const checkAdjustProjectIsDeductTimesEvent = async () => {
+        const data = await checkAdjustProjectIsDeductTimes(sessionStorage.getItem('projectID'));
+        console.log(data, '验证套餐扣减接口');
+        if (data && data.code == 200) {
+            if (data.data) {
+                isDeductTimes.value = data.data?.flag;
+                isDeductTimesRemark.value = data.data?.remark;
+            }
+        }
+    };
     onMounted(() => {
         eventBus.on('validateStep', onValidateStep);
     });
@@ -322,6 +338,9 @@
             // 调整回显
             if (route.query.type) {
                 echoData();
+                if (route.query.type == 'edit') {
+                    checkAdjustProjectIsDeductTimesEvent();
+                }
             }
         }
     };
@@ -330,11 +349,17 @@
         const data = await getThreeStepParam({
             id: sessionStorage.getItem('projectID'),
         });
-        console.log(data);
+        console.log(data, '项目建议书第三部默认参数');
         if (data && data.code == 200) {
             const requiredData = data.data;
             dataSource.value.map((ele, eleIndex) => {
-                ele.default = requiredData[ele.dataIndex];
+                if (ele.dataIndex == 'unitStaticInvestment') {
+                    ele.default = requiredData['adjustAfterUnitStaticInvestment'];
+                    ele.price = requiredData['adjustBeforeUnitStaticInvestment'];
+                    console.log(ele, '静态投资');
+                } else {
+                    ele.default = requiredData[ele.dataIndex];
+                }
             });
             console.log(dataSource.value, '结果');
             // 如果是调整，需要渲染新的特殊字段（名称为动态）
@@ -363,6 +388,8 @@
             originDataSource.map((ele) => {
                 if (projectDetail[ele.dataIndex] !== ele.default) {
                     ele.price = projectDetail[ele.dataIndex];
+                } else {
+                    ele.price = null;
                 }
             });
             dataSource.value = [...originDataSource];
@@ -427,8 +454,29 @@
         });
         return isEffective;
     };
+    // 提交数据给后台
+    const postData = async (type, params) => {
+        try {
+            const data = await updateFormData(params);
+            console.log(data);
+            if (data && data.code == 200) {
+                formLoading.value = false;
+                message.success('操作成功！');
+                if (type == 1) {
+                    // 保存成草稿停留在当前页面
+                } else {
+                    router.push({ path: '/autoResult' });
+                }
+            } else {
+                formLoading.value = false;
+                message.error(data.msg);
+            }
+        } catch (error) {
+            formLoading.value = false;
+        }
+    };
     // 提交数据操作
-    const onSubmitForm = async (type) => {
+    const onSubmitBeforeForm = async (type) => {
         // 用户行为日志--草稿,生成项目
         if (type == 1) {
             gtag('event', 'save_draft', {
@@ -492,25 +540,79 @@
         }
         params.obsPath = sessionStorage.getItem('obsFilePath');
         console.log(params);
-        // return false;
-        try {
-            const data = await updateFormData(params);
-            console.log(data);
-            if (data && data.code == 200) {
-                formLoading.value = false;
-                message.success('操作成功！');
-                if (type == 1) {
-                    // 保存成草稿停留在当前页面
-                } else {
-                    router.push({ path: '/autoResult' });
-                }
+        if (route.query.type == 'edit') {
+            if (isDeductTimes.value) {
+                // 调整项目需要先判断是否需要扣除套餐次数，如果需要扣除，要验证套餐是否有效，有效再去发送数据到后台
+                Modal.confirm({
+                    title: '套餐提示',
+                    content: h(
+                        'div',
+                        {
+                            class: 'softdog-modal-content',
+                        },
+                        [
+                            h(
+                                'p',
+                                '当前调整项目因达到扣减次数条件将扣减服务1个次数，确定调整该项目么？',
+                            ),
+                            h(
+                                'p',
+                                {
+                                    style: 'margin-top: 10px',
+                                },
+                                '满足条件为：',
+                            ),
+                            h(
+                                'p',
+                                {
+                                    class: 'softdog-modal-description',
+                                    style: 'margin-top: 1px',
+                                },
+                                isDeductTimesRemark.value,
+                            ),
+                            h(
+                                'p',
+                                {
+                                    class: 'softdog-modal-description',
+                                },
+                                [
+                                    '',
+                                    h('div', [
+                                        '平台客服：',
+                                        h(
+                                            'span',
+                                            {
+                                                class: 'self-bar',
+                                            },
+                                            '155-6259-8617 / 133-3115-8355',
+                                        ),
+                                    ]),
+                                ],
+                            ),
+                        ],
+                    ),
+                    okText: '确定调整',
+                    cancelText: '再考虑下',
+                    onOk() {
+                        debugger;
+                        // 调整项目需要先判断是否需要扣除套餐次数，如果需要扣除，要验证套餐是否有效，有效再去发送数据到后台
+                        checkPackage().then((res) => {
+                            if (res) {
+                                postData(type, params);
+                            }
+                        });
+                    },
+                    onCancel() {
+                        console.log('Cancel');
+                    },
+                });
             } else {
-                formLoading.value = false;
-                message.error(data.msg);
+                postData(type, params);
             }
-        } catch (error) {
-            formLoading.value = false;
+        } else {
+            postData(type, params);
         }
+        // return false;
     };
 </script>
 <style lang="scss" scoped>

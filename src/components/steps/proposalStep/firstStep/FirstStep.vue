@@ -462,11 +462,11 @@
         },
         {
             label: '平原',
-            value: 2,
+            value: 3,
         },
         {
             label: '丘陵',
-            value: 3
+            value: 2
         }
     ];
     // 场区坐标常量

@@ -264,6 +264,7 @@
     import Upload from '../../upload/Upload.vue';
     import { cloneDeep } from 'lodash-es';
     import { checkRadius } from '@/api/modules/secondStep';
+    import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     const router = useRouter();
     const route = useRoute();
 
@@ -876,6 +877,64 @@
         });
         return result;
     };
+    // 提交数据到后台
+    const postData = async(type, params) => {
+        try {
+            const data =
+                route.query.type == 'edit'
+                    ? await updateFormData(params)
+                    : await saveFormData(params);
+            if (data && data.code == 200) {
+                checkFormLoading.value = false;
+                message.success('保存成功');
+                // 临时存储唯一标识和项目id
+                sessionStorage.setItem(
+                    'uniqueIdentification',
+                    fieldFanDataStore.uniqueIdentificationUUID,
+                );
+                sessionStorage.setItem('projectID', data.data);
+                sessionStorage.setItem(
+                    'currentProjectCapacity',
+                    formState.value.currentProjectCapacity,
+                );
+                // 接口保存成功
+                if (type == 1) {
+                    // 保存成草稿，停留在当前页面(添加草稿标识参数)
+                    gtag('event', 'save_draft', {
+                        user_info_id: sessionStorage.getItem('userId'),
+                        project_info_id: sessionStorage.getItem('projectID'),
+                    });
+                } else {
+                    // 点击提交直接到项目结果页面
+                    router.push({ path: '/autoResult' });
+                }
+            } else {
+                if (data && data.code == 400) {
+                    Modal.warning({
+                        title: '温馨提示',
+                        content: h('div', { class: 'modal-content-div' }, [
+                            h('p', `${data.msg}`),
+                            h(
+                                'p',
+                                { class: 'modal-content-desc' },
+                                `您的客户经理：${customInfos.value?.name} ${customInfos.value?.phone}`,
+                            ),
+                            h(
+                                'p',
+                                { class: 'modal-content-desc' },
+                                `平台客服：155-6259-8617 / 133-3115-8355`,
+                            ),
+                        ]),
+                        okText: '知道了',
+                        onOk: () => {},
+                    });
+                }
+                checkFormLoading.value = false;
+            }
+        } catch (error) {
+            checkFormLoading.value = false;
+        }
+    }
     // 提交时，表单数据格式整理
     const formateSubmitFormData = async (type) => {
         // 项目名称格式处理，结尾没有工程、项目两个字要拼接“工程”
@@ -998,60 +1057,10 @@
         // 将整理好的入参，通过接口传给后台
         // debugger;
         checkFormLoading.value = true;
-        try {
-            const data =
-                route.query.type == 'edit'
-                    ? await updateFormData(params)
-                    : await saveFormData(params);
-            if (data && data.code == 200) {
-                checkFormLoading.value = false;
-                message.success('保存成功');
-                // 临时存储唯一标识和项目id
-                sessionStorage.setItem(
-                    'uniqueIdentification',
-                    fieldFanDataStore.uniqueIdentificationUUID,
-                );
-                sessionStorage.setItem('projectID', data.data);
-                sessionStorage.setItem(
-                    'currentProjectCapacity',
-                    formState.value.currentProjectCapacity,
-                );
-                // 接口保存成功
-                if (type == 1) {
-                    // 保存成草稿，停留在当前页面(添加草稿标识参数)
-                    gtag('event', 'save_draft', {
-                        user_info_id: sessionStorage.getItem('userId'),
-                        project_info_id: sessionStorage.getItem('projectID'),
-                    });
-                } else {
-                    // 点击提交直接到项目结果页面
-                    router.push({ path: '/autoResult' });
-                }
-            } else {
-                if (data && data.code == 400) {
-                    Modal.warning({
-                        title: '温馨提示',
-                        content: h('div', { class: 'modal-content-div' }, [
-                            h('p', `${data.msg}`),
-                            h(
-                                'p',
-                                { class: 'modal-content-desc' },
-                                `您的客户经理：${customInfos.value?.name} ${customInfos.value?.phone}`,
-                            ),
-                            h(
-                                'p',
-                                { class: 'modal-content-desc' },
-                                `平台客服：155-6259-8617 / 133-3115-8355`,
-                            ),
-                        ]),
-                        okText: '知道了',
-                        onOk: () => {},
-                    });
-                }
-                checkFormLoading.value = false;
-            }
-        } catch (error) {
-            checkFormLoading.value = false;
+        if (route.query.type == 'edit') {
+            postData(type, params);
+        } else {
+            postData(type, params);
         }
     };
     // 手动触发表单场区验证\风机验证
@@ -1064,6 +1073,31 @@
     // 清除风机表单验证
     const clearValidateFan = () => {
         formRef.value.clearValidate('fanLocation');
+    };
+    // 验证服务的有效性
+    const checkPackage = async () => {
+        let isEffective = true;
+        await checkPackageEffective({
+            companyId: sessionStorage.getItem('userId'),
+            itemType: PACKAGE_TYPE.auto, // 字符串类型 1风电可研 2光伏可研
+        }).then((res) => {
+            if (res.code == 200) {
+                sessionStorage.setItem('isInitiate', res.data.isInitiate);
+                if (res.data.isInitiate) {
+                    // 可以去创建模板
+                    isEffective = true;
+                } else {
+                    if (res.data.notInitiateType) {
+                        messageType.value = res.data.notInitiateType;
+                        TipsDialogVisible.value = true;
+                    }
+                    isEffective = false;
+                }
+            } else {
+                // isShowLoading.value = false;
+            }
+        });
+        return isEffective;
     };
     // 判断内容是否为空，显示 showMoreKey
     const isShowContentFn = () => {
