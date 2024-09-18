@@ -594,7 +594,7 @@
                     okText: '确定调整',
                     cancelText: '再考虑下',
                     onOk() {
-                        debugger;
+                        // debugger;
                         // 调整项目需要先判断是否需要扣除套餐次数，如果需要扣除，要验证套餐是否有效，有效再去发送数据到后台
                         checkPackage().then((res) => {
                             if (res) {
@@ -607,11 +607,11 @@
                     },
                 });
             } else {
-                debugger
+                // debugger
                 postData(type, params);
             }
         } else {
-            debugger
+            // debugger
             postData(type, params);
         }
         // return false;
