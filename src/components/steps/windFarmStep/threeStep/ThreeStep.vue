@@ -414,6 +414,7 @@
     };
     // 传数据到后台
     const postData = async (type, params) => {
+        formLoading.value = true;
         try {
             const data =
                 route.query.type == 'edit'
@@ -449,7 +450,7 @@
                 project_info_id: sessionStorage.getItem('projectID'),
             });
         }
-        formLoading.value = true;
+        
         const formateResult = {
             projectId: sessionStorage.getItem('projectID'),
         };
@@ -511,8 +512,21 @@
                                 'p',
                                 '当前调整项目因达到扣减次数条件将扣减服务1个次数，确定调整该项目么？',
                             ),
-                            h('p', '满足条件为：'),
-                            h('p', isDeductTimesRemark.value),
+                            h(
+                                'p',
+                                {
+                                    style: 'margin-top: 10px',
+                                },
+                                '满足条件为：',
+                            ),
+                            h(
+                                'p',
+                                {
+                                    class: 'softdog-modal-description',
+                                    style: 'margin-top: 1px',
+                                },
+                                isDeductTimesRemark.value,
+                            ),
                             h(
                                 'p',
                                 {
@@ -537,7 +551,6 @@
                     okText: '确定调整',
                     cancelText: '再考虑下',
                     onOk() {
-                        debugger;
                         // 调整项目需要先判断是否需要扣除套餐次数，如果需要扣除，要验证套餐是否有效，有效再去发送数据到后台
                         checkPackage().then((res) => {
                             if (res) {
@@ -550,7 +563,6 @@
                     },
                 });
             } else {
-                debugger;
                 postData(type, params);
             }
         } else {

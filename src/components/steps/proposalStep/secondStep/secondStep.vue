@@ -456,6 +456,7 @@
     };
     // 提交数据给后台
     const postData = async (type, params) => {
+        formLoading.value = true;
         try {
             const data = await updateFormData(params);
             console.log(data);
@@ -489,7 +490,6 @@
                 project_info_id: sessionStorage.getItem('projectID'),
             });
         }
-        formLoading.value = true;
         const formateResult = {
             projectId: sessionStorage.getItem('projectID'),
         };
@@ -607,9 +607,11 @@
                     },
                 });
             } else {
+                debugger
                 postData(type, params);
             }
         } else {
+            debugger
             postData(type, params);
         }
         // return false;
