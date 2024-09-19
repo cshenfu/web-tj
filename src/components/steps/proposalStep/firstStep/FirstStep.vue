@@ -115,7 +115,7 @@
                 @checkFormValidateFields="checkFormValidateFields"
             ></fieldPoint>
             <a-form-item label="企业简介" name="companyProfile">
-                <a-textarea disabled="true" v-model:value="formState.companyProfile" :rows="4" placeholder="企业简介" />
+                <a-textarea disabled v-model:value="formState.companyProfile" :rows="4" placeholder="企业简介" />
                 <div class="modal-content-desc">如需更改企业介绍，可联系平台客服</div>
             </a-form-item>
             <div class="handle-submit-group">
