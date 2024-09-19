@@ -354,8 +354,8 @@
             const requiredData = data.data;
             dataSource.value.map((ele, eleIndex) => {
                 if (ele.dataIndex == 'unitStaticInvestment') {
-                    ele.default = requiredData['adjustAfterUnitStaticInvestment'];
-                    ele.price = requiredData['adjustBeforeUnitStaticInvestment'];
+                    ele.default = requiredData['adjustBeforeUnitStaticInvestment'];
+                    ele.price = requiredData['adjustAfterUnitStaticInvestment'];
                     console.log(ele, '静态投资');
                 } else {
                     ele.default = requiredData[ele.dataIndex];
