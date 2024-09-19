@@ -53,7 +53,6 @@ if (sessionStorage.getItem('customerInfo')) {
     infos = JSON.parse(sessionStorage.getItem('customerInfo'));
 }
 const checkEffectiveness = (callback, params, HashData, randomStr) => {
-    console.log('近这里面了？');
     if (HashData) {
         // 后端验证HashData与用户是否匹对
         verifySign({
