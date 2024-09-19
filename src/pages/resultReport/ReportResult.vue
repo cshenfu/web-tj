@@ -311,6 +311,7 @@
             if (res.code === 200) {
                 originTel.value = tel.value;
                 message.success('手机号提交成功');
+                telDisabled.value = true;
             }
         } catch (error) {}
     };

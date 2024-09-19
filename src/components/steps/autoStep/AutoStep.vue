@@ -265,6 +265,7 @@
     import { cloneDeep } from 'lodash-es';
     import { checkRadius } from '@/api/modules/secondStep';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
+    import { checkAdjustProjectIsDeductTimesByAuto } from '@/api/modules/project.js';
     const router = useRouter();
     const route = useRoute();
 
@@ -878,7 +879,8 @@
         return result;
     };
     // 提交数据到后台
-    const postData = async(type, params) => {
+    const postData = async (type, params) => {
+        checkFormLoading.value = true;
         try {
             const data =
                 route.query.type == 'edit'
@@ -934,7 +936,7 @@
         } catch (error) {
             checkFormLoading.value = false;
         }
-    }
+    };
     // 提交时，表单数据格式整理
     const formateSubmitFormData = async (type) => {
         // 项目名称格式处理，结尾没有工程、项目两个字要拼接“工程”
@@ -1056,9 +1058,11 @@
         }
         // 将整理好的入参，通过接口传给后台
         // debugger;
-        checkFormLoading.value = true;
+
         if (route.query.type == 'edit') {
-            postData(type, params);
+            // 如果是编辑需要验证调整内容是否需要扣减次数
+            checkAdjustProjectIsDeductTimesByAutoEvent(params);
+            // postData(type, params);
         } else {
             postData(type, params);
         }
@@ -1098,6 +1102,80 @@
             }
         });
         return isEffective;
+    };
+    // 验证项目是否需要扣除套餐次数
+    const checkAdjustProjectIsDeductTimesByAutoEvent = async (params) => {
+        const res = await checkAdjustProjectIsDeductTimesByAuto(params);
+        console.log(res);
+        if (res.code == 200 && res.data) {
+            if (res.data.flag) {
+                // 调整项目需要先判断是否需要扣除套餐次数，如果需要扣除，要验证套餐是否有效，有效再去发送数据到后台
+                Modal.confirm({
+                    title: '套餐提示',
+                    content: h(
+                        'div',
+                        {
+                            class: 'softdog-modal-content',
+                        },
+                        [
+                            h(
+                                'p',
+                                '当前调整项目因达到扣减次数条件将扣减服务1个次数，确定调整该项目么？',
+                            ),
+                            h(
+                                'p',
+                                {
+                                    style: 'margin-top: 10px',
+                                },
+                                '满足条件为：',
+                            ),
+                            h(
+                                'p',
+                                {
+                                    class: 'softdog-modal-description',
+                                    style: 'margin-top: 1px',
+                                },
+                                res.data.remark,
+                            ),
+                            h(
+                                'p',
+                                {
+                                    class: 'softdog-modal-description',
+                                },
+                                [
+                                    '',
+                                    h('div', [
+                                        '平台客服：',
+                                        h(
+                                            'span',
+                                            {
+                                                class: 'self-bar',
+                                            },
+                                            '155-6259-8617 / 133-3115-8355',
+                                        ),
+                                    ]),
+                                ],
+                            ),
+                        ],
+                    ),
+                    okText: '确定调整',
+                    cancelText: '再考虑下',
+                    onOk() {
+                        // 调整项目需要先判断是否需要扣除套餐次数，如果需要扣除，要验证套餐是否有效，有效再去发送数据到后台
+                        checkPackage().then((res) => {
+                            if (res) {
+                                postData(type, params);
+                            }
+                        });
+                    },
+                    onCancel() {
+                        console.log('Cancel');
+                    },
+                });
+            } else {
+                postData(type, params);
+            }
+        }
     };
     // 判断内容是否为空，显示 showMoreKey
     const isShowContentFn = () => {
