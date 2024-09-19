@@ -256,7 +256,7 @@
     // 详情唯一标识id
     const projectDetailID = ref('');
     // 表头常量
-    const columns = reactive([
+    const columns = ref([
         {
             title: '费用项',
             dataIndex: 'name',
@@ -299,10 +299,61 @@
             await onInitParam();
             // 调整回显
             if (route.query.type) {
+                columns.value = [
+                    {
+                        title: '费用项',
+                        dataIndex: 'name',
+                        width: '28%',
+                        align: 'center',
+                    },
+                    {
+                        title: '单位',
+                        dataIndex: 'unit',
+                        width: '22%',
+                        align: 'center',
+                    },
+                    {
+                        title: '调整值/单价(元)',
+                        dataIndex: 'price',
+                        width: '25%',
+                        align: 'center',
+                        isEdit: true,
+                        type: 1,
+                    },
+                ];
                 echoData();
                 if (route.query.type == 'edit') {
                     checkAdjustProjectIsDeductTimesEvent();
                 }
+            } else {
+                columns.value = [
+                    {
+                        title: '费用项',
+                        dataIndex: 'name',
+                        width: '28%',
+                        align: 'center',
+                    },
+                    {
+                        title: '单位',
+                        dataIndex: 'unit',
+                        width: '22%',
+                        align: 'center',
+                    },
+                    {
+                        title: '默认值/单价(元)',
+                        dataIndex: 'default',
+                        width: '25%',
+                        align: 'center',
+                    },
+                    {
+                        title: '调整值/单价(元)',
+                        dataIndex: 'price',
+                        width: '25%',
+                        align: 'center',
+                        isEdit: true,
+                        type: 1,
+                    },
+                ];
             }
         }
     };
@@ -347,9 +398,10 @@
         if (data && data.code == 200) {
             const projectDetail = data.data.projectDetailDTO || {};
             dataSource.value.map((ele) => {
-                if (projectDetail[ele.dataIndex] !== ele.default) {
-                    ele.price = projectDetail[ele.dataIndex];
-                }
+                // if (projectDetail[ele.dataIndex] !== ele.default) {
+                //     ele.price = projectDetail[ele.dataIndex];
+                // }
+                ele.price = projectDetail[ele.dataIndex];
             });
 
             // 特殊字段（风电机组、塔筒、变压器、svg）数据处理
@@ -363,7 +415,7 @@
                             dataSource.value[index].default = jsons.equipmentFee;
                             dataSource.value[index].name = jsons.name;
                             dataSource.value[index].unit = jsons.unit;
-                            dataSource.value[index].price = null;
+                            dataSource.value[index].price = jsons.equipmentFee;
                             // 主变压器数据需要单独设置最大值最小值；
                             if (ele == 'boosterJson') {
                                 dataSource.value[index].min = jsons.equipmentFee * 0.95;
@@ -450,7 +502,7 @@
                 project_info_id: sessionStorage.getItem('projectID'),
             });
         }
-        
+
         const formateResult = {
             projectId: sessionStorage.getItem('projectID'),
         };

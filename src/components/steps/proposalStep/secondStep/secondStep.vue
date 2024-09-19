@@ -283,7 +283,7 @@
     // 详情唯一标识id
     const projectDetailID = ref('');
     // 表头常量
-    const columns = reactive([
+    const columns = ref([
         {
             title: '费用项',
             dataIndex: 'name',
@@ -294,12 +294,6 @@
             title: '单位',
             dataIndex: 'unit',
             width: '22%',
-            align: 'center',
-        },
-        {
-            title: '默认值/单价(元)',
-            dataIndex: 'default',
-            width: '25%',
             align: 'center',
         },
         {
@@ -337,10 +331,61 @@
             await onInitParam();
             // 调整回显
             if (route.query.type) {
+                columns.value = [
+                    {
+                        title: '费用项',
+                        dataIndex: 'name',
+                        width: '28%',
+                        align: 'center',
+                    },
+                    {
+                        title: '单位',
+                        dataIndex: 'unit',
+                        width: '22%',
+                        align: 'center',
+                    },
+                    {
+                        title: '调整值/单价(元)',
+                        dataIndex: 'price',
+                        width: '25%',
+                        align: 'center',
+                        isEdit: true,
+                        type: 1,
+                    },
+                ];
                 echoData();
                 if (route.query.type == 'edit') {
                     checkAdjustProjectIsDeductTimesEvent();
                 }
+            } else {
+                columns.value = [
+                    {
+                        title: '费用项',
+                        dataIndex: 'name',
+                        width: '28%',
+                        align: 'center',
+                    },
+                    {
+                        title: '单位',
+                        dataIndex: 'unit',
+                        width: '22%',
+                        align: 'center',
+                    },
+                    {
+                        title: '默认值/单价(元)',
+                        dataIndex: 'default',
+                        width: '25%',
+                        align: 'center',
+                    },
+                    {
+                        title: '调整值/单价(元)',
+                        dataIndex: 'price',
+                        width: '25%',
+                        align: 'center',
+                        isEdit: true,
+                        type: 1,
+                    },
+                ];
             }
         }
     };
@@ -354,8 +399,8 @@
             const requiredData = data.data;
             dataSource.value.map((ele, eleIndex) => {
                 if (ele.dataIndex == 'unitStaticInvestment') {
-                    ele.default = requiredData['adjustBeforeUnitStaticInvestment'];
-                    ele.price = requiredData['adjustAfterUnitStaticInvestment'];
+                    ele.default = requiredData['adjustAfterUnitStaticInvestment'];
+                    // ele.price = requiredData['adjustAfterUnitStaticInvestment'];
                     console.log(ele, '静态投资');
                 } else {
                     ele.default = requiredData[ele.dataIndex];
@@ -386,11 +431,12 @@
             console.log(dataSource.value, '回显的结果');
             const originDataSource = [...dataSource.value];
             originDataSource.map((ele) => {
-                if (projectDetail[ele.dataIndex] !== ele.default) {
-                    ele.price = projectDetail[ele.dataIndex];
-                } else {
-                    ele.price = null;
-                }
+                // if (projectDetail[ele.dataIndex] !== ele.default) {
+                //     ele.price = projectDetail[ele.dataIndex];
+                // } else {
+                //     ele.price = null;
+                // }
+                ele.price = projectDetail[ele.dataIndex];
             });
             dataSource.value = [...originDataSource];
             // 特殊字段（风电机组、塔筒、变压器、svg）数据处理
