@@ -398,13 +398,14 @@
         if (data && data.code == 200) {
             const requiredData = data.data;
             dataSource.value.map((ele, eleIndex) => {
-                if (ele.dataIndex == 'unitStaticInvestment') {
-                    ele.default = requiredData['adjustAfterUnitStaticInvestment'];
-                    // ele.price = requiredData['adjustAfterUnitStaticInvestment'];
-                    console.log(ele, '静态投资');
-                } else {
-                    ele.default = requiredData[ele.dataIndex];
-                }
+                // if (ele.dataIndex == 'unitStaticInvestment') {
+                //     ele.default = requiredData['adjustAfterUnitStaticInvestment'];
+                //     // ele.price = requiredData['adjustAfterUnitStaticInvestment'];
+                //     console.log(ele, '静态投资');
+                // } else {
+                //     ele.default = requiredData[ele.dataIndex];
+                // }
+                ele.default = requiredData[ele.dataIndex];
             });
             console.log(dataSource.value, '结果');
             // 如果是调整，需要渲染新的特殊字段（名称为动态）
