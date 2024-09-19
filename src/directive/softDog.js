@@ -26,6 +26,13 @@ const errorMsg = {
     '9006': 'PSA签名失败',
     '9007': '检测到UKey设备与当前账号未能有效匹配，请重新插入与账号匹配的UKey设备。'
 }
+const notInitiateTypeMsg = {
+    1: '您的套餐已到期，需重新购买后才能使用，请联系您的客户经理或平台客服进行套餐购买',
+    2: '您未购买此功能的套餐，请联系您的客户经理或平台客服进行套餐购买',
+    3: '当前功能受限访问，请联系您的客户经理或平台客服解除功能限制',
+    4: '您的套餐次数已消耗完，需重新购买才能使用，请联系您的客户经理或平台客服进行套餐购买',
+    5: '您的试用期会员服务已到期，请联系您的客户经理或平台客服进行套餐购买'
+}
 let infos = null;
 let notInitiateType = 0;
 const checkCPU = () => {
@@ -166,12 +173,13 @@ export default {
             // 如果用户是试用套餐也要放行执行callback
             const isTry = await checkPackage(packageType);
             // 用户没有买这个套餐
+            // if (notInitiateType !== 6) {
             if (notInitiateType == 2) {
                 Modal.error({
                     title: '服务购买提示',
                     content: h('div', {
                         class: 'softdog-modal-content'
-                    }, [h('p', '您未购买此功能的服务，请联系平台客服进行服务购买'), h('p', {
+                    }, [h('p', notInitiateTypeMsg[notInitiateType * 1]), h('p', {
                         class: 'softdog-modal-description'
                     }, ['', h('div', ['如有问题可联系平台客服：', h('span', {
                         class: 'self-bar'

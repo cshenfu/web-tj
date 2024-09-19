@@ -1,7 +1,7 @@
 <template>
     <div class="report-result-template">
-        <div class="report-result" v-if="projectStatus">
-            <div class="report-result-content">
+        <div class="report-result">
+            <div class="report-result-content" v-if="projectStatus">
                 <div class="result-logo-title">
                     <template v-if="projectStatus == 4">
                         <iconpark-icon :size="32" name="tingzhi"></iconpark-icon>
@@ -119,7 +119,7 @@
                     </div>
                 </template>
             </div>
-            <div class="report-tips" style="text-align: center">
+            <div class="report-tips" v-if="projectStatus" style="text-align: center">
                 <div>
                     <header>项目版本说明</header>
                     <p>您可自定义项目版本说明</p>
@@ -428,6 +428,7 @@
         margin: 24px 32px;
         display: flex;
         justify-content: center;
+        height: 307px;
         // align-items: center;
         background: #f6fafa;
         box-shadow: 0px 0px 6px 6px rgba(235, 235, 235, 0.1);
