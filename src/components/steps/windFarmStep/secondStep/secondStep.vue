@@ -1177,6 +1177,7 @@
             if (formState.value.isAnemometerTowerData) {
                 nextTick(() => {
                     anemometerTowerFileRef.value.recordData(formState.value.anemometerTowerFile);
+                    anemometerTowerFileRef.value.recordPointList(formState.value.cftPointList ? JSON.parse(formState.value.cftPointList) : []);
                 });
             }
             formState.value.avoidAreasDataJson = result.data.avoidAreaFileGroupList

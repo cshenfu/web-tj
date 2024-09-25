@@ -1376,6 +1376,9 @@
                             anemometerTowerFileRef.value.recordData(
                                 formState.value.anemometerTowerFile,
                             );
+                            anemometerTowerFileRef.value.recordPointList(
+                                formState.value.cftPointList ? JSON.parse(formState.value.cftPointList) : []
+                            );
                         });
                     }
                     if (formState.value.isAvoidAreasData) {

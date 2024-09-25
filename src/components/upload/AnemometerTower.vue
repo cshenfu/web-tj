@@ -151,6 +151,10 @@ const pointList = ref([]); // 校验测风塔文件之后返回的坐标
     const recordData = (val)=> {
         formState.value.anemometerTowerFile = val;
     }
+    // 回显数据的pointList
+    const recordPointList = (val)=> {
+        pointList.value = val;
+    }
     // 获取测风塔数据文件
     const getTowerUploadFileList = async (val) => {
         let { name } = val;
@@ -235,6 +239,7 @@ const pointList = ref([]); // 校验测风塔文件之后返回的坐标
             pointList.value.splice(index, 1);
         }
         disabled.value = false;
+        console.log({file:formState.value.anemometerTowerFile,pointList:pointList.value});
         emit('upAnemomentTowerFiles',{file:formState.value.anemometerTowerFile,pointList:pointList.value});
     };
     // 获取测风塔图片数据
@@ -298,6 +303,7 @@ const pointList = ref([]); // 校验测风塔文件之后返回的坐标
     };
     defineExpose({
         recordData,
+        recordPointList,
         scrollToSpecificItem
     })
 </script>
