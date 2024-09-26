@@ -24,6 +24,7 @@ export function useObsUpload() {
 
     const getObsClient = async () => {
         await getCertificate().then((res) => {
+            console.log(res, '-------------');
             if (res && res.data) {
                 // obsClient = new ObsClient({
                 //     access_key_id: res.data.access, // ak
@@ -50,23 +51,27 @@ export function useObsUpload() {
 
         })
     };
-    if (!sessionStorage.getItem('obsInfo')) {
-        getObsClient();
-    } else {
-        const infos = JSON.parse(sessionStorage.getItem('obsInfo'));
-        if (new Date().getTime() < infos.expiresAt) {
-            // 临时token还在有效期内
-            obsClient = new ObsClient({
-                access_key_id: infos['ak'], // ak
-                secret_access_key: infos['sk'], // sk
-                security_token: infos['securityToken'],
-                server: infos['endPoint'], // endPoint
-            });
+    const checkObsClient = async () => {
+        if (!sessionStorage.getItem('obsInfo')) {
+           await getObsClient();
         } else {
-            getObsClient();
+            const infos = JSON.parse(sessionStorage.getItem('obsInfo'));
+            if (new Date().getTime() < infos.expiresAt) {
+                // 临时token还在有效期内
+                obsClient = new ObsClient({
+                    access_key_id: infos['ak'], // ak
+                    secret_access_key: infos['sk'], // sk
+                    security_token: infos['securityToken'],
+                    server: infos['endPoint'], // endPoint
+                });
+            } else {
+              await  getObsClient();
+            }
         }
     }
+    
     const uploadFile = async (files, storePath) => {
+        await checkObsClient();
         processSize.value = 0;
         const file = files;
         objectname.value = (storePath ? storePath : 'whln/fd/pro-xxxx/od/') + file.name;
@@ -229,21 +234,7 @@ export function useObsUpload() {
     }
     // 获取文件的url
     const getFileUrl = async(filePath) => {
-        if (!sessionStorage.getItem('obsInfo')) {
-            await getObsClient();
-        } else {
-            const infos = JSON.parse(sessionStorage.getItem('obsInfo'));
-            if (new Date().getTime() < infos.expiresAt) {
-                obsClient = new ObsClient({
-                    access_key_id: infos['ak'], // ak
-                    secret_access_key: infos['sk'], // sk
-                    security_token: infos['securityToken'],
-                    server: infos['endPoint'], // endPoint
-                });
-            } else {
-                await getObsClient();
-            }
-        }
+        await checkObsClient();
         return new Promise((resolve, reject) => {
             obsClient.getObject({
                     Bucket: bucketname,
@@ -273,21 +264,7 @@ export function useObsUpload() {
     };
     // 复制对象
     const copyFile = async(filePath, copySourcePath) => {
-        if (!sessionStorage.getItem('obsInfo')) {
-            await getObsClient();
-        } else {
-            const infos = JSON.parse(sessionStorage.getItem('obsInfo'));
-            if (new Date().getTime() < infos.expiresAt) {
-                obsClient = new ObsClient({
-                    access_key_id: infos['ak'], // ak
-                    secret_access_key: infos['sk'], // sk
-                    security_token: infos['securityToken'],
-                    server: infos['endPoint'], // endPoint
-                });
-            } else {
-                await getObsClient();
-            }
-        }
+        await checkObsClient();
         return new Promise((resolve, reject) => {
             obsClient.copyObject({
                 Bucket: obsClientInfo.publicBucketname,
@@ -313,23 +290,8 @@ export function useObsUpload() {
         })
     }
     // 删除对象
-    // 复制对象
     const delFile = async(bucketname, filePath) => {
-        if (!sessionStorage.getItem('obsInfo')) {
-            await getObsClient();
-        } else {
-            const infos = JSON.parse(sessionStorage.getItem('obsInfo'));
-            if (new Date().getTime() < infos.expiresAt) {
-                obsClient = new ObsClient({
-                    access_key_id: infos['ak'], // ak
-                    secret_access_key: infos['sk'], // sk
-                    security_token: infos['securityToken'],
-                    server: infos['endPoint'], // endPoint
-                });
-            } else {
-                await getObsClient();
-            }
-        }
+        await checkObsClient();
         return new Promise((resolve, reject) => {
             obsClient.deleteObject({
                 Bucket: bucketname,

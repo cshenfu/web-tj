@@ -532,7 +532,11 @@
         if (formState.value.fanLocation) {
             console.log(fieldFanDataStore);
             if (fieldFanDataStore.fanFile && fieldFanDataStore.fanFile.length > 0) {
-                return Promise.resolve();
+                if (fanPointRef.value.fanPointFileInfo[0]['filePath']) {
+                    return Promise.resolve();
+                } else {
+                    return Promise.reject('风机点位文件上传异常，请删除后重新上传！');
+                }
             } else {
                 return Promise.reject('请上传风机点位文件！');
             }
@@ -544,9 +548,12 @@
     let validatePointType = async (_rule, value) => {
         if (formState.value.pointType == 0) {
             if (fieldFanDataStore.pointFile && fieldFanDataStore.pointFile.length > 0) {
-                return Promise.resolve();
+                if (fieldPointRef.value.pointFileInfo[0]['filePath']) {
+                    return Promise.resolve();
+                } else {
+                    return Promise.reject('场区坐标文件上传异常，请删除后重新上传！');
+                }
             } else {
-                console.log('进来了？');
                 return Promise.reject('请上传场区坐标文件！');
             }
         } else {
@@ -950,7 +957,6 @@
         }
         // 将整理好的入参，通过接口传给后台
         console.log(params);
-        // debugger;
         checkFormLoading.value = true;
         try {
             const data =
@@ -1394,6 +1400,12 @@
             }
         } catch (error) {}
     };
+    watch([() => formState.value.fanLocation], () => {
+        if (formState.value.fanLocation == 0) {
+            // 需要清除风机数据
+            eventBus.emit('clearFanData');
+        }
+    });
 </script>
 <style scoped lang="scss">
     @import './FirstStep.scss';

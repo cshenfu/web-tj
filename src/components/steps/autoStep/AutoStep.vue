@@ -442,7 +442,11 @@
     let validateFanLocation = async (_rule, value) => {
         if (formState.value.fanLocation) {
             if (fieldFanDataStore.fanFile && fieldFanDataStore.fanFile.length > 0) {
-                return Promise.resolve();
+                if (fanPointRef.value.fanPointFileInfo[0]['filePath']) {
+                    return Promise.resolve();
+                } else {
+                    return Promise.reject('风机点位文件上传异常，请删除后重新上传！');
+                }
             } else {
                 return Promise.reject('请上传风机点位文件！');
             }
@@ -454,7 +458,11 @@
     let validatePointType = async (_rule, value) => {
         if (formState.value.pointType == 0) {
             if (fieldFanDataStore.pointFile && fieldFanDataStore.pointFile.length > 0) {
-                return Promise.resolve();
+                if (fieldPointRef.value.pointFileInfo[0]['filePath']) {
+                    return Promise.resolve();
+                } else {
+                    return Promise.reject('场区坐标文件上传异常，请删除后重新上传！');
+                }
             } else {
                 return Promise.reject('请上传场区坐标文件！');
             }

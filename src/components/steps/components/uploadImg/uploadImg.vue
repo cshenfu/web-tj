@@ -40,12 +40,14 @@
 
     const getObsClient = async () => {
         await getCertificate().then((res) => {
+            console.log(res, '+++++++++++++++');
             if (res && res.data) {
                 const infos = {
                     ak: res.data.access,
                     sk: res.data.secret,
                     securityToken: res.data.securityToken,
                     endPoint: obsClientInfo.endPoint,
+                    expiresAt: res.data.expiresAt,
                 };
                 sessionStorage.setItem('obsInfo', JSON.stringify(infos));
                 obsClient = new ObsClient({

@@ -186,6 +186,7 @@
                         filePath: uploadResult.obsPath,
                         suffix: '.' + file.name.split('.')[file.name.split('.').length - 1],
                     });
+                    emits('checkFormValidateFields');
                     eventBus.emit('uploadPoint', tdMapPointData.value);
                 }
                 // 存在校验信息情况下
