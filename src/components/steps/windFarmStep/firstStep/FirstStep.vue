@@ -294,6 +294,7 @@
     import { useObsUpload } from '@/components/obsClient/obsUpload.js';
     import shp from '@/assets/js/shp.esm.js';
     import { obsClientInfo } from '@/assets/js/static.js';
+    import { checkPointInArea } from '@/utils/checkPointInArea.js';
     const obsClient = useObsUpload();
     const fieldFanDataStore = usefieldFanDataStore();
     const fieldPointRef = ref(null);
@@ -758,8 +759,7 @@
         },
     };
     // 自定义验证逻辑
-    const customValidate = () => {
-        console.log('没进来？');
+    const customValidate = async () => {
         // 手动触发自己封装组件的验证情况，不通过会显示报错信息
         fanClassifyRef.value.getData();
         uploadImgLandformRef.value.getData();
@@ -775,16 +775,66 @@
             }
         } else {
             console.log(fieldFanDataStore.pointData);
-            // if (fieldFanDataStore.pointFile.length == 0 || pointFileList.value.length == 0) {
-            // if (!fieldFanDataStore.pointFile || fieldFanDataStore.pointFile.length == 0) {
             if (fieldFanDataStore.pointData.length == 0) {
                 // message.error('请先上传场区坐标文件');
                 formRef.value.validateFields(['pointType']);
                 return false;
             }
         }
+        // if (formState.value.boosterLocation) {
+        //     const result = await checkPointInAreaEvent();
+        //     if (!result) {
+        //         message.error('升压站点位不在场区范围内，请重新录入');
+        //         return false;
+        //     }
+        // }
         return true;
-        // handlePointRef.value.getData();
+    };
+    const checkPointInAreaEvent = async () => {
+        return new Promise(async (resolve, reject) => {
+            let pointInArea = true;
+            // 如果有升压站数据,需要转坐标
+            let formatBoosterLocationData = [];
+            if (formState.value.boosterLocation) {
+                const res = await formatLatLng(
+                    formState.value.boosterStationLocations,
+                    'lng',
+                    'lat',
+                );
+                res.length &&
+                    res.map((ele) => {
+                        const obj = {};
+                        obj['x'] = ele['lng'] * 1;
+                        obj['y'] = ele['lat'] * 1;
+                        formatBoosterLocationData.push(obj);
+                    });
+            }
+            const areaData = {};
+            fieldFanDataStore.pointData.length &&
+                fieldFanDataStore.pointData.map((ele) => {
+                    if (!areaData[ele.regionCode]) {
+                        areaData[ele.regionCode] = [];
+                    }
+                    areaData[ele.regionCode].push([ele.longitude * 1, ele.latitude * 1]);
+                });
+            // 验证升压站点位是否在场区范围内
+            let key = true;
+            for (let i = 0; i < formatBoosterLocationData.length; i++) {
+                const ele = formatBoosterLocationData[i];
+                let subKey = false;
+                for (let index = 0; index < Object.values(areaData).length; index++) {
+                    const area = Object.values(areaData)[index];
+                    pointInArea = checkPointInArea([ele['x'], ele['y']], area);
+                    subKey = subKey || pointInArea;
+                    if (index == Object.values(areaData).length - 1) {
+                        key = key && subKey;
+                    }
+                }
+                if (i == formatBoosterLocationData.length - 1) {
+                    resolve(key);
+                }
+            }
+        });
     };
     // 手动提交表单
     const onSubmitForm = useDebounceFn((type) => {
@@ -792,15 +842,15 @@
             .validate()
             .then(() => {
                 // 如果没有通过组件自定义验证，直接拦截掉
-                if (!customValidate()) {
-                    return false;
-                }
-                // 表单验证通过,对入参数据进行处理
-                formateSubmitFormData(type);
+                customValidate().then((res) => {
+                    if (res) {
+                        // 表单验证通过,对入参数据进行处理
+                        formateSubmitFormData(type);
+                    }
+                });
             })
             .catch((err) => {
                 // 表单验证没通过
-                console.log(err);
                 // formRef.value.scrollToField(err.errorFields[0].name);
                 console.log('错误', err);
                 setTimeout(() => {
@@ -825,7 +875,6 @@
 
         try {
             const res = await coverPoints({ points: formatData });
-            console.log(res);
             if (res.code == 200) {
                 if (res.data && JSON.parse(res.data).length) {
                     JSON.parse(res.data).map((item) => {
@@ -834,7 +883,6 @@
                         objItem[latStr] = item.latitude;
                         result.push(objItem);
                     });
-                    console.log(result, '转完的结果');
                     return result;
                 }
             } else {
@@ -957,6 +1005,7 @@
         }
         // 将整理好的入参，通过接口传给后台
         console.log(params);
+        // return false;
         checkFormLoading.value = true;
         try {
             const data =
