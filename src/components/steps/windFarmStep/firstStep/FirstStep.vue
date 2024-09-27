@@ -781,13 +781,13 @@
                 return false;
             }
         }
-        // if (formState.value.boosterLocation) {
-        //     const result = await checkPointInAreaEvent();
-        //     if (!result) {
-        //         message.error('升压站点位不在场区范围内，请重新录入');
-        //         return false;
-        //     }
-        // }
+        if (formState.value.boosterLocation && fieldFanDataStore.pointData.length > 1) {
+            const result = await checkPointInAreaEvent();
+            if (!result) {
+                message.error('升压站点位不在场区范围内，请重新录入');
+                return false;
+            }
+        }
         return true;
     };
     const checkPointInAreaEvent = async () => {
