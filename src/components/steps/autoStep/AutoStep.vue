@@ -1339,7 +1339,8 @@
                         pointsFormat.push([ele.latitude, ele.longitude]);
                     });
                     nextTick(() => {
-                        handlePointRef.value.updatePointData(formateResult);
+                        fieldPointRef.value.handlePointRef.updatePointData(formateResult);
+                        // handlePointRef.value.updatePointData(formateResult);
                     });
                 }
                 pointFile.length > 0 &&
