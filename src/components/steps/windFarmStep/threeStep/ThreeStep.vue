@@ -502,7 +502,6 @@
                 project_info_id: sessionStorage.getItem('projectID'),
             });
         }
-
         const formateResult = {
             projectId: sessionStorage.getItem('projectID'),
         };
