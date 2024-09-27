@@ -845,6 +845,19 @@
                             });
                             pointsFormat.push([ele.latitude, ele.longitude]);
                         });
+                        const pointDataObj = {};
+                        const pointFileOriginData = JSON.parse(infos.coordinate);
+                        pointFileOriginData.map((ele) => {
+                            if (!pointDataObj[ele.regionCode]) {
+                                pointDataObj[ele.regionCode] = [];
+                            }
+                            pointDataObj[ele.regionCode].push([ele.latitude, ele.longitude]);
+                        });
+                        tdMapPointData.value = Object.values(pointDataObj);
+                        // fanPointFileData.value = JSON.parse(infos.devicePoints).length
+                        //     ? JSON.parse(infos.devicePoints)
+                        //     : [];
+                        eventBus.emit('uploadPoint', Object.values(pointDataObj));
                         nextTick(() => {
                             fieldPointRef.value.handlePointRef.updatePointData(formateResult);
                             // handlePointRef.value.updatePointData(formateResult);
