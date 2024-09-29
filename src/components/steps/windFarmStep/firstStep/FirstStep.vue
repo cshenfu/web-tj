@@ -781,7 +781,7 @@
                 return false;
             }
         }
-        if (formState.value.boosterLocation && fieldFanDataStore.pointData.length > 1) {
+        if (formState.value.boosterLocation && fieldFanDataStore.pointData.length >= 1) {
             const result = await checkPointInAreaEvent();
             if (!result) {
                 message.error('升压站点位不在场区范围内，请重新录入');
@@ -789,6 +789,35 @@
             }
         }
         return true;
+    };
+    const getDistance = (lng1, lat1, lng2, lat2) => {
+        let radius = 5;
+        if (sessionStorage.getItem('currentProjectCapacity')) {
+            if (
+                sessionStorage.getItem('currentProjectCapacity') > 50 &&
+                sessionStorage.getItem('currentProjectCapacity') <= 100
+            ) {
+                radius = 10;
+            } else if (
+                sessionStorage.getItem('currentProjectCapacity') > 100 &&
+                sessionStorage.getItem('currentProjectCapacity') <= 200
+            ) {
+                radius = 15;
+            }
+        }
+        // 角度转弧度
+        let a = Math.PI / 180;
+
+        let t1 = Math.sin(lat1 * a) * Math.sin(lat2 * a);
+        let t2 = Math.cos(lat1 * a) * Math.cos(lat2 * a);
+        let t3 = Math.cos(lng1 * a - lng2 * a);
+        let t4 = t2 * t3;
+        let t5 = t1 + t4;
+        let s = Math.atan(-t5 / Math.sqrt(-t5 * t5 + 1)) + 2 * Math.atan(1);
+        s = s * 6378.137; // EARTH_RADIUS;
+        s = Math.round(s * 10000) / 10000;
+        console.log('两点之间的距离：', s, '半径：', radius);
+        return s <= radius;
     };
     const checkPointInAreaEvent = async () => {
         return new Promise(async (resolve, reject) => {
@@ -822,12 +851,19 @@
             for (let i = 0; i < formatBoosterLocationData.length; i++) {
                 const ele = formatBoosterLocationData[i];
                 let subKey = false;
-                for (let index = 0; index < Object.values(areaData).length; index++) {
-                    const area = Object.values(areaData)[index];
-                    pointInArea = checkPointInArea([ele['x'], ele['y']], area);
-                    subKey = subKey || pointInArea;
-                    if (index == Object.values(areaData).length - 1) {
-                        key = key && subKey;
+                if (Object.values(areaData).length == 1) {
+                    const area = Object.values(areaData)[0];
+                    console.log(area[0][0], area[0][1]);
+                    key = getDistance(area[0][0], area[0][1], ele['x'], ele['y']);
+                    console.log(key);
+                } else {
+                    for (let index = 0; index < Object.values(areaData).length; index++) {
+                        const area = Object.values(areaData)[index];
+                        pointInArea = checkPointInArea([ele['x'], ele['y']], area);
+                        subKey = subKey || pointInArea;
+                        if (index == Object.values(areaData).length - 1) {
+                            key = key && subKey;
+                        }
                     }
                 }
                 if (i == formatBoosterLocationData.length - 1) {
