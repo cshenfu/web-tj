@@ -851,14 +851,16 @@
             for (let i = 0; i < formatBoosterLocationData.length; i++) {
                 const ele = formatBoosterLocationData[i];
                 let subKey = false;
-                if (Object.values(areaData).length == 1) {
-                    const area = Object.values(areaData)[0];
-                    console.log(area[0][0], area[0][1]);
-                    key = getDistance(area[0][0], area[0][1], ele['x'], ele['y']);
-                    console.log(key);
-                } else {
-                    for (let index = 0; index < Object.values(areaData).length; index++) {
-                        const area = Object.values(areaData)[index];
+                console.log(Object.values(areaData));
+                for (let index = 0; index < Object.values(areaData).length; index++) {
+                    const area = Object.values(areaData)[index];
+                    if (area.length == 1) {
+                        pointInArea = getDistance(area[0], area[1], ele['x'], ele['y']);
+                        subKey = subKey || pointInArea;
+                        if (index == Object.values(areaData).length - 1) {
+                            key = key && subKey;
+                        }
+                    } else {
                         pointInArea = checkPointInArea([ele['x'], ele['y']], area);
                         subKey = subKey || pointInArea;
                         if (index == Object.values(areaData).length - 1) {
