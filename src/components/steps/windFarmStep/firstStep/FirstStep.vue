@@ -1507,6 +1507,14 @@
             eventBus.emit('clearFanData');
         }
     });
+    watch(() => formState.value.boosterLocation, () => {
+        if (formState.value.boosterLocation == 0) {
+            console.log('金娜');
+            eventBus.emit('uploadBooster', []);
+        } else {
+            checkStationLocations();
+        }
+    })
 </script>
 <style scoped lang="scss">
     @import './FirstStep.scss';
