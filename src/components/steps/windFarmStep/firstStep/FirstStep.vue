@@ -362,15 +362,18 @@
     };
     // 用户输入本期容量先临时存储
     const sessionSaveCapacity = async () => {
+        if (!formState.value.currentProjectCapacity) {
+            return false;
+        }
         sessionStorage.setItem('currentProjectCapacity', formState.value.currentProjectCapacity);
         console.log(fieldFanDataStore.pointData);
-        // 手动录入坐标情况下，生成圆的半径与本期规划容量大小有关联
-        if (fieldFanDataStore.pointData.length && formState.value.pointType == 1) {
+        // 手动录入一个坐标情况下，生成圆的半径与本期规划容量大小有关联
+        if (fieldFanDataStore.pointData[0].length == 1 && formState.value.pointType == 1) {
             console.log(fieldFanDataStore.pointData);
             const originData = JSON.parse(JSON.stringify(fieldFanDataStore.pointData));
             let formatData = [];
             const resultData = [];
-            fieldFanDataStore.pointData = [];
+            fieldFanDataStore.pointData = []; 
             const res = await formatLatLng(originData, 'lng', 'lat');
             formatData = res;
             formatData.length &&
@@ -1256,6 +1259,7 @@
 
             // 场区坐标点存放到pinia
             fieldFanDataStore.pointData = infos.coordinate ? JSON.parse(infos.coordinate) : [];
+            console.log('fieldFanDataStore.pointData', fieldFanDataStore.pointData);
             // 往场区坐标组件里面塞数据
             if (fieldPointRef.value) {
                 fieldPointRef.value.pointFileData = infos.coordinate
