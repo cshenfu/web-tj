@@ -362,6 +362,9 @@
     };
     // 用户输入本期容量先临时存储
     const sessionSaveCapacity = async () => {
+        if (!formState.value.currentProjectCapacity) {
+            return false;
+        }
         sessionStorage.setItem('currentProjectCapacity', formState.value.currentProjectCapacity);
         console.log(fieldFanDataStore.pointData);
         // 手动录入一个坐标情况下，生成圆的半径与本期规划容量大小有关联
