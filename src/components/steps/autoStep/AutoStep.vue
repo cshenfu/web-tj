@@ -960,7 +960,7 @@
             projectName: checkProjectName(formState.value.projectName), // 项目名称
             capacityMode: formState.value.capacityMode, // 容量模式 1：按照指定容量 2：最大限度规则
             currentProjectCapacity: formState.value.currentProjectCapacity, // 本期装机容量
-            spareDeviceNum: formState.value.spareDeviceNum ? formState.value.spareDeviceNum * 1 : 0, // 备选风机台数
+            spareDeviceNum: formState.value.capacityMode == 1 ? (formState.value.spareDeviceNum ? formState.value.spareDeviceNum * 1 : 0) : null, // 备选风机台数
             isHaveDevicePoints: 0, // 是否存在风机点位文件 0不存在 1存在
             isTopographicMap: formState.value.isTopographicMap, // 是否存在地形图 0不存在 1存在
             topographicMapFile:
