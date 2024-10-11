@@ -200,8 +200,7 @@
         getAreaData,
         removeEmpty,
         getProjectState,
-        PROJECT_STATUS,
-        getAreaName,
+        applyConditionalStatus,
     } from '../project';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     import { message, Modal } from 'ant-design-vue';
@@ -315,10 +314,22 @@
         };
         searchData.itemType = PACKAGE_TYPE.default
         let data = removeEmpty(searchData);
+        const fieldsToCheck = [
+            'installedCapacity',
+            'deviceCapacity',
+            'deviceNum',
+            'yearPower',
+            'fullLoadHours',
+            'correctionCoefficient',
+            'totalInvestmentAmount',
+            'fundingRatio',
+            'internalRateReturnAfterTax',
+            'internalRateReturnBeforeTax'
+        ];
         getHistoryList(data).then((res) => {
             dataList.value = res.data?.list?.map((item) => {
-                item.areaName = item.provinceName? `${item.provinceName}/${item.cityName}/${item.districtName}` : '--'
-                return item;
+                item.areaName = item.provinceName? `${item.provinceName}/${item.cityName}/${item.districtName}` : '--';
+                return applyConditionalStatus(item, fieldsToCheck, item.projectStatus == 5)
             });
             page.value.totalNum = res.data?.total;
             loading.value = false;

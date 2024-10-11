@@ -9,7 +9,7 @@
             id="projectTable"
             :loading="loading"
             :tableData="dataList"
-            :tableColumn="MY_AUTO_TABLE_LIST_CLOUMN"
+            :tableColumn="MY_AUTO_HISTORY_TABLE_LIST_CLOUMN"
             :page="page"
             @changePage="changePage"
         >
@@ -168,9 +168,10 @@
     import TableList from '@/components/tableList/TableList.vue';
     import DeleteModalProject from '../components/DeleteModalProject.vue';
     import {
-        MY_AUTO_TABLE_LIST_CLOUMN,
+        MY_AUTO_HISTORY_TABLE_LIST_CLOUMN,
         getAreaData,
-        removeEmpty
+        removeEmpty,
+        applyConditionalStatus
     } from '../project';
     import { message, Modal } from 'ant-design-vue';
     import { useRouter,useRoute } from 'vue-router';
@@ -229,7 +230,7 @@
     };
     // 初始化数据
        // 初始化数据
-       const initData = () => {
+       const initData = async() => {
         dataList.value = [];
         loading.value = true;
         let searchData = {
@@ -249,10 +250,18 @@
         };
         searchData.itemType = PACKAGE_TYPE.auto
         let data = removeEmpty(searchData);
+        const fieldsToCheck = [
+            'installedCapacity',
+            'deviceCapacity',
+            'deviceNum',
+            'yearPower',
+            'fullLoadHours',
+            'correctionCoefficient',
+        ];
         getHistoryList(data).then((res) => {
             dataList.value = res.data?.list?.map((item) => {
                 item.areaName = item.provinceName? `${item.provinceName}/${item.cityName}/${item.districtName}` : '--'
-                return item;
+                return applyConditionalStatus(item, fieldsToCheck, item.projectStatus == 5)
             });
             page.value.totalNum = res.data?.total;
             loading.value = false;
