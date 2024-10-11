@@ -124,7 +124,7 @@
         {
             params: 3,
             title: '项目建议书',
-            subTitle: '风电场',
+            subTitle: '陆上风电场',
             type: 'proposal',
             bg: proposalBg,
             btn: proposalBtnIcon,
