@@ -421,7 +421,7 @@ const MY_TABLE_PROPOSAL_LIST_CLOUMN = [
     //     selfHeader: 'selfName4',
     // },
     {
-        title: '单位静态投资(元/kW)',
+        title: '单位千瓦静态投资(元/kW)',
         width: 150,
         scopedSlots: 'unitStaticInvestment',
     },
@@ -575,7 +575,7 @@ const HISTORY_TABLE_PROPOSAL_LIST_CLOUMN = [
     //     selfHeader: 'selfName4',
     // },
     {
-        title: '单位静态投资(元/kW)',
+        title: '单位千瓦静态投资(元/kW)',
         width: 150,
         scopedSlots: 'unitStaticInvestment',
     },
