@@ -132,7 +132,7 @@
         {
             params: 4,
             title: '现场踏勘服务',
-            subTitle: '全国陆上风电场，1万元/人 · 次（5日）',
+            subTitle: '全国陆上风电场，1万元/人 · 次（5日以内）',
             type: 'exploration',
             bg: exploreBg,
             btn: exploreBtnIcon,
