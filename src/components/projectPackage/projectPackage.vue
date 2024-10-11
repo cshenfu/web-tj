@@ -19,7 +19,7 @@
             </div> -->
             <div class="manage-user">
                 <iconpark-icon name="pingtaikefu"></iconpark-icon>
-                <i>平台客服： 155-6259-8617 / 133-3115-8355</i>
+                <i>平台客服： 155-6259-8617</i>
             </div>
         </p>
         <slot name="footer">

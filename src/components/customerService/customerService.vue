@@ -27,7 +27,6 @@
                         <div class="content-service">
                             <h5>平台客服电话</h5>
                             <h3>155-6259-8617</h3>
-                            <h3>133-3115-8355</h3>
                             <h6>( 工作日 9:00~18:00 )</h6>
                             <!-- <h5 v-if="customerInfo.phone">专属客户经理</h5>
                             <h3 v-if="customerInfo.phone">{{ customerInfo.phone }}</h3> -->

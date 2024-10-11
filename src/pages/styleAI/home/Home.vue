@@ -1,53 +1,70 @@
 <template>
     <div class="style-home-content">
-        <a-row :gutter="[18,0]">
-            <template v-for="item in paramsList">
-                <a-col :span="(paramsList.length == 2 || paramsList.length == 4 ? 12 : 8 )">
-                    <div class="style-home" v-softDog="{ callback: reporting, params: item.params,packageType:PACKAGE_TYPE[item.type] }" v-if="!(paramsList.length == 2 || paramsList.length == 4)">
+        <a-row :gutter="[18, 18]">
+            <template v-for="(item, itemIndex) in paramsList">
+                <a-col :span="paramsList.length == 2 || paramsList.length == 4 ? 12 : 8">
+                    <div v-if="item.params !== 4"
+                        class="style-home"
+                        v-softDog="{
+                            callback: reporting,
+                            params: item.params,
+                            packageType: PACKAGE_TYPE[item.type],
+                        }"
+                    >
                         <div class="style-home-left">
-                            <img :src="item.bg" alt="">
-                            <div class="style-home-left-title" :class="paramsList.length == 2 || paramsList.length == 4 ? 'style-home-left-title' : 'style-home-left-title style-home-center-title'">
-                                <p>{{item.title}}</p>
-                                <span>{{item.subTitle}}</span>
-                                <div>
-                                    <img class="wind-btn" :src="item.btn" alt="">
+                            <img :src="item.bg" alt="" />
+                            <div
+                                class="style-home-left-title"
+                                :class="
+                                    paramsList.length == 2 || paramsList.length == 4
+                                        ? 'style-home-left-title'
+                                        : 'style-home-left-title style-home-center-title'
+                                "
+                            >
+                                <p>{{ item.title }}</p>
+                                <span>{{ item.subTitle }}</span>
+                                <div v-if="!(paramsList.length == 2 || paramsList.length == 4)">
+                                    <img class="wind-btn" :src="item.btn" alt="" />
                                 </div>
                             </div>
                         </div>
-                        <div v-if="paramsList.length == 2 || paramsList.length == 4" class="style-home-right hove-bg"  v-softDog="{ callback: reporting, params: item.params,packageType:PACKAGE_TYPE[item.type] }">
-                            <img class="wind-btn" :src="item.btn" alt="">
+                        <div
+                            v-if="paramsList.length == 2 || paramsList.length == 4"
+                            class="style-home-right hove-bg"
+                        >
+                            <img class="wind-btn" :src="item.btn" alt="" />
+                        </div>
+                    </div>
+                    <div v-else
+                        class="style-home"
+                        @click="reporting(item.params)"
+                    >
+                        <div class="style-home-left">
+                            <img :src="item.bg" alt="" />
+                            <div
+                                class="style-home-left-title"
+                                :class="
+                                    paramsList.length == 2 || paramsList.length == 4
+                                        ? 'style-home-left-title'
+                                        : 'style-home-left-title style-home-center-title'
+                                "
+                            >
+                                <p>{{ item.title }}</p>
+                                <span>{{ item.subTitle }}</span>
+                                <div v-if="!(paramsList.length == 2 || paramsList.length == 4)">
+                                    <img class="wind-btn" :src="item.btn" alt="" />
+                                </div>
+                            </div>
+                        </div>
+                        <div
+                            v-if="paramsList.length == 2 || paramsList.length == 4"
+                            class="style-home-right hove-bg"
+                        >
+                            <img class="wind-btn" :src="item.btn" alt="" />
                         </div>
                     </div>
                 </a-col>
             </template>
-            <!-- <a-col :span="12">
-                <div class="style-home">
-                    <div class="style-home-left">
-                        <img src="@/assets/img/index/wind-bg.png" alt="">
-                        <div class="style-home-left-title">
-                            <p>一键生成风电场可行性研究报告</p>
-                            <span>陆上风电场</span>
-                        </div>
-                    </div>
-                    <div class="style-home-right hove-bg" >
-                        <img class="wind-btn" src="@/assets/img/index/wind-btn.png" alt="">
-                    </div>
-                </div>
-            </a-col>
-            <a-col :span=12>
-                <div class="style-home" v-softDog="{ callback: reporting, params: 2,packageType:PACKAGE_TYPE.auto }">
-                    <div class="style-home-left">
-                        <img src="@/assets/img/index/wind-auto-bg.png" alt="">
-                        <div class="style-home-left-title">
-                            <p>AI找风资源</p>
-                            <span>风机自动选址及发电量计算</span>
-                        </div>
-                    </div>
-                    <div class="style-home-right hove-bg" >
-                        <img class="wind-auto-btn" src="@/assets/img/index/wind-auto-btn.png" alt="">
-                    </div>
-                </div>
-            </a-col> -->
         </a-row>
         <current-project></current-project>
     </div>
@@ -61,12 +78,13 @@
 <script setup>
     // 生成报告
     import { useDebounceFn } from '@vueuse/core';
-    import { onMounted, ref } from 'vue';
+    import { onMounted, ref, h } from 'vue';
     import { useRouter } from 'vue-router';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     import projectPackage from '../../../components/projectPackage/projectPackage.vue';
     import CurrentProject from './components/CurrentProject.vue';
-    import {PACKAGE_TYPE,} from '@/assets/js/static.js';
+    import { PACKAGE_TYPE } from '@/assets/js/static.js';
+    import { Modal } from 'ant-design-vue';
 
     import windBg from '@/assets/img/index/wind-bg.png';
     import windBtnIcon from '@/assets/img/index/wind-btn.png';
@@ -77,34 +95,88 @@
     import proposalBg from '@/assets/img/index/proposal-bg.png';
     import proposalBtnIcon from '@/assets/img/index/proposal-btn.png';
 
+    import exploreBg from '@/assets/img/index/explore-bg.png';
+    import exploreBtnIcon from '@/assets/img/index/explore-btn.png';
+    
+
     const router = useRouter();
     const messageType = ref(4);
     const customInfos = ref();
     const isShowLoading = ref(false);
     const TipsDialogVisible = ref(false);
-    const paramsList = ref([{
-        params: 1,
-        title: '一键生成风电场可行性研究报告',
-        subTitle: '陆上风电场',
-        type: 'default',
-        bg: windBg,
-        btn: windBtnIcon
-    }, {
-        params: 2,
-        title: 'AI找风资源',
-        subTitle: '风机自动选址及发电量计算',
-        type: 'auto',
-        bg: autoBg,
-        btn: autoBtnIcon
-    }, {
-        params: 3,
-        title: '项目建议书',
-        subTitle: '风电场',
-        type: 'proposal',
-        bg: proposalBg,
-        btn: proposalBtnIcon
-    }])
+    const paramsList = ref([
+        {
+            params: 1,
+            title: '一键生成风电场可行性研究报告',
+            subTitle: '陆上风电场',
+            type: 'default',
+            bg: windBg,
+            btn: windBtnIcon,
+        },
+        {
+            params: 2,
+            title: 'AI找风资源',
+            subTitle: '风机自动选址及发电量计算',
+            type: 'auto',
+            bg: autoBg,
+            btn: autoBtnIcon,
+        },
+        {
+            params: 3,
+            title: '项目建议书',
+            subTitle: '风电场',
+            type: 'proposal',
+            bg: proposalBg,
+            btn: proposalBtnIcon,
+        },
+        {
+            params: 4,
+            title: '现场踏勘服务',
+            subTitle: '全国陆上风电场，1万元/人 · 次（5日）',
+            type: 'exploration',
+            bg: exploreBg,
+            btn: exploreBtnIcon,
+        },
+    ]);
     const reporting = useDebounceFn(async (type) => {
+        if (type == 4) {
+            // 现场踏勘服务弹出提示
+            Modal.info({
+                width: 400,
+                title: '服务咨询',
+                icon: null,
+                autoFocusButton: null,
+                content: h(
+                    'div',
+                    {
+                        class: 'softdog-modal-content',
+                    },
+                    [
+                        h('p', '现场踏勘服务咨询及购买请联系：'),
+                        h(
+                            'p',
+                            {
+                                class: 'softdog-modal-description',
+                            },
+                            [
+                                '',
+                                h('div', [
+                                    '屈经理：',
+                                    h(
+                                        'span',
+                                        {
+                                            class: 'self-bar',
+                                        },
+                                        '155-6259-8617',
+                                    ),
+                                ]),
+                            ],
+                        ),
+                    ],
+                ),
+            });
+            return;
+        }
         // 用户行为日志--创建项目
         gtag('event', 'create_project', {
             user_info_id: sessionStorage.getItem('userId'),
@@ -137,7 +209,7 @@
                             break;
                     }
                     router.push({
-                        path:path,
+                        path: path,
                     });
                 } else {
                     if (data.data.notInitiateType) {
@@ -161,5 +233,5 @@
     });
 </script>
 <style scoped lang="scss">
- @import './home.scss';
+    @import './home.scss';
 </style>
