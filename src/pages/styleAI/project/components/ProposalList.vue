@@ -193,6 +193,10 @@
             <template #capacity="record">
                 <div>{{ record.totalProjectCapacity }} / {{ record.currentProjectCapacity }}</div>
             </template>
+            <template #unitStaticInvestment="record">
+                <div>{{ record.unitStaticInvestment }}</div>
+                <span v-if="!record.unitStaticInvestment">--</span>
+            </template>
             <template #totalInvestmentAmount="record">
                 <div>{{ record.totalInvestmentAmount }}</div>
                 <span v-if="!record.totalInvestmentAmount">--</span>
@@ -390,7 +394,7 @@
     import TipsModal from './TipsModal.vue';
     import DeleteModalProject from './DeleteModalProject.vue';
     import OptimizationModal from './OptimizationModal.vue';
-    import { MY_TABLE_PROPOSAL_LIST_CLOUMN, PROJECT_STATUS } from '../project';
+    import { MY_TABLE_PROPOSAL_LIST_CLOUMN, PROJECT_STATUS,applyConditionalStatus } from '../project';
     import { message, Modal } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import printJS from 'print-js';
@@ -495,8 +499,18 @@
         dataList.value = [];
         searchCont.value.itemType = PACKAGE_TYPE.proposal;
         let { initDataList } = await useProjectHandle();
+        const fieldsToCheck = [
+            'totalInvestmentAmount',
+            'yearPower',
+            'fullLoadHours',
+            'fundingRatio',
+            'internalRateReturnAfterTax',
+            'internalRateReturnBeforeTax'
+        ];
         await initDataList(searchCont.value, page, PACKAGE_TYPE.proposal).then((res) => {
-            dataList.value = res.dataLists.value;
+            dataList.value = res.dataLists.value.map((item)=> {
+                return applyConditionalStatus(item, fieldsToCheck, item.projectStatus == 5)
+            });
             page.value.totalNum = res.total.value;
             loading.value = res.loading.value;
         });

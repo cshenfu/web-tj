@@ -292,6 +292,7 @@
     import {
         MY_AUTO_TABLE_LIST_CLOUMN,
         PROJECT_STATUS,
+        applyConditionalStatus,
     } from '../project';
     import { message, Modal } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
@@ -367,8 +368,18 @@
         dataList.value = [];
         searchCont.value.itemType = PACKAGE_TYPE.auto;
         let { initDataList } = await useProjectHandle();
+        const fieldsToCheck = [
+            'installedCapacity',
+            'deviceCapacity',
+            'deviceNum',
+            'yearPower',
+            'fullLoadHours',
+            'correctionCoefficient',
+        ];
         await initDataList(searchCont.value, page).then((res) => {
-            dataList.value = res.dataLists.value;
+            dataList.value = res.dataLists.value.map((item) => {
+                return applyConditionalStatus(item, fieldsToCheck, item.projectStatus == 5)
+            });
             page.value.totalNum = res.total.value;
             loading.value = res.loading.value;
         });

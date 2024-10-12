@@ -12,9 +12,6 @@
             :page="page"
             @changePage="changePage"
         >
-           
-
-
             <template #projectStatus="record">
                 <!-- 状态为1的草稿数据 -->
                 <div class="status-tag default-icon" v-if="record.projectStatus == 1">草稿</div>
@@ -280,9 +277,7 @@
         HISTORY_TABLE_PROPOSAL_LIST_CLOUMN,
         getAreaData,
         removeEmpty,
-        getProjectState,
-        PROJECT_STATUS,
-        getAreaName,
+        applyConditionalStatus,
     } from '../project';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     import { message, Modal } from 'ant-design-vue';
@@ -395,12 +390,20 @@
         };
         searchData.itemType = PACKAGE_TYPE.proposal;
         let data = removeEmpty(searchData);
+        const fieldsToCheck = [
+            'totalInvestmentAmount',
+            'yearPower',
+            'fullLoadHours',
+            'fundingRatio',
+            'internalRateReturnAfterTax',
+            'internalRateReturnBeforeTax'
+        ];
         getHistoryList(data).then((res) => {
             dataList.value = res.data?.list?.map((item) => {
                 item.areaName = item.provinceName
                     ? `${item.provinceName}/${item.cityName}/${item.districtName}`
                     : '--';
-                return item;
+                return applyConditionalStatus(item, fieldsToCheck, item.projectStatus == 5)
             });
             page.value.totalNum = res.data?.total;
             loading.value = false;
