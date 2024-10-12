@@ -14,7 +14,7 @@
         <template v-if="title.split('|').length > 1">
           <p>{{ title.split('|')[0] }}</p>
           <p style="margin-top: -8px">{{ title.split('|')[1] }}</p>
-      </template>
+        </template>
       </template>
     </template>
     <template #bodyCell="{ column, text, record }">

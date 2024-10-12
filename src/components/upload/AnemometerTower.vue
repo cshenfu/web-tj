@@ -168,6 +168,7 @@ const pointList = ref([]); // 校验测风塔文件之后返回的坐标
         }
         disabled.value = true;
         formState.value.anemometerTowerFile.push({
+            uid: val.uid,
             fileName: name,
             processSelf: processSelf.value,
             isCheckData: true,
@@ -183,7 +184,7 @@ const pointList = ref([]); // 校验测风塔文件之后返回的坐标
                     });
                     processSelf.value = Math.floor(obsUpload.processSize);
                     formState.value.anemometerTowerFile.forEach((item, index) => {
-                        if (item.fileName === val.name) {
+                        if (item.uid === val.uid) {
                             item.processSelf = obsUpload.processSize;
                         }
                     });
@@ -196,8 +197,8 @@ const pointList = ref([]); // 校验测风塔文件之后返回的坐标
                         {},
                         {
                             fileName: name,
-                            msg: res.msg,
-                            filePath: uploadResult.obsPath,
+                            msg: res.msg || uploadResult.msg,
+                            filePath: uploadResult?.obsPath,
                             isCheckData: false,
                             isPassed: 'true',
                         },
@@ -226,7 +227,7 @@ const pointList = ref([]); // 校验测风塔文件之后返回的坐标
             })
         formState.value.anemometerTowerFile.forEach((item, index) => {
             obj.children = item.children ? item.children : [];
-            if (item.fileName === val.name) {
+            if (item.uid === val.uid) {
                 formState.value.anemometerTowerFile.splice(index, 1, obj);
             }
         });

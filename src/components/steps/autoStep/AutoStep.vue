@@ -156,7 +156,6 @@
                             v-model:defaultFiles="formState.topographicMapFile"
                             :fileTypes="'zip,rar'"
                             :fileSize="500"
-                            :dataObj="dataObj"
                             ref="topographicMapFileRef"
                             :maxCount="1"
                             fileTypeMessage="请选择正确的文件类型"
@@ -563,6 +562,14 @@
                 required: true,
                 message: '请选择测风塔数据',
                 trigger: 'change',
+            },
+        ],
+        anemometerTowerFile: [
+            {
+                required: true,
+                trigger: ['blur'],
+                fieldMessage: '请上传测风塔文件',
+                validator: checkFilePathUpload,
             },
         ],
         isAvoidAreasData: [
@@ -1430,10 +1437,14 @@
     };
     // 获取测风塔数据
     const getAnemomentTowerFiles = (val) => {
+        console.log('获取到文件',val);
+        let isAllHasMsg=  val.file.every((item) => !item.msg);
         formState.value.anemometerTowerFile = val.file;
         pointList.value = val.pointList;
         eventBus.emit('uploadTower', pointList.value);
-        formRef.value.validateFields(['anemometerTowerFile']);
+        if(isAllHasMsg){
+            formRef.value.validateFields(['anemometerTowerFile']);
+        }
     };
     // 根据项目回显数据进行天地图坐标渲染(为了显示第二步中坐标数据)
     const reloadMapData = async (infoDatas) => {
