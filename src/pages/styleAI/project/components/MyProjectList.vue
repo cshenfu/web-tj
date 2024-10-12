@@ -390,7 +390,7 @@
     import TipsModal from './TipsModal.vue';
     import DeleteModalProject from './DeleteModalProject.vue';
     import OptimizationModal from './OptimizationModal.vue';
-    import { MY_TABLE_LIST_CLOUMN, PROJECT_STATUS } from '../project';
+    import { MY_TABLE_LIST_CLOUMN, PROJECT_STATUS,applyConditionalStatus } from '../project';
     import { message, Modal } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import printJS from 'print-js';
@@ -497,8 +497,22 @@
         dataList.value = [];
         searchCont.value.itemType = PACKAGE_TYPE.default;
         let { initDataList } = await useProjectHandle();
+        const fieldsToCheck = [
+            'installedCapacity',
+            'deviceCapacity',
+            'deviceNum',
+            'yearPower',
+            'fullLoadHours',
+            'correctionCoefficient',
+            'totalInvestmentAmount',
+            'fundingRatio',
+            'internalRateReturnAfterTax',
+            'internalRateReturnBeforeTax'
+        ];
         await initDataList(searchCont.value, page, 1).then((res) => {
-            dataList.value = res.dataLists.value;
+            dataList.value = res.dataLists.value.map((item) => {
+                return applyConditionalStatus(item, fieldsToCheck, item.projectStatus == 5)
+            });
             page.value.totalNum = res.total.value;
             loading.value = res.loading.value;
         });
