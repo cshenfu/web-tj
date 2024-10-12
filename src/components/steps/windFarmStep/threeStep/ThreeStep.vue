@@ -131,7 +131,7 @@
             unit: '人/年',
             default: 80000,
             price: null,
-            min: 0,
+            min: 50000,
             max: 1000000,
         },
         {
