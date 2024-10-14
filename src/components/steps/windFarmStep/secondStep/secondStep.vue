@@ -901,7 +901,10 @@
         formState.value.anemometerTowerFile = val.file;
         pointList.value = val.pointList;
         eventBus.emit('uploadTower', pointList.value);
-        formRef.value.validateFields(['anemometerTowerFile']);
+        let isAllHasMsg=  val.file.every((item) => !item.msg);
+        if(isAllHasMsg){
+            formRef.value.validateFields(['anemometerTowerFile']);
+        }
     };
     // 单选按钮更改时，需要变更数据
     const changeEmptyData = (e) => {
