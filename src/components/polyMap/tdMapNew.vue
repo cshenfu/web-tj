@@ -19,6 +19,7 @@
     const { geoJsonMapFormat, customGetGeoJsonData, geoJsonToMapAdaptiveAlgorithm, resetGeoJsonData } = useGeoJsonData()
     // import geoJsonData from './aaa.json';
     // import geoJsonData from './STHX.json';
+    const areaPolygon = ref(0);
     let map = null;
     let marker;
     const zoom = ref(4);
@@ -112,6 +113,7 @@
     }
     // 添加多边形拐点
     const addPolygon = async (pointData, type) => {
+        areaPolygon.value = 0;
         const points = formatPolygonData(pointData);
         // console.log(points);
         if (!map) {
@@ -138,6 +140,7 @@
                         type: 'point',
                     });
                     const handler = new T.PolygonTool(map, {});
+                    areaPolygon.value += handler.getArea(polygon.getLngLats()[0]);
                     console.log(handler.getArea(polygon.getLngLats()[0]), '场区拐点面积');
                     map.addOverLay(polygon);
                 });
@@ -173,9 +176,18 @@
                     },
                 );
                 map.addOverLay(circle);
+                const handler = new T.PolygonTool(map, {});
+                areaPolygon.value += handler.getArea(polygon.getLngLats()[0]);
+                console.log(handler.getArea(polygon.getLngLats()[0]), '场区拐点面积');
                 zoom.value = 10;
                 map.centerAndZoom(new T.LngLat(pointData[0][0][1], pointData[0][0][0]), zoom.value);
             }
+            
+            console.log('总面积(平方千米)，', areaPolygon.value / 1000000);
+            sessionStorage.setItem('areaPolygon', areaPolygon.value / 1000000);
+        } else {
+            
+            sessionStorage.setItem('areaPolygon', 0);
         }
 
         // console.log(zoom.value);

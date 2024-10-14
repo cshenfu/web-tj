@@ -63,7 +63,7 @@ const checkPackage = async (val) => {
                 if (res.data.isTry) {
                     Modal.warning({
                         title: '操作提示',
-                        content: '该功能暂未对试用服务用户开放，如需使用可联系客服：155-6259-8617 / 133-3115-8355',
+                        content: '该功能暂未对试用服务用户开放，如需使用可联系客服：155-6259-8617',
                     });
                     obj.isEffective = false;
                 }

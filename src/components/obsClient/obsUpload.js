@@ -9,6 +9,7 @@ import {
     getCertificate
 } from '@/api/modules/base.js';
 import { useRoute } from 'vue-router';
+import { message } from 'ant-design-vue';
 export function useObsUpload() {
     // const route = useRoute();
     let obsClient = null;
@@ -92,12 +93,26 @@ export function useObsUpload() {
                             // console.log((transferredAmount * 100.0) / totalAmount);
                         },
                     },
-                    (err, result) => {
-                        if (err) {
-                            console.log(err);
+                    (error, result) => {
+                        if (error) {
+                            return new Promise(async (resolve, reject) => {
+                                if (error.message.includes('timeout')) {
+                                    // 处理超时错误
+                                    message.error('上传超时，请稍后重试！');
+                                    resolve({msg:'上传超时，请稍后重试！', obsPath: ''});
+                                } else if (error.message.includes('network')) {
+                                    // 处理网络错误
+                                    message.error('网络错误，请检查您的网络连接！');
+                                    resolve({msg:'网络错误，请检查您的网络连接！', obsPath: ''});
+                                } else {
+                                    // 处理其他错误
+                                    message.error('上传失败，请稍后重试！');
+                                    resolve({msg:'上传失败，请稍后重试！', obsPath: ''});
+                                }
+                            });
+            
                         }
                         resolve(result);
-                        console.log(url, '结果', result);
                     },
                 );
             }).then(async (res) => {
@@ -110,9 +125,8 @@ export function useObsUpload() {
                     file.obsPath = urlPath.value.split(':443/')[1].split('?')[0];
                     resolve(file);
                 });
-            }).catch((err) => {
-                console.log('err', err);
-
+            }).catch((error) => {
+               
             });
         } else {
             return await uploadToObs(file);
@@ -150,7 +164,7 @@ export function useObsUpload() {
                 },
                 function (err, result) {
                     const resultInfo = uploadEvent(err, result)
-                    resultInfo ? resolve(resultInfo) : reject();
+                    resultInfo ? resolve(resultInfo) : reject(err);
                 },
             );
 
@@ -163,8 +177,24 @@ export function useObsUpload() {
                 file.obsPath = urlPath.value.split(':443/')[1].split('?')[0];
                 resolve(file);
             });
-        }).catch((err) => {
-            console.log('err', err);
+        }).catch((error) => {
+            console.log(error,'err', error.message);
+            return new Promise(async (resolve, reject) => {
+                if (error.message.includes('timeout')) {
+                    // 处理超时错误
+                    message.error('上传超时，请稍后重试！');
+                    resolve({msg:'上传超时，请稍后重试！', obsPath: ''});
+                } else if (error.message.includes('network')) {
+                    // 处理网络错误
+                    message.error('网络错误，请检查您的网络连接！');
+                    resolve({msg:'网络错误，请检查您的网络连接！', obsPath: ''});
+                } else {
+                    // 处理其他错误
+                    message.error('上传失败，请稍后重试！');
+                    resolve({msg:'上传失败，请稍后重试！', obsPath: ''});
+                }
+            });
+           
         })
     };
     const uploadEvent = function (err, result) {

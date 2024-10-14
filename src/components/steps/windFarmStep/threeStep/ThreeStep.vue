@@ -502,7 +502,6 @@
                 project_info_id: sessionStorage.getItem('projectID'),
             });
         }
-
         const formateResult = {
             projectId: sessionStorage.getItem('projectID'),
         };
@@ -593,7 +592,7 @@
                                             {
                                                 class: 'self-bar',
                                             },
-                                            '155-6259-8617 / 133-3115-8355',
+                                            '155-6259-8617',
                                         ),
                                     ]),
                                 ],
