@@ -49,18 +49,20 @@
                     </a-row>
                 </a-form-item>
             </div>
-            <div class="left-indent" style="margin-bottom: 10px" v-if="formState.energyStorage === 2">
+            <div
+                class="left-indent"
+                style="margin-bottom: 10px"
+                v-if="formState.energyStorage === 2"
+            >
                 <a-form-item class="auto-form-item" label="费用支付方式" name="rentalPayType">
                     <a-select
                         class="special-select"
                         v-model:value="formState.rentalPayType"
                         placeholder=""
                     >
-                        <a-select-option
-                            v-for="item in payTypeOptions"
-                            :value="item['value']"
-                            >{{ item['label'] }}</a-select-option
-                        >
+                        <a-select-option v-for="item in payTypeOptions" :value="item['value']">{{
+                            item['label']
+                        }}</a-select-option>
                     </a-select>
                 </a-form-item>
             </div>
@@ -77,12 +79,12 @@
                             name="capacityProportion"
                             :label-col="{
                                 style: {
-                                    width: '300px'
-                                }
+                                    width: '300px',
+                                },
                             }"
                         >
                             <a-input
-                                style="width: 80px;"
+                                style="width: 80px"
                                 autocomplete="off"
                                 placeholder=""
                                 suffix="%"
@@ -104,7 +106,10 @@
                 </a-form-item>
             </div>
             <a-form-item label="地区地形" name="energyStorage">
-                <a-radio-group v-model:value="formState.terrainType" :options="terrainTypeOptions" />
+                <a-radio-group
+                    v-model:value="formState.terrainType"
+                    :options="terrainTypeOptions"
+                />
             </a-form-item>
             <a-form-item label="场区坐标" name="pointType">
                 <a-radio-group v-model:value="formState.pointType" :options="pointOptions" />
@@ -115,7 +120,12 @@
                 @checkFormValidateFields="checkFormValidateFields"
             ></fieldPoint>
             <a-form-item label="企业简介" name="companyProfile">
-                <a-textarea disabled v-model:value="formState.companyProfile" :rows="4" placeholder="企业简介" />
+                <a-textarea
+                    disabled
+                    v-model:value="formState.companyProfile"
+                    :rows="4"
+                    placeholder="企业简介"
+                />
                 <div class="modal-content-desc">如需更改企业介绍，可联系平台客服</div>
             </a-form-item>
             <div class="handle-submit-group">
@@ -182,7 +192,7 @@
         rentalUnitPrice: '', // 配置容量租借单价
         rentalPayType: null, // 费用支付方式
         pointType: 0, // 场区坐标类型 0批量导入 1手动录入
-        companyProfile: JSON.parse(sessionStorage.getItem('customerInfo'))['companyProfile'] || '' , //企业简介
+        companyProfile: JSON.parse(sessionStorage.getItem('customerInfo'))['companyProfile'] || '', //企业简介
     });
     // 验证表单的loading
     const checkFormLoading = ref(false);
@@ -234,7 +244,7 @@
             const originData = JSON.parse(JSON.stringify(fieldFanDataStore.pointData));
             let formatData = [];
             const resultData = [];
-            fieldFanDataStore.pointData = []; 
+            fieldFanDataStore.pointData = [];
             const res = await formatLatLng(originData, 'lng', 'lat');
             formatData = res;
             formatData.length &&
@@ -381,7 +391,10 @@
     let validatePointType = async (_rule, value) => {
         if (formState.value.pointType == 0) {
             if (fieldFanDataStore.pointFile && fieldFanDataStore.pointFile.length > 0) {
-                if (fieldPointRef.value.pointFileInfo.length && fieldPointRef.value.pointFileInfo[0]['filePath']) {
+                if (
+                    fieldPointRef.value.pointFileInfo.length &&
+                    fieldPointRef.value.pointFileInfo[0]['filePath']
+                ) {
                     return Promise.resolve();
                 } else {
                     return Promise.reject('场区坐标文件上传异常，请删除后重新上传！');
@@ -498,8 +511,8 @@
         },
         {
             label: '丘陵',
-            value: 2
-        }
+            value: 2,
+        },
     ];
     // 场区坐标常量
     const pointOptions = [
@@ -525,19 +538,17 @@
             span: 14,
         },
     };
-    const getPayDictionary = async() => {
+    const getPayDictionary = async () => {
         try {
             let params = {
                 dictType: 'rental_pay_type',
-            }
+            };
             let res = await getDictionary(params);
-            if((res.code === 200) && (res.data && res.data.length)){
+            if (res.code === 200 && res.data && res.data.length) {
                 payTypeOptions.value = res.data;
             }
-        } catch (error) {
-            
-        }
-    }
+        } catch (error) {}
+    };
     // 自定义验证逻辑
     const customValidate = () => {
         console.log('没进来？');
@@ -557,6 +568,27 @@
             if (fieldFanDataStore.pointData.length == 0) {
                 // message.error('请先上传场区坐标文件');
                 formRef.value.validateFields(['pointType']);
+                return false;
+            }
+        }
+        // 仅针对项目建议书，需要考虑场区面积和本期规划容量之间的关系 用户上传的场区面积km²‌ >= （本期规划容量/6.25）*0.24，可正常保存，若< ,则弹窗提示"场区面积过小，无法支持满足本期规划装机容量，若有问题可联系平台客服"
+        if (sessionStorage.getItem('areaPolygon')) {
+            if (
+                sessionStorage.getItem('areaPolygon') <
+                (formState.value.currentProjectCapacity / 6.25) * 0.24
+            ) {
+                Modal.warning({
+                    title: '温馨提示',
+                    content: h('div', { class: 'modal-content-div' }, [
+                        h(
+                            'p',
+                            `场区面积过小，无法支持满足本期规划装机容量，若有问题可联系平台客服`,
+                        ),
+                        h('p', { class: 'modal-content-desc' }, `平台客服：155-6259-8617`),
+                    ]),
+                    okText: '知道了',
+                    onOk: () => {},
+                });
                 return false;
             }
         }
@@ -649,7 +681,7 @@
             storageHours: formState.value.energyStorage !== 3 ? formState.value.storageHours : 0, // 储能配置电量时长
             preferDeviceCodes: '',
             obsPath: obsFilePath.value,
-            terrainType: formState.value.terrainType // 地形类型
+            terrainType: formState.value.terrainType, // 地形类型
         };
         // 场区坐标数据格式处理
         if (formState.value.pointType == 0) {
@@ -701,8 +733,8 @@
                 params['isDraft'] = false;
             }
         }
-        if(formState.value.energyStorage ==2) {
-            params['rentalPayType'] = Number(formState.value.rentalPayType) // 支付方式
+        if (formState.value.energyStorage == 2) {
+            params['rentalPayType'] = Number(formState.value.rentalPayType); // 支付方式
         }
         // 将整理好的入参，通过接口传给后台
         console.log(params);
@@ -749,11 +781,7 @@
                                 { class: 'modal-content-desc' },
                                 `您的客户经理：${customInfos.value?.name} ${customInfos.value?.phone}`,
                             ),
-                            h(
-                                'p',
-                                { class: 'modal-content-desc' },
-                                `平台客服：155-6259-8617`,
-                            ),
+                            h('p', { class: 'modal-content-desc' }, `平台客服：155-6259-8617`),
                         ]),
                         okText: '知道了',
                         onOk: () => {},
@@ -788,7 +816,7 @@
                     capacityProportion: infos.capacityProportion,
                     storageHours: infos.storageHours,
                     terrainType: infos.terrainType,
-                    rentalPayType:infos.rentalPayType?`${infos.rentalPayType}`:null, // 支付方式
+                    rentalPayType: infos.rentalPayType ? `${infos.rentalPayType}` : null, // 支付方式
                 },
                 {},
             );
@@ -829,7 +857,6 @@
             // 拿到详情传过来的文件数组，对应模块文件数据回填
             nextTick(() => {
                 if (infos.projectFileList) {
-
                     // 场区文件回显
                     const pointFile = infos.projectFileList.filter((ele) => {
                         return ele.fileType == 10;

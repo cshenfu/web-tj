@@ -151,6 +151,18 @@ export const routes = [{
                             title: '项目生成中',
                         },
                     },
+                    {
+                        path: '/windPackage',
+                        name: 'windPackage',
+                        component: () => import('@/pages/myPackage/MyPackage.vue'),
+                        meta: {
+                            title: '我的服务',
+                            parentActiveKey: 'wind',
+                            iconActive: 'shouyexuanzhong',
+                            icon: 'shouyemoren',
+                            leftMenu: true //左侧菜单标识
+                        },
+                    },
                 ]
             },
             {

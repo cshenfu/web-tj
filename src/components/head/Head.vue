@@ -40,9 +40,9 @@
                 </div>
                 <template #overlay>
                     <a-menu class="account-management system-wrap" @click="onClick">
-                        <a-menu-item key="package">
+                        <!-- <a-menu-item key="package">
                             <div class="item">我的服务</div>
-                        </a-menu-item>
+                        </a-menu-item> -->
                         <a-menu-item key="logout">
                             <div class="item">退出系统</div>
                         </a-menu-item>
