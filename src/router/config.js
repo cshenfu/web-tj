@@ -160,7 +160,7 @@ export const routes = [{
                             parentActiveKey: 'wind',
                             iconActive: 'shouyexuanzhong',
                             icon: 'shouyemoren',
-                            leftMenu: true //左侧菜单标识
+                            // leftMenu: true //左侧菜单标识
                         },
                     },
                 ]
