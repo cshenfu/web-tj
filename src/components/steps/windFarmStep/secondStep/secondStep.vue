@@ -901,7 +901,10 @@
         formState.value.anemometerTowerFile = val.file;
         pointList.value = val.pointList;
         eventBus.emit('uploadTower', pointList.value);
-        formRef.value.validateFields(['anemometerTowerFile']);
+        let isAllHasMsg=  val.file.every((item) => !item.msg);
+        if(isAllHasMsg){
+            formRef.value.validateFields(['anemometerTowerFile']);
+        }
     };
     // 单选按钮更改时，需要变更数据
     const changeEmptyData = (e) => {
@@ -989,7 +992,7 @@
                             h(
                                 'p',
                                 { class: 'modal-content-desc' },
-                                `平台客服：155-6259-8617 / 133-3115-8355`,
+                                `平台客服：155-6259-8617`,
                             ),
                         ]),
                         okText: '去查看测风塔',
@@ -1396,7 +1399,7 @@
         ) {
             Modal.warning({
                 title: '温馨提示',
-                // content: h('div', {class: 'modal-content-div'}, [h('p', '目前系统支持110kv规划50~140MW容量，220kv规划100MW、140~200MW（不含140），如有问题可联系平台客服处理'),h('p',{class: 'modal-content-desc'}, `您的客户经理：${customInfos.value?.name} ${customInfos.value?.phone}`), h('p',{class: 'modal-content-desc'}, `平台客服：155-6259-8617 / 133-3115-8355`)]),
+                // content: h('div', {class: 'modal-content-div'}, [h('p', '目前系统支持110kv规划50~140MW容量，220kv规划100MW、140~200MW（不含140），如有问题可联系平台客服处理'),h('p',{class: 'modal-content-desc'}, `您的客户经理：${customInfos.value?.name} ${customInfos.value?.phone}`), h('p',{class: 'modal-content-desc'}, `平台客服：155-6259-8617`)]),
                 content: h('div', { class: 'modal-content-div' }, [
                     h(
                         'p',
@@ -1405,7 +1408,7 @@
                     h(
                         'p',
                         { class: 'modal-content-desc' },
-                        `平台客服：155-6259-8617 / 133-3115-8355`,
+                        `平台客服：155-6259-8617`,
                     ),
                 ]),
                 okText: '知道了',

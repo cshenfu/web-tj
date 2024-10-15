@@ -71,7 +71,7 @@
             max: 100,
         },
         {
-            name: '单位静态投资(不含储能)',
+            name: '单位千瓦静态投资(不含储能)',
             dataIndex: 'unitStaticInvestment',
             unit: '元/kW',
             default: null,
@@ -602,7 +602,7 @@
                                             {
                                                 class: 'self-bar',
                                             },
-                                            '155-6259-8617 / 133-3115-8355',
+                                            '155-6259-8617',
                                         ),
                                     ]),
                                 ],

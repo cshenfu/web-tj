@@ -76,7 +76,7 @@ const checkEffectiveness = (callback, params, HashData, randomStr) => {
                     //         class: 'softdog-modal-content'
                     //     }, [h('p', errorMsg['9007']), h('p', {
                     //         class: 'softdog-modal-description'
-                    //     }, ['如有问题可联系您的客户经理：' + infos.name + ' ' + infos.phone,h('div',['或平台客服：', h('span',{ class: 'self-bar' }, '155-6259-8617 / 133-3115-8355')])]), h('span', '点击此处可'), h('a', {
+                    //     }, ['如有问题可联系您的客户经理：' + infos.name + ' ' + infos.phone,h('div',['或平台客服：', h('span',{ class: 'self-bar' }, '155-6259-8617')])]), h('span', '点击此处可'), h('a', {
                     //         onClick: () => window.open(configurationPath[CPU])
                     //     }, '下载加密驱动程序')]),
                     // });
@@ -89,7 +89,7 @@ const checkEffectiveness = (callback, params, HashData, randomStr) => {
                             class: 'softdog-modal-description'
                         }, ['如有问题可联系', h('div', ['平台客服：', h('span', {
                             class: 'self-bar'
-                        }, '155-6259-8617 / 133-3115-8355')])]), h('span', '点击此处可'), h('a', {
+                        }, '155-6259-8617')])]), h('span', '点击此处可'), h('a', {
                             onClick: () => window.open(configurationPath[CPU])
                         }, '下载加密驱动程序')]),
                     });
@@ -105,7 +105,7 @@ const checkEffectiveness = (callback, params, HashData, randomStr) => {
             //         class: 'softdog-modal-content'
             //     }, [h('p', errorMsg['9007']), h('p', {
             //         class: 'softdog-modal-description'
-            //     }, ['如有问题可联系您的客户经理：' + infos.name + ' ' + infos.phone,h('div',['或平台客服：', h('span',{ class: 'self-bar' }, '155-6259-8617 / 133-3115-8355')])]), h('span', '点击此处可'), h('a', {
+            //     }, ['如有问题可联系您的客户经理：' + infos.name + ' ' + infos.phone,h('div',['或平台客服：', h('span',{ class: 'self-bar' }, '155-6259-8617')])]), h('span', '点击此处可'), h('a', {
             //         onClick: () => window.open(configurationPath[CPU])
             //     }, '下载加密驱动程序')]),
             // });
@@ -118,7 +118,7 @@ const checkEffectiveness = (callback, params, HashData, randomStr) => {
                     class: 'softdog-modal-description'
                 }, ['如有问题可联系', h('div', ['平台客服：', h('span', {
                     class: 'self-bar'
-                }, '155-6259-8617 / 133-3115-8355')])]), h('span', '点击此处可'), h('a', {
+                }, '155-6259-8617')])]), h('span', '点击此处可'), h('a', {
                     onClick: () => window.open(configurationPath[CPU])
                 }, '下载加密驱动程序')]),
             });
@@ -183,7 +183,7 @@ export default {
                         class: 'softdog-modal-description'
                     }, ['', h('div', ['如有问题可联系平台客服：', h('span', {
                         class: 'self-bar'
-                    }, '155-6259-8617 / 133-3115-8355')])])]),
+                    }, '155-6259-8617')])])]),
                 });
                 return false;
             }
@@ -215,7 +215,7 @@ export default {
                                             class: 'softdog-modal-description'
                                         }, ['如有问题可联系', h('div', [h('span', {}, '平台客服：'), h('span', {
                                             class: 'self-bar'
-                                        }, '155-6259-8617 / 133-3115-8355')])]), h('span', '点击此处可'), h('a', {
+                                        }, '155-6259-8617')])]), h('span', '点击此处可'), h('a', {
                                             onClick: () => window.open(configurationPath[CPU])
                                         }, '下载加密驱动程序')]),
                                     });
@@ -232,7 +232,7 @@ export default {
                             //         class: 'softdog-modal-content'
                             //     }, [h('p', '未检测到UKey设备驱动程序运行，请打开UKey驱动程序，保持正常运行。'), h('p', {
                             //         class: 'softdog-modal-description'
-                            //     }, ['如有问题可联系您的客户经理：' + infos.name + ' ' + infos.phone,h('div',['或平台客服：', h('span',{ class: 'self-bar' }, '155-6259-8617 / 133-3115-8355')])]), h('span', '点击此处可'), h('a', {
+                            //     }, ['如有问题可联系您的客户经理：' + infos.name + ' ' + infos.phone,h('div',['或平台客服：', h('span',{ class: 'self-bar' }, '155-6259-8617')])]), h('span', '点击此处可'), h('a', {
                             //         onClick: () => window.open(configurationPath[CPU])
                             //     }, '下载加密驱动程序')]),
                             // });
@@ -242,7 +242,7 @@ export default {
                             //         class: 'softdog-modal-content'
                             //     }, [h('p', '未检测到UKey设备驱动程序运行，请打开UKey驱动程序，保持正常运行。'), h('p', {
                             //         class: 'softdog-modal-description'
-                            //     }, ['如有问题可联系',h('div',['平台客服：', h('span',{ class: 'self-bar' }, '155-6259-8617 / 133-3115-8355')])]), h('span', '点击此处可'), h('a', {
+                            //     }, ['如有问题可联系',h('div',['平台客服：', h('span',{ class: 'self-bar' }, '155-6259-8617')])]), h('span', '点击此处可'), h('a', {
                             //         onClick: () => window.open(configurationPath[CPU])
                             //     }, '下载加密驱动程序')]),
                             // });
@@ -260,7 +260,7 @@ export default {
                         //         class: 'softdog-modal-content'
                         //     }, [h('p', errorMsg[req.data.code]), h('p', {
                         //         class: 'softdog-modal-description'
-                        //     }, ['如有问题可联系您的客户经理：' + infos.name + ' ' + infos.phone,h('div',['或平台客服：', h('span',{ class: 'self-bar' }, '155-6259-8617 / 133-3115-8355')])]), h('span', '点击此处可'), h('a', {
+                        //     }, ['如有问题可联系您的客户经理：' + infos.name + ' ' + infos.phone,h('div',['或平台客服：', h('span',{ class: 'self-bar' }, '155-6259-8617')])]), h('span', '点击此处可'), h('a', {
                         //         onClick: () => window.open(configurationPath[CPU])
                         //     }, '下载加密驱动程序')]),
                         // });
@@ -272,7 +272,7 @@ export default {
                                 class: 'softdog-modal-description'
                             }, ['如有问题可联系', h('div', [h('span', {}, '平台客服：'), h('span', {
                                 class: 'self-bar'
-                            }, '155-6259-8617 / 133-3115-8355')])]), h('span', '点击此处可'), h('a', {
+                            }, '155-6259-8617')])]), h('span', '点击此处可'), h('a', {
                                 onClick: () => window.open(configurationPath[CPU])
                             }, '下载加密驱动程序')]),
                         });
@@ -291,7 +291,7 @@ export default {
                         class: 'softdog-modal-description'
                     }, ['如有问题可联系您的客户经理：' + infos.name + ' ' + infos.phone, h('div', ['或平台客服：', h('span', {
                         class: 'self-bar'
-                    }, '155-6259-8617 / 133-3115-8355')])]), h('span', '点击此处可'), h('a', {
+                    }, '155-6259-8617')])]), h('span', '点击此处可'), h('a', {
                         onClick: () => window.open(configurationPath[CPU])
                     }, '下载加密驱动程序')]),
                 });

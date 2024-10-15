@@ -327,6 +327,9 @@
                     <DropDownList class="operation-btn-item" v-if="record.projectStatus == 5">
                         <template #dropDownContent>
                             <ul class="operation-btn-more">
+                                <li class="operation-btn-more-li" @click="showModalEvent">
+                                    资质盖章
+                                </li>
                                 <li
                                     class="operation-btn-more-li"
                                     v-softDog="{
@@ -383,7 +386,7 @@
 </template>
 
 <script setup>
-    import { ref, reactive, nextTick, onBeforeMount, onMounted, watch, computed } from 'vue';
+    import { ref, reactive, nextTick, onBeforeMount, onMounted, watch, computed, h } from 'vue';
     import SearchBar from '@/components/searchBar/SearchBar.vue';
     import TableList from '@/components/tableList/TableList.vue';
     import DropDownList from '@/components/tableList/components/DropDownList.vue';
@@ -671,6 +674,44 @@
             openDeleteModalRef.value.openDeleteModalFn(file);
         });
     };
+    // 资质盖章
+    const showModalEvent = () => {
+        // 资质盖章服务弹出提示
+        Modal.info({
+                width: 400,
+                title: '资质盖章',
+                icon: null,
+                autoFocusButton: null,
+                content: h(
+                    'div',
+                    {
+                        class: 'softdog-modal-content',
+                    },
+                    [
+                        h('p', '如需资质盖章服务可联系平台客服'),
+                        h(
+                            'p',
+                            {
+                                class: 'softdog-modal-description',
+                            },
+                            [
+                                '',
+                                h('div', [
+                                    '平台客服：',
+                                    h(
+                                        'span',
+                                        {
+                                            class: 'self-bar',
+                                        },
+                                        '155-6259-8617',
+                                    ),
+                                ]),
+                            ],
+                        ),
+                    ],
+                ),
+            });
+    }
     // 弹窗操作之后更新列表
     const getUpdateList = (val) => {
         openDeleteModal.value = false;

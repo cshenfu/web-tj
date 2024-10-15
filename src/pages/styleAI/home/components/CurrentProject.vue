@@ -183,7 +183,7 @@
 </template>
 
 <script setup>
-    import { ref, nextTick, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
+    import { ref, nextTick, toRefs, onBeforeMount, onMounted, watchEffect, computed, h } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import DeleteModalProject from '../../project/components/DeleteModalProject.vue';
     import OptimizationModal from '../../project/components/OptimizationModal.vue';
@@ -197,6 +197,7 @@
     import dayjs from 'dayjs';
     import { postLog } from '@/api/modules/userLog.js';
     import DropDownList from '@/components/tableList/components/DropDownList.vue';
+    import {Modal} from 'ant-design-vue';
     const obsUpload = useObsUpload();
     const route = useRoute();
     const router = useRouter();
@@ -351,6 +352,44 @@
             }
         });
     };
+    // 资质盖章
+    const stampFile = () => {
+        // 资质盖章服务弹出提示
+        Modal.info({
+            width: 400,
+            title: '资质盖章',
+            icon: null,
+            autoFocusButton: null,
+            content: h(
+                'div',
+                {
+                    class: 'softdog-modal-content',
+                },
+                [
+                    h('p', '如需资质盖章服务可联系平台客服'),
+                    h(
+                        'p',
+                        {
+                            class: 'softdog-modal-description',
+                        },
+                        [
+                            '',
+                            h('div', [
+                                '平台客服：',
+                                h(
+                                    'span',
+                                    {
+                                        class: 'self-bar',
+                                    },
+                                    '155-6259-8617',
+                                ),
+                            ]),
+                        ],
+                    ),
+                ],
+            ),
+        });
+    };
     // 打印文件
     const printFile = async (file) => {
         let { checkPackage } = await useProjectHandle();
@@ -427,6 +466,11 @@
             icon: 'xiazai',
             clickEvents: (e) => downFile(e),
         },
+        stamp: {
+            btnNme: '资质盖章',
+            icon: 'xiazai',
+            clickEvents: (e) => stampFile(e),
+        },
         optimize: {
             btnNme: '一键优化',
             icon: 'youhua',
@@ -437,7 +481,7 @@
             icon: 'dayin',
             clickEvents: (e) => printFile(e),
         },
-        previewAtuo:  {
+        previewAtuo: {
             btnNme: '预览',
             icon: 'xianshi',
             clickEvents: (e) => checkAutoFile(e),
@@ -483,12 +527,23 @@
                 class: 'finish-state',
                 name: '已完成',
             },
-            proposalBtns: [commonBtns.preview, commonBtns.download, commonBtns.adjust, commonBtns.print],
-            autoBtns: [
-                commonBtns.previewAtuo,
+            proposalBtns: [
+                commonBtns.preview,
+                commonBtns.download,
                 commonBtns.adjust,
+                commonBtns.print,
+                commonBtns.delete,
             ],
-            btns: [commonBtns.preview, commonBtns.download, commonBtns.adjust, commonBtns.optimize, commonBtns.print],
+            autoBtns: [commonBtns.previewAtuo, commonBtns.adjust, commonBtns.delete],
+            btns: [
+                commonBtns.preview,
+                commonBtns.stamp,
+                commonBtns.optimize,
+                commonBtns.adjust,
+                commonBtns.download,
+                commonBtns.print,
+                commonBtns.delete,
+            ],
         },
     };
     // 项目数据
