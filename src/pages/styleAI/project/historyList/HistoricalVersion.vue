@@ -193,7 +193,7 @@
 </template>
 
 <script setup>
-    import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed, h } from 'vue';
+    import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed, h, nextTick } from 'vue';
     import TableList from '@/components/tableList/TableList.vue';
     import DropDownList from '@/components/tableList/components/DropDownList.vue';
     import DeleteModalProject from '../components/DeleteModalProject.vue';
