@@ -92,56 +92,6 @@
             isParseInt: true,
             isShow: true,
         },
-        // {
-        //     name: '风电机组5MW',
-        //     dataIndex: 'windGroupJson',
-        //     unit: '元/台',
-        //     default: '--',
-        //     price: null,
-        //     min: 1300,
-        //     max: 1800,
-        //     isEdit: true,
-        // },
-        // {
-        //     name: '塔筒387.21t',
-        //     dataIndex: 'towerJson',
-        //     unit: '元/台',
-        //     default: '--',
-        //     price: null,
-        //     min: 9800,
-        //     max: 10800,
-        //     isEdit: true,
-        // },
-        // {
-        //     name: '主变压器SZ18-100000/110',
-        //     dataIndex: 'boosterJson',
-        //     unit: '元/台',
-        //     default: '--',
-        //     price: null,
-        //     min: 20,
-        //     max: 100,
-        //     isEdit: true,
-        // },
-        // {
-        //     name: '110kV GIS组合电器',
-        //     dataIndex: 'fundingRatio',
-        //     unit: '元/套',
-        //     default: 20,
-        //     price: null,
-        //     min: 20,
-        //     max: 100,
-        //     isEdit: true,
-        // },
-        // {
-        //     name: `无功补偿装置SVG（±20Mvar，35kV）`,
-        //     dataIndex: 'svgGroupJson',
-        //     unit: '元/套',
-        //     default: '--',
-        //     price: null,
-        //     min: 20,
-        //     max: 100,
-        //     isEdit: true,
-        // },
         {
             name: '定员人数',
             dataIndex: 'fixNumPerson',
@@ -330,7 +280,7 @@
         if (step == 2) {
             await onInitParam();
             // 调整回显
-            if (route.query.type) {
+            if (route.query.type == 'edit') {
                 columns.value = [
                     {
                         title: '费用项',
@@ -386,6 +336,9 @@
                         type: 1,
                     },
                 ];
+                if (route.query.type == 'draft') {
+                    echoData();
+                }
             }
         }
     };
@@ -437,6 +390,12 @@
                 //     ele.price = null;
                 // }
                 ele.price = projectDetail[ele.dataIndex];
+                // 草稿状态下还要把默认和调整值一致的去除掉
+                if (route.query.type == 'draft') {
+                    if (projectDetail[ele.dataIndex] == ele.default) {
+                        ele.price = null;
+                    }
+                }
                 if ((ele.dataIndex == 'unitStaticInvestment' || ele.dataIndex == 'investmentEnergyStorageUnits') && !projectDetail[ele.dataIndex]) {
                     console.log('进来，', ele.price, ele.default);
                     ele.price = ele.default;
