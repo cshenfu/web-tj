@@ -158,9 +158,9 @@ export const routes = [{
                         meta: {
                             title: '我的服务',
                             parentActiveKey: 'wind',
-                            iconActive: 'shouyexuanzhong',
-                            icon: 'shouyemoren',
-                            // leftMenu: true //左侧菜单标识
+                            iconActive: 'fuwuxuanzhong',
+                            icon: 'fuwumoren',
+                            leftMenu: true //左侧菜单标识
                         },
                     },
                 ]
