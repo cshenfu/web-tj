@@ -226,7 +226,7 @@
                                 value: {
                                     callback: () => {
                                         router.push({
-                                            path: '/styleAI',
+                                            path: process.env.PACK_NAME === 'photovoltaicAI'?'/pv': '/styleAI',
                                         });
                                     },
                                     isExistPackage: `${res.data?.isExistPackage}`

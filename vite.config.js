@@ -6,8 +6,38 @@ import viteCompression from 'vite-plugin-compression';
 import visualizer from 'rollup-plugin-visualizer';
 import * as path from 'path';
 import vitePluginRequire from 'vite-plugin-require';
+import { createHtmlPlugin } from 'vite-plugin-html'
 // https://vitejs.dev/config/
-const env = process.env.NODE_ENV;
+const env = process.env;
+
+const htmlParams = {
+    styleAI: {
+      minify: 'terser',
+      pages: [
+        {
+          filename: 'styleAI',
+          entry: '/src/pages/styleAI/main.js',
+          template: 'index.html',
+        },
+      ],
+    },
+    photovoltaicAI: {
+      minify: 'terser',
+      pages: [
+        {
+          filename: 'photovoltaicAI',
+          entry: '/src/pages/photovoltaicAI/main.js',
+          template: 'index.html',
+        },
+      ],
+    },
+    default: {
+        minify: 'terser',
+        entry: 'src/main.js',
+        template: 'index.html'
+
+    }
+  }
 
 module.exports = defineConfig({
     base: './',
@@ -46,6 +76,9 @@ module.exports = defineConfig({
             replacement: path.resolve(__dirname, './src')
         }],
     },
+    define: {
+        'process.env': process.env
+    },
     plugins: [
         // commonjs(),
         vue({
@@ -68,18 +101,20 @@ module.exports = defineConfig({
         vitePluginRequire({
             filters: '/.js$|.jsx$|.vue$'
         }),
+        createHtmlPlugin(env.PACK_NAME?htmlParams[env.PACK_NAME]:htmlParams.default),
     ],
     build: {
         chunkSizeWarningLimit: 3000,
-        sourcemap: env !== 'production',
+        // sourcemap: env.NODE_ENV !== 'production',
+        sourcemap: true,
         minify: 'terser',
         manifest: false,
         terserOptions: {
             compress: {
-                drop_console: env === 'production',
-                // drop_console: env === false,
-                // drop_debugger:env === 'production',
-                drop_debugger: env === false,
+                // drop_console: env.NODE_ENV === 'production',
+                drop_console: true,
+                // drop_debugger:env.NODE_ENV === 'production',
+                drop_debugger: true,
             },
         },
         rollupOptions: {
