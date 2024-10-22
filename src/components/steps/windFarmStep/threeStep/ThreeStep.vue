@@ -291,14 +291,14 @@
         eventBus.on('validateStep', onValidateStep);
     });
     onUnmounted(() => {
-        eventBus.off('validateStep');
+        eventBus.off('validateStep', onValidateStep);
     });
     // 监听当前是第几步骤
     const onValidateStep = async (step) => {
         if (step == 3) {
             await onInitParam();
             // 调整回显
-            if (route.query.type) {
+            if (route.query.type == 'edit') {
                 columns.value = [
                     {
                         title: '费用项',
@@ -354,6 +354,9 @@
                         type: 1,
                     },
                 ];
+                if (route.query.type == 'draft') {
+                    echoData();
+                }
             }
         }
     };
@@ -385,7 +388,8 @@
         }
     };
     const filterDataSource = (data) => {
-        return route.query.type == 'edit' ? data : data.filter((ele) => !ele.isEdit);
+        const originData = JSON.parse(JSON.stringify(data))
+        return route.query.type == 'edit' ? originData : originData.filter((ele) => !ele.isEdit);
     };
     // 根据字段名称查找对应的index
     const getIndex = (dataIndex) => {
@@ -396,12 +400,18 @@
     const echoData = async () => {
         const data = await selectProjectInfoById({ id: sessionStorage.getItem('projectID') });
         if (data && data.code == 200) {
-            const projectDetail = data.data.projectDetailDTO || {};
+            const projectDetail = data.data.projectDetailDTO ? JSON.parse(JSON.stringify(data.data.projectDetailDTO)) : {};
             dataSource.value.map((ele) => {
                 // if (projectDetail[ele.dataIndex] !== ele.default) {
                 //     ele.price = projectDetail[ele.dataIndex];
                 // }
                 ele.price = projectDetail[ele.dataIndex];
+                // 草稿状态下还要把默认和调整值一致的去除掉
+                if (route.query.type == 'draft') {
+                    if (projectDetail[ele.dataIndex] == ele.default) {
+                        ele.price = null;
+                    }
+                }
             });
 
             // 特殊字段（风电机组、塔筒、变压器、svg）数据处理
@@ -438,6 +448,7 @@
             }
             projectDetailID.value = projectDetail.id || '';
         }
+        console.log('fangshu', dataSource.value);
     };
     // 验证服务的有效性
     const checkPackage = async () => {
