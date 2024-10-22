@@ -177,8 +177,8 @@
                 );
                 map.addOverLay(circle);
                 const handler = new T.PolygonTool(map, {});
-                areaPolygon.value += handler.getArea(polygon.getLngLats()[0]);
-                console.log(handler.getArea(polygon.getLngLats()[0]), '场区拐点面积');
+                areaPolygon.value += areaPolygon.value += radius * radius * Math.PI;
+                // console.log(handler.getArea(polygon.getLngLats()[0]), '场区拐点面积');
                 zoom.value = 10;
                 map.centerAndZoom(new T.LngLat(pointData[0][0][1], pointData[0][0][0]), zoom.value);
             }
