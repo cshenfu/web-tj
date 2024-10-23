@@ -130,7 +130,7 @@
 import { ref,nextTick} from 'vue';
 import Upload from './Upload.vue';
 import {checkWindTowerFileData,} from '@/api/modules/secondStep';
-import { useObsUpload } from '../obsClient/obsUpload';
+import { useObsUpload } from '@/components/obsClient/obsUpload';
 import { fileIconList } from '@/assets/js/static.js';
 import { cloneDeep } from 'lodash-es';
 import { message, Modal } from 'ant-design-vue';

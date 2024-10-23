@@ -61,9 +61,9 @@
 
 <script setup>
     import { onBeforeMount, onMounted, watchEffect, onBeforeUnmount, ref } from 'vue';
-    import secondStep from '@/components/steps/proposalStep/secondStep/secondStep.vue';
+    import secondStep from '@/components/steps/wind/proposalStep/secondStep/secondStep.vue';
     import steps from '@/components/steps/Steps.vue';
-    import FirstStep from '@/components/steps/proposalStep/firstStep/FirstStep.vue';
+    import FirstStep from '@/components/steps/wind/proposalStep/firstStep/FirstStep.vue';
     import { useRouter } from 'vue-router';
     import useUserStore from '@/pinia/modules/login';
     import tdMapNew from '@/components/polyMap/tdMapNew.vue';
@@ -92,7 +92,8 @@
         window.removeEventListener('unload', handleBeforeUnload);
     });
 </script>
-<style scoped lang="less">
+<style scoped lang="scss">
+$primary-color: var(--test);
     .full-step {
         transform: translateX(-80%);
     }
@@ -122,6 +123,7 @@
             left: 26px;
             cursor: pointer;
             z-index: 999;
+            color: $primary-color;
         }
     }
     .tdMap-template {

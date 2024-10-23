@@ -242,11 +242,11 @@
     import { useDebounceFn } from '@vueuse/core';
     import { reactive, ref, onMounted, watch, h, nextTick } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
-    import fanClassify from '../components/fanClassify/fanClassify.vue';
+    import fanClassify from '@/components/steps/components/fanClassify/fanClassify.vue';
     import { message, Modal } from 'ant-design-vue';
     import eventBus from '@/utils/eventBus';
-    import AnemometerTower from '@/components/upload/AnemometerTower.vue';
-    import uploadFolder from '../components/UploadFolder.vue';
+    import AnemometerTower from '@/components/steps/components/upload/AnemometerTower.vue';
+    import uploadFolder from '@/components/steps/components/UploadFolder.vue';
     import {
         uniqueIdentification, // 生成唯一标识
         saveFormData, // 保存更新提交表单（新增）
@@ -255,12 +255,12 @@
     } from '@/api/modules/autoStep';
     import { PACKAGE_TYPE, obsClientInfo } from '@/assets/js/static.js';
     import { coverPoints } from '@/api/modules/base.js';
-    import fieldPoint from '../components/fieldPoint/fieldPoint.vue';
-    import fanPoint from '../components/fanPoint/fanPoint.vue';
+    import fieldPoint from '@/components/steps/components/fieldPoint/fieldPoint.vue';
+    import fanPoint from '@/components/steps/components/fanPoint/fanPoint.vue';
     import usefieldFanDataStore from '@/pinia/modules/fieldFanData.js';
     import { useObsUpload } from '@/components/obsClient/obsUpload.js';
     import shp from '@/assets/js/shp.esm.js';
-    import Upload from '../../upload/Upload.vue';
+    import Upload from '@/components/steps/components/upload/Upload.vue';
     import { cloneDeep } from 'lodash-es';
     import { checkRadius } from '@/api/modules/secondStep';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
@@ -1532,7 +1532,7 @@
 </script>
 <style scoped lang="scss">
     @import './AutoStep.scss';
-    @import '../components/handlePoint/handlePoint.scss';
+    @import '@/components/steps/components/handlePoint/handlePoint.scss';
 </style>
 <style>
     .modal-content-div p:first-child {

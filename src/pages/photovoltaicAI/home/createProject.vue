@@ -83,10 +83,10 @@
 
 <script setup>
     import { onBeforeMount, onMounted, watchEffect, onBeforeUnmount, ref } from 'vue';
-    import secondStep from '@/components/steps/windFarmStep/secondStep/secondStep.vue';
+    import secondStep from '@/components/steps/light/lightFarmStep/secondStep/secondStep.vue';
     import steps from '@/components/steps/Steps.vue';
-    import ThreeStep from '@/components/steps/windFarmStep/threeStep/ThreeStep.vue';
-    import FirstStep from '@/components/steps/windFarmStep/firstStep/FirstStep.vue';
+    import ThreeStep from '@/components/steps/light/lightFarmStep/threeStep/ThreeStep.vue';
+    import FirstStep from '@/components/steps/light/lightFarmStep/firstStep/FirstStep.vue';
     import { useRouter } from 'vue-router';
     import useUserStore from '@/pinia/modules/login';
     import tdMapNew from '@/components/polyMap/tdMapNew.vue';
@@ -115,7 +115,8 @@
         window.removeEventListener('unload', handleBeforeUnload);
     });
 </script>
-<style scoped lang="less">
+<style scoped lang="scss">
+$primary-color: var(--test);
     .full-step {
         transform: translateX(-80%);
     }
@@ -145,6 +146,7 @@
             left: 26px;
             cursor: pointer;
             z-index: 999;
+            color: $primary-color;
         }
     }
     .tdMap-template {

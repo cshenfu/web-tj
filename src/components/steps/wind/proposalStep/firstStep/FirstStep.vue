@@ -166,7 +166,7 @@
     } from '@/api/modules/proposalStep';
     import { PACKAGE_TYPE } from '@/assets/js/static.js';
     import { coverPoints, getDictionary } from '@/api/modules/base.js';
-    import fieldPoint from '../../components/fieldPoint/fieldPoint.vue';
+    import fieldPoint from '../../../components/fieldPoint/fieldPoint.vue';
     import usefieldFanDataStore from '@/pinia/modules/fieldFanData.js';
     import { useObsUpload } from '@/components/obsClient/obsUpload.js';
     const fieldFanDataStore = usefieldFanDataStore();
@@ -929,7 +929,7 @@
 </script>
 <style scoped lang="scss">
     @import './FirstStep.scss';
-    @import '../../components/handlePoint/handlePoint.scss';
+    @import '../../../components/handlePoint/handlePoint.scss';
 </style>
 <style>
     .modal-content-div p:first-child {

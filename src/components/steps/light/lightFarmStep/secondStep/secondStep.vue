@@ -512,10 +512,10 @@
         ICE_THICKNESS_OPTIONS,
         POWER_GRID_OPTIONS,
     } from './secondStep';
-    import { useShowBtn } from '../../step';
-    import Upload from '@/components/upload/Upload.vue';
-    import AnemometerTower from '@/components/upload/AnemometerTower.vue';
-    import ClimateTip from '../../components/ClimateTip.vue';
+    import { useShowBtn } from '@/components/steps/step';
+    import Upload from '@/components/steps/components/upload/Upload.vue';
+    import AnemometerTower from '@/components/steps/components/upload/AnemometerTower.vue';
+    import ClimateTip from '@/components/steps/components/ClimateTip.vue';
     import { message, Modal } from 'ant-design-vue';
     import {
         checkWindTowerFileData,
@@ -527,7 +527,7 @@
     import { selectProjectInfoById } from '@/api/modules/firstStep';
     const { imgShowBtnIndex, showImgDelteBtn, hideImgDelteBtn } = useShowBtn();
     import { cloneDeep } from 'lodash-es';
-    import uploadFolder from '../../components/UploadFolder.vue';
+    import uploadFolder from '@/components/steps/components/UploadFolder.vue';
     import {templatePath,PACKAGE_TYPE} from '@/assets/js/static.js';
     import { coverPoints } from '@/api/modules/base.js';
     import usefieldFanDataStore from '@/pinia/modules/fieldFanData.js';

@@ -64,7 +64,7 @@
 
 <script setup>
     import { onBeforeMount, onMounted, watchEffect, onBeforeUnmount, ref } from 'vue';
-    import AutoStep from '@/components/steps/autoStep/AutoStep.vue';
+    import AutoStep from '@/components/steps/wind/autoStep/AutoStep.vue';
     import { useRouter } from 'vue-router';
     import useUserStore from '@/pinia/modules/login';
     import { message } from 'ant-design-vue';
@@ -134,7 +134,8 @@
         window.removeEventListener('unload', handleBeforeUnload);
     });
 </script>
-<style scoped lang="less">
+<style scoped lang="scss">
+$primary-color: var(--test);
     .full-step {
         transform: translateX(-80%);
     }
@@ -164,6 +165,7 @@
             left: 26px;
             cursor: pointer;
             z-index: 999;
+            color: $primary-color;
         }
     }
     .tdMap-template {

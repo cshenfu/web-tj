@@ -276,8 +276,8 @@
     import { useDebounceFn } from '@vueuse/core';
     import { reactive, ref, onMounted, watch, h, nextTick, onBeforeMount } from 'vue';
     import { useRoute } from 'vue-router';
-    import fanClassify from '../../components/fanClassify/fanClassify.vue';
-    import uploadImg from '../../components/uploadImg/uploadImg.vue';
+    import fanClassify from '@/components/steps/components/fanClassify/fanClassify.vue';
+    import uploadImg from '@/components/steps/components/uploadImg/uploadImg.vue';
     import { message, Modal } from 'ant-design-vue';
     import eventBus from '@/utils/eventBus';
     import {
@@ -288,8 +288,8 @@
     } from '@/api/modules/firstStep';
     import { PACKAGE_TYPE } from '@/assets/js/static.js';
     import { coverPoints, getDictionary } from '@/api/modules/base.js';
-    import fieldPoint from '../../components/fieldPoint/fieldPoint.vue';
-    import fanPoint from '../../components/fanPoint/fanPoint.vue';
+    import fieldPoint from '@/components/steps/components/fieldPoint/fieldPoint.vue';
+    import fanPoint from '@/components/steps/components/fanPoint/fanPoint.vue';
     import usefieldFanDataStore from '@/pinia/modules/fieldFanData.js';
     import { useObsUpload } from '@/components/obsClient/obsUpload.js';
     import shp from '@/assets/js/shp.esm.js';

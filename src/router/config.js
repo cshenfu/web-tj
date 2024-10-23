@@ -1,6 +1,8 @@
 import createProject from '@/pages/styleAI/home/createProject.vue';
 import createAutoProject from '@/pages/styleAI/home/createAutoProject.vue';
 import createProposalProject from '@/pages/styleAI/home/createProposalProject.vue';
+
+import createLightProject from '@/pages/photovoltaicAI/home/createProject.vue';
 const STYLEAI_ROUTES = [
     {
         path: '/styleAI',
@@ -174,50 +176,6 @@ const PHOTOVOLTAICAI_ROUTES = [
             title: '光御AI',
             activeKey: 'light',
         },
-        // children: [{
-        //     path: '/pv/home',
-        //     name: 'pvHome',
-        //     component: () => import('@/pages/photovoltaicAI/home/Home.vue'),
-        //     meta: {
-        //         title: '光御首页',
-        //         parentActiveKey: 'light',
-        //         iconActive: 'shouyexuanzhong',
-        //         icon: 'shouyemoren',
-        //         leftMenu: true,
-        //         iconIsLight: true
-        //     },
-        // },{
-        //     path: '/pv/create',
-        //     name: 'pvCreateProject',
-        //     // component: () => import('@/pages/styleAI/home/createProject.vue'),
-        //     component: createProject,
-        //     meta: {
-        //         title: '创建一键可研项目',
-        //         isShowLeftMenu: 'no', // 是否展示左侧菜单
-        //         parentActiveKey: 'light',
-        //     },
-        // },{
-        //     path: '/pv/project',
-        //     name: 'pvProject',
-        //     component: () => import('@/pages/projectList/Project.vue'),
-        //     meta: {
-        //         title: '我的项目',
-        //         leftMenu: true,
-        //         iconActive: 'wodexiangmuxuanzhong',
-        //         icon: 'wodexiangmumoren',
-        //         parentActiveKey: 'light',
-        //         iconIsLight: true
-        //     },
-        // },{
-        //     path: '/pv/reportResult',
-        //     name: 'pvReportResult',
-        //     component: () => import('@/pages/resultReport/ReportResult.vue'),
-        //     meta: {
-        //         title: '项目结果页',
-        //         leftActive: '/pv/project',
-        //         parentActiveKey: 'light',
-        //     },
-        // },]
         children: [{
             path: '/pv/home',
             name: 'pvHome',
@@ -235,7 +193,7 @@ const PHOTOVOLTAICAI_ROUTES = [
             path: '/pv/create',
             name: 'pvCreateProject',
             // component: () => import('@/pages/styleAI/home/createProject.vue'),
-            component: createProject,
+            component: createLightProject,
             meta: {
                 title: '创建一键可研项目',
                 isShowLeftMenu: 'no', // 是否展示左侧菜单

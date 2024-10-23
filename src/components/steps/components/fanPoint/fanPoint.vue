@@ -37,7 +37,7 @@
 <script setup>
     import { ref, watch, onBeforeMount, onBeforeUnmount  } from 'vue';
     import { templatePath } from '@/assets/js/static.js';
-    import Upload from '@/components/upload/Upload.vue';
+    import Upload from '@/components/steps/components/upload/Upload.vue';
     import eventBus from '@/utils/eventBus';
     import { useObsUpload } from '@/components/obsClient/obsUpload';
     import { InfoCircleOutlined } from '@ant-design/icons-vue';

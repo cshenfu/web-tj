@@ -102,7 +102,7 @@
     import { message, Upload } from 'ant-design-vue';
     import { LoadingOutlined } from '@ant-design/icons-vue';
     import { fileIconList } from '@/assets/js/static.js';
-    import { useObsUpload } from '../obsClient/obsUpload';
+    import { useObsUpload } from '@/components/obsClient/obsUpload';
     const props = defineProps({
         multiple: {
             type: Boolean,
