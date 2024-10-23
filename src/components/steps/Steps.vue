@@ -37,8 +37,11 @@
 <script setup>
     import eventBus from '@/utils/eventBus';
     import { reactive, ref, onMounted, onUnmounted } from 'vue';
+    import usePublicDataStore from '@/pinia/modules/public';
+    const publicDataStore = usePublicDataStore()
     // import ObsClient from '@/components/obsClient/obsClient.vue'; 
     let stepCount = ref(0);
+    let packageType = ref(0); // 0代表风电、1代表光伏
     const props = defineProps({
         // 1 风电可研 2 项目建议书
         type: {
@@ -47,6 +50,7 @@
         },
     });
     onMounted(() => {
+        packageType.value = publicDataStore.headActiveKey == 'light' ? 1 : 0;
         eventBus.on('validateStep', onValidateStep);
         // setTimeout(() => {
         //     eventBus.emit('validateStep', 3);

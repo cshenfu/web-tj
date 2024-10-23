@@ -92,10 +92,18 @@
             class="project-table"
             :loading="loading"
             :tableData="dataList"
-            :tableColumn="DRAFT_AUTO_TABLE_LIST_CLOUMN"
+            :tableColumn="DRAFT_TABLE_PROPOSAL_LIST_CLOUMN"
             :page="page"
             @changePage="changePage"
         >
+            <template #value2="record">
+                <a-popover overlay-class-name="name-popover-self">
+                    <template #content>
+                        {{ record.value2 }}
+                    </template>
+                    <div class="ellipsis-text-name">{{ record.value2 }}</div>
+                </a-popover>
+            </template>
             <template #projectName="record">
                 <a-popover overlay-class-name="name-popover-self">
                     <template #content>
@@ -112,15 +120,15 @@
                 <!-- <div>{{record.areaName}}</div> -->
             </template>
             <template #capacity="record">
-                <div>{{ record.currentProjectCapacity }}</div>
+                <div>{{ record.totalProjectCapacity }} /{{ record.currentProjectCapacity }}</div>
             </template>
             <template #createTime="record">
                 <div>{{ record.createTime?dayjs(record.createTime).format('YYYY-MM-DD HH:mm:ss'):'' }}</div>
             </template>
             <template #operation="record">
                 <div class="operation-btn">
-                    <span class="operation-btn-item" v-softDog="{callback: editFile, params: record, packageType: PACKAGE_TYPE.auto}">编辑</span>
-                    <span class="operation-btn-item" v-softDog="{callback: handleDeleteFile, params: record, packageType: PACKAGE_TYPE.auto}">删除</span>
+                    <span class="operation-btn-item" v-softDog="{callback: editFile, params: record, packageType:PACKAGE_TYPE.proposal}">编辑</span>
+                    <span class="operation-btn-item" v-softDog="{callback: handleDeleteFile, params: record, packageType:PACKAGE_TYPE.proposal}">删除</span>
                 </div>
             </template>
         </table-list>
@@ -129,19 +137,18 @@
             msg=" 确定删除此草稿内容吗?"
             @updateList="getUpdateList"
             v-if="openDraftDeleteModal"
-            >
+            :chooseListDetil="chooseListDetil">
         </delete-modal-project>
         <projectPackage :TipsDialogVisible="TipsDialogVisible" :messageType="messageType" @changeShowKey="TipsDialogVisible = false"></projectPackage>
     </div>
 </template>
 
 <script setup>
-    import { ref,onBeforeMount, onMounted, watch, nextTick, computed} from 'vue';
+    import { ref, nextTick, onBeforeMount, onMounted, watch, computed } from 'vue';
     import SearchBar from '@/components/searchBar/SearchBar.vue';
     import TableList from '@/components/tableList/TableList.vue';
-    // import TipsModal from './TipsModal.vue';
-    import {DRAFT_AUTO_TABLE_LIST_CLOUMN,getAreaData,removeEmpty,getAreaName,getProjectState } from '../../project';
     import DeleteModalProject from '../../components/DeleteModalProject.vue';
+    import { DRAFT_TABLE_PROPOSAL_LIST_CLOUMN,getAreaData,removeEmpty,getAreaName,getProjectState } from '../../project';
     import {optimize,detaleProject} from '@/api/modules/project';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     import dayjs from 'dayjs';
@@ -152,15 +159,17 @@
     import {PACKAGE_TYPE,} from '@/assets/js/static.js';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
     const props = defineProps({
+        draftListTotal: {
+            type: Number,
+            default: 0,
+        },
     });
     const emits= defineEmits([]);
     const router = useRouter();
     const messageType = ref(4);
     const TipsDialogVisible = ref(false);
     let areaDataStore = useAreaDataStore();
-    const areaCodeOptions = computed(() => {
-        return areaDataStore.areaArr;
-    });
+    const  areaCodeOptions = ref(areaDataStore.areaArr);
     const searchKey = ref({
         areaCode: [],
         minCurrentProjectCapacity:'',
@@ -204,9 +213,9 @@
     const initData = async() => {
         dataList.value = [];
         searchCont.value.projectStatus = 1;
-        searchCont.value.itemType = PACKAGE_TYPE.auto;
+        searchCont.value.itemType = PACKAGE_TYPE.proposal;
         let {initDataList} = await useProjectHandle();
-        await initDataList(searchCont.value,page).then((res)=> {
+        await initDataList(searchCont.value,page, PACKAGE_TYPE.proposal).then((res)=> {
             dataList.value = res.dataLists.value;
             page.value.totalNum = res.total.value;
             loading.value = res.loading.value;
@@ -218,11 +227,13 @@
         page.value.pageSize = 10;
         for (const key in searchKey.value) {
             if (Object.hasOwnProperty.call(searchKey.value, key)) {
-                searchKey.value[key] = null;
+                searchKey[key] = null;
             }
         }
         searchKey.value.areaCode = [];
         searchKey.value.dataTime = [];
+        searchKey.value.minCurrentProjectCapacity = '';
+        searchKey.value.maxCurrentProjectCapacity = '';
         handleSearch(searchKey.value,1);
     };
 
@@ -230,7 +241,7 @@
     const editFile = (file) => {
         sessionStorage.setItem('projectID',file.id);
         router.push({
-            path: '/styleAI/createAuto',
+            path: '/styleAI/createProposal',
             query: {
                 type: 'draft',
             },
@@ -243,7 +254,7 @@
     const handleDeleteFile = (file) => {
         openDraftDeleteModal.value = !openDraftDeleteModal.value;
         nextTick(()=> {
-            openDeleteModalRef.value && openDeleteModalRef.value.openDeleteModalFn(file)
+            openDeleteModalRef.value.openDeleteModalFn(file)
         })
     };
     const getUpdateList = (val)=> {
@@ -267,6 +278,7 @@
 </script>
 <style scoped lang="scss">
     @import '../../project.scss';
+    $primary-color: var(--test);
     .my-draft-list {
         .my-project-list-search {
             display: flex;
@@ -332,7 +344,7 @@
                 }
 
                 &.active {
-                    border-color: #036b64;
+                    border-color: $primary-color;
                 }
 
                 &.error {
@@ -405,7 +417,7 @@
         }
 
         .green {
-            color: #036b64;
+            color: $primary-color;
         }
     }
 </style>

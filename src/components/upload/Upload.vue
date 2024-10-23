@@ -320,6 +320,7 @@
     });
 </script>
 <style scoped lang="scss">
+$primary-color: var(--test);
     .upload-content {
         margin-top: 20px;
         :deep(.ant-upload-disabled) {
@@ -345,7 +346,7 @@
                 cursor: pointer;
                 transition: border-color linear 0.2s;
                 &:hover {
-                    border-color: #036b64;
+                    border-color: $primary-color;
                 }
             }
         }

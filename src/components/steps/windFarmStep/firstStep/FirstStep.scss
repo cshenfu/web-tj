@@ -1,4 +1,6 @@
-$primary-color: #036b64;
+$primary-color: var(--test);
+$primary-light-color: var(--testLight);
+$primary-gradation-color: var(--testGradation);
 $illustrate-color: #7C8294;
 
 .frist-step-form {
@@ -205,7 +207,7 @@ $illustrate-color: #7C8294;
         transition: all linear 0.2s;
 
         &:hover {
-            background: #E5F0EF;
+            background: $primary-light-color;
         }
 
         span {
@@ -228,9 +230,9 @@ $illustrate-color: #7C8294;
             width: 200px;
             height: 44px;
             border-radius: 4px;
-            border: 2px solid #036b64;
+            border: 2px solid $primary-color;
             background: #ffffff;
-            color: #036b64;
+            color: $primary-color;
             font-size: 16px;
             display: flex;
             align-items: center;
@@ -238,8 +240,8 @@ $illustrate-color: #7C8294;
             cursor: pointer;
 
             &.step-next {
-                box-shadow: 0px 5px 18px 0px #9ac4c1;
-                background: linear-gradient(90deg, #3fafa8 0%, #036b64 100%);
+                box-shadow: 0px 5px 18px 0px $primary-light-color;
+                background: $primary-gradation-color;
                 border: none;
                 color: #ffffff;
                 margin-left: 24px;
@@ -314,7 +316,7 @@ $illustrate-color: #7C8294;
         border-radius: 100%;
 
         &.active {
-            background: #036b64;
+            background: $primary-color;
             color: #ffffff;
         }
 

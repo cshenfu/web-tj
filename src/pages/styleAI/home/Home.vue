@@ -82,7 +82,7 @@
     import { useRouter } from 'vue-router';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     import projectPackage from '../../../components/projectPackage/projectPackage.vue';
-    import CurrentProject from './components/CurrentProject.vue';
+    import CurrentProject from '@/components/currentProject/CurrentProject.vue';
     import { PACKAGE_TYPE } from '@/assets/js/static.js';
     import { Modal } from 'ant-design-vue';
 

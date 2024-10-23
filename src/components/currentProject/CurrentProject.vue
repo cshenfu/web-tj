@@ -185,10 +185,10 @@
 <script setup>
     import { ref, nextTick, toRefs, onBeforeMount, onMounted, watchEffect, computed, h } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
-    import DeleteModalProject from '../../project/components/DeleteModalProject.vue';
-    import OptimizationModal from '../../project/components/OptimizationModal.vue';
+    import DeleteModalProject from '@/pages/projectList/components/DeleteModalProject.vue';
+    import OptimizationModal from '@/pages/projectList/components/OptimizationModal.vue';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
-    import { useProjectHandle } from '../../project/useProject';
+    import { useProjectHandle } from '@/pages/projectList/useProject';
     import { PACKAGE_TYPE } from '@/assets/js/static.js';
     import { useObsUpload } from '@/components/obsClient/obsUpload.js';
     import printJS from 'print-js';
@@ -589,5 +589,5 @@
     });
 </script>
 <style scoped lang="scss">
-    @import '../home.scss';
+    @import './CurrentProject.scss';
 </style>

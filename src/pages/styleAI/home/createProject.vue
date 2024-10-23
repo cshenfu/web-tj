@@ -115,7 +115,8 @@
         window.removeEventListener('unload', handleBeforeUnload);
     });
 </script>
-<style scoped lang="less">
+<style scoped lang="scss">
+ $primary-color: var(--test);
     .full-step {
         transform: translateX(-80%);
     }
@@ -145,6 +146,7 @@
             left: 26px;
             cursor: pointer;
             z-index: 999;
+            color: $primary-color;
         }
     }
     .tdMap-template {

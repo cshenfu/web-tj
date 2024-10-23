@@ -28,7 +28,7 @@ onMounted(()=> {
 <template>
   <a-config-provider :locale="zhCN"  :theme="{
       token: {
-        colorPrimary: '#036b64',
+        colorPrimary: '#FF8411',
       }
     }">
       <router-view></router-view>

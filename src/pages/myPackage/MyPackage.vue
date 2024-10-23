@@ -169,7 +169,8 @@ watchEffect(() => {
 
 </script>
 <style scoped lang='scss'>
-$primary-color: #036b64;
+$primary-color: var(--test);
+$primary-light-color: var(--testLight);
 $illustrate-color: #7C8294;
 
 .my-package {
@@ -200,7 +201,7 @@ $illustrate-color: #7C8294;
         height: 38px;
         line-height: 38px;
         padding: 0 24px;
-        background: #036B64;
+        background: $primary-color;
         border-radius: 4px;
         color: #fff;
       }
@@ -212,7 +213,7 @@ $illustrate-color: #7C8294;
     align-items: flex-start;
     justify-content: flex-start;
     height: 100%;
-    background: #F2F7F7;
+    background: $primary-light-color;
     margin: 0 24px;
 
     .package-content-left {

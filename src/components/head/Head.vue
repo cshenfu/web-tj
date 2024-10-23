@@ -25,7 +25,7 @@
                 </div>
                 <div class="pv-head" v-if="item.meta.activeKey =='light'">
                     <img src="@/assets/img/head/light.png" alt=""/>
-                    <img src="@/assets/img/head/light-info.png" alt="" class="light-pop"/>
+                    <!-- <img src="@/assets/img/head/light-info.png" alt="" class="light-pop"/> -->
                 </div>
             </template>
             </span>
@@ -54,8 +54,9 @@
 </template>
 <style scoped lang="scss">
     @import './Head.scss';
+    $primary-color: var(--test);
     :deep(.ant-dropdown-menu-item:hover) {
-        color: #036B64;
+        color: $primary-color;
         font-weight: bold;
         background-color: #f2f7f7;
     }

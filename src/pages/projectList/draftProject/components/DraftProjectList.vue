@@ -92,7 +92,7 @@
             class="project-table"
             :loading="loading"
             :tableData="dataList"
-            :tableColumn="DRAFT_TABLE_PROPOSAL_LIST_CLOUMN"
+            :tableColumn="DRAFT_TABLE_LIST_CLOUMN"
             :page="page"
             @changePage="changePage"
         >
@@ -127,8 +127,8 @@
             </template>
             <template #operation="record">
                 <div class="operation-btn">
-                    <span class="operation-btn-item" v-softDog="{callback: editFile, params: record, packageType:PACKAGE_TYPE.proposal}">编辑</span>
-                    <span class="operation-btn-item" v-softDog="{callback: handleDeleteFile, params: record, packageType:PACKAGE_TYPE.proposal}">删除</span>
+                    <span class="operation-btn-item" v-softDog="{callback: editFile, params: record, packageType:PACKAGE_TYPE.default}">编辑</span>
+                    <span class="operation-btn-item" v-softDog="{callback: handleDeleteFile, params: record, packageType:PACKAGE_TYPE.default}">删除</span>
                 </div>
             </template>
         </table-list>
@@ -148,7 +148,7 @@
     import SearchBar from '@/components/searchBar/SearchBar.vue';
     import TableList from '@/components/tableList/TableList.vue';
     import DeleteModalProject from '../../components/DeleteModalProject.vue';
-    import { DRAFT_TABLE_PROPOSAL_LIST_CLOUMN,getAreaData,removeEmpty,getAreaName,getProjectState } from '../../project';
+    import { DRAFT_TABLE_LIST_CLOUMN,getAreaData,removeEmpty,getAreaName,getProjectState } from '../../project';
     import {optimize,detaleProject} from '@/api/modules/project';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     import dayjs from 'dayjs';
@@ -169,7 +169,9 @@
     const messageType = ref(4);
     const TipsDialogVisible = ref(false);
     let areaDataStore = useAreaDataStore();
-    const  areaCodeOptions = ref(areaDataStore.areaArr);
+    const areaCodeOptions = computed(() => {
+        return areaDataStore.areaArr;
+    });
     const searchKey = ref({
         areaCode: [],
         minCurrentProjectCapacity:'',
@@ -213,9 +215,9 @@
     const initData = async() => {
         dataList.value = [];
         searchCont.value.projectStatus = 1;
-        searchCont.value.itemType = PACKAGE_TYPE.proposal;
+        searchCont.value.itemType = PACKAGE_TYPE.default;
         let {initDataList} = await useProjectHandle();
-        await initDataList(searchCont.value,page, PACKAGE_TYPE.proposal).then((res)=> {
+        await initDataList(searchCont.value,page).then((res)=> {
             dataList.value = res.dataLists.value;
             page.value.totalNum = res.total.value;
             loading.value = res.loading.value;
@@ -227,13 +229,11 @@
         page.value.pageSize = 10;
         for (const key in searchKey.value) {
             if (Object.hasOwnProperty.call(searchKey.value, key)) {
-                searchKey[key] = null;
+                searchKey.value[key] = null;
             }
         }
         searchKey.value.areaCode = [];
         searchKey.value.dataTime = [];
-        searchKey.value.minCurrentProjectCapacity = '';
-        searchKey.value.maxCurrentProjectCapacity = '';
         handleSearch(searchKey.value,1);
     };
 
@@ -241,7 +241,7 @@
     const editFile = (file) => {
         sessionStorage.setItem('projectID',file.id);
         router.push({
-            path: '/styleAI/createProposal',
+            path: '/styleAI/create',
             query: {
                 type: 'draft',
             },
@@ -278,6 +278,7 @@
 </script>
 <style scoped lang="scss">
     @import '../../project.scss';
+    $primary-color: var(--test);
     .my-draft-list {
         .my-project-list-search {
             display: flex;
@@ -343,7 +344,7 @@
                 }
 
                 &.active {
-                    border-color: #036b64;
+                    border-color: $primary-color;
                 }
 
                 &.error {
@@ -416,7 +417,7 @@
         }
 
         .green {
-            color: #036b64;
+            color: $primary-color;
         }
     }
 </style>

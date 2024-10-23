@@ -1,4 +1,5 @@
-$primary-color: #036B64;
+$primary-color: var(--test);
+$primary-light-color: var(--testLight);
 $font-color:#363B4D;
 .handle-point-component{
     width: 536px;
@@ -20,7 +21,7 @@ $font-color:#363B4D;
         display: flex;
         justify-content: space-between;
         border-radius: 20px;
-        background: #E5F0EF;
+        background: $primary-light-color;
         margin-right: 8px;
         i{
             font-style: normal;

@@ -4,7 +4,7 @@ import pinia from '@/pinia'
 
 import Antd from 'ant-design-vue';
 import 'ant-design-vue/dist/reset.css';
-import '@/assets/css/rest.css';
+import '@/assets/css/rest.scss';
 import '@/assets/css/global.scss';
 import router from '@/router/router.js';
 

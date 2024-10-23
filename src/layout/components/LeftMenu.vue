@@ -40,7 +40,7 @@
                                 ? item.meta.iconActive
                                 : item.meta.icon
                         "
-                        class="left-icon"
+                        class="left-icon" :style="{ 'color' : item.meta.iconIsLight ? '#ff8411' : '#109B8F'}"
                     ></iconpark-icon>
                 </template>
                 <span>{{ item.meta.title }}</span>
@@ -147,6 +147,8 @@
     })
 </script>
 <style scoped lang="scss">
+$primary-color: var(--test);
+$primary-light-color: var(--testLight);
     .left-menu {
         background: #ffffff;
         backdrop-filter: blur(10px);
@@ -164,9 +166,9 @@
             cursor: pointer;
 
             &:hover {
-                color: #036b64;
-                border-left: 3px solid #109b8f;
-                background: #f2f7f7;
+                color: $primary-color;
+                border-left: 3px solid $primary-color;
+                background: $primary-light-color;
             }
 
             .left-icon {
@@ -176,9 +178,9 @@
         }
 
         .left-menu-active {
-            color: #036b64;
-            border-left: 3px solid #109b8f;
-            background: #f2f7f7;
+            color: $primary-color;
+            border-left: 3px solid $primary-color;
+            background: $primary-light-color;
             font-weight: bold;
         }
     }
@@ -192,7 +194,7 @@
       border-inline-end: none;
     }
     :deep(.ant-menu-light:not(.ant-menu-horizontal) .ant-menu-item:not(.ant-menu-item-selected):hover) {
-      background-color: #f2f7f7;
+      background-color: $primary-light-color;
     }
     :deep(.ant-menu-item) {
       margin: 0;
@@ -203,9 +205,10 @@
       line-height: 44px;
     }
     :deep(.ant-menu-item-selected) {
-      background-color: #f2f7f7;
-      border-left-color: #036b64;
+      background-color: $primary-light-color;
+      border-left-color: $primary-color;
       font-weight: bold;
+      color: $primary-color;
     }
     :deep(.ant-menu-title-content) {
       padding-left: 2px;

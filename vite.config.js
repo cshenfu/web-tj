@@ -33,7 +33,7 @@ const htmlParams = {
     },
     default: {
         minify: 'terser',
-        entry: 'src/main.js',
+        entry: '/src/main.js',
         template: 'index.html'
 
     }

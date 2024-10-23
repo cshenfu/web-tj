@@ -20,6 +20,7 @@
     </div>
 </template>
 <style scoped lang="scss">
+$primary-color: var(--test);
     .search-bar {
         display: flex;
         align-items: flex-start;
@@ -53,7 +54,7 @@
                 width: 14px;
                 height: 14px;
                 border-radius: 100%;
-                background: #036b64;
+                background: $primary-color;
                 color: #ffffff;
                 font-size: 12px;
                 display: flex;

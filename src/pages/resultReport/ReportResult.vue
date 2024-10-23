@@ -110,7 +110,8 @@
                             </span>
                             <span class="pointer-span" @click="saveTel">
                                 <iconpark-icon
-                                    style="color: #036b64; margin-top: 1px; margin-left: 8px"
+                                    class="wancheng-icon"
+                                    style="margin-top: 1px; margin-left: 8px"
                                     size="14"
                                     name="wancheng"
                                 ></iconpark-icon>
@@ -243,7 +244,6 @@
         return {
             width: barWidth.value + '%',
             height: '26px',
-            background: 'linear-gradient(90deg, #3FAFA8 0%, #049087 100%)',
         };
     });
     const errorBarStyle = {
@@ -418,6 +418,8 @@
     });
 </script>
 <style scoped lang="scss">
+$primary-gradation-color: var(--testGradation);
+$primary-color: var(--test);
 .report-result-template{
     overflow-y: auto;
     overflow-x: hidden;
@@ -481,7 +483,7 @@
                 width: 95%;
                 height: 26px;
                 border-radius: 19px;
-                background-color: linear-gradient(90deg, #3fafa8 0%, #049087 100%);
+                background-color: $primary-gradation-color;
                 position: relative;
             }
             .progress-bar__inner {
@@ -489,6 +491,7 @@
                 height: 100%;
                 transition: width 0.6s ease;
                 text-align: right;
+                background: $primary-gradation-color;
                 .progress__text {
                     line-height: 26px;
                     padding-right: var(--border-color);
@@ -533,7 +536,7 @@
             }
             .report-content-item {
                 font-weight: bold;
-                color: #036b64;
+                color: $primary-color;
                 cursor: pointer;
             }
         }
@@ -616,10 +619,10 @@
         position: relative;
     }
     .report-cover-item-active {
-        border-color: #036b64;
+        border-color: $primary-color;
         &::after {
             content: '√';
-            border: 24px solid #036b64;
+            border: 24px solid $primary-color;
             color: #fff;
             position: absolute;
             right: 0;
@@ -636,7 +639,7 @@
             right: 10px;
             top: 0;
             bottom: 0;
-            border: 2px solid #035c56;
+            border: 2px solid $primary-color;
             > img {
                 position: absolute;
                 right: 0px;
@@ -656,7 +659,7 @@
                 flex: none;
                 width: 80px;
                 height: 32px;
-                background: linear-gradient(90deg, #0f9b90 0%, #34b280 100%);
+                background: $primary-gradation-color;
                 border-radius: 4px;
                 line-height: 30px;
                 color: #ffffff;
@@ -671,6 +674,9 @@
     }
     .pointer-span {
         cursor: pointer;
-        color: #035c56;
+        color: $primary-color;
+        .wancheng-icon{
+            color: $primary-color;
+        }
     }
 </style>

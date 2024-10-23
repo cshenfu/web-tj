@@ -1,4 +1,4 @@
-$primary-color: #036b64;
+$primary-color: var(--test);
 $illustrate-color: #7C8294;
 .project-list {
     background: #ffff;
@@ -118,7 +118,7 @@ $illustrate-color: #7C8294;
 
         &:hover,
         &:focus {
-            border-right-color: #036b64;
+            border-right-color: $primary-color;
             border-left-width: 1px;
             border-right-width: 1px;
         }
@@ -130,7 +130,7 @@ $illustrate-color: #7C8294;
 
         &:hover,
         &:focus {
-            border-left-color: #036b64;
+            border-left-color: $primary-color;
             border-left-width: 1px;
             border-right-width: 1px;
         }
@@ -162,7 +162,7 @@ $illustrate-color: #7C8294;
         }
 
         &.active {
-            border-color: #036b64;
+            border-color: $primary-color;
         }
 
         &.error {
@@ -218,7 +218,7 @@ $illustrate-color: #7C8294;
     }
     .auto-title {
         font-weight: 500;
-        color: #036b64;
+        color: $primary-color;
     }
 }
 .status-content {
@@ -270,7 +270,7 @@ $illustrate-color: #7C8294;
     background: #e5f0ef;
     border-radius: 4px;
     .success {
-        color: #036b64;
+        color: $primary-color;
         margin: 0 9px 0 12px;
     }
     .tuning-tip-title {
@@ -296,7 +296,7 @@ $illustrate-color: #7C8294;
     margin-top: 20px;
 }
 .green {
-    color: #036b64;
+    color: $primary-color;
 }
 .empty-img-wrap {
     display: flex;

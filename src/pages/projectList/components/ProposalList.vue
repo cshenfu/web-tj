@@ -163,7 +163,8 @@
                         </template>
                         <iconpark-icon
                             name="bangzhu"
-                            style="color: #036b64; cursor: pointer"
+                            class="reason-icon"
+                            style="cursor: pointer"
                         ></iconpark-icon>
                     </a-popover>
                 </div>
@@ -715,7 +716,7 @@
 </script>
 <style scoped lang="scss">
     @import '../project.scss';
-
+    $primary-color: var(--test);
     .my-project-list {
         .my-project-list-search {
             display: flex;
@@ -726,7 +727,7 @@
             display: flex;
             align-items: center;
             cursor: pointer;
-            color: #036b64;
+            color: $primary-color;
 
             .num-icon {
                 margin-left: 5px;
@@ -734,8 +735,11 @@
         }
 
         .green {
-            color: #036b64;
+            color: $primary-color;
         }
+    }
+    .reason-icon{
+        color: $primary-color;
     }
 
     .error-reason {

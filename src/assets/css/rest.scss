@@ -1,3 +1,5 @@
+$primary-color: var(--test);
+$primary-light-color: var(--testLight);
 html,
 body {
   height: 100%;
@@ -173,7 +175,7 @@ select:-webkit-autofill {
 }
 .ant-select-item-option-selected {
   background: #F5F6F9 !important;
-  color: #036b64 !important;
+  color: $primary-color !important;
 }
 .ant-select-dropdown{
   padding: 0 !important;

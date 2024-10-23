@@ -1,6 +1,7 @@
 $font-weight-color: #293462;
 $font-normal-color: #5C6170;
-$primary-color: #036B64;
+$primary-color: var(--test);
+$primary-gradation-color: var(--testGradation);
 .head-component {
     display: flex;
     align-items: center;
@@ -63,7 +64,7 @@ $primary-color: #036B64;
                 cursor: not-allowed;
             }
             &.active{
-                color: #036B64;
+                color: $primary-color;
                 &::after{
                     content: '';
                     position: absolute;
@@ -74,7 +75,7 @@ $primary-color: #036B64;
                     width: 40px;
                     height: 4px;
                     border-radius: 2px;
-                    background: $primary-color;
+                    background: $primary-gradation-color;
                 }
             }
             .wind-head,.pv-head {
