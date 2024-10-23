@@ -16,20 +16,20 @@
                             <div
                                 class="style-home-left-title"
                                 :class="
-                                    paramsList.length == 2 || paramsList.length == 4
+                                    paramsList.length == 2 || paramsList.length == 4 || paramsList.length == 1
                                         ? 'style-home-left-title'
                                         : 'style-home-left-title style-home-center-title'
                                 "
                             >
                                 <p>{{ item.title }}</p>
                                 <span>{{ item.subTitle }}</span>
-                                <div v-if="!(paramsList.length == 2 || paramsList.length == 4)">
+                                <div v-if="!(paramsList.length == 2 || paramsList.length == 4 || paramsList.length == 1)">
                                     <img class="wind-btn" :src="item.btn" alt="" />
                                 </div>
                             </div>
                         </div>
                         <div
-                            v-if="paramsList.length == 2 || paramsList.length == 4"
+                            v-if="paramsList.length == 2 || paramsList.length == 4 || paramsList.length == 1"
                             class="style-home-right hove-bg"
                         >
                             <img class="wind-btn" :src="item.btn" alt="" />
@@ -81,9 +81,10 @@
                             </div>
                         </div>
                         <div
-                            class="style-home-right hove-bg"
+                            class="style-home-right hove-bg style-home-right-flex"
                         >
-                            <img class="wind-btn" :src="item.btn" alt="" />
+                            <img src="@/assets/img/login/login-logo.png" alt="">
+                            <img src="@/assets/img/head/light.png" alt="">
                         </div>
                     </div>
                 </a-col>
@@ -111,15 +112,6 @@
 
     import windBg from '@/assets/img/index/wind-bg.png';
     import windBtnIcon from '@/assets/img/index/wind-btn.png';
-
-    import autoBg from '@/assets/img/index/wind-auto-bg.png';
-    import autoBtnIcon from '@/assets/img/index/wind-auto-btn.png';
-
-    import proposalBg from '@/assets/img/index/proposal-bg.png';
-    import proposalBtnIcon from '@/assets/img/index/proposal-btn.png';
-
-    import exploreBg from '@/assets/img/index/explore-bg.png';
-    import exploreBtnIcon from '@/assets/img/index/explore-btn.png';
     
     const router = useRouter();
     const messageType = ref(4);
@@ -129,8 +121,8 @@
     const paramsList = ref([
         {
             params: 1,
-            title: '一键生成风电场可行性研究报告',
-            subTitle: '陆上风电场',
+            title: '一键生成光伏电场可行性研究报告',
+            subTitle: '光伏电场',
             type: 'default',
             bg: windBg,
             btn: windBtnIcon,
@@ -232,4 +224,16 @@
 </script>
 <style scoped lang="scss">
     @import './home.scss';
+    .style-home-right-flex{
+        display: flex;
+        align-items: top;
+        img{
+            height: 25px;
+            &:last-child{
+                height: 12px;
+                margin-left: 8px;
+                margin-top: -6px;
+            }
+        }
+    }
 </style>

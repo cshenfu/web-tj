@@ -53,12 +53,9 @@
     import DraftProjectSearchBar from './DraftProjectSearchBar.vue';
     import TableList from '@/components/tableList/TableList.vue';
     // import TipsModal from './TipsModal.vue';
-    import {DRAFT_AUTO_TABLE_LIST_CLOUMN,getAreaData,removeEmpty,getAreaName,getProjectState } from '../../project';
+    import {DRAFT_AUTO_TABLE_LIST_CLOUMN } from '../../project';
     import DeleteModalProject from '../../components/DeleteModalProject.vue';
-    import {optimize,detaleProject} from '@/api/modules/project';
-    import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     import dayjs from 'dayjs';
-    import { message } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import {useProjectHandle} from '../../useProject.js';
     import {PACKAGE_TYPE,} from '@/assets/js/static.js';
@@ -152,8 +149,6 @@
 
             .search-label-self {
                 flex: 0 0 auto;
-                // padding: 0 12px;
-                // min-width: 60px;
                 margin-right: 12px;
                 font-size: 12px;
                 color: #363b4d;

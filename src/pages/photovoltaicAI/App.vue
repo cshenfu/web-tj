@@ -21,15 +21,9 @@ onMounted(() => {
 </script>
 
 <template>
-  <a-config-provider :locale="zhCN" :theme="{
-    token: {
-      colorPrimary: '#FF8411',
-    },
-  }">
     <router-view></router-view>
     <!-- <copyRight></copyRight> -->
     <customerService></customerService>
-  </a-config-provider>
 </template>
 
 <style scoped>

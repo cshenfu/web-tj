@@ -16,6 +16,8 @@
     import {tdKey} from '@/assets/js/static';
     import geoJsonData from './JBNT.json';
     import { useGeoJsonData } from './useGeoJsonData';
+    import usePublicDataStore from '@/pinia/modules/public';
+    const publicDataStore = usePublicDataStore()
     const { geoJsonMapFormat, customGetGeoJsonData, geoJsonToMapAdaptiveAlgorithm, resetGeoJsonData } = useGeoJsonData()
     // import geoJsonData from './aaa.json';
     // import geoJsonData from './STHX.json';
@@ -132,10 +134,10 @@
                 points.map((ele) => {
                     // console.log(ele);
                     const polygon = new T.Polygon([ele], {
-                        color: '#24D28F',
+                        color: publicDataStore.headActiveKey == 'light' ? '#FF8411' : '#24D28F',
                         weight: 2,
                         opacity: 1,
-                        fillColor: '#24D28F',
+                        fillColor: publicDataStore.headActiveKey == 'light' ? '#FF8411' : '#24D28F',
                         fillOpacity: 0.1,
                         type: 'point',
                     });
