@@ -542,7 +542,11 @@
                     return Promise.reject('风机点位文件上传异常，请删除后重新上传！');
                 }
             } else {
-                return Promise.reject('请上传风机点位文件！');
+                if (fieldFanDataStore.pointFile && fieldFanDataStore.pointFile.length > 0) {
+                    return Promise.reject('请上传风机点位文件！');
+                } else {
+                    return Promise.reject('请先完善场区坐标后再上传风机点位文件！');
+                }
             }
         } else {
             return Promise.resolve();
