@@ -1,93 +1,6 @@
 <template>
     <div class="my-draft-list">
-        <SearchBar :searchKey="searchKey" @handleSearch="(e)=> handleSearch(e)" @resetSearch="resetSearch">
-            <a-flex :vertical="false" wrap="wrap" class="my-project-list-search">
-                <a-cascader
-                    @dropdownVisibleChange="(e) => openDropDown(e, 'first')"
-                    v-model:value="searchKey.areaCode"
-                    style="width: 140px; margin-right: 10px; margin-bottom: 12px"
-                    placeholder="所属区域"
-                    allowClear
-                    :fieldNames="{
-                        label: 'regionName',
-                        value: 'regionCode',
-                        children: 'subList',
-                    }"
-                    :options="areaCodeOptions"
-                >
-                    <template #suffixIcon>
-                        <iconpark-icon name="xiala" v-if="!isSelectOpen.first"></iconpark-icon>
-                        <iconpark-icon
-                            name="shouqi"
-                            v-if="isSelectOpen.first"
-                            :class="isSelectOpen.first ? 'green' : ''"
-                        ></iconpark-icon>
-                    </template>
-                </a-cascader>
-                <div class="search-item">
-                    <span class="search-label-self">本期容量</span>
-                    <div
-                        class="range-number-cont"
-                        :class="isError ? 'error' : isActive ? 'active' : 'unActive'"
-                    >
-                        <div class="range-number-input">
-                            <a-input-number
-                                style="width: 100%; height: 34px"
-                                @mouseover="mouseover"
-                                @mouseout="mouseout"
-                                @focus="(isActive = true), (isFocus = true)"
-                                @blur="blur"
-                                :controls="false"
-                                placeholder="最小值"
-                                :min="0"
-                                v-model:value="searchKey.minCurrentProjectCapacity"
-                            ></a-input-number>
-                        </div>
-                        <span class="custom-icon">~</span>
-                        <div class="range-number-input">
-                            <a-input-number
-                                style="width: 100%; height: 34px"
-                                @mouseover="mouseover"
-                                @mouseout="mouseout"
-                                @focus="(isActive = true), (isFocus = true)"
-                                @blur="blur"
-                                :controls="false"
-                                placeholder="最大值"
-                                v-model:value="searchKey.maxCurrentProjectCapacity"
-                            ></a-input-number>
-                        </div>
-                    </div>
-                </div>
-                <div class="search-item">
-                    <span class="search-label-self">创建时间</span>
-                    <a-range-picker
-                        inputReadOnly
-                        class="custom-time-picker"
-                        v-model:value="searchKey.dataTime"
-                        :format="dateFormat"
-                        :valueFormat="dateFormat"
-                        show-time
-                        allowClear
-                    >
-                        <template #suffixIcon>
-                            <iconpark-icon name="riqi"></iconpark-icon>
-                        </template>
-                    </a-range-picker>
-                </div>
-                <div class="search-item">
-                    <a-input
-                        v-model:value="searchKey.projectName"
-                        placeholder="项目名称"
-                        style="width: 220px; text-align: center"
-                        allowClear
-                    >
-                        <template #suffix>
-                            <iconpark-icon name="sousuo" size="12"></iconpark-icon>
-                        </template>
-                    </a-input>
-                </div>
-            </a-flex>
-        </SearchBar>
+        <DraftProjectSearchBar @search="handleSearch"></DraftProjectSearchBar>
         <table-list
             class="project-table"
             :loading="loading"
@@ -136,16 +49,13 @@
 </template>
 
 <script setup>
-    import { ref,onBeforeMount, onMounted, watch, nextTick, computed} from 'vue';
-    import SearchBar from '@/components/searchBar/SearchBar.vue';
+    import { ref,onBeforeMount, onMounted, nextTick} from 'vue';
+    import DraftProjectSearchBar from './DraftProjectSearchBar.vue';
     import TableList from '@/components/tableList/TableList.vue';
     // import TipsModal from './TipsModal.vue';
-    import {DRAFT_AUTO_TABLE_LIST_CLOUMN,getAreaData,removeEmpty,getAreaName,getProjectState } from '../../project';
+    import {DRAFT_AUTO_TABLE_LIST_CLOUMN } from '../../project';
     import DeleteModalProject from '../../components/DeleteModalProject.vue';
-    import {optimize,detaleProject} from '@/api/modules/project';
-    import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     import dayjs from 'dayjs';
-    import { message } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import {useProjectHandle} from '../../useProject.js';
     import useAreaDataStore from '@/pinia/modules/areaData';
@@ -158,16 +68,6 @@
     const messageType = ref(4);
     const TipsDialogVisible = ref(false);
     let areaDataStore = useAreaDataStore();
-    const areaCodeOptions = computed(() => {
-        return areaDataStore.areaArr;
-    });
-    const searchKey = ref({
-        areaCode: [],
-        minCurrentProjectCapacity:'',
-        maxCurrentProjectCapacity:'',
-        dataTime: [],
-        projectName:''
-    });
     const searchCont = ref({});
     const dataList = ref([]);
     const page = ref({
@@ -175,30 +75,12 @@
         pageSize: 10,
         totalNum: 0,
     });
-    const isSelectOpen = ref(false);
-    const openDropDown = (open) => {
-        isSelectOpen.value = open;
-    };
-    const isActive = ref(false);
-    const isError = ref(false);
-    const isFocus = ref(false);
-    const mouseover = () => {
-        isActive.value = true;
-    };
-    const mouseout = () => {
-        isActive.value = isFocus.value;
-    };
-    const blur = () => {
-        isActive.value = false;
-        isFocus.value = false;
-    };
-    const dateFormat = 'YYYY-MM-DD HH:mm:ss';
     const loading = ref(true);
   // 搜索
-  const handleSearch = (e,val) => {
-    searchCont.value = {...e};
-    page.value.pageNo = val || 1;
-        initData('search');
+  const handleSearch = (e) => {
+    searchCont.value = {...e.searchKey};
+    page.value.pageNo = e.page || 1;
+        initData();
     };
     // 初始化数据
     const initData = async() => {
@@ -212,19 +94,6 @@
             loading.value = res.loading.value;
          })
     };
-    // 重置
-    const resetSearch = () => {
-        page.value.pageNo = 1;
-        page.value.pageSize = 10;
-        for (const key in searchKey.value) {
-            if (Object.hasOwnProperty.call(searchKey.value, key)) {
-                searchKey.value[key] = null;
-            }
-        }
-        searchKey.value.areaCode = [];
-        searchKey.value.dataTime = [];
-        handleSearch(searchKey.value,1);
-    };
 
     // 编辑
     const editFile = (file) => {
@@ -236,7 +105,6 @@
             },
         });
     };
-    const chooseListDetil = ref({});
     const openDeleteModalRef = ref(null)
     const openDraftDeleteModal = ref(false);
     // 删除
@@ -257,10 +125,9 @@
         let { pageNo, pageSize } = val;
         page.value.pageNo = pageNo;
         page.value.pageSize = pageSize;
-        handleSearch(searchKey.value,pageNo);
+        handleSearch({searchKey:searchCont.value,page:pageNo});
     };
     onBeforeMount(async() => {
-        handleSearch(searchKey.value,1);
     });
     onMounted(() => {
     });
@@ -287,8 +154,6 @@
 
             .search-label-self {
                 flex: 0 0 auto;
-                // padding: 0 12px;
-                // min-width: 60px;
                 margin-right: 12px;
                 font-size: 12px;
                 color: #363b4d;

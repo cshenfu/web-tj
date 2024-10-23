@@ -55,10 +55,11 @@
 <style scoped lang="scss">
     @import './Head.scss';
     $primary-color: var(--test);
+    $primary-color-light: var(--testLight);
     :deep(.ant-dropdown-menu-item:hover) {
         color: $primary-color;
         font-weight: bold;
-        background-color: #f2f7f7;
+        background-color: $primary-color-light;
     }
 </style>
 <script setup>

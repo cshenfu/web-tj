@@ -1,93 +1,6 @@
 <template>
     <div class="my-draft-list">
-        <SearchBar :searchKey="searchKey" @handleSearch="(e)=> handleSearch(e)" @resetSearch="resetSearch">
-            <a-flex :vertical="false" wrap="wrap" class="my-project-list-search">
-                <a-cascader
-                    @dropdownVisibleChange="(e) => openDropDown(e, 'first')"
-                    v-model:value="searchKey.areaCode"
-                    style="width: 140px; margin-right: 10px; margin-bottom: 12px"
-                    placeholder="所属区域"
-                    allowClear
-                    :fieldNames="{
-                        label: 'regionName',
-                        value: 'regionCode',
-                        children: 'subList',
-                    }"
-                    :options="areaCodeOptions"
-                >
-                    <template #suffixIcon>
-                        <iconpark-icon name="xiala" v-if="!isSelectOpen.first"></iconpark-icon>
-                        <iconpark-icon
-                            name="shouqi"
-                            v-if="isSelectOpen.first"
-                            :class="isSelectOpen.first ? 'green' : ''"
-                        ></iconpark-icon>
-                    </template>
-                </a-cascader>
-                <div class="search-item">
-                    <span class="search-label-self">本期容量</span>
-                    <div
-                        class="range-number-cont"
-                        :class="isError ? 'error' : isActive ? 'active' : 'unActive'"
-                    >
-                        <div class="range-number-input">
-                            <a-input-number
-                                style="width: 100%; height: 34px"
-                                @mouseover="mouseover"
-                                @mouseout="mouseout"
-                                @focus="(isActive = true), (isFocus = true)"
-                                @blur="blur"
-                                :controls="false"
-                                placeholder="最小值"
-                                :min="0"
-                                v-model:value="searchKey.minCurrentProjectCapacity"
-                            ></a-input-number>
-                        </div>
-                        <span class="custom-icon">~</span>
-                        <div class="range-number-input">
-                            <a-input-number
-                                style="width: 100%; height: 34px"
-                                @mouseover="mouseover"
-                                @mouseout="mouseout"
-                                @focus="(isActive = true), (isFocus = true)"
-                                @blur="blur"
-                                :controls="false"
-                                placeholder="最大值"
-                                v-model:value="searchKey.maxCurrentProjectCapacity"
-                            ></a-input-number>
-                        </div>
-                    </div>
-                </div>
-                <div class="search-item">
-                    <span class="search-label-self">创建时间</span>
-                    <a-range-picker
-                        inputReadOnly
-                        class="custom-time-picker"
-                        v-model:value="searchKey.dataTime"
-                        :format="dateFormat"
-                        :valueFormat="dateFormat"
-                        show-time
-                        allowClear
-                    >
-                        <template #suffixIcon>
-                            <iconpark-icon name="riqi"></iconpark-icon>
-                        </template>
-                    </a-range-picker>
-                </div>
-                <div class="search-item">
-                    <a-input
-                        v-model:value="searchKey.projectName"
-                        placeholder="项目名称"
-                        style="width: 220px; text-align: center"
-                        allowClear
-                    >
-                        <template #suffix>
-                            <iconpark-icon name="sousuo" size="12"></iconpark-icon>
-                        </template>
-                    </a-input>
-                </div>
-            </a-flex>
-        </SearchBar>
+        <DraftProjectSearchBar @search="handleSearch"></DraftProjectSearchBar>
         <table-list
             class="project-table"
             :loading="loading"
@@ -114,21 +27,39 @@
             </template>
             <template #areaCode="record">
                 <template v-if="record.provinceName">{{ record.provinceName }}/</template>
-                    <template v-if="record.cityName">{{ record.cityName }}/</template>
-                    <template v-else>--</template>
-                    <template v-if="record.districtName">{{ record.districtName }}</template>
+                <template v-if="record.cityName">{{ record.cityName }}/</template>
+                <template v-else>--</template>
+                <template v-if="record.districtName">{{ record.districtName }}</template>
                 <!-- <div>{{record.areaName}}</div> -->
             </template>
             <template #capacity="record">
                 <div>{{ record.totalProjectCapacity }} /{{ record.currentProjectCapacity }}</div>
             </template>
             <template #createTime="record">
-                <div>{{ record.createTime?dayjs(record.createTime).format('YYYY-MM-DD HH:mm:ss'):'' }}</div>
+                <div>{{
+                    record.createTime ? dayjs(record.createTime).format('YYYY-MM-DD HH:mm:ss') : ''
+                }}</div>
             </template>
             <template #operation="record">
                 <div class="operation-btn">
-                    <span class="operation-btn-item" v-softDog="{callback: editFile, params: record, packageType:PACKAGE_TYPE.default}">编辑</span>
-                    <span class="operation-btn-item" v-softDog="{callback: handleDeleteFile, params: record, packageType:PACKAGE_TYPE.default}">删除</span>
+                    <span
+                        class="operation-btn-item"
+                        v-softDog="{
+                            callback: editFile,
+                            params: record,
+                            packageType: PACKAGE_TYPE.default,
+                        }"
+                        >编辑</span
+                    >
+                    <span
+                        class="operation-btn-item"
+                        v-softDog="{
+                            callback: handleDeleteFile,
+                            params: record,
+                            packageType: PACKAGE_TYPE.default,
+                        }"
+                        >删除</span
+                    >
                 </div>
             </template>
         </table-list>
@@ -137,26 +68,29 @@
             msg=" 确定删除此草稿内容吗?"
             @updateList="getUpdateList"
             v-if="openDraftDeleteModal"
-            :chooseListDetil="chooseListDetil">
+            :chooseListDetil="chooseListDetil"
+        >
         </delete-modal-project>
-        <projectPackage :TipsDialogVisible="TipsDialogVisible" :messageType="messageType" @changeShowKey="TipsDialogVisible = false"></projectPackage>
+        <projectPackage
+            :TipsDialogVisible="TipsDialogVisible"
+            :messageType="messageType"
+            @changeShowKey="TipsDialogVisible = false"
+        ></projectPackage>
     </div>
 </template>
 
 <script setup>
-    import { ref, nextTick, onBeforeMount, onMounted, watch, computed } from 'vue';
-    import SearchBar from '@/components/searchBar/SearchBar.vue';
+    import { ref, nextTick, onBeforeMount, onMounted } from 'vue';
+    import DraftProjectSearchBar from './DraftProjectSearchBar.vue';
     import TableList from '@/components/tableList/TableList.vue';
     import DeleteModalProject from '../../components/DeleteModalProject.vue';
-    import { DRAFT_TABLE_LIST_CLOUMN,getAreaData,removeEmpty,getAreaName,getProjectState } from '../../project';
-    import {optimize,detaleProject} from '@/api/modules/project';
-    import { checkPackageEffective } from '@/api/modules/reportIndex.js';
+    import {
+        DRAFT_TABLE_LIST_CLOUMN
+    } from '../../project';
     import dayjs from 'dayjs';
-    import { message } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
-    import {useProjectHandle} from '../../useProject.js';
-    import useAreaDataStore from '@/pinia/modules/areaData';
-    import {PACKAGE_TYPE,} from '@/assets/js/static.js';
+    import { useProjectHandle } from '../../useProject.js';
+    import { PACKAGE_TYPE } from '@/assets/js/static.js';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
     const props = defineProps({
         draftListTotal: {
@@ -164,21 +98,10 @@
             default: 0,
         },
     });
-    const emits= defineEmits([]);
+    const emits = defineEmits([]);
     const router = useRouter();
     const messageType = ref(4);
     const TipsDialogVisible = ref(false);
-    let areaDataStore = useAreaDataStore();
-    const areaCodeOptions = computed(() => {
-        return areaDataStore.areaArr;
-    });
-    const searchKey = ref({
-        areaCode: [],
-        minCurrentProjectCapacity:'',
-        maxCurrentProjectCapacity:'',
-        dataTime: [],
-        projectName:''
-    });
     const searchCont = ref({});
     const dataList = ref([]);
     const page = ref({
@@ -186,60 +109,28 @@
         pageSize: 10,
         totalNum: 0,
     });
-    const isSelectOpen = ref(false);
-    const openDropDown = (open) => {
-        isSelectOpen.value = open;
-    };
-    const isActive = ref(false);
-    const isError = ref(false);
-    const isFocus = ref(false);
-    const mouseover = () => {
-        isActive.value = true;
-    };
-    const mouseout = () => {
-        isActive.value = isFocus.value;
-    };
-    const blur = () => {
-        isActive.value = false;
-        isFocus.value = false;
-    };
-    const dateFormat = 'YYYY-MM-DD HH:mm:ss';
     const loading = ref(true);
-  // 搜索
-  const handleSearch = (e,val) => {
-    searchCont.value = {...e};
-    page.value.pageNo = val || 1;
-        initData('search');
+    // 搜索
+    const handleSearch = (e) => {
+        searchCont.value = { ...e.searchKey };
+        page.value.pageNo = e.page;
+        initData();
     };
     // 初始化数据
-    const initData = async() => {
+    const initData = async () => {
         dataList.value = [];
         searchCont.value.projectStatus = 1;
         searchCont.value.itemType = PACKAGE_TYPE.default;
-        let {initDataList} = await useProjectHandle();
-        await initDataList(searchCont.value,page).then((res)=> {
+        let { initDataList } = await useProjectHandle();
+        await initDataList(searchCont.value, page, 1).then((res) => {
             dataList.value = res.dataLists.value;
             page.value.totalNum = res.total.value;
             loading.value = res.loading.value;
-         })
+        });
     };
-    // 重置
-    const resetSearch = () => {
-        page.value.pageNo = 1;
-        page.value.pageSize = 10;
-        for (const key in searchKey.value) {
-            if (Object.hasOwnProperty.call(searchKey.value, key)) {
-                searchKey.value[key] = null;
-            }
-        }
-        searchKey.value.areaCode = [];
-        searchKey.value.dataTime = [];
-        handleSearch(searchKey.value,1);
-    };
-
     // 编辑
     const editFile = (file) => {
-        sessionStorage.setItem('projectID',file.id);
+        sessionStorage.setItem('projectID', file.id);
         router.push({
             path: '/styleAI/create',
             query: {
@@ -248,33 +139,32 @@
         });
     };
     const chooseListDetil = ref({});
-    const openDeleteModalRef = ref(null)
+    const openDeleteModalRef = ref(null);
     const openDraftDeleteModal = ref(false);
     // 删除
     const handleDeleteFile = (file) => {
         openDraftDeleteModal.value = !openDraftDeleteModal.value;
-        nextTick(()=> {
-            openDeleteModalRef.value.openDeleteModalFn(file)
-        })
+        nextTick(() => {
+            openDeleteModalRef.value.openDeleteModalFn(file);
+        });
     };
-    const getUpdateList = (val)=> {
+    const getUpdateList = (val) => {
         openDraftDeleteModal.value = !openDraftDeleteModal.value;
-        if(val){
-            initData()
+        if (val) {
+            initData();
         }
-    }
+    };
     // 获取页面分页
     const changePage = (val) => {
         let { pageNo, pageSize } = val;
         page.value.pageNo = pageNo;
         page.value.pageSize = pageSize;
-        handleSearch(searchKey.value,pageNo);
+        handleSearch({searchKey:searchCont.value, page:pageNo});
     };
-    onBeforeMount(async() => {
-        handleSearch(searchKey.value,1);
+    onBeforeMount(async () => {
+        // handleSearch(searchKey.value, 1);
     });
-    onMounted(() => {
-    });
+    onMounted(() => {});
 </script>
 <style scoped lang="scss">
     @import '../../project.scss';
