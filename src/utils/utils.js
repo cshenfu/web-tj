@@ -1,9 +1,10 @@
 export const checkLogIsOpen = () => {
-  console.log(process.env.NODE_ENV);
+  console.log('sssssffffff',process.env.NODE_ENV);
   if (process.env.NODE_ENV == 'production') {
     (function noDebugger() {
       function testDebugger() {
         var d = new Date();
+        sessionStorage.clear()
         debugger;
         if (new Date() - d > 10) {
           window.location.replace("about:blank");

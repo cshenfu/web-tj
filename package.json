@@ -1,9 +1,11 @@
 {
-  "name": "enableai-website",
+  "name": "wuhuanlvneng-website",
   "private": true,
   "version": "0.0.0",
   "scripts": {
     "dev": "vite",
+    "dev:WA": "cross-env NODE_ENV=development PACK_NAME=styleAI vite",
+    "dev:PA": "cross-env NODE_ENV=development PACK_NAME=photovoltaicAI vite",
     "test": "cross-env NODE_ENV=test vite --mode test",
     "prod": "cross-env NODE_ENV=production vite --mode production",
     "jest": "jest --config jestconfig.json",
