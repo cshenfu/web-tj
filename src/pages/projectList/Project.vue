@@ -58,6 +58,9 @@
     import useAreaDataStore from '@/pinia/modules/areaData';
     import {getDataStatistics} from '@/api/modules/project';
     import eventBus from '@/utils/eventBus.js';
+    import usePublicDataStore from '@/pinia/modules/public';
+    const publicDataStore = usePublicDataStore()
+    console.log('---数据我的项目---', publicDataStore);
     let areaDataStore = useAreaDataStore();
     const chooseTabs = (index) => {
         gtag('event', 'view_project_list', {

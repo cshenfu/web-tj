@@ -121,7 +121,6 @@
     import exploreBg from '@/assets/img/index/explore-bg.png';
     import exploreBtnIcon from '@/assets/img/index/explore-btn.png';
     
-
     const router = useRouter();
     const messageType = ref(4);
     const customInfos = ref();

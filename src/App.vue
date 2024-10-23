@@ -8,6 +8,7 @@ import zhCN from 'ant-design-vue/es/locale/zh_CN';
   import dayjs from 'dayjs';
   import 'dayjs/locale/zh-cn';
   import usePublicDataStore from '@/pinia/modules/public';
+  import {setThemeVariables,themes} from '@/utils/theme.js';
   dayjs.locale('zh-cn');
   const publicDataStore = usePublicDataStore()
 onMounted(()=> {
@@ -21,13 +22,15 @@ onMounted(()=> {
 })
 watch(() => publicDataStore.headActiveKey, () => {
   if (publicDataStore.headActiveKey && publicDataStore.headActiveKey == 'light') {
-    window.document.getElementsByTagName('body')[0].style.setProperty('--test', '#FF8411');
-    window.document.getElementsByTagName('body')[0].style.setProperty('--testLight', '#F9F3EA');
-    window.document.getElementsByTagName('body')[0].style.setProperty('--testGradation', 'linear-gradient( 270deg, #F4C62A 0%, #FF8411 100%)');
+      setThemeVariables(themes.light)
+    // window.document.getElementsByTagName('body')[0].style.setProperty('--test', '#FF8411');
+    // window.document.getElementsByTagName('body')[0].style.setProperty('--testLight', '#F9F3EA');
+    // window.document.getElementsByTagName('body')[0].style.setProperty('--testGradation', 'linear-gradient( 270deg, #F4C62A 0%, #FF8411 100%)');
   } else {
-    window.document.getElementsByTagName('body')[0].style.setProperty('--test', '#036B64');
-    window.document.getElementsByTagName('body')[0].style.setProperty('--testLight', '#f2f7f7');
-    window.document.getElementsByTagName('body')[0].style.setProperty('--testGradation', 'linear-gradient( 90deg, #049087 0%, #3FAFA8 100%)');
+    setThemeVariables(themes.dark)
+    // window.document.getElementsByTagName('body')[0].style.setProperty('--test', '#036B64');
+    // window.document.getElementsByTagName('body')[0].style.setProperty('--testLight', '#f2f7f7');
+    // window.document.getElementsByTagName('body')[0].style.setProperty('--testGradation', 'linear-gradient( 90deg, #049087 0%, #3FAFA8 100%)');
   }
 })
 // onBeforeUpdate(()=> {

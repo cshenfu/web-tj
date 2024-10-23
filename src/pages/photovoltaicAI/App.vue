@@ -1,17 +1,18 @@
 <script setup>
-import {message} from 'ant-design-vue';
+import { message } from 'ant-design-vue';
 import zhCN from 'ant-design-vue/es/locale/zh_CN';
-  // import copyRight from './components/copyRight/CopyRight.vue';
-  import { onBeforeUpdate, onMounted } from 'vue';
-  import customerService from '@/components/customerService/customerService.vue';
-  import {checkLogIsOpen} from '@/utils/utils.js'
-  import dayjs from 'dayjs';
-  import 'dayjs/locale/zh-cn';
-  dayjs.locale('zh-cn');
-
-onMounted(()=> {
-  checkLogIsOpen()
-})
+// import copyRight from './components/copyRight/CopyRight.vue';
+import { onBeforeUpdate, onMounted } from 'vue';
+import customerService from '@/components/customerService/customerService.vue';
+import { checkLogIsOpen } from '@/utils/utils.js';
+import dayjs from 'dayjs';
+import 'dayjs/locale/zh-cn';
+dayjs.locale('zh-cn');
+import { setThemeVariables, themes } from '@/utils/theme.js';
+onMounted(() => {
+  setThemeVariables(themes.light);
+  checkLogIsOpen();
+});
 // onBeforeUpdate(()=> {
 //   //
 //   checkLogIsOpen()
@@ -20,15 +21,15 @@ onMounted(()=> {
 </script>
 
 <template>
-  <a-config-provider :locale="zhCN"  :theme="{
-      token: {
-        colorPrimary: '#FF8411',
-      }
-    }">
-      <router-view></router-view>
-      <!-- <copyRight></copyRight> -->
-      <customerService></customerService>
-    </a-config-provider>
+  <a-config-provider :locale="zhCN" :theme="{
+    token: {
+      colorPrimary: '#FF8411',
+    },
+  }">
+    <router-view></router-view>
+    <!-- <copyRight></copyRight> -->
+    <customerService></customerService>
+  </a-config-provider>
 </template>
 
 <style scoped>
@@ -38,9 +39,11 @@ onMounted(()=> {
   will-change: filter;
   transition: filter 300ms;
 }
+
 .logo:hover {
   filter: drop-shadow(0 0 2em #646cffaa);
 }
+
 .logo.vue:hover {
   filter: drop-shadow(0 0 2em #42b883aa);
 }
