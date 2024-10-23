@@ -98,7 +98,9 @@
     import exploreBg from '@/assets/img/index/explore-bg.png';
     import exploreBtnIcon from '@/assets/img/index/explore-btn.png';
     
-
+    import usePublicDataStore from '@/pinia/modules/public';
+    const publicDataStore = usePublicDataStore()
+    console.log('---数据---', publicDataStore);
     const router = useRouter();
     const messageType = ref(4);
     const customInfos = ref();

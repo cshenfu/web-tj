@@ -8,8 +8,9 @@ import zhCN from 'ant-design-vue/es/locale/zh_CN';
   import dayjs from 'dayjs';
   import 'dayjs/locale/zh-cn';
   dayjs.locale('zh-cn');
-
+  import {setThemeVariables,themes} from '@/utils/theme.js';
 onMounted(()=> {
+  setThemeVariables(themes.dark)
   checkLogIsOpen()
   // document.addEventListener('keydown', function(event){
   //   return 123 != event.keyCode || (event.returnValue = false)

@@ -12,5 +12,5 @@
 <style scoped lang="scss">
 </style>
 <script setup>
-    
+  import zhCN from 'ant-design-vue/es/locale/zh_CN';
 </script>
