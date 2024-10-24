@@ -367,7 +367,7 @@
 <style scoped lang="scss">
     @import '../project.scss';
     @import './historyList.scss';
-    $primary-color: var(--test);
+    $primary-color: var(--theme);
     .my-project-list {
         .my-project-list-search {
             display: flex;

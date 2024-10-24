@@ -198,6 +198,8 @@
     import { postLog } from '@/api/modules/userLog.js';
     import DropDownList from '@/components/tableList/components/DropDownList.vue';
     import {Modal} from 'ant-design-vue';
+    import usePublicDataStore from '@/pinia/modules/public';
+    const publicDataStore = usePublicDataStore()
     const obsUpload = useObsUpload();
     const route = useRoute();
     const router = useRouter();
@@ -208,7 +210,7 @@
     const tagOptions = {
         1: {
             tagClass: 'wind-defaut',
-            name: '一键可研',
+            name: '一键风电可研',
         },
         2: {
             tagClass: 'wind-auto',
@@ -224,7 +226,7 @@
         let path = null;
         switch (file.itemType) {
             case 1:
-                path = '/styleAI/create';
+                path = publicDataStore.headActiveKey == 'light' ? '/pv/create' : '/styleAI/create';
                 break;
             case 2:
                 path = '/styleAI/createAuto';
@@ -279,7 +281,7 @@
         let path;
         switch (file.itemType) {
             case 1:
-                path = '/styleAI/create';
+                path = publicDataStore.headActiveKey == 'light' ? '/pv/create' : '/styleAI/create';
                 break;
             case 2:
                 path = '/styleAI/createAuto';

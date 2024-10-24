@@ -13,11 +13,11 @@
             <!-- <span> 中国大唐集团有限公司 </span> -->
         </div>
         <div class="login-content">
-            <div class="title">
+            <!-- <div class="title">
                 <iconpark-icon name="xitongzhuangshi"></iconpark-icon>
                 <span>风范AI平台</span>
                 <iconpark-icon name="xitongzhuangshi"></iconpark-icon>
-            </div>
+            </div> -->
             <h2></h2>
             <a-form ref="loginFormRef" :model="loginForm" :rules="rules">
                 <a-form-item label="" name="username" class="input-mobile">

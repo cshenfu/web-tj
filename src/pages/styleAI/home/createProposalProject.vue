@@ -37,11 +37,13 @@
                     size="25"
                     name="hoverzhankai"
                     v-if="isFull && isMouseOver"
+                    class="windHover"
                 ></iconpark-icon>
                 <iconpark-icon
                     size="25"
                     name="hovershouqi"
                     v-if="!isFull && isMouseOver"
+                    class="windHover"
                 ></iconpark-icon>
             </div>
             <div class="tdmap-control-header">
@@ -62,7 +64,7 @@
 <script setup>
     import { onBeforeMount, onMounted, watchEffect, onBeforeUnmount, ref } from 'vue';
     import secondStep from '@/components/steps/wind/proposalStep/secondStep/secondStep.vue';
-    import steps from '@/components/steps/Steps.vue';
+    import steps from '@/components/steps/wind/Steps.vue';
     import FirstStep from '@/components/steps/wind/proposalStep/firstStep/FirstStep.vue';
     import { useRouter } from 'vue-router';
     import useUserStore from '@/pinia/modules/login';
@@ -93,7 +95,10 @@
     });
 </script>
 <style scoped lang="scss">
-$primary-color: var(--test);
+    $primary-color: var(--theme);
+    .windHover {
+        color: #31d998;
+    }
     .full-step {
         transform: translateX(-80%);
     }
@@ -193,7 +198,7 @@ $primary-color: var(--test);
                 margin-right: 0;
             }
             &:hover {
-                background: #4F4F4F;
+                background: #4f4f4f;
             }
             &:last-child {
                 width: 32px;

@@ -38,11 +38,13 @@
                     size="25"
                     name="hoverzhankai"
                     v-if="isFull && isMouseOver"
+                    class="windHover"
                 ></iconpark-icon>
                 <iconpark-icon
                     size="25"
                     name="hovershouqi"
                     v-if="!isFull && isMouseOver"
+                    class="windHover"
                 ></iconpark-icon>
             </div>
             <div class="project-map-footer">
@@ -84,7 +86,7 @@
 <script setup>
     import { onBeforeMount, onMounted, watchEffect, onBeforeUnmount, ref } from 'vue';
     import secondStep from '@/components/steps/wind/windFarmStep/secondStep/secondStep.vue';
-    import steps from '@/components/steps/Steps.vue';
+    import steps from '@/components/steps/wind/Steps.vue';
     import ThreeStep from '@/components/steps/wind/windFarmStep/threeStep/ThreeStep.vue';
     import FirstStep from '@/components/steps/wind/windFarmStep/firstStep/FirstStep.vue';
     import { useRouter } from 'vue-router';
@@ -116,7 +118,10 @@
     });
 </script>
 <style scoped lang="scss">
- $primary-color: var(--test);
+ $primary-color: var(--theme);
+ .windHover{
+    color: #31D998;
+}
     .full-step {
         transform: translateX(-80%);
     }

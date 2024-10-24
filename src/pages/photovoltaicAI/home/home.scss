@@ -1,5 +1,5 @@
-$primary-color: var(--test);
-$primary-light-color: var(--testLight);
+$primary-color: var(--theme);
+$primary-light-color: var(--themeLight);
 .style-home-content {
     margin: 18px 0 0 16px;
     height: calc(100vh - 50px);
@@ -19,7 +19,7 @@ $primary-light-color: var(--testLight);
         cursor: pointer;
         &:hover{
             box-shadow: 0px 0px 30px 0px rgba(111,121,157,0.18);
-            background-image: url('@/assets/img/index/wind-bg-hover.png');
+            background-image: url('@/assets/img/index/light-bg-hover.png');
             background-repeat: no-repeat;
             background-position: right;
             background-size:100% 100%;
@@ -31,7 +31,8 @@ $primary-light-color: var(--testLight);
             align-items: center;
             img{
                 width: 144px;
-                height: 144px;
+                height: auto;
+                margin-top: auto;
                 opacity: 0.2;
                 transition: all 0.2s;
             }
@@ -51,7 +52,7 @@ $primary-light-color: var(--testLight);
                     font-size: 14px;
                     color: #7C8294;
                     line-height: 14px;
-                    &.spective {
+                    &.special {
                         padding: 4px 12px;
                         border-radius: 10px;
                         background: #FFFDF5;
@@ -77,6 +78,29 @@ $primary-light-color: var(--testLight);
             }
 
         }
+        .style-home-left-special{
+            width: 100%;
+            height: calc(100% - 32px);
+            margin: 16px;
+            background: url('@/assets/img/index/light-bg-special.png') no-repeat;
+            background-size: auto 100%;
+            
+            >img{
+                opacity: 1;
+                height: 76px;
+                width: auto;
+                margin: -30px 16px 0 10px;
+            }
+            .style-home-left-title{
+                flex: 1;
+                height: auto;
+                @media screen and (min-width: 1200px) {
+                    background: url('@/assets/img/index/light-logo-special.png') no-repeat;
+                    background-size: auto 26px;
+                    background-position: top right;
+                }
+            }
+        }
 
         .style-home-right {
             display: flex;
@@ -88,7 +112,7 @@ $primary-light-color: var(--testLight);
             cursor: pointer;
             .wind-btn{
                 width: auto;
-                height: 20px;
+                height: 16px;
             }
 
             .wind-auto-btn {
@@ -105,9 +129,23 @@ $primary-light-color: var(--testLight);
             }
 
             .hove-bg {
-                background: url('@/assets/img/index/wind-bg-hover.png') no-repeat;
+                background: url('@/assets/img/index/light-bg-hover.png') no-repeat;
                 background-position: center;
                 background-size: 100% 100%;
+            }
+        }
+    }
+    .style-home-special{
+        cursor: default;
+        &:hover{
+            background-image: none;
+            .style-home-left{
+                >img{
+                    opacity: 1;
+                }
+            }
+            .hove-bg{
+                background: none;
             }
         }
     }

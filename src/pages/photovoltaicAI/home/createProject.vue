@@ -35,6 +35,7 @@
             >
                 <iconpark-icon size="25" name="moren" v-if="!isMouseOver"></iconpark-icon>
                 <iconpark-icon
+                    class="lightHover"
                     size="25"
                     name="hoverzhankai"
                     v-if="isFull && isMouseOver"
@@ -42,6 +43,7 @@
                 <iconpark-icon
                     size="25"
                     name="hovershouqi"
+                    class="lightHover"
                     v-if="!isFull && isMouseOver"
                 ></iconpark-icon>
             </div>
@@ -84,7 +86,7 @@
 <script setup>
     import { onBeforeMount, onMounted, watchEffect, onBeforeUnmount, ref } from 'vue';
     import secondStep from '@/components/steps/light/lightFarmStep/secondStep/secondStep.vue';
-    import steps from '@/components/steps/Steps.vue';
+    import steps from '@/components/steps/light/Steps.vue';
     import ThreeStep from '@/components/steps/light/lightFarmStep/threeStep/ThreeStep.vue';
     import FirstStep from '@/components/steps/light/lightFarmStep/firstStep/FirstStep.vue';
     import { useRouter } from 'vue-router';
@@ -116,7 +118,10 @@
     });
 </script>
 <style scoped lang="scss">
-$primary-color: var(--test);
+$primary-color: var(--theme);
+    .lightHover{
+        color: #F4C62A;
+    }
     .full-step {
         transform: translateX(-80%);
     }

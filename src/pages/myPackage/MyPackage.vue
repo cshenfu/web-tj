@@ -169,8 +169,8 @@ watchEffect(() => {
 
 </script>
 <style scoped lang='scss'>
-$primary-color: var(--test);
-$primary-light-color: var(--testLight);
+$primary-color: var(--theme);
+$primary-light-color: var(--themeLight);
 $illustrate-color: #7C8294;
 
 .my-package {

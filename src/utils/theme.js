@@ -1,14 +1,14 @@
 // 定义样式对象
 const themes = {
     light: {
-      '--test': '#FF8411',
-      '--testLight': '#F9F3EA',
-      '--testGradation': 'linear-gradient(270deg, #F4C62A 0%, #FF8411 100%)',
+      '--theme': '#FF8411',
+      '--themeLight': '#F9F3EA',
+      '--themeGradation': 'linear-gradient(270deg, #F4C62A 0%, #FF8411 100%)',
     },
     dark: {
-      '--test': '#036B64',
-      '--testLight': '#f2f7f7',
-      '--testGradation': 'linear-gradient(90deg, #049087 0%, #3FAFA8 100%)',
+      '--theme': '#036B64',
+      '--themeLight': '#f2f7f7',
+      '--themeGradation': 'linear-gradient(90deg, #049087 0%, #3FAFA8 100%)',
     },
   };
   

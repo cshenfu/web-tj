@@ -29,11 +29,13 @@
                     size="25"
                     name="hoverzhankai"
                     v-if="isFull && isMouseOver"
+                    class="windHover"
                 ></iconpark-icon>
                 <iconpark-icon
                     size="25"
                     name="hovershouqi"
                     v-if="!isFull && isMouseOver"
+                    class="windHover"
                 ></iconpark-icon>
             </div>
             <div class="project-map-footer">
@@ -135,7 +137,10 @@
     });
 </script>
 <style scoped lang="scss">
-$primary-color: var(--test);
+$primary-color: var(--theme);
+.windHover{
+    color: #31D998;
+}
     .full-step {
         transform: translateX(-80%);
     }

@@ -54,8 +54,8 @@
 </template>
 <style scoped lang="scss">
     @import './Head.scss';
-    $primary-color: var(--test);
-    $primary-color-light: var(--testLight);
+    $primary-color: var(--theme);
+    $primary-color-light: var(--themeLight);
     :deep(.ant-dropdown-menu-item:hover) {
         color: $primary-color;
         font-weight: bold;

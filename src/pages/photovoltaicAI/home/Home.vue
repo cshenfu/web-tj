@@ -2,8 +2,15 @@
     <div class="style-home-content">
         <a-row :gutter="[18, 18]">
             <template v-for="(item, itemIndex) in paramsList">
-                <a-col :span="paramsList.length == 2 || paramsList.length == 4 || paramsList.length == 1 ? 12 : 8">
-                    <div v-if="item.params !== 4"
+                <a-col
+                    :span="
+                        paramsList.length == 2 || paramsList.length == 4 || paramsList.length == 1
+                            ? 12
+                            : 8
+                    "
+                >
+                    <div
+                        v-if="item.params !== 4"
                         class="style-home"
                         v-softDog="{
                             callback: reporting,
@@ -16,29 +23,40 @@
                             <div
                                 class="style-home-left-title"
                                 :class="
-                                    paramsList.length == 2 || paramsList.length == 4 || paramsList.length == 1
+                                    paramsList.length == 2 ||
+                                    paramsList.length == 4 ||
+                                    paramsList.length == 1
                                         ? 'style-home-left-title'
                                         : 'style-home-left-title style-home-center-title'
                                 "
                             >
                                 <p>{{ item.title }}</p>
                                 <span>{{ item.subTitle }}</span>
-                                <div v-if="!(paramsList.length == 2 || paramsList.length == 4 || paramsList.length == 1)">
+                                <div
+                                    v-if="
+                                        !(
+                                            paramsList.length == 2 ||
+                                            paramsList.length == 4 ||
+                                            paramsList.length == 1
+                                        )
+                                    "
+                                >
                                     <img class="wind-btn" :src="item.btn" alt="" />
                                 </div>
                             </div>
                         </div>
                         <div
-                            v-if="paramsList.length == 2 || paramsList.length == 4 || paramsList.length == 1"
+                            v-if="
+                                paramsList.length == 2 ||
+                                paramsList.length == 4 ||
+                                paramsList.length == 1
+                            "
                             class="style-home-right hove-bg"
                         >
                             <img class="wind-btn" :src="item.btn" alt="" />
                         </div>
                     </div>
-                    <div v-else
-                        class="style-home"
-                        @click="reporting(item.params)"
-                    >
+                    <div v-else class="style-home" @click="reporting(item.params)">
                         <div class="style-home-left">
                             <img :src="item.bg" alt="" />
                             <div
@@ -64,31 +82,20 @@
                         </div>
                     </div>
                 </a-col>
-                <a-col :span="12">
-                    <div
-                        class="style-home"
-                        @click="reporting(item.params)"
-                    >
-                        <div class="style-home-left">
-                            <img :src="item.bg" alt="" />
-                            <div
-                                class="style-home-left-title"
-                            >
-                                <p>更多光御AI功能敬请期待！！</p>
-                                <span class="spective">小时级反馈</span>
-                                <span class="spective">一键生成可研</span>
-                                <span class="spective">无限修改报告</span>
-                            </div>
-                        </div>
-                        <div
-                            class="style-home-right hove-bg style-home-right-flex"
-                        >
-                            <img src="@/assets/img/login/login-logo.png" alt="">
-                            <img src="@/assets/img/head/light.png" alt="">
+            </template>
+            <a-col :span="12">
+                <div class="style-home style-home-special">
+                    <div class="style-home-left style-home-left-special">
+                        <img src="@/assets/img/index/light-customer-special.png" alt="">
+                        <div class="style-home-left-title">
+                            <p>更多光御AI功能敬请期待！！</p>
+                            <span class="special">小时级反馈</span>
+                            <span class="special">一键生成可研</span>
+                            <span class="special">无限修改报告</span>
                         </div>
                     </div>
-                </a-col>
-            </template>
+                </div>
+            </a-col>
         </a-row>
         <current-project></current-project>
     </div>
@@ -110,9 +117,9 @@
     import { PACKAGE_TYPE } from '@/assets/js/static.js';
     import { Modal } from 'ant-design-vue';
 
-    import windBg from '@/assets/img/index/wind-bg.png';
-    import windBtnIcon from '@/assets/img/index/wind-btn.png';
-    
+    import windBg from '@/assets/img/index/light-bg.png';
+    import windBtnIcon from '@/assets/img/index/light-btn.png';
+
     const router = useRouter();
     const messageType = ref(4);
     const customInfos = ref();
@@ -126,7 +133,7 @@
             type: 'default',
             bg: windBg,
             btn: windBtnIcon,
-        }
+        },
     ]);
     const reporting = useDebounceFn(async (type) => {
         if (type == 4) {
@@ -224,12 +231,12 @@
 </script>
 <style scoped lang="scss">
     @import './home.scss';
-    .style-home-right-flex{
+    .style-home-right-flex {
         display: flex;
         align-items: top;
-        img{
+        img {
             height: 25px;
-            &:last-child{
+            &:last-child {
                 height: 12px;
                 margin-left: 8px;
                 margin-top: -6px;

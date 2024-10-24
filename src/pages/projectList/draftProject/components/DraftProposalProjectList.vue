@@ -167,7 +167,7 @@
 </script>
 <style scoped lang="scss">
     @import '../../project.scss';
-    $primary-color: var(--test);
+    $primary-color: var(--theme);
     .my-draft-list {
         .my-project-list-search {
             display: flex;

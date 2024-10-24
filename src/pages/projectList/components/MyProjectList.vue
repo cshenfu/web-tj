@@ -292,6 +292,8 @@
     import { useObsUpload } from '@/components/obsClient/obsUpload.js';
     import { postLog } from '@/api/modules/userLog.js';
     import { getProjectListIsCheck } from '@/api/modules/home.js';
+    import usePublicDataStore from '@/pinia/modules/public';
+    const publicDataStore = usePublicDataStore()
     const obsUpload = useObsUpload();
     const props = defineProps({
         activeKey: {
@@ -579,7 +581,7 @@
     const goToResult = (record) => {
         sessionStorage.setItem('projectID', record.id);
         router.push({
-            path: '/reportResult',
+            path: publicDataStore.headActiveKey == 'light' ? '/pv/reportResult' : '/styleAI/reportResult',
             query: {
                 projectType: 1,
             },
@@ -602,7 +604,7 @@
 </script>
 <style scoped lang="scss">
     @import '../project.scss';
-    $primary-color: var(--test);
+    $primary-color: var(--theme);
 
     .my-project-list {
         .history-num {

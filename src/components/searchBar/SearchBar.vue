@@ -20,7 +20,7 @@
     </div>
 </template>
 <style scoped lang="scss">
-$primary-color: var(--test);
+$primary-color: var(--theme);
     .search-bar {
         display: flex;
         align-items: flex-start;

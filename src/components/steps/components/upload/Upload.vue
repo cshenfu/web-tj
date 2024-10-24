@@ -320,7 +320,7 @@
     });
 </script>
 <style scoped lang="scss">
-$primary-color: var(--test);
+$primary-color: var(--theme);
     .upload-content {
         margin-top: 20px;
         :deep(.ant-upload-disabled) {

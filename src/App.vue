@@ -23,14 +23,14 @@ onMounted(()=> {
 watch(() => publicDataStore.headActiveKey, () => {
   if (publicDataStore.headActiveKey && publicDataStore.headActiveKey == 'light') {
       setThemeVariables(themes.light)
-    // window.document.getElementsByTagName('body')[0].style.setProperty('--test', '#FF8411');
-    // window.document.getElementsByTagName('body')[0].style.setProperty('--testLight', '#F9F3EA');
-    // window.document.getElementsByTagName('body')[0].style.setProperty('--testGradation', 'linear-gradient( 270deg, #F4C62A 0%, #FF8411 100%)');
+    // window.document.getElementsByTagName('body')[0].style.setProperty('--theme', '#FF8411');
+    // window.document.getElementsByTagName('body')[0].style.setProperty('--themeLight', '#F9F3EA');
+    // window.document.getElementsByTagName('body')[0].style.setProperty('--themeGradation', 'linear-gradient( 270deg, #F4C62A 0%, #FF8411 100%)');
   } else {
     setThemeVariables(themes.dark)
-    // window.document.getElementsByTagName('body')[0].style.setProperty('--test', '#036B64');
-    // window.document.getElementsByTagName('body')[0].style.setProperty('--testLight', '#f2f7f7');
-    // window.document.getElementsByTagName('body')[0].style.setProperty('--testGradation', 'linear-gradient( 90deg, #049087 0%, #3FAFA8 100%)');
+    // window.document.getElementsByTagName('body')[0].style.setProperty('--theme', '#036B64');
+    // window.document.getElementsByTagName('body')[0].style.setProperty('--themeLight', '#f2f7f7');
+    // window.document.getElementsByTagName('body')[0].style.setProperty('--themeGradation', 'linear-gradient( 90deg, #049087 0%, #3FAFA8 100%)');
   }
 })
 // onBeforeUpdate(()=> {

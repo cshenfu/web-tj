@@ -114,7 +114,7 @@ const STYLEAI_ROUTES = [
                 },
             },
             {
-                path: '/reportResult',
+                path: '/styleAI/reportResult',
                 name: 'reportResult',
                 component: () => import('@/pages/resultReport/ReportResult.vue'),
                 meta: {
@@ -237,8 +237,8 @@ const PHOTOVOLTAICAI_ROUTES = [
             },
         },
         {
-            path: '/reportResult',
-            name: 'reportResult',
+            path: '/pv/reportResult',
+            name: 'pvReportResult',
             component: () => import('@/pages/resultReport/ReportResult.vue'),
             meta: {
                 title: '项目结果页',

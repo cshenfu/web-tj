@@ -418,8 +418,8 @@
     });
 </script>
 <style scoped lang="scss">
-$primary-gradation-color: var(--testGradation);
-$primary-color: var(--test);
+$primary-gradation-color: var(--themeGradation);
+$primary-color: var(--theme);
 .report-result-template{
     overflow-y: auto;
     overflow-x: hidden;
