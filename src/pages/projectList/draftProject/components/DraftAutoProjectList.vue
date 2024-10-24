@@ -1,6 +1,6 @@
 <template>
     <div class="my-draft-list">
-        <DraftProjectSearchBar @search="handleSearch"></DraftProjectSearchBar>
+        <draft-project-search-bar @search="handleSearch"></draft-project-search-bar>
         <table-list
             class="project-table"
             :loading="loading"
@@ -49,7 +49,7 @@
 </template>
 
 <script setup>
-    import { ref,onBeforeMount, onMounted, nextTick} from 'vue';
+    import { ref,onBeforeMount, onMounted, watch, nextTick, computed} from 'vue';
     import DraftProjectSearchBar from './DraftProjectSearchBar.vue';
     import TableList from '@/components/tableList/TableList.vue';
     // import TipsModal from './TipsModal.vue';
@@ -58,7 +58,6 @@
     import dayjs from 'dayjs';
     import { useRouter } from 'vue-router';
     import {useProjectHandle} from '../../useProject.js';
-    import useAreaDataStore from '@/pinia/modules/areaData';
     import {PACKAGE_TYPE,} from '@/assets/js/static.js';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
     const props = defineProps({
@@ -67,7 +66,6 @@
     const router = useRouter();
     const messageType = ref(4);
     const TipsDialogVisible = ref(false);
-    let areaDataStore = useAreaDataStore();
     const searchCont = ref({});
     const dataList = ref([]);
     const page = ref({
@@ -76,10 +74,10 @@
         totalNum: 0,
     });
     const loading = ref(true);
-  // 搜索
-  const handleSearch = (e) => {
-    searchCont.value = {...e.searchKey};
-    page.value.pageNo = e.page || 1;
+    // 搜索
+    const handleSearch = (e) => {
+        searchCont.value = { ...e.searchKey };
+        page.value.pageNo = e.page || 1;
         initData();
     };
     // 初始化数据
@@ -94,7 +92,6 @@
             loading.value = res.loading.value;
          })
     };
-
     // 编辑
     const editFile = (file) => {
         sessionStorage.setItem('projectID',file.id);
@@ -125,9 +122,10 @@
         let { pageNo, pageSize } = val;
         page.value.pageNo = pageNo;
         page.value.pageSize = pageSize;
-        handleSearch({searchKey:searchCont.value,page:pageNo});
+        handleSearch({searchKey:searchCont.value, page:pageNo});
     };
     onBeforeMount(async() => {
+
     });
     onMounted(() => {
     });
@@ -136,10 +134,7 @@
     @import '../../project.scss';
     $primary-color: var(--theme);
     .my-draft-list {
-        .my-project-list-search {
-            display: flex;
-            align-items: flex-start;
-        }
+
         .search-item {
             // height: 40px;
             display: flex;

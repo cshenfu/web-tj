@@ -1,6 +1,6 @@
 <template>
     <div class="my-draft-list">
-        <DraftProjectSearchBar @search="handleSearch"></DraftProjectSearchBar>
+        <draft-project-search-bar @search="handleSearch"></draft-project-search-bar>
         <table-list
             class="project-table"
             :loading="loading"
@@ -89,8 +89,8 @@
     } from '../../project';
     import dayjs from 'dayjs';
     import { useRouter } from 'vue-router';
-    import { useProjectHandle } from '../../useProject.js';
-    import { PACKAGE_TYPE } from '@/assets/js/static.js';
+    import {useProjectHandle} from '../../useProject.js';
+    import {PACKAGE_TYPE,} from '@/assets/js/static.js';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
     const props = defineProps({
         draftListTotal: {
@@ -111,7 +111,7 @@
     });
     const loading = ref(true);
     // 搜索
-    const handleSearch = (e) => {
+    const handleSearch = (e,val) => {
         searchCont.value = { ...e.searchKey };
         page.value.pageNo = e.page || 1;
         initData();
@@ -161,7 +161,9 @@
         page.value.pageSize = pageSize;
         handleSearch({searchKey:searchCont.value, page:pageNo});
     };
-    onBeforeMount(async () => {
+    onBeforeMount(async() => {
+    });
+    onMounted(() => {
     });
     onMounted(() => {});
 </script>

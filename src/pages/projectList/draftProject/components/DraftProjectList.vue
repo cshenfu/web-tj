@@ -1,6 +1,6 @@
 <template>
     <div class="my-draft-list">
-        <DraftProjectSearchBar @search="handleSearch"></DraftProjectSearchBar>
+        <draft-project-search-bar @search="handleSearch"></draft-project-search-bar>
         <table-list
             class="project-table"
             :loading="loading"
@@ -80,7 +80,7 @@
 </template>
 
 <script setup>
-    import { ref, nextTick, onBeforeMount, onMounted } from 'vue';
+    import { ref, nextTick, onBeforeMount, onMounted, watch, computed } from 'vue';
     import DraftProjectSearchBar from './DraftProjectSearchBar.vue';
     import TableList from '@/components/tableList/TableList.vue';
     import DeleteModalProject from '../../components/DeleteModalProject.vue';
@@ -89,8 +89,8 @@
     } from '../../project';
     import dayjs from 'dayjs';
     import { useRouter } from 'vue-router';
-    import { useProjectHandle } from '../../useProject.js';
-    import { PACKAGE_TYPE } from '@/assets/js/static.js';
+    import {useProjectHandle} from '../../useProject.js';
+    import {PACKAGE_TYPE,} from '@/assets/js/static.js';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
     const props = defineProps({
         draftListTotal: {
@@ -113,7 +113,7 @@
     // 搜索
     const handleSearch = (e) => {
         searchCont.value = { ...e.searchKey };
-        page.value.pageNo = e.page;
+        page.value.pageNo = e.page || 1;
         initData();
     };
     // 初始化数据
@@ -161,8 +161,9 @@
         page.value.pageSize = pageSize;
         handleSearch({searchKey:searchCont.value, page:pageNo});
     };
-    onBeforeMount(async () => {
-        // handleSearch(searchKey.value, 1);
+    onBeforeMount(async() => {
+    });
+    onMounted(() => {
     });
     onMounted(() => {});
 </script>
