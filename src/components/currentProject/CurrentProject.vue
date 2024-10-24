@@ -1,6 +1,6 @@
 <template>
     <div class="home-project-title">
-        <img src="@/assets/img/vertical.png" alt="" />
+        <img :src="publicDataStore.headActiveKey == 'light' ? lightVertical : windVertical" alt="" />
         <h4>最近项目</h4>
     </div>
     <ul class="home-project-list" v-if="projectList.length">
@@ -183,6 +183,8 @@
 </template>
 
 <script setup>
+    import windVertical from '@/assets/img/vertical.png';
+    import lightVertical from '@/assets/img/light-vertical.png';
     import { ref, nextTick, toRefs, onBeforeMount, onMounted, watchEffect, computed, h } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import DeleteModalProject from '@/pages/projectList/components/DeleteModalProject.vue';
