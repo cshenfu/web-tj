@@ -21,59 +21,8 @@
                 >
                     <a-radio :value="1">110kV</a-radio>
                     <a-radio :value="2">220kV</a-radio>
+                    <a-radio :value="2">35kV</a-radio>
                 </a-radio-group>
-            </a-form-item>
-            <a-form-item label="测风塔数据" name="isAnemometerTowerData" class="form-item-margin">
-                <a-radio-group
-                    v-model:value="formState.isAnemometerTowerData"
-                    :class="formState.isAnemometerTowerData == 1 ? 'position-margin' : ''"
-                    @change="changeEmptyData('anemometerTowerFile')"
-                >
-                    <a-radio :value="1">有</a-radio>
-                    <a-radio :value="0">暂无</a-radio>
-                </a-radio-group>
-                <AnemometerTower
-                    v-if="formState.isAnemometerTowerData == 1"
-                    ref="anemometerTowerFileRef"
-                    @upAnemomentTowerFiles="getAnemomentTowerFiles"
-                ></AnemometerTower>
-                <!-- <a-form-item
-                    label=""
-                    name="anemometerTowerFile"
-                    v-if="formState.isAnemometerTowerData == 1"
-                    class="input-margin"
-                >
-                    <div class="upload-tower-content">
-                        <Upload
-                            :disabled="disabled"
-                            :isImmediatelyUpload="false"
-                            :showUploadList="false"
-                            v-model:defaultFiles="formState.anemometerTowerFile"
-                            :fileTypes="'txt'"
-                            :fileSize="100"
-                            :dataObj="dataObj"
-                            :maxCount="1"
-                            :fileTypeMessage="'请选择正确的文件类型'"
-                            fileSizeMessage="请选择大小限制范围内的文件进行操作"
-                            @upFileList="getTowerUploadFileList"
-                        >
-                            <template #tip>
-                                <div class="tip"
-                                    >可上传多个文件。目前支持NRG导出
-                                    txt格式的测风塔数据。1个txt仅含1个测风塔数据，单个文件最大支持100M。
-                                    如有其他格式的测风塔数据，可联系客服处理
-                                </div>
-                            </template>
-                        </Upload>
-                        <anemometer-tower-upload
-                            ref="anemometerTowerFileRef"
-                            :filesList="formState.anemometerTowerFile"
-                            @upImgLists="uploadTowerImgList"
-                            @deleteTowerUploadFileItem="deleteTowerUploadFileItem"
-                            @deleteTowerImgItem="deleteTowerImgItem"
-                        ></anemometer-tower-upload>
-                    </div>
-                </a-form-item> -->
             </a-form-item>
             <a-form-item
                 label="地质勘查报告"
@@ -376,15 +325,6 @@
                         ></uploadFolder>
                     </a-form-item>
                 </a-form-item>
-                <a-form-item class="auto-form-item" label="线路铺设方式" name="cableLayingMethod">
-                    <a-select class="special-select" v-model:value="formState.cableLayingMethod">
-                        <a-select-option
-                            v-for="item in LAYING_METHOD_OPTIONS"
-                            :value="item['value']"
-                            >{{ item['label'] }}</a-select-option
-                        >
-                    </a-select>
-                </a-form-item>
                 <a-form-item class="auto-form-item" label="覆冰厚度" name="iceThickness">
                     <a-select class="special-select" v-model:value="formState.iceThickness">
                         <a-select-option
@@ -508,13 +448,11 @@
     import eventBus from '@/utils/eventBus';
     import {
         FILE_TYPES,
-        LAYING_METHOD_OPTIONS,
         ICE_THICKNESS_OPTIONS,
         POWER_GRID_OPTIONS,
     } from './secondStep';
     import { useShowBtn } from '@/components/steps/step';
     import Upload from '@/components/steps/components/upload/Upload.vue';
-    import AnemometerTower from '@/components/steps/components/upload/AnemometerTower.vue';
     import ClimateTip from '@/components/steps/components/ClimateTip.vue';
     import { message, Modal } from 'ant-design-vue';
     import {
@@ -525,7 +463,6 @@
     import { saveFormData, updateFormData } from '@/api/modules/firstStep';
     import { useObsUpload } from '@/components/obsClient/obsUpload';
     import { selectProjectInfoById } from '@/api/modules/firstStep';
-    const { imgShowBtnIndex, showImgDelteBtn, hideImgDelteBtn } = useShowBtn();
     import { cloneDeep } from 'lodash-es';
     import uploadFolder from '@/components/steps/components/UploadFolder.vue';
     import {templatePath,PACKAGE_TYPE} from '@/assets/js/static.js';
@@ -539,7 +476,6 @@
             type: Number,
         },
     });
-    const anemometerTowerFileRef = ref(null);
     const weatherStationFileRef = ref(null);
     const pointList = ref([]);
     const weatherStationFileIsPass = ref(false);
@@ -553,7 +489,6 @@
     const currentProjectCapacity = ref(0);
     // 对象字段对应的值
     const detailObj = {
-        3: 'anemometerTowerFile',
         4: 'geologicalReportFile',
         5: 'topographicMapFile',
         6: 'systemReportFile',
@@ -599,8 +534,6 @@
     //form表单字段
     const formState = ref({
         substationRatedVoltage: 1,
-        isAnemometerTowerData: 0,
-        anemometerTowerFile: [],
         isGeologicalSurveyReport: 0,
         geologicalReportType: 1,
         geologicalReportFile: [],
@@ -623,12 +556,10 @@
         avoidAreasDataJson: [], // 避让区域
         isCanDeployableAreaData: 0, // 可布机区域
         canDeployableAreaDataJson: [], // 可布机区域
-        cableLayingMethod: 0, //线路铺设方式
         iceThickness: 999, //覆冰厚度
         dirtyLevel: 0, //电网污秽等级
     });
     const waitHandle = [
-        // 'anemometerTowerFile',
         'geologicalReportFile',
         'accessSubstationPoints',
         'topographicMapFile',
@@ -709,21 +640,6 @@
                 required: true,
                 message: '请选择拟接入变电站额定电压',
                 trigger: 'change',
-            },
-        ],
-        isAnemometerTowerData: [
-            {
-                required: true,
-                message: '请选择测风塔数据',
-                trigger: 'change',
-            },
-        ],
-        anemometerTowerFile: [
-            {
-                required: true,
-                trigger: ['blur'],
-                fieldMessage: '请上传测风塔文件',
-                validator: checkFilePathUpload,
             },
         ],
         isGeologicalSurveyReport: [
@@ -866,13 +782,6 @@
                 validator: checkAvoidAreasFilePath,
             },
         ],
-        cableLayingMethod: [
-            {
-                required: true,
-                trigger: ['change'],
-                message: '请选择线路铺设方式',
-            },
-        ],
         iceThickness: [
             {
                 required: true,
@@ -895,17 +804,6 @@
     const processSelf = ref(0);
     // obs上传文件路径
     const obsFilePath = ref('');
-
-    // 获取测风塔数据
-    const getAnemomentTowerFiles = (val) => {
-        formState.value.anemometerTowerFile = val.file;
-        pointList.value = val.pointList;
-        eventBus.emit('uploadTower', pointList.value);
-        let isAllHasMsg=  val.file.every((item) => !item.msg);
-        if(isAllHasMsg){
-            formRef.value.validateFields(['anemometerTowerFile']);
-        }
-    };
     // 单选按钮更改时，需要变更数据
     const changeEmptyData = (e) => {
         formState.value[e] = [];
@@ -957,77 +855,16 @@
             eventBus.emit('uploadSubStation', []);
         }
     }
-    // 校验测风塔文件
-    const checkWindTowerFileIsPass = async () => {
-        let result = false;
-        try {
-            let params = {
-                capacityMode: 1,
-                currentProjectCapacity: sessionStorage.getItem('currentProjectCapacity'),
-                coordinateList: fieldFanDataStore.pointData,
-                cftPointList: pointList.value,
-                projectId: sessionStorage.getItem('projectID'),
-            };
-            let res = await checkRadius(params);            
-            if (res.code == 200) {
-                if (res.data && res.data.length > 0) {
-                    // 根据数组里面的下标值，拼接字符串
-                    res.data.forEach((item, index) => {
-                        formState.value.anemometerTowerFile[item]['msg'] =
-                            '该塔位置导致场区计算面积超过系统计算阈值，请删除或联系客服处理';
-                    });
-                    anemometerTowerFileRef.value.recordData(formState.value.anemometerTowerFile);
-                    Modal.warning({
-                        title: '温馨提示',
-                        content: h('div', { class: 'modal-content-div' }, [
-                            h(
-                                'p',
-                                `存在测风塔位置偏离场区过远，导致场区计算面积超过系统计算阈值，请删除该塔或联系客服处理`,
-                            ),
-                            h(
-                                'p',
-                                { class: 'modal-content-desc' },
-                                `您的客户经理：${customInfos.value?.name} ${customInfos.value?.phone}`,
-                            ),
-                            h(
-                                'p',
-                                { class: 'modal-content-desc' },
-                                `平台客服：155-6259-8617`,
-                            ),
-                        ]),
-                        okText: '去查看测风塔',
-                        onOk: () => {
-                            anemometerTowerFileRef.value.scrollToSpecificItem(res.data[0]);
-                        },
-                    });
-                    return result;
-                } else {
-                    return (result = true);
-                }
-            } else {
-                message.error(res.msg);
-                return (result = false);
-            }
-        } catch (err) {
-            return (result = false);
-        }
-    };
     // 校验表单数据
     const validateForm = async () => {
         let flag = false;
         return formRef.value
             .validate()
             .then(async () => {
-                if(formState.value.isAnemometerTowerData ==1){
-                    let result = await checkWindTowerFileIsPass();
-                    result ? (flag = true) : (flag = false);
-                }else{
-                    flag = true
-                }
+                flag = true
                 return flag;
             })
             .catch((error) => {
-                // formRef.value.scrollToField(error.errorFields[0].name); // 滚动到对应字段位置
                 console.log('error', error);
                 setTimeout(() => {
                     const errorDiv = document.getElementsByClassName('ant-form-item-explain-error');
@@ -1094,12 +931,8 @@
         let id = sessionStorage.getItem('projectID');
         let result = await selectProjectInfoById({ id });
         if (result.code === 200) {
-            console.log(result.data);
-            pointList.value = result.data.cftPointList ? JSON.parse(result.data.cftPointList) : [];
-            eventBus.emit('uploadTower', pointList.value);
             let {
                 substationRatedVoltage,
-                isAnemometerTowerData,
                 isGeologicalSurveyReport,
                 geologicalReportType,
                 isTopographicMap,
@@ -1111,7 +944,6 @@
                 id,
                 isAvoidAreasData,
                 isCanDeployableAreaData,
-                cableLayingMethod,
                 iceThickness,
                 dirtyLevel,
             } = result.data;
@@ -1121,7 +953,6 @@
                     : substationRatedVoltage == 110
                       ? 1
                       : 2,
-                isAnemometerTowerData: isAnemometerTowerData || 0,
                 isGeologicalSurveyReport: isGeologicalSurveyReport || 0,
                 geologicalReportType: geologicalReportType || 1,
                 isTopographicMap: isTopographicMap || 0,
@@ -1132,7 +963,6 @@
                 isWaterConservationReport: isWaterConservationReport || 0,
                 isAvoidAreasData: isAvoidAreasData || 0,
                 isCanDeployableAreaData: isCanDeployableAreaData || 0,
-                cableLayingMethod: cableLayingMethod || 0,
                 iceThickness: iceThickness || 999,
                 dirtyLevel: dirtyLevel || 0,
                 id,
@@ -1157,10 +987,6 @@
                 : [];
             formState.value.accessSubstationLng = points?.length > 0 ? points[0] : '';
             formState.value.accessSubstationLat = points?.length > 1 ? points[1] : '';
-            formState.value.anemometerTowerFile =
-                formState.value.anemometerTowerFile.length > 0
-                    ? JSON.parse(formState.value.anemometerTowerFile[0]['filePath'])
-                    : [];
             formState.value.weatherStationFile.length > 0
                 ? (weatherStationFileIsPass.value = true)
                 : (weatherStationFileIsPass.value = false);
@@ -1169,20 +995,6 @@
                 result1.forEach((item, index) => {
                     getObsImgPath2(item, index, 'weather');
                 });
-            let result2 = cloneDeep(formState.value.anemometerTowerFile);
-            result2.forEach((item, index) => {
-                if (item.children.length > 0) {
-                    item.children.forEach((child, childIndex) => {
-                        getObsImgPath2(child, index, childIndex, 'anemometerTowerFile');
-                    });
-                }
-            });
-            if (formState.value.isAnemometerTowerData) {
-                nextTick(() => {
-                    anemometerTowerFileRef.value.recordData(formState.value.anemometerTowerFile);
-                    anemometerTowerFileRef.value.recordPointList(formState.value.cftPointList ? JSON.parse(formState.value.cftPointList) : []);
-                });
-            }
             formState.value.avoidAreasDataJson = result.data.avoidAreaFileGroupList
                 ? result.data.avoidAreaFileGroupList
                 : [];
@@ -1190,7 +1002,6 @@
                 ? result.data.canDeployableAreaGroupList
                 : [];
             isShowContentFn();
-            // Todo 回显避让区域
             nextTick(() => {
                 if (formState.value.isAvoidAreasData) {
                     avoidAreasReportRef.value.loadExistingData(formState.value.avoidAreasDataJson);
@@ -1295,17 +1106,6 @@
             obsPath: obsFilePath.value,
             cftPointList: JSON.stringify(pointList.value),
         };
-        let anemometerTowerFile = data.anemometerTowerFile.map((item) => {
-            return {
-                fileName: item.fileName,
-                filePath: item.filePath,
-                children: item?.children.map((child) => {
-                    let pathDetail = child.match(regex);
-                    return pathDetail && pathDetail[1];
-                }),
-            };
-        });
-        data.anemometerTowerFile = JSON.stringify(anemometerTowerFile);
         console.log('避让区域', formState.value.avoidAreasDataJson);
         // 避让区域
         const avoidAreasDataJson = changeDataFormat(
@@ -1351,40 +1151,27 @@
         { immediate: true },
     );
     const getObsImgPath2 = (path, index, childIndex, type) => {
-        if (type == 'anemometerTowerFile') {
-            // 测风塔
-            if (path.includes('http')) {
-                formState.value.anemometerTowerFile[index].children[childIndex] = path;
-                return;
-            }
-            obsUpload
-                .getFileUrl(decodeURIComponent(path), sessionStorage.getItem('obsFilePath') || '')
-                .then((res) => {
-                    formState.value.anemometerTowerFile[index].children[childIndex] = res;
-                });
-        } else {
-            // 气象站图片
-            if (path.filePath.includes('http')) {
+        // 气象站图片
+        if (path.filePath.includes('http')) {
+            formState.value.weatherStationImageFile[index] = {
+                fileName: path.fileName,
+                filePath: path.filePath,
+                suffix: path.suffix || path.fileSuffix,
+            };
+            return;
+        }
+        obsUpload
+            .getFileUrl(
+                decodeURIComponent(path.filePath),
+                sessionStorage.getItem('obsFilePath') || '',
+            )
+            .then((res) => {
                 formState.value.weatherStationImageFile[index] = {
                     fileName: path.fileName,
-                    filePath: path.filePath,
+                    filePath: res,
                     suffix: path.suffix || path.fileSuffix,
                 };
-                return;
-            }
-            obsUpload
-                .getFileUrl(
-                    decodeURIComponent(path.filePath),
-                    sessionStorage.getItem('obsFilePath') || '',
-                )
-                .then((res) => {
-                    formState.value.weatherStationImageFile[index] = {
-                        fileName: path.fileName,
-                        filePath: res,
-                        suffix: path.suffix || path.fileSuffix,
-                    };
-                });
-        }
+            });
     };
     const downTemplate = () => {
         window.open(templatePath['weather']);
