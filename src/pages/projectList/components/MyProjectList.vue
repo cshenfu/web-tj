@@ -476,7 +476,7 @@
         console.log(file);
         sessionStorage.setItem('projectID', file.id);
         router.push({
-            path: '/styleAI/create',
+            path: publicDataStore.headActiveKey == 'light' ? '/pv/create' : '/styleAI/create',
             query: {
                 type: 'edit',
             },

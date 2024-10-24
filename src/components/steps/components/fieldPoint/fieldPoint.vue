@@ -62,12 +62,7 @@
     import { useObsUpload } from '@/components/obsClient/obsUpload';
     import { InfoCircleOutlined } from '@ant-design/icons-vue';
     import {
-        uniqueIdentification, // 生成唯一标识
-        checkPointInArea, // 检测风机点位文件
         checkAreaPointData, // 检测场区坐标文件上传
-        saveFormData, // 保存更新提交表单（新增）
-        updateFormData, // 调整保存或者更新表单（调整）
-        selectProjectInfoById, //根据项目ID进行信息回显
     } from '@/api/modules/firstStep';
     import { coverPoints } from '@/api/modules/base.js';
     import usefieldFanDataStore from '@/pinia/modules/fieldFanData';

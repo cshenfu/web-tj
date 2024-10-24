@@ -10,7 +10,7 @@
                 size="24"
                 @click="goHome"
             ></iconpark-icon>
-            <div class="report-title">《风电电站项目》一键生成可行性研究报告</div>
+            <div class="report-title">《光伏电站项目》一键生成可行性研究报告</div>
             <steps>
                 <template #header="slotProps">
                     <FirstStep v-show="slotProps.stepCount == 0"></FirstStep>
