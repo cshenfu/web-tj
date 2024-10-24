@@ -2,7 +2,7 @@
 const themes = {
     light: {
       '--theme': '#FF8411',
-      '--themeLight': '#F9F3EA',
+      '--themeLight': '#FDF9F0',
       '--themeGradation': 'linear-gradient(270deg, #F4C62A 0%, #FF8411 100%)',
     },
     dark: {

@@ -191,7 +191,7 @@
                                 <img :src="item.picUrl" alt="" class="report-cover-img" />
                                 <template v-if="reportCoverSelectIndex === itemIndex">
                                     <div class="cover-item-selected">
-                                        <img src="../../assets/img/select-icon.png" alt="" />
+                                        <img :src="publicDataStore.headActiveKey == 'light' ? lightSelectIcon : selectIcon" alt="" />
                                     </div>
                                 </template>
                                 <template v-else>
@@ -225,6 +225,10 @@
     import { submitPhone, getProjectStatus, submitVersion } from '@/api/modules/threeStep';
     import { selectProjectInfoById } from '@/api/modules/firstStep';
     import { getCoverList, getDefaultCover, saveCover } from '@/api/modules/cover';
+    import usePublicDataStore from '@/pinia/modules/public';
+    import selectIcon from '@/assets/img/select-icon.png';
+    import lightSelectIcon from '@/assets/img/light-select-icon.png';
+    const publicDataStore = usePublicDataStore()
     const router = useRouter();
     const percentage = ref(0);
     const projectStatusIsError = ref(false);
@@ -420,6 +424,7 @@
 <style scoped lang="scss">
 $primary-gradation-color: var(--themeGradation);
 $primary-color: var(--theme);
+$primary-light-color: var(--themeLight);
 .report-result-template{
     overflow-y: auto;
     overflow-x: hidden;
@@ -432,7 +437,7 @@ $primary-color: var(--theme);
         justify-content: center;
         height: 307px;
         // align-items: center;
-        background: #f6fafa;
+        background: $primary-light-color;
         box-shadow: 0px 0px 6px 6px rgba(235, 235, 235, 0.1);
         > div {
             flex: 1;
@@ -643,6 +648,7 @@ $primary-color: var(--theme);
             > img {
                 position: absolute;
                 right: 0px;
+                width: 22px;
             }
         }
         .cover-item-handle {
