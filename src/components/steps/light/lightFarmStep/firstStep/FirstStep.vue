@@ -367,10 +367,14 @@
         }
         sessionStorage.setItem('currentProjectCapacity', formState.value.currentProjectCapacity);
         console.log(fieldFanDataStore.pointData);
+        console.log(formState.value.pointType);
         // 手动录入一个坐标情况下，生成圆的半径与本期规划容量大小有关联
-        if (fieldFanDataStore.pointData[0].length == 1 && formState.value.pointType == 1) {
-            console.log(fieldFanDataStore.pointData);
+        if (formState.value.pointType == 1 && fieldFanDataStore.pointData.length == 1) {
             const originData = JSON.parse(JSON.stringify(fieldFanDataStore.pointData));
+            originData.length && originData.map(ele => {
+                ele.lng = ele.longitude * 1;
+                ele.lat = ele.latitude * 1;
+            });
             let formatData = [];
             const resultData = [];
             fieldFanDataStore.pointData = []; 
