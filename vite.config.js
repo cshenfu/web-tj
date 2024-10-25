@@ -71,7 +71,8 @@ module.exports = defineConfig({
     ],
     build: {
         chunkSizeWarningLimit: 3000,
-        sourcemap: env !== 'production',
+        // sourcemap: env !== 'production',
+        sourcemap:true,
         minify: 'terser',
         manifest: false,
         terserOptions: {
