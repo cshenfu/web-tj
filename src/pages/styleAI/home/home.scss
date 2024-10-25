@@ -282,6 +282,21 @@
             box-shadow: 0px 0px 30px 0px rgba(111, 121, 157, 0.18);
         }
     }
+    .home-project-more {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        .home-project-btn{
+            align-items: center;
+            font-size: 14px;
+            color: #7C8294;
+            span {
+                color: #036B64;
+                font-weight: bold;
+                cursor: pointer;
+            }
+        }
+    }
 }
 
 .empty-img-wrap {
