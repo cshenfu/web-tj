@@ -5,7 +5,7 @@ const routers = createRouter({
     history: createWebHistory('/'),
     routes: routes,
 });
-routers.beforeEach((to, from, next) => {
+routers.beforeEach(async(to, from, next) => {
     // console.log(to,'路由周期',from);
     next();
 });
