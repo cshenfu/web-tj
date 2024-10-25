@@ -92,6 +92,8 @@
     import {useProjectHandle} from '../../useProject.js';
     import {PACKAGE_TYPE,} from '@/assets/js/static.js';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
+    import usePublicDataStore from '@/pinia/modules/public';
+    const publicDataStore = usePublicDataStore()
     const props = defineProps({
         draftListTotal: {
             type: Number,
@@ -132,7 +134,7 @@
     const editFile = (file) => {
         sessionStorage.setItem('projectID', file.id);
         router.push({
-            path: '/styleAI/create',
+            path: publicDataStore.headActiveKey=='light' ? '/pv/create' : '/styleAI/create',
             query: {
                 type: 'draft',
             },

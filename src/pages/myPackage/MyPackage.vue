@@ -7,7 +7,7 @@
       <div class="package-content">
         <div class="package-content-left">
           <div class="package-content-title">
-            <img src="@/assets/img/vertical.png" alt="">
+            <img :src="publicDataStore.headActiveKey == 'light' ? lightVertical : windVertical" alt="">
             <h4>服务信息</h4>
           </div>
           <ul class="package-content-left-ul" v-if="packageInfo">
@@ -31,7 +31,7 @@
         </div>
         <div class="package-content-right">
           <div class="package-content-title">
-            <img src="@/assets/img/vertical.png" alt="">
+            <img :src="publicDataStore.headActiveKey == 'light' ? lightVertical : windVertical" alt="">
             <h4>使用说明</h4>
           </div>
           <ul class="package-content-right-ul">
@@ -67,6 +67,10 @@ import dayjs from 'dayjs';
 import {checkPackageEffective,getPackageDetailInfo,getAllPackage} from '@/api/modules/reportIndex';
 import {MEMO_LIST} from './myPackage'
 import { getDictionary } from '@/api/modules/base.js';
+import usePublicDataStore from '@/pinia/modules/public';
+import windVertical from '@/assets/img/vertical.png';
+import lightVertical from '@/assets/img/light-vertical.png';
+const publicDataStore = usePublicDataStore()
 /**
 * 路由对象
 */
