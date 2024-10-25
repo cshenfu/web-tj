@@ -69,9 +69,6 @@ module.exports = defineConfig({
             filters: '/.js$|.jsx$|.vue$'
         }),
     ],
-    define: {
-        __APP_VERSION__: now,
-    },
     build: {
         chunkSizeWarningLimit: 3000,
         // sourcemap: env !== 'production',
