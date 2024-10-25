@@ -71,7 +71,8 @@ module.exports = defineConfig({
     ],
     build: {
         chunkSizeWarningLimit: 3000,
-        sourcemap: env !== 'production',
+        // sourcemap: env !== 'production',
+        sourcemap:true,
         minify: 'terser',
         manifest: false,
         terserOptions: {
@@ -98,22 +99,22 @@ module.exports = defineConfig({
                         // return 'vendor';
                     }
                 },
-                // chunkFileNames: (chunkInfo) => {
-                //     const facadeModuleId = chunkInfo.facadeModuleId ?
-                //         chunkInfo.facadeModuleId.split('/') : [];
-                //     const fileName1 = facadeModuleId[facadeModuleId.length - 2] || '[name]';
-                //     return `js/${fileName1}/[name].[hash].js`;
-                // },
-                // entryFileNames: 'js/[name].[hash].js',
-                // assetFileNames: '[ext]/[name].[hash:4].[ext]',
                 chunkFileNames: (chunkInfo) => {
                     const facadeModuleId = chunkInfo.facadeModuleId ?
                         chunkInfo.facadeModuleId.split('/') : [];
                     const fileName1 = facadeModuleId[facadeModuleId.length - 2] || '[name]';
-                    return `js/${fileName1}/[name].js`;
+                    return `js/${fileName1}/[name].[hash].js`;
                 },
-                entryFileNames: 'js/[name].js',
-                assetFileNames: '[ext]/[name].[ext]',
+                entryFileNames: 'js/[name].[hash].js',
+                assetFileNames: '[ext]/[name].[hash:4].[ext]',
+                // chunkFileNames: (chunkInfo) => {
+                //     const facadeModuleId = chunkInfo.facadeModuleId ?
+                //         chunkInfo.facadeModuleId.split('/') : [];
+                //     const fileName1 = facadeModuleId[facadeModuleId.length - 2] || '[name]';
+                //     return `js/${fileName1}/[name].js`;
+                // },
+                // entryFileNames: 'js/[name].js',
+                // assetFileNames: '[ext]/[name].[ext]',
             },
         },
     },
