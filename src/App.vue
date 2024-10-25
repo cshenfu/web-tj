@@ -7,14 +7,7 @@ import zhCN from 'ant-design-vue/es/locale/zh_CN';
   import {checkLogIsOpen} from './utils/utils.js'
   import dayjs from 'dayjs';
   import 'dayjs/locale/zh-cn';
-  import {useRouter} from 'vue-router';
-  const router = useRouter();
   dayjs.locale('zh-cn');
-  router.onError(err => {
-    if (err.message.includes("Failed to fetch dynamically imported module")) {
-        window.location.reload();
-    }
-})
 
 onMounted(()=> {
   // checkLogIsOpen()
