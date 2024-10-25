@@ -195,33 +195,33 @@
         console.log('坐标点',points);
         try {
             //根据坐标点天地图接口返回的地址信息
-            if (points[0]) {
-                const url = (`http://api.tianditu.gov.cn/geocoder?postStr={'lon':`+ points[0][0]['lng'] + ',lat:' + points[0][0]['lat'] + ',ver:1}&type=geocode&tk=' + tdKey);
-                const reopt = {
-                    method : 'GET',
-                    url : url,
-                    withCredentials: false, 
-                    headers : {},
-                    validateStatus: function(status){
-                            return status >= 200;
-                    },
-                    maxRedirects : 0,
-                    responseType : 'file',
-                };
-                axios.request(reopt).then(response => {
-                    console.log('接口请求结果',response);
-                    if (response.status == 200) {
-                        const result = JSON.parse(response.data);
-                        const addressComponent = result.result.addressComponent;
-                        console.log(addressComponent);
-                        const {province, city, county} = addressComponent;
-                        const address = province + city + county;
-                        console.log('根据坐标点天地图接口返回的地址信息：',address)
-                    }
-                }).catch(error => {
-                    console.log(error);
-                })
-            }
+            // if (points[0]) {
+            //     const url = (`http://api.tianditu.gov.cn/geocoder?postStr={'lon':`+ points[0][0]['lng'] + ',lat:' + points[0][0]['lat'] + ',ver:1}&type=geocode&tk=' + tdKey);
+            //     const reopt = {
+            //         method : 'GET',
+            //         url : url,
+            //         withCredentials: false, 
+            //         headers : {},
+            //         validateStatus: function(status){
+            //                 return status >= 200;
+            //         },
+            //         maxRedirects : 0,
+            //         responseType : 'file',
+            //     };
+            //     axios.request(reopt).then(response => {
+            //         console.log('接口请求结果',response);
+            //         if (response.status == 200) {
+            //             const result = JSON.parse(response.data);
+            //             const addressComponent = result.result.addressComponent;
+            //             console.log(addressComponent);
+            //             const {province, city, county} = addressComponent;
+            //             const address = province + city + county;
+            //             console.log('根据坐标点天地图接口返回的地址信息：',address)
+            //         }
+            //     }).catch(error => {
+            //         console.log(error);
+            //     })
+            // }
         } catch (error) {
             
         }
@@ -326,11 +326,11 @@
         map.enableScrollWheelZoom();
         // 矢量地形底图
         let imageURL1 =
-            'http://t0.tianditu.gov.cn/img_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=img&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=' + tdKey;
+            'https://t0.tianditu.gov.cn/img_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=img&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=' + tdKey;
         let lay1 = new T.TileLayer(imageURL1, { minZoom: 1, maxZoom: 30 });
         // 矢量标注图
         let imageURL2 =
-            'http://t0.tianditu.gov.cn/cia_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=cia&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=' + tdKey;
+            'https://t0.tianditu.gov.cn/cia_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=cia&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=' + tdKey;
         let lay2 = new T.TileLayer.TDT(imageURL2, { minZoom: 1, maxZoom: 30 });
         map.addLayer(lay1);
         map.addLayer(lay2);
