@@ -3,7 +3,7 @@ const baseConfig = require('./vite.config');
 
 // https://vitejs.dev/config/
 module.exports = mergeConfig(baseConfig, {
-    base: './',
+    base: '/',
     build: {
         outDir: './dist',
     },
