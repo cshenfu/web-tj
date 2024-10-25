@@ -15,14 +15,20 @@ const fileIconList = {
   //   'bucketname': 'henry-test1',
   //   'endPoint': 'https://obs.cn-east-3.myhuaweicloud.com' // https://obs.cn-north-4.myhuaweicloud.com 北京四
   // }
+  // const obsClientInfo = {
+  //   // 'ak': 'XBZBISJOUET2SPCEAU2M',
+  //   // 'sk': 'omiyFXdQaMTBwykLRxoPHP2bkJezIgPE0z0MCAK2',
+  //   // 'bucketname': 'whln',
+  //   'bucketname':  process.env.NODE_ENV == "production" ? 'whln-prod-private': 'whln',
+  //   'endPoint': 'https://obs.cn-north-4.myhuaweicloud.com', // https://obs.cn-north-4.myhuaweicloud.com 北京四
+  //   'domain': 'whln.obs.cn-north-4.myhuaweicloud.com',
+  //   'publicBucketname': process.env.NODE_ENV == "production" ? 'whln-prod-public': 'whln-public',
+  // }
   const obsClientInfo = {
-    'ak': 'XBZBISJOUET2SPCEAU2M',
-    'sk': 'omiyFXdQaMTBwykLRxoPHP2bkJezIgPE0z0MCAK2',
-    // 'bucketname': 'whln',
-    'bucketname':  process.env.NODE_ENV == "production" ? 'whln-prod-private': 'whln',
-    'endPoint': 'https://obs.cn-north-4.myhuaweicloud.com', // https://obs.cn-north-4.myhuaweicloud.com 北京四
-    'domain': 'whln.obs.cn-north-4.myhuaweicloud.com',
-    'publicBucketname': process.env.NODE_ENV == "production" ? 'whln-prod-public': 'whln-public',
+    'bucketname': $config_obs[process.env.NODE_ENV]['bucketname'],
+    'endPoint': $config_obs[process.env.NODE_ENV]['endPoint'], // https://obs.cn-north-4.myhuaweicloud.com 北京四
+    'domain': $config_obs[process.env.NODE_ENV]['domain'],
+    'publicBucketname': $config_obs[process.env.NODE_ENV]['publicBucketname'],
   }
   // 校验套餐 1.一键可研 2AI找风资源 3项目建议书
   const PACKAGE_TYPE = {
@@ -31,7 +37,7 @@ const fileIconList = {
     'proposal': 3
   }
   // 天地图Key
-  const tdKey = '429657aadca28e2e467243852a0b388d';
+  const tdKey = $config_tdKey;
   const dogKey = 1;
   // 机密狗配置环境文件
   const configurationPath = {

@@ -103,6 +103,15 @@
             <div v-show="showMoreKey">
                 <a-form-item label="倾向使用的风机类型" name="fanClassify" class="self-input-width">
                     <fanClassify @checkValue="validateFanClassify()" ref="fanClassifyRef" />
+                    <!-- <radioAndCheckbox :checkboxData="[{
+                        label: '是',
+                        value: 1,
+                        checked: false
+                    }, {
+                        label: '否',
+                        value: 2,
+                        checked: false
+                    }]"></radioAndCheckbox> -->
                 </a-form-item>
                 <a-form-item class="auto-form-item" label="倾向轮毂高度" name="preferHubHeight">
                     <a-select
@@ -295,6 +304,7 @@
     import shp from '@/assets/js/shp.esm.js';
     import { obsClientInfo } from '@/assets/js/static.js';
     import { checkPointInArea } from '@/utils/checkPointInArea.js';
+    import radioAndCheckbox from '../../../../radioAndCheckbox/radioAndCheckbox.vue';
     const obsClient = useObsUpload();
     const fieldFanDataStore = usefieldFanDataStore();
     const fieldPointRef = ref(null);

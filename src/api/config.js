@@ -1,6 +1,6 @@
 
 
-const requestConfig = $config;
+const requestConfig = $config_api;
 
 export function getEnvUrl() {
     const env = process.env.NODE_ENV;

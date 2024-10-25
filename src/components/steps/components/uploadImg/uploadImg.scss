@@ -1,3 +1,4 @@
+$primary-color: var(--theme);
 :deep(.ant-upload-wrapper.ant-upload-picture-card-wrapper .ant-upload.ant-upload-select) {
     width: 52px;
     height: 52px;
@@ -35,9 +36,11 @@
                 top: -7px;
                 right: -7px;
                 background: #fff;
+                color: $primary-color;
                 border-radius: 100%;
                 display: none;
                 cursor: pointer;
+                z-index: 99;
             }
             &:hover{
                 .close-file-item{
