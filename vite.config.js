@@ -6,6 +6,8 @@ import viteCompression from 'vite-plugin-compression';
 import visualizer from 'rollup-plugin-visualizer';
 import * as path from 'path';
 import vitePluginRequire from 'vite-plugin-require';
+import versionUpdatePlugin from './src/utils/versionUpdatePlugin';
+const now = new Date().getTime(); // 定义一个时间戳
 // https://vitejs.dev/config/
 const env = process.env.NODE_ENV;
 
@@ -68,7 +70,13 @@ module.exports = defineConfig({
         vitePluginRequire({
             filters: '/.js$|.jsx$|.vue$'
         }),
+        versionUpdatePlugin({
+            version: now
+        })
     ],
+    define: {
+        __APP_VERSION__: now,
+    },
     build: {
         chunkSizeWarningLimit: 3000,
         // sourcemap: env !== 'production',
