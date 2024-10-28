@@ -14,9 +14,9 @@
         >
             <template #areaCode="record">
                 <template v-if="record.provinceName">{{ record.provinceName }}/</template>
-                    <template v-if="record.cityName">{{ record.cityName }}/</template>
-                    <template v-else>--</template>
-                    <template v-if="record.districtName">{{ record.districtName }}</template>
+                <template v-if="record.cityName">{{ record.cityName }}/</template>
+                <template v-else>--</template>
+                <template v-if="record.districtName">{{ record.districtName }}</template>
                 <!-- <div>{{ record.areaName }}</div> -->
             </template>
             <template #projectStatus="record">
@@ -42,8 +42,12 @@
                     排队中
                 </div>
                 <!-- 计算终止（包含：异常暂停、计算终止） -->
-                <div style="display: flex;align-items:center" v-if="record.projectStatus == 4">
-                    <div class="status-content status-tag error-icon" @click.stop="goToResult(record)" style="margin-right: 8px;">
+                <div style="display: flex; align-items: center" v-if="record.projectStatus == 4">
+                    <div
+                        class="status-content status-tag error-icon"
+                        @click.stop="goToResult(record)"
+                        style="margin-right: 8px"
+                    >
                         计算终止
                     </div>
                     <a-popover placement="topRight" v-if="record.reason">
@@ -108,19 +112,22 @@
                 }}</div>
             </template>
             <template #installedCapacity="record">
-                <div>{{record.installedCapacity? record.installedCapacity: '--'}}</div>
+                <div>{{ record.installedCapacity ? record.installedCapacity : '--' }}</div>
             </template>
             <template #deviceCapacity="record">
-                <div>{{record.deviceCapacity? record.deviceCapacity: '--'}} / {{ record.deviceNum?record.deviceNum: '--' }}</div>
+                <div
+                    >{{ record.deviceCapacity ? record.deviceCapacity : '--' }} /
+                    {{ record.deviceNum ? record.deviceNum : '--' }}</div
+                >
             </template>
             <template #yearPower="record">
-                <div>{{record.yearPower? record.yearPower: '--'}}</div>
+                <div>{{ record.yearPower ? record.yearPower : '--' }}</div>
             </template>
             <template #fullLoadHours="record">
-                <div>{{record.fullLoadHours? record.fullLoadHours: '--'}}</div>
+                <div>{{ record.fullLoadHours ? record.fullLoadHours : '--' }}</div>
             </template>
             <template #correctionCoefficient="record">
-                <div>{{record.correctionCoefficient? record.correctionCoefficient: '--'}}</div>
+                <div>{{ record.correctionCoefficient ? record.correctionCoefficient : '--' }}</div>
             </template>
             <template #operation="record">
                 <div
@@ -129,24 +136,40 @@
                 >
                     <span
                         class="operation-btn-item"
-                        v-softDog="{ callback: checkFile, params: record, packageType:PACKAGE_TYPE.default}"
+                        v-softDog="{
+                            callback: checkFile,
+                            params: record,
+                            packageType: PACKAGE_TYPE.default,
+                        }"
                         v-if="record.projectStatus == 5"
                         >预览</span
                     >
                     <span
                         class="operation-btn-item"
-                        v-softDog="{ callback: downloadFile, params: record, packageType:PACKAGE_TYPE.default}"
+                        v-softDog="{
+                            callback: downloadFile,
+                            params: record,
+                            packageType: PACKAGE_TYPE.default,
+                        }"
                         v-if="record.projectStatus == 5"
                         >下载</span
                     >
                     <span
                         class="operation-btn-item"
-                        v-softDog="{ callback: handleChangeFile, params: record, packageType:PACKAGE_TYPE.default}"
+                        v-softDog="{
+                            callback: handleChangeFile,
+                            params: record,
+                            packageType: PACKAGE_TYPE.default,
+                        }"
                         >调整</span
                     >
                     <span
                         class="operation-btn-item"
-                        v-softDog="{ callback: handleDeleteFile, params: record, packageType:PACKAGE_TYPE.default}"
+                        v-softDog="{
+                            callback: handleDeleteFile,
+                            params: record,
+                            packageType: PACKAGE_TYPE.default,
+                        }"
                         v-if="record.projectStatus !== 5"
                     >
                         删除
@@ -159,12 +182,20 @@
                                 </li>
                                 <li
                                     class="operation-btn-more-li"
-                                    v-softDog="{ callback: handleChangeAllFile, params: record, packageType:PACKAGE_TYPE.default}"
+                                    v-softDog="{
+                                        callback: handleChangeAllFile,
+                                        params: record,
+                                        packageType: PACKAGE_TYPE.default,
+                                    }"
                                     >一键优化</li
                                 >
                                 <li
                                     class="operation-btn-more-li"
-                                    v-softDog="{ callback: printFile, params: record, packageType:PACKAGE_TYPE.default }"
+                                    v-softDog="{
+                                        callback: printFile,
+                                        params: record,
+                                        packageType: PACKAGE_TYPE.default,
+                                    }"
                                     >打印</li
                                 >
                                 <li
@@ -179,11 +210,19 @@
             </template>
         </table-list>
         <!-- 删除项目 -->
-        <delete-modal-project ref="openDeleteModalRef" msg="确定删除此项目及所有历史版本么？删除后不可恢复" @updateList="getUpdateList"
-            v-if="openDeleteModal">
+        <delete-modal-project
+            ref="openDeleteModalRef"
+            msg="确定删除此项目及所有历史版本么？删除后不可恢复"
+            @updateList="getUpdateList"
+            v-if="openDeleteModal"
+        >
         </delete-modal-project>
         <!-- 一键优化 -->
-        <optimization-modal ref="openTuningModalRef" v-if="openTuningModal" @updateList="getUpdateList"></optimization-modal>
+        <optimization-modal
+            ref="openTuningModalRef"
+            v-if="openTuningModal"
+            @updateList="getUpdateList"
+        ></optimization-modal>
         <projectPackage
             :TipsDialogVisible="TipsDialogVisible"
             :messageType="messageType"
@@ -193,11 +232,21 @@
 </template>
 
 <script setup>
-    import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed, h, nextTick } from 'vue';
+    import {
+        ref,
+        reactive,
+        toRefs,
+        onBeforeMount,
+        onMounted,
+        watchEffect,
+        computed,
+        h,
+        nextTick,
+    } from 'vue';
     import TableList from '@/components/tableList/TableList.vue';
     import DropDownList from '@/components/tableList/components/DropDownList.vue';
     import DeleteModalProject from '../components/DeleteModalProject.vue';
-    import OptimizationModal from  '../components/OptimizationModal.vue';
+    import OptimizationModal from '../components/OptimizationModal.vue';
     import {
         HISTORY_TABLE_LIST_CLOUMN,
         getAreaData,
@@ -217,12 +266,12 @@
         saveYieldByProjectId,
     } from '@/api/modules/project';
     import dayjs from 'dayjs';
-    import {PACKAGE_TYPE,} from '@/assets/js/static.js';
+    import { PACKAGE_TYPE } from '@/assets/js/static.js';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
-    import {useObsUpload} from '@/components/obsClient/obsUpload.js';
+    import { useObsUpload } from '@/components/obsClient/obsUpload.js';
     import { useProjectHandle } from '../useProject.js';
-    import {postLog} from '@/api/modules/userLog.js';
-    import {getProjectListIsCheck} from '@/api/modules/home.js';
+    import { postLog } from '@/api/modules/userLog.js';
+    import { getProjectListIsCheck } from '@/api/modules/home.js';
     const obsUpload = useObsUpload();
     const router = useRouter();
     const route = useRoute();
@@ -313,9 +362,8 @@
             projectName: searchKey.projectName,
             pageNo: page.value.pageNo,
             pageSize: page.value.pageSize,
-            
         };
-        searchData.itemType = PACKAGE_TYPE.default
+        searchData.itemType = PACKAGE_TYPE.default;
         let data = removeEmpty(searchData);
         const fieldsToCheck = [
             'installedCapacity',
@@ -327,12 +375,14 @@
             'totalInvestmentAmount',
             'fundingRatio',
             'internalRateReturnAfterTax',
-            'internalRateReturnBeforeTax'
+            'internalRateReturnBeforeTax',
         ];
         getHistoryList(data).then((res) => {
             dataList.value = res.data?.list?.map((item) => {
-                item.areaName = item.provinceName? `${item.provinceName}/${item.cityName}/${item.districtName}` : '--';
-                return applyConditionalStatus(item, fieldsToCheck, item.projectStatus == 5)
+                item.areaName = item.provinceName
+                    ? `${item.provinceName}/${item.cityName}/${item.districtName}`
+                    : '--';
+                return applyConditionalStatus(item, fieldsToCheck, item.projectStatus == 5);
             });
             page.value.totalNum = res.data?.total;
             loading.value = false;
@@ -347,7 +397,7 @@
             project_info_id: file.id,
         });
         // 用户行为日志--预览报告（给后端记录）
-        postLog({type: 1});
+        postLog({ type: 1 });
         if (!file.pdfReportObjectKey) {
             message.error('暂无生成报告');
             return;
@@ -356,15 +406,15 @@
         window.open(location.origin + '/pdfPreview');
     };
     // 下载
-    const downloadFile = async(file) => {
+    const downloadFile = async (file) => {
         let { checkPackage } = await useProjectHandle();
         // 用户行为日志--下载报告
         gtag('event', 'report_download', {
             user_info_id: sessionStorage.getItem('userId'),
-            project_info_id: file.id
+            project_info_id: file.id,
         });
         // 用户行为日志--下载报告（给后端记录）
-        postLog({type: 3});
+        postLog({ type: 3 });
         if (!file.pdfReportObjectKey) {
             message.error('暂无生成报告');
             return;
@@ -373,50 +423,50 @@
         checkPackage(1).then((res) => {
             if (res.isEffective) {
                 file.pdfReportObjectKey &&
-                obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
-                    window.open(res);
-                });
+                    obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
+                        window.open(res);
+                    });
             }
-        })
-    }
+        });
+    };
     // 资质盖章
     const showModalEvent = () => {
         // 资质盖章服务弹出提示
         Modal.info({
-                width: 400,
-                title: '资质盖章',
-                icon: null,
-                autoFocusButton: null,
-                content: h(
-                    'div',
-                    {
-                        class: 'softdog-modal-content',
-                    },
-                    [
-                        h('p', '如需资质盖章服务可联系平台客服'),
-                        h(
-                            'p',
-                            {
-                                class: 'softdog-modal-description',
-                            },
-                            [
-                                '',
-                                h('div', [
-                                    '平台客服：',
-                                    h(
-                                        'span',
-                                        {
-                                            class: 'self-bar',
-                                        },
-                                        '155-6259-8617',
-                                    ),
-                                ]),
-                            ],
-                        ),
-                    ],
-                ),
-            });
-    }
+            width: 400,
+            title: '资质盖章',
+            icon: null,
+            autoFocusButton: null,
+            content: h(
+                'div',
+                {
+                    class: 'softdog-modal-content',
+                },
+                [
+                    h('p', '如需资质盖章服务可联系平台客服'),
+                    h(
+                        'p',
+                        {
+                            class: 'softdog-modal-description',
+                        },
+                        [
+                            '',
+                            h('div', [
+                                '平台客服：',
+                                h(
+                                    'span',
+                                    {
+                                        class: 'self-bar',
+                                    },
+                                    '155-6259-8617',
+                                ),
+                            ]),
+                        ],
+                    ),
+                ],
+            ),
+        });
+    };
     // 打印
     const printFile = async (file) => {
         let { checkPackage } = await useProjectHandle();
@@ -427,7 +477,7 @@
             project_info_id: file.id,
         });
         // 用户行为日志--打印报告（给后端记录）
-        postLog({type: 2});
+        postLog({ type: 2 });
         if (!file.pdfReportObjectKey) {
             message.error('暂无生成报告');
             return;
@@ -436,26 +486,26 @@
         checkPackage(1).then((res) => {
             if (res.isEffective) {
                 obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
-                printJS({
-                    // printable:
-                    //     'https://test-dt.obs.cn-east-3.myhuaweicloud.com/c1/Final-%E5%8D%97%E5%B1%B1%E5%BE%AE%E8%AF%BE%E9%A1%B9%E7%9B%AE%E6%96%B0%E9%97%BB%E7%A8%BF-1211.pdf',
-                    printable: res,
-                    type: 'pdf',
-                    header: null,
-                    showModal: true,
-                    modalMessage: '打印加载中，请稍后...',
-                    targetStyles: ['*'],
-                    style: '@page {margin:0 10mm}',
-                    onLoadingEnd: function () {
-                        console.log('打印加载完成');
-                    },
+                    printJS({
+                        // printable:
+                        //     'https://test-dt.obs.cn-east-3.myhuaweicloud.com/c1/Final-%E5%8D%97%E5%B1%B1%E5%BE%AE%E8%AF%BE%E9%A1%B9%E7%9B%AE%E6%96%B0%E9%97%BB%E7%A8%BF-1211.pdf',
+                        printable: res,
+                        type: 'pdf',
+                        header: null,
+                        showModal: true,
+                        modalMessage: '打印加载中，请稍后...',
+                        targetStyles: ['*'],
+                        style: '@page {margin:0 10mm}',
+                        onLoadingEnd: function () {
+                            console.log('打印加载完成');
+                        },
+                    });
                 });
-            });
             }
-        })  
+        });
     };
     // 调整
-    const handleChangeFile = async(file) => {
+    const handleChangeFile = async (file) => {
         // 用户行为日志--调整
         gtag('event', 'adjust_project', {
             user_info_id: sessionStorage.getItem('userId'),
@@ -467,31 +517,44 @@
             message.warning('目前存在该项目其他版本计算，暂不能调整');
             return false;
         }
-        sessionStorage.setItem('projectID', file.id);
-        router.push({
-            path: '/styleAI/create',
-            query: {
-                type: 'edit',
-            },
+        let { checkPackage } = await useProjectHandle();
+        checkPackage(1).then((res) => {
+            if (res.isEffective) {
+                sessionStorage.setItem('projectID', file.id);
+                router.push({
+                    path: '/styleAI/create',
+                    query: {
+                        type: 'edit',
+                    },
+                });
+            }
         });
     };
     // 一键优化--打开弹窗
     const openTuningModal = ref(false);
-    const openTuningModalRef = ref(null)
-    const handleChangeAllFile = (file) => {
+    const openTuningModalRef = ref(null);
+    const handleChangeAllFile = async(file) => {
         // 用户行为日志--项目一键优化
         gtag('event', 'optimize_project', {
             user_info_id: sessionStorage.getItem('userId'),
             project_info_id: file.id,
         });
-        openTuningModal.value = true;
-        nextTick(()=> {
-            openTuningModalRef.value.openTuningModalFn(file)
-        })
+        let { checkPackage } = await useProjectHandle();
+        checkPackage(1).then((res) => {
+            if (res.isEffective) {
+                openTuningModal.value = true;
+                nextTick(()=> {
+                    openTuningModalRef.value.openTuningModalFn(file)
+                })
+            }else{
+                messageType.value = res.messageType;
+                TipsDialogVisible.value = res.TipsDialogVisible;
+            }
+        });
     };
     // 删除
-    const openDeleteModal = ref(false)
-    const openDeleteModalRef = ref(null)
+    const openDeleteModal = ref(false);
+    const openDeleteModalRef = ref(null);
     const handleDeleteFile = (file) => {
         // 用户行为日志--项目删除
         gtag('event', 'delete_project', {
@@ -500,17 +563,17 @@
         });
         openDeleteModal.value = true;
         nextTick(() => {
-            openDeleteModalRef.value.openDeleteModalFn(file)
-        })
+            openDeleteModalRef.value.openDeleteModalFn(file);
+        });
     };
     // 弹窗操作之后更新列表
     const getUpdateList = (val) => {
         openDeleteModal.value = false;
         openTuningModal.value = false;
         if (val) {
-            initData()
+            initData();
         }
-    }
+    };
     // 获取页面分页
     const changePage = (val) => {
         let { pageNo, pageSize } = val;

@@ -613,6 +613,7 @@
     };
     // 调整
     const handleChangeFile = async (file) => {
+        let { checkPackage } = await useProjectHandle();
         // 用户行为日志--调整
         gtag('event', 'adjust_project', {
             user_info_id: sessionStorage.getItem('userId'),
@@ -625,13 +626,17 @@
             return false;
         }
         console.log(file);
-        sessionStorage.setItem('projectID', file.id);
-        router.push({
-            path: '/styleAI/create',
-            query: {
-                type: 'edit',
-            },
-        });
+        checkPackage(1).then((res) => {
+            if (res.isEffective) {
+                sessionStorage.setItem('projectID', file.id);
+                router.push({
+                    path: '/styleAI/create',
+                    query: {
+                        type: 'edit',
+                    },
+                });
+            }
+        })
     };
     // 一键优化--打开弹窗
     const openTuningModal = ref(false);
@@ -643,21 +648,21 @@
             user_info_id: sessionStorage.getItem('userId'),
             project_info_id: file.id,
         });
-        openTuningModal.value = true;
-        nextTick(() => {
-            openTuningModalRef.value.openTuningModalFn(file);
-        });
-        // checkPackage().then((res) => {
-        //     if (res.isEffective) {
-        //         openTuningModal.value = true;
-        //         nextTick(()=> {
-        //             openTuningModalRef.value.openTuningModalFn(file)
-        //         })
-        //     }else{
-        //         messageType.value = res.messageType;
-        //         TipsDialogVisible.value = res.TipsDialogVisible;
-        //     }
+        // openTuningModal.value = true;
+        // nextTick(() => {
+        //     openTuningModalRef.value.openTuningModalFn(file);
         // });
+        checkPackage(1).then((res) => {
+            if (res.isEffective) {
+                openTuningModal.value = true;
+                nextTick(()=> {
+                    openTuningModalRef.value.openTuningModalFn(file)
+                })
+            }else{
+                messageType.value = res.messageType;
+                TipsDialogVisible.value = res.TipsDialogVisible;
+            }
+        });
     };
 
     // 删除

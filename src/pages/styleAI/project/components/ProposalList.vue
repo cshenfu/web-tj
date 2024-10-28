@@ -394,7 +394,11 @@
     import TipsModal from './TipsModal.vue';
     import DeleteModalProject from './DeleteModalProject.vue';
     import OptimizationModal from './OptimizationModal.vue';
-    import { MY_TABLE_PROPOSAL_LIST_CLOUMN, PROJECT_STATUS,applyConditionalStatus } from '../project';
+    import {
+        MY_TABLE_PROPOSAL_LIST_CLOUMN,
+        PROJECT_STATUS,
+        applyConditionalStatus,
+    } from '../project';
     import { message, Modal } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import printJS from 'print-js';
@@ -411,7 +415,7 @@
     const obsUpload = useObsUpload();
     const props = defineProps({
         activeKey: {
-            type: Number
+            type: Number,
         },
     });
     const emits = defineEmits([]);
@@ -505,11 +509,11 @@
             'fullLoadHours',
             'fundingRatio',
             'internalRateReturnAfterTax',
-            'internalRateReturnBeforeTax'
+            'internalRateReturnBeforeTax',
         ];
         await initDataList(searchCont.value, page, PACKAGE_TYPE.proposal).then((res) => {
-            dataList.value = res.dataLists.value.map((item)=> {
-                return applyConditionalStatus(item, fieldsToCheck, item.projectStatus == 5)
+            dataList.value = res.dataLists.value.map((item) => {
+                return applyConditionalStatus(item, fieldsToCheck, item.projectStatus == 5);
             });
             page.value.totalNum = res.total.value;
             loading.value = res.loading.value;
@@ -536,7 +540,7 @@
             project_info_id: data.id,
         });
         // 用户行为日志--预览报告（给后端记录）
-        postLog({type: 1});
+        postLog({ type: 1 });
         chooseListDetil.value = data;
         if (!data.pdfReportObjectKey) {
             message.error('暂无生成报告');
@@ -554,7 +558,7 @@
             project_info_id: file.id,
         });
         // 用户行为日志--下载报告（给后端记录）
-        postLog({type: 3});
+        postLog({ type: 3 });
 
         if (!file.pdfReportObjectKey) {
             message.error('暂无生成报告');
@@ -580,7 +584,7 @@
             project_info_id: file.id,
         });
         // 用户行为日志--打印报告（给后端记录）
-        postLog({type: 2});
+        postLog({ type: 2 });
         if (!file.pdfReportObjectKey) {
             message.error('暂无生成报告');
             return;
@@ -588,24 +592,23 @@
         checkPackage(3).then((res) => {
             if (res.isEffective) {
                 obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
-                printJS({
-                    // printable:
-                    //     'https://test-dt.obs.cn-east-3.myhuaweicloud.com/c1/Final-%E5%8D%97%E5%B1%B1%E5%BE%AE%E8%AF%BE%E9%A1%B9%E7%9B%AE%E6%96%B0%E9%97%BB%E7%A8%BF-1211.pdf',
-                    printable: res,
-                    type: 'pdf',
-                    header: null,
-                    showModal: true,
-                    modalMessage: '打印加载中，请稍后...',
-                    targetStyles: ['*'],
-                    style: '@page {margin:0 10mm}',
-                    onLoadingEnd: function () {
-                        console.log('打印加载完成');
-                    },
+                    printJS({
+                        // printable:
+                        //     'https://test-dt.obs.cn-east-3.myhuaweicloud.com/c1/Final-%E5%8D%97%E5%B1%B1%E5%BE%AE%E8%AF%BE%E9%A1%B9%E7%9B%AE%E6%96%B0%E9%97%BB%E7%A8%BF-1211.pdf',
+                        printable: res,
+                        type: 'pdf',
+                        header: null,
+                        showModal: true,
+                        modalMessage: '打印加载中，请稍后...',
+                        targetStyles: ['*'],
+                        style: '@page {margin:0 10mm}',
+                        onLoadingEnd: function () {
+                            console.log('打印加载完成');
+                        },
+                    });
                 });
-            });
             }
         });
-
     };
     // 调整
     const handleChangeFile = async (file) => {
@@ -620,12 +623,17 @@
             message.warning('目前存在该项目其他版本计算，暂不能调整');
             return false;
         }
-        sessionStorage.setItem('projectID', file.id);
-        router.push({
-            path: '/styleAI/createProposal',
-            query: {
-                type: 'edit',
-            },
+        let { checkPackage } = await useProjectHandle();
+        checkPackage(3).then((res) => {
+            if (res.isEffective) {
+                sessionStorage.setItem('projectID', file.id);
+                router.push({
+                    path: '/styleAI/createProposal',
+                    query: {
+                        type: 'edit',
+                    },
+                });
+            }
         });
     };
     // 一键优化--打开弹窗
@@ -710,8 +718,7 @@
         areaCodeOptions.value = areaDataStore.areaArr;
         handleSearch(searchKey.value, 1);
     });
-    onMounted(async () => {
-    });
+    onMounted(async () => {});
 </script>
 <style scoped lang="scss">
     @import '../project.scss';

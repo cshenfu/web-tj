@@ -156,7 +156,10 @@
                         <template #content>
                             <p class="error-reason">{{ record.reason }}</p>
                         </template>
-                        <iconpark-icon name="bangzhu" style="color: #036b64;cursor: pointer;"></iconpark-icon>
+                        <iconpark-icon
+                            name="bangzhu"
+                            style="color: #036b64; cursor: pointer"
+                        ></iconpark-icon>
                     </a-popover>
                 </div>
                 <!-- 审核计算已完成 -->
@@ -177,9 +180,9 @@
             </template>
             <template #areaCode="record">
                 <template v-if="record.provinceName">{{ record.provinceName }}/</template>
-                    <template v-if="record.cityName">{{ record.cityName }}/</template>
-                    <template v-else>--</template>
-                    <template v-if="record.districtName">{{ record.districtName }}</template>
+                <template v-if="record.cityName">{{ record.cityName }}/</template>
+                <template v-else>--</template>
+                <template v-if="record.districtName">{{ record.districtName }}</template>
                 <!-- <div>{{ record.areaName }}</div> -->
             </template>
             <template #capacity="record">
@@ -235,16 +238,19 @@
                 ></div>
             </template>
             <template #deviceCapacity="record">
-                <div>{{record.deviceCapacity? record.deviceCapacity: '--'}} / {{ record.deviceNum?record.deviceNum: '--' }}</div>
+                <div
+                    >{{ record.deviceCapacity ? record.deviceCapacity : '--' }} /
+                    {{ record.deviceNum ? record.deviceNum : '--' }}</div
+                >
             </template>
             <template #yearPower="record">
-                <div>{{record.yearPower? record.yearPower: '--'}}</div>
+                <div>{{ record.yearPower ? record.yearPower : '--' }}</div>
             </template>
             <template #fullLoadHours="record">
-                <div>{{record.fullLoadHours? record.fullLoadHours: '--'}}</div>
+                <div>{{ record.fullLoadHours ? record.fullLoadHours : '--' }}</div>
             </template>
             <template #correctionCoefficient="record">
-                <div>{{record.correctionCoefficient? record.correctionCoefficient: '--'}}</div>
+                <div>{{ record.correctionCoefficient ? record.correctionCoefficient : '--' }}</div>
             </template>
             <template #operation="record">
                 <!-- 只有审核计算完成、计算终止状态才显示按钮 -->
@@ -254,18 +260,30 @@
                 >
                     <span
                         class="operation-btn-item"
-                        v-softDog="{ callback: previewResult, params: record,packageType: PACKAGE_TYPE.auto }"
+                        v-softDog="{
+                            callback: previewResult,
+                            params: record,
+                            packageType: PACKAGE_TYPE.auto,
+                        }"
                         v-if="record.projectStatus == 5"
                         >预览</span
                     >
                     <span
                         class="operation-btn-item"
-                        v-softDog="{ callback: handleChangeFile, params: record, packageType:PACKAGE_TYPE.auto }"
+                        v-softDog="{
+                            callback: handleChangeFile,
+                            params: record,
+                            packageType: PACKAGE_TYPE.auto,
+                        }"
                         >调整</span
                     >
                     <span
                         class="operation-btn-item"
-                        v-softDog="{ callback: handleDeleteFile, params: record, packageType:PACKAGE_TYPE.auto }"
+                        v-softDog="{
+                            callback: handleDeleteFile,
+                            params: record,
+                            packageType: PACKAGE_TYPE.auto,
+                        }"
                     >
                         删除
                     </span>
@@ -273,8 +291,12 @@
             </template>
         </table-list>
         <!-- 删除项目 -->
-        <delete-modal-project ref="openDeleteModalRef" msg="确定删除此项目及所有历史版本么？删除后不可恢复" @updateList="getUpdateList"
-            v-if="openDeleteModal">
+        <delete-modal-project
+            ref="openDeleteModalRef"
+            msg="确定删除此项目及所有历史版本么？删除后不可恢复"
+            @updateList="getUpdateList"
+            v-if="openDeleteModal"
+        >
         </delete-modal-project>
         <projectPackage
             :TipsDialogVisible="TipsDialogVisible"
@@ -285,15 +307,20 @@
 </template>
 
 <script setup>
-    import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed, nextTick } from 'vue';
+    import {
+        ref,
+        reactive,
+        toRefs,
+        onBeforeMount,
+        onMounted,
+        watch,
+        computed,
+        nextTick,
+    } from 'vue';
     import SearchBar from '@/components/searchBar/SearchBar.vue';
     import TableList from '@/components/tableList/TableList.vue';
     import DeleteModalProject from './DeleteModalProject.vue';
-    import {
-        MY_AUTO_TABLE_LIST_CLOUMN,
-        PROJECT_STATUS,
-        applyConditionalStatus,
-    } from '../project';
+    import { MY_AUTO_TABLE_LIST_CLOUMN, PROJECT_STATUS, applyConditionalStatus } from '../project';
     import { message, Modal } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import printJS from 'print-js';
@@ -305,12 +332,11 @@
     import eventBus from '@/utils/eventBus';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
     import { useObsUpload } from '@/components/obsClient/obsUpload.js';
-    import {PACKAGE_TYPE,} from '@/assets/js/static.js';
+    import { PACKAGE_TYPE } from '@/assets/js/static.js';
     import { postLog } from '@/api/modules/userLog';
-    import {getProjectListIsCheck} from '@/api/modules/home.js';
+    import { getProjectListIsCheck } from '@/api/modules/home.js';
     const obsUpload = useObsUpload();
-    const props = defineProps({
-    });
+    const props = defineProps({});
     const emits = defineEmits([]);
     const router = useRouter();
     const TipsDialogVisible = ref(false);
@@ -378,7 +404,7 @@
         ];
         await initDataList(searchCont.value, page).then((res) => {
             dataList.value = res.dataLists.value.map((item) => {
-                return applyConditionalStatus(item, fieldsToCheck, item.projectStatus == 5)
+                return applyConditionalStatus(item, fieldsToCheck, item.projectStatus == 5);
             });
             page.value.totalNum = res.total.value;
             loading.value = res.loading.value;
@@ -405,7 +431,7 @@
             project_info_id: file.id,
         });
         // 用户行为日志———预览报告（给后端用）
-        postLog({type: 1});
+        postLog({ type: 1 });
         sessionStorage.setItem('projectName', file.projectName);
         sessionStorage.setItem('projectID', file.id);
         // router.push({
@@ -414,7 +440,7 @@
         window.open(location.origin + '/autoMapResult');
     };
     // 调整
-    const handleChangeFile = async(file) => {
+    const handleChangeFile = async (file) => {
         // 用户行为日志--调整
         gtag('event', 'adjust_project', {
             user_info_id: sessionStorage.getItem('userId'),
@@ -426,30 +452,35 @@
             message.warning('目前存在该项目其他版本计算，暂不能调整');
             return false;
         }
-        sessionStorage.setItem('projectID', file.id);
-        router.push({
-            path: '/styleAI/createAuto',
-            query: {
-                type: 'edit',
-            },
+        let { checkPackage } = await useProjectHandle();
+        checkPackage(2).then((res) => {
+            if (res.isEffective) {
+                sessionStorage.setItem('projectID', file.id);
+                router.push({
+                    path: '/styleAI/createAuto',
+                    query: {
+                        type: 'edit',
+                    },
+                });
+            }
         });
     };
     // 删除
     const openDeleteModal = ref(false);
-    const openDeleteModalRef = ref(null)
+    const openDeleteModalRef = ref(null);
     const handleDeleteFile = (file) => {
         openDeleteModal.value = true;
         nextTick(() => {
-            openDeleteModalRef.value.openDeleteModalFn(file)
-        })
+            openDeleteModalRef.value.openDeleteModalFn(file);
+        });
     };
     // 弹窗操作之后更新列表
     const getUpdateList = (val) => {
         openDeleteModal.value = false;
         if (val) {
-            initData()
+            initData();
         }
-    }
+    };
     // 获取页面分页
     const changePage = (val) => {
         let { pageNo, pageSize } = val;
@@ -462,8 +493,7 @@
         sessionStorage.setItem('projectID', record.id);
         router.push({
             path: '/autoResult',
-            query: {
-        }
+            query: {},
         });
     };
     // 查看历史版本
@@ -489,9 +519,7 @@
     onBeforeMount(() => {
         handleSearch(searchKey.value, 1);
     });
-    onMounted(async () => {
-      
-    });
+    onMounted(async () => {});
 </script>
 <style scoped lang="scss">
     @import '../project.scss';
