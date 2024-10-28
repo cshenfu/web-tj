@@ -6,6 +6,12 @@ import viteCompression from 'vite-plugin-compression';
 import visualizer from 'rollup-plugin-visualizer';
 import * as path from 'path';
 import vitePluginRequire from 'vite-plugin-require';
+
+import { fileURLToPath, URL } from 'node:url';
+import writeVersion from './src/utils/versionUpdatePlugin';
+
+const now = new Date().getTime();
+
 // https://vitejs.dev/config/
 const env = process.env.NODE_ENV;
 
@@ -68,18 +74,22 @@ module.exports = defineConfig({
         vitePluginRequire({
             filters: '/.js$|.jsx$|.vue$'
         }),
+        writeVersion({
+            version: now
+        })
     ],
     build: {
         chunkSizeWarningLimit: 3000,
         sourcemap: env !== 'production',
+        // sourcemap:true,
         minify: 'terser',
         manifest: false,
         terserOptions: {
             compress: {
-                drop_console: env === 'production',
+                // drop_console: env === 'production',
                 // drop_console: env === false,
-                // drop_debugger:env === 'production',
-                drop_debugger: env === false,
+                drop_debugger:env === 'production',
+                // drop_debugger: env === false,
             },
         },
         rollupOptions: {
@@ -106,7 +116,18 @@ module.exports = defineConfig({
                 },
                 entryFileNames: 'js/[name].[hash].js',
                 assetFileNames: '[ext]/[name].[hash:4].[ext]',
+                // chunkFileNames: (chunkInfo) => {
+                //     const facadeModuleId = chunkInfo.facadeModuleId ?
+                //         chunkInfo.facadeModuleId.split('/') : [];
+                //     const fileName1 = facadeModuleId[facadeModuleId.length - 2] || '[name]';
+                //     return `js/${fileName1}/[name].js`;
+                // },
+                // entryFileNames: 'js/[name].js',
+                // assetFileNames: '[ext]/[name].[ext]',
             },
         },
     },
+    define: {
+        __APP_VERSION__: JSON.stringify(now),
+    }
 });
