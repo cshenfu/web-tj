@@ -6,8 +6,6 @@ import viteCompression from 'vite-plugin-compression';
 import visualizer from 'rollup-plugin-visualizer';
 import * as path from 'path';
 import vitePluginRequire from 'vite-plugin-require';
-
-import { fileURLToPath, URL } from 'node:url';
 import writeVersion from './src/utils/versionUpdatePlugin';
 
 const now = new Date().getTime();
