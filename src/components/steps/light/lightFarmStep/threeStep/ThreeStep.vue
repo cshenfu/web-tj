@@ -55,75 +55,109 @@
     const router = useRouter();
     const TipsDialogVisible = ref(false);
     const messageType = ref(1);
+    // 光伏组件质保年限
+    const rangYear = ref(3);
     // 数据源常量
     const dataSource = ref([
         {
-            name: '项目资金比例',
+            name: '光伏组件单价',
             dataIndex: 'fundingRatio',
+            unit: '元/kW',
+            default: 700,
+            price: null,
+            min: 100,
+            max: 10000,
+            type: '设备单价'
+        },
+        {
+            name: '逆变器单价',
+            dataIndex: 'windGroupJson',
+            unit: '元/kW',
+            default: 8,
+            price: null,
+            min: 1,
+            max: 100,
+            type: '设备单价'
+        },
+        {
+            name: '主变压器单价',
+            dataIndex: 'towerJson',
+            unit: '元/MVA',
+            default: 50000,
+            price: null,
+            min: 10000,
+            max: 100000,
+            type: '设备单价'
+        },
+        {
+            name: '箱变单价',
+            dataIndex: 'boosterJson',
+            unit: '元/kVA',
+            default: 95,
+            price: null,
+            min: 10,
+            max: 1000,
+            type: '设备单价'
+        },
+        {
+            name: '光伏支架单价',
+            dataIndex: 'boosterJson',
+            unit: '元/t',
+            default: 7500,
+            price: null,
+            min: 1000,
+            max: 100000,
+            type: '设备单价'
+        },
+        {
+            name: `项目资本金比例`,
+            dataIndex: 'svgGroupJson',
             unit: '%',
             default: 20,
             price: null,
             min: 20,
             max: 100,
+            type: '融资金额'
         },
         {
-            name: '风电机组5MW',
-            dataIndex: 'windGroupJson',
-            unit: '元/kW',
-            default: '--',
-            price: null,
-            min: 1300,
-            max: 1800,
-            isEdit: true,
-        },
-        {
-            name: '塔筒387.21t',
-            dataIndex: 'towerJson',
-            unit: '元/t',
-            default: '--',
-            price: null,
-            min: 9800,
-            max: 10800,
-            isEdit: true,
-        },
-        {
-            name: '主变压器SZ18-100000/110',
-            dataIndex: 'boosterJson',
-            unit: '元/台',
-            default: '--',
-            price: null,
-            min: 20,
-            max: 100,
-            isEdit: true,
-        },
-        // {
-        //     name: '110kV GIS组合电器',
-        //     dataIndex: 'fundingRatio',
-        //     unit: '元/套',
-        //     default: 20,
-        //     price: null,
-        //     min: 20,
-        //     max: 100,
-        //     isEdit: true,
-        // },
-        {
-            name: `无功补偿装置SVG（±20Mvar，35kV）`,
+            name: `长期贷款利率`,
             dataIndex: 'svgGroupJson',
-            unit: '元/套',
-            default: '--',
+            unit: '%',
+            default: 3.85,
             price: null,
-            min: 20,
-            max: 100,
-            isEdit: true,
+            min: 0,
+            max: 20,
+            type: '融资金额'
+        },
+        {
+            name: `短期贷款利率`,
+            dataIndex: 'svgGroupJson',
+            unit: '%',
+            default: 3.35,
+            price: null,
+            min: 0,
+            max: 20,
+            type: '融资金额'
+        },
+        {
+            name: `流动资金贷款利率`,
+            dataIndex: 'svgGroupJson',
+            unit: '%',
+            default: 3.35,
+            price: null,
+            min: 0,
+            max: 20,
+            type: '融资金额'
         },
         {
             name: '定员人数',
             dataIndex: 'fixNumPerson',
             unit: '人',
-            default: 12,
+            default: 8,
             price: null,
             min: 1,
             max: 100,
+            type: '运维费用'
         },
         {
             name: '人工工资（不含福利）',
@@ -133,51 +167,87 @@
             price: null,
             min: 50000,
             max: 1000000,
+            type: '运维费用'
         },
         {
-            name: '长期贷款利率',
+            name: '保险费率',
             dataIndex: 'longLoanRate',
             unit: '%',
-            default: 4.9,
+            default: 0.25,
             price: null,
             min: 0,
-            max: 20,
+            max: 1,
+            type: '运维费用'
         },
         {
-            name: '短期贷款利率',
-            dataIndex: 'shortLoanRate',
-            unit: '%',
-            default: 3.2,
-            price: null,
-            min: 0,
-            max: 20,
-        },
-        {
-            name: '风机质保期',
+            name: '光伏组件质保期',
             dataIndex: 'deviceWarranty',
             unit: '年',
-            default: 5,
+            default: 3,
             price: null,
             min: 1,
             max: 50,
+            type: '运维费用'
         },
         {
-            name: '材料费（质保期内）',
-            dataIndex: 'warrantyInMaterial',
-            unit: '元/kW',
+            name: '设备折旧年限',
+            dataIndex: 'depreciationPeriod',
+            unit: '年',
+            default: 20,
+            price: null,
+            min: 5,
+            max: 20,
+            type: '运维费用'
+        },
+        {
+            name: '设备折旧残值',
+            dataIndex: 'depreciationResidual',
+            unit: '%',
             default: 5,
             price: null,
             min: 0,
-            max: 1000,
+            max: 5,
+            type: '运维费用'
         },
         {
-            name: '材料费（质保期外）',
-            dataIndex: 'warrantyOutMaterial',
-            unit: '元/kW',
-            default: 11,
+            name: '修理费（质保期内）',
+            dataIndex: 'warrantyInFix',
+            unit: '固定资产原值%',
+            default: 16,
             price: null,
             min: 0,
             max: 1000,
+            type: '运维费用'
+        },
+        {
+            name: `修理费（质保期外${rangYear.value + 1}-${Math.ceil(25 / rangYear.value) + rangYear.value}年）`,
+            dataIndex: 'warrantyOutFix',
+            unit: '固定资产原值%',
+            default: 0.3,
+            price: null,
+            min: 0.01,
+            max: 1,
+            type: '运维费用'
+        },
+        {
+            name: `修理费（质保期外${Math.ceil(25 / rangYear.value) + rangYear.value}-25年）`,
+            dataIndex: 'warrantyOutFix',
+            unit: '固定资产原值%',
+            default: 0.5,
+            price: null,
+            min: 0.01,
+            max: 1,
+            type: '运维费用'
+        },
+        {
+            name: '材料费',
+            dataIndex: 'warrantyInMaterial',
+            unit: '元/kW',
+            default: 8,
+            price: null,
+            min: 0,
+            max: 100,
+            type: '运维费用'
         },
         {
             name: '其他费',
@@ -186,77 +256,143 @@
             default: 30,
             price: null,
             min: 0,
-            max: 1000,
+            max: 100,
+            type: '运维费用'
         },
         {
-            name: '保险费率',
+            name: '长期租地费用',
             dataIndex: 'safeRate',
-            unit: '%',
-            default: 0.25,
+            unit: '元/亩/年',
+            default: 600,
             price: null,
             min: 0,
-            max: 1,
-        },
-        {
-            name: '修理费（质保期内）',
-            dataIndex: 'warrantyInFix',
-            unit: '元/kW',
-            default: 16,
-            price: null,
-            min: 0,
-            max: 1000,
-        },
-        {
-            name: '修理费（质保期外）',
-            dataIndex: 'warrantyOutFix',
-            unit: '元/kM',
-            default: 40,
-            price: null,
-            min: 0,
-            max: 1000,
-        },
-        {
-            name: '折旧年限',
-            dataIndex: 'depreciationPeriod',
-            unit: '年',
-            default: 20,
-            price: null,
-            min: 5,
-            max: 20,
-        },
-        {
-            name: '折旧残值',
-            dataIndex: 'depreciationResidual',
-            unit: '%',
-            default: 5,
-            price: null,
-            min: 0,
-            max: 5,
+            max: 10000,
+            type: '用地费用'
         },
         {
             name: '永久征地费',
             dataIndex: 'landAcquisitionFee',
             unit: '元/亩',
-            default: 246790,
+            default: 150000,
             price: null,
-            min: 25000,
-            max: 800000,
+            min: 100000,
+            max: 1000000,
+            type: '用地费用'
         },
         {
-            // name: '土地经济补偿费',
-            name: '永久征地补偿费',
-            dataIndex: 'landCompensation',
-            unit: '元/亩/年',
-            default: 213440,
+            name: '耕地占用税',
+            dataIndex: 'safeRate',
+            unit: '元/亩',
+            default: 330,
             price: null,
-            min: 2000,
-            max: 250000,
+            min: 100,
+            max: 1000,
+            type: '用地费用'
+        },
+        {
+            name: '耕地占用面积',
+            dataIndex: 'safeRate',
+            unit: '亩',
+            default: 0,
+            price: null,
+            min: 0,
+            max: 1000000,
+            type: '用地费用'
+        },
+        {
+            name: '青苗补偿费',
+            dataIndex: 'safeRate',
+            unit: '元/亩',
+            default: 30000,
+            price: null,
+            min: 10000,
+            max: 100000,
+            type: '用地费用'
+        },
+        {
+            name: '青苗补偿面积',
+            dataIndex: 'safeRate',
+            unit: '亩',
+            default: 0,
+            price: null,
+            min: 0,
+            max: 1000000,
+            type: '用地费用'
+        },
+        {
+            name: '林地补偿费',
+            dataIndex: 'safeRate',
+            unit: '元/亩',
+            default: 12000,
+            price: null,
+            min: 1000,
+            max: 100000,
+            type: '用地费用'
+        },
+        {
+            name: '林地补偿面积',
+            dataIndex: 'safeRate',
+            unit: '亩',
+            default: 0,
+            price: null,
+            min: 0,
+            max: 1000000,
+            type: '用地费用'
+        },
+        {
+            name: '基本预备费费率',
+            dataIndex: 'landCompensation',
+            unit: '%',
+            default: 0,
+            price: null,
+            min: 0,
+            max: 100,
+            type: '预备费用'
         },
     ]);
     // 详情唯一标识id
     const projectDetailID = ref('');
     // 表头常量
     const columns = ref([
+        {
+            title: '类型',
+            dataIndex: 'type',
+            width: '17%',
+            align: 'center',
+            customCell: (_, index) => {
+                console.log('列：', _ , index);
+                if (index == 0) {
+                    return {
+                        rowSpan: 5
+                    }
+                } else if (index == 5) {
+                    return {
+                        rowSpan: 4
+                    }
+                } else if (index == 9) {
+                    return {
+                        rowSpan: 11
+                    }
+                } else if (index == 20) {
+                    return {
+                        rowSpan: 8
+                    }
+                } else if (index == 28) {
+                    return {
+                        rowSpan: 1
+                    }
+                } else {
+                    return {
+                        rowSpan: 0
+                    }
+                }
+                // if (index == 2) {
+                //     return {
+                //         rowSpan: 0
+                //     }
+                // }
+            },
+        },
         {
             title: '费用项',
             dataIndex: 'name',
@@ -266,19 +402,19 @@
         {
             title: '单位',
             dataIndex: 'unit',
-            width: '22%',
+            width: '15%',
             align: 'center',
         },
         {
             title: '默认值/单价(元)',
             dataIndex: 'default',
-            width: '25%',
+            width: '20%',
             align: 'center',
         },
         {
             title: '调整值/单价(元)',
             dataIndex: 'price',
-            width: '25%',
+            width: '20%',
             align: 'center',
             isEdit: true,
             type: 1,
@@ -326,34 +462,6 @@
                     checkAdjustProjectIsDeductTimesEvent();
                 }
             } else {
-                columns.value = [
-                    {
-                        title: '费用项',
-                        dataIndex: 'name',
-                        width: '28%',
-                        align: 'center',
-                    },
-                    {
-                        title: '单位',
-                        dataIndex: 'unit',
-                        width: '22%',
-                        align: 'center',
-                    },
-                    {
-                        title: '默认值/单价(元)',
-                        dataIndex: 'default',
-                        width: '25%',
-                        align: 'center',
-                    },
-                    {
-                        title: '调整值/单价(元)',
-                        dataIndex: 'price',
-                        width: '25%',
-                        align: 'center',
-                        isEdit: true,
-                        type: 1,
-                    },
-                ];
                 if (route.query.type == 'draft') {
                     echoData();
                 }
@@ -385,10 +493,11 @@
             // 如果是调整，需要渲染新的特殊字段（名称为动态）
             if (route.query.type == 'edit') {
             }
+            console.log('dataSource', dataSource.value);
         }
     };
     const filterDataSource = (data) => {
-        const originData = JSON.parse(JSON.stringify(data))
+        const originData = JSON.parse(JSON.stringify(data));
         return route.query.type == 'edit' ? originData : originData.filter((ele) => !ele.isEdit);
     };
     // 根据字段名称查找对应的index
@@ -400,7 +509,9 @@
     const echoData = async () => {
         const data = await selectProjectInfoById({ id: sessionStorage.getItem('projectID') });
         if (data && data.code == 200) {
-            const projectDetail = data.data.projectDetailDTO ? JSON.parse(JSON.stringify(data.data.projectDetailDTO)) : {};
+            const projectDetail = data.data.projectDetailDTO
+                ? JSON.parse(JSON.stringify(data.data.projectDetailDTO))
+                : {};
             dataSource.value.map((ele) => {
                 // if (projectDetail[ele.dataIndex] !== ele.default) {
                 //     ele.price = projectDetail[ele.dataIndex];
