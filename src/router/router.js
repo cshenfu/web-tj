@@ -7,7 +7,7 @@ const routers = createRouter({
     routes: routes,
 });
 routers.beforeEach(async(to, from, next) => {
-    // console.log(to,'路由周期',from);
+    console.log(to,'路由周期',from);
     await versionCheck();
     next();
 });
