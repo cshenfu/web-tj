@@ -499,13 +499,25 @@
             message.warning('目前存在该项目其他版本计算，暂不能调整');
             return false;
         }
-        sessionStorage.setItem('projectID', file.id);
-        router.push({
-            path: '/styleAI/createProposal',
-            query: {
-                type: 'edit',
-            },
+        let { checkPackage } = await useProjectHandle();
+        checkPackage(3).then((res) => {
+            if (res.isEffective) {
+                sessionStorage.setItem('projectID', file.id);
+                router.push({
+                    path: '/styleAI/createProposal',
+                    query: {
+                        type: 'edit',
+                    },
+                });
+            }
         });
+        // sessionStorage.setItem('projectID', file.id);
+        // router.push({
+        //     path: '/styleAI/createProposal',
+        //     query: {
+        //         type: 'edit',
+        //     },
+        // });
     };
     // 一键优化--打开弹窗
     const openTuningModal = ref(false);

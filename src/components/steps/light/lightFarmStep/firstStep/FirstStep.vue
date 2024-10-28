@@ -101,46 +101,44 @@
             <div class="line-break"></div>
             <!-- 高级参数设置 -->
             <div v-show="showMoreKey">
-                <a-form-item label="倾向使用的风机类型" name="fanClassify" class="self-input-width">
-                    <fanClassify @checkValue="validateFanClassify()" ref="fanClassifyRef" />
-                    <!-- <radioAndCheckbox :checkboxData="[{
-                        label: '是',
-                        value: 1,
-                        checked: false
-                    }, {
-                        label: '否',
-                        value: 2,
-                        checked: false
-                    }]"></radioAndCheckbox> -->
+                <a-form-item label="地表植被" name="landform">
+                    <a-radio-group style="white-space: nowarp;" v-model:value="formState.landform" :options="landformOptions" />
                 </a-form-item>
-                <a-form-item class="auto-form-item" label="倾向轮毂高度" name="preferHubHeight">
-                    <a-select
-                        class="special-select"
-                        v-model:value="formState.preferHubHeight"
-                        placeholder=""
-                    >
-                        <a-select-option
-                            v-for="item in preferHubHeightOptions"
-                            :value="item['value']"
-                            >{{ item['label'] }}</a-select-option
-                        >
-                    </a-select>
+                <a-form-item label="倾向光伏组件" name="preferComponent">
+                    <a-radio-group style="margin-top: 6px;" v-model:value="formState.preferComponent" :options="[{
+                        label: '默认设备', value: 0
+                    },{
+                        label: '有', value: 1
+                    }]" />
+                    <a-form-item v-if="formState.preferComponent == 1" style="margin-top: 12px;margin-bottom: -28px;" label="" name="preferComponentGroup">
+                        <a-checkbox-group v-model:value="formState.preferComponentGroup" name="checkboxgroup" :options="preferComponentGroupOptions" />
+                    </a-form-item>
                 </a-form-item>
-                <a-form-item label="风机点位" name="fanLocation">
-                    <a-radio-group
-                        v-model:value="formState.fanLocation"
-                        :options="fanLocationOptions"
-                    />
+                <a-form-item label="倾向逆变器" name="preferInverter">
+                    <a-radio-group style="margin-top: 6px;" v-model:value="formState.preferInverter" :options="[{
+                        label: '默认设备', value: 0
+                    },{
+                        label: '有', value: 1
+                    }]" />
+                    <a-form-item v-if="formState.preferInverter == 1" style="margin-top: 12px;margin-bottom: -28px;" label="" name="preferInverterGroup">
+                        <a-checkbox-group v-model:value="formState.preferInverterGroup" name="checkboxgroup" :options="preferInverterGroupOptions" />
+                    </a-form-item>
                 </a-form-item>
-                <!-- 批量导入逻辑 -->
-                <fanPoint
-                    ref="fanPointRef"
-                    v-if="formState.fanLocation"
-                    :pointType="formState.pointType"
-                    :handleDisabled="handleDisabled"
-                    @checkFormValidateFields="checkFormValidateFieldsFan"
-                    @clearValidateFan="clearValidateFan"
-                ></fanPoint>
+                <a-form-item label="组件最低点离地高度" name="minHeight">
+                    <a-radio-group style="margin-top: 6px;" v-model:value="formState.minHeight" :options="[{
+                        label: '默认高度', value: 0
+                    },{
+                        label: '有', value: 1
+                    }]" />
+                    <a-form-item v-if="formState.minHeight == 1" style="margin-top: 12px;margin-bottom: -28px;" label="高度m" name="minHeightValue">
+                        <a-input-number
+                            placeholder="默认0.3"
+                            v-model:value="formState.minHeightValue"
+                            :controls="false"
+                            style="margin-left: 18px"
+                        ></a-input-number>
+                    </a-form-item>
+                </a-form-item>
                 <a-form-item label="升压站点位" name="boosterLocation">
                     <a-radio-group
                         :class="formState.boosterLocation == 1 ? 'position-margin' : ''"
@@ -298,13 +296,11 @@
     import { PACKAGE_TYPE } from '@/assets/js/static.js';
     import { coverPoints, getDictionary } from '@/api/modules/base.js';
     import fieldPoint from '@/components/steps/components/fieldPoint/fieldPoint.vue';
-    import fanPoint from '@/components/steps/components/fanPoint/fanPoint.vue';
     import usefieldFanDataStore from '@/pinia/modules/fieldFanData.js';
     import { useObsUpload } from '@/components/obsClient/obsUpload.js';
     import shp from '@/assets/js/shp.esm.js';
     import { obsClientInfo } from '@/assets/js/static.js';
     import { checkPointInArea } from '@/utils/checkPointInArea.js';
-    import radioAndCheckbox from '../../../../radioAndCheckbox/radioAndCheckbox.vue';
     const obsClient = useObsUpload();
     const fieldFanDataStore = usefieldFanDataStore();
     const fieldPointRef = ref(null);
@@ -312,7 +308,6 @@
     const route = useRoute();
     // 表单REF
     const formRef = ref(); // 整体表单
-    const handlePointRef = ref(null); // 手动填写场区坐标点组件
     const fanClassifyRef = ref(null); // 风机类型填写组件
     const uploadImgLandformRef = ref(null); // 上传地形图组件
     const labelCol = { style: { width: '270px', marginRight: '16px' } };
@@ -326,39 +321,63 @@
         storageRatio: null, // 配置容量占本期比例
         rentalUnitPrice: '', // 配置容量租借单价
         pointType: 0, // 场区坐标类型 0批量导入 1手动录入
-        fanLocation: 0, // 风机点位
         boosterLocation: 0, // 升压站点位
         boosterStationLocations: [{}],
         preferHubHeight: 120, // 倾向轮毂高度
         rentalPayType: null, // 费用支付方式
+        landform: 0, // 地表植被
+        preferComponent: 0, // 是否有倾向光伏组件
+        preferComponentGroup: [], // 倾向光伏组件
+        preferInverter: 0, // 是否有倾向逆变器
+        preferInverterGroup: [], // 倾向逆变器
+        minHeight: 0, // 组件最低点离地高度
+        minHeightValue: null, // 组件最低点离地高度值
     });
-    // 倾向轮毂高度数据
-    const preferHubHeightOptions = ref([
-        {
-            label: '100m',
-            value: 100,
-        },
-        {
-            label: '105m',
-            value: 105,
-        },
-        {
-            label: '110m',
-            value: 110,
-        },
-        {
-            label: '120m',
-            value: 120,
-        },
-        {
-            label: '130m',
-            value: 130,
-        },
-        {
-            label: '140m',
-            value: 140,
-        },
-    ]);
+    // 地表植被数据
+    const landformOptions = ref([{
+        label: '无植被',
+        value: 0,
+    }, {
+        label: '草地',
+        value: 1,
+    }, {
+        label: '低矮灌木',
+        value: 2,
+    }, {
+        label: '沙漠',
+        value: 3,
+    }, {
+        label: '水面',
+        value: 4,
+    }]);
+    // 倾向光伏组件数据
+    const preferComponentGroupOptions = ref([{
+        label: '540Wp',
+        value: 540
+    }, {
+        label: '555Wp',
+        value: 555
+    }, {
+        label: '620Wp',
+        value: 620
+    }, {
+        label: '640Wp',
+        value: 640
+    }]);
+    // 倾向逆变器数据
+    const preferInverterGroupOptions = ref([{
+        label: '300kW',
+        value: 300
+    }, {
+        label: '320kW',
+        value: 320
+    }, {
+        label: '350kW',
+        value: 350
+    }, {
+        label: '400kW',
+        value: 400
+    }]);
     // 验证表单的loading
     const checkFormLoading = ref(false);
     // obs文件存储路径变量
@@ -510,62 +529,6 @@
             }
         }
     };
-    let validateFanClassify = async (_rule, value) => {
-        formRef.value.clearValidate(['fanClassify']);
-        // 检查风机类型
-        if (fanClassifyRef.value.existType * 1 && !fanClassifyRef.value.getData().length) {
-            return Promise.reject('请至少输入一组有效的风机类型信息');
-        } else {
-            let errorKey = false;
-            const data = fanClassifyRef.value.getData();
-            let messgFlag = data.some((m) => m.errorMsg);
-            if (messgFlag) {
-                return Promise.reject('');
-            }
-            data.map((ele) => {
-                const filterResult = data.filter(
-                    (item) => item.classify === ele.classify && item.power === ele.power,
-                );
-                if (filterResult.length > 1) {
-                    errorKey = true;
-                }
-            });
-            if (errorKey) {
-                return Promise.reject('风机类型信息中存在重复项');
-            } else {
-                let resultStr = '';
-                data.map((ele, eleIndex) => {
-                    resultStr += ele.classify + ',' + ele.power;
-                    if (eleIndex !== data.length - 1) {
-                        resultStr += ';';
-                    }
-                });
-                formState.value.preferDeviceCodes = resultStr;
-                return Promise.resolve();
-            }
-        }
-    };
-    // 风机点位文件验证
-    let validateFanLocation = async (_rule, value) => {
-        if (formState.value.fanLocation) {
-            console.log(fieldFanDataStore);
-            if (fieldFanDataStore.fanFile && fieldFanDataStore.fanFile.length > 0) {
-                if (fanPointRef.value.fanPointFileInfo[0]['filePath']) {
-                    return Promise.resolve();
-                } else {
-                    return Promise.reject('风机点位文件上传异常，请删除后重新上传！');
-                }
-            } else {
-                if (fieldFanDataStore.pointFile && fieldFanDataStore.pointFile.length > 0) {
-                    return Promise.reject('请上传风机点位文件！');
-                } else {
-                    return Promise.reject('请先完善场区坐标后再上传风机点位文件！');
-                }
-            }
-        } else {
-            return Promise.resolve();
-        }
-    };
     // 场区坐标文件验证
     let validatePointType = async (_rule, value) => {
         if (formState.value.pointType == 0) {
@@ -655,22 +618,6 @@
                 trigger: 'change',
             },
         ],
-        // 风机类型
-        fanClassify: [
-            {
-                required: false,
-                validator: validateFanClassify,
-                trigger: 'change',
-            },
-        ],
-        // 风机点位
-        fanLocation: [
-            {
-                required: true,
-                validator: validateFanLocation,
-                trigger: 'change',
-            },
-        ],
         // 配置容量占本期比例
         storageRatio: [
             {
@@ -701,6 +648,30 @@
         ],
         // 支付方式
         rentalPayType: [
+            {
+                required: true,
+            },
+        ],
+        // 地表植被
+        landform: [
+            {
+                required: true,
+            }
+        ],
+        // 倾向光伏组件
+        preferComponent: [
+            {
+                required: true,
+            }
+        ],
+        // 倾向逆变器
+        preferInverter: [
+            {
+                required: true,
+            }
+        ],
+        // 组件最低点离地高度
+        minHeight: [
             {
                 required: true,
             },
@@ -762,12 +733,12 @@
     // 风机点位常量
     const fanLocationOptions = [
         {
-            label: '有',
-            value: 1,
-        },
-        {
             label: '暂无',
             value: 0,
+        },
+        {
+            label: '有',
+            value: 1,
         },
     ];
     // 表单样式变量
@@ -782,7 +753,6 @@
     // 自定义验证逻辑
     const customValidate = async () => {
         // 手动触发自己封装组件的验证情况，不通过会显示报错信息
-        fanClassifyRef.value.getData();
         uploadImgLandformRef.value.getData();
 
         if (formState.value.pointType == 1) {
@@ -1037,18 +1007,6 @@
                 });
             params.coordinate = JSON.stringify(resultPointData);
             params.regionFilePath = JSON.stringify([]);
-        }
-        // 倾向使用的风机类型数据格式处理
-        if (fanClassifyRef.value.existType * 1 && fanClassifyRef.value.getData().length) {
-            let str = '';
-            const data = fanClassifyRef.value.getData();
-            data.map((ele, eleIndex) => {
-                str += ele.classify + ',' + ele.power;
-                if (eleIndex != data.length - 1) {
-                    str += ';';
-                }
-            });
-            params.preferDeviceCodes = str;
         }
         // 如果是项目调整(或者草稿编辑)的话，需要传项目ID
         if (route.query.type) {

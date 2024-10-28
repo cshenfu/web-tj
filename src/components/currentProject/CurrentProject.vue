@@ -250,16 +250,28 @@
     // 一键优化--打开弹窗
     const openTuningModal = ref(false);
     const openTuningModalRef = ref(null);
-    const handleChangeAllFile = (file) => {
+    const handleChangeAllFile = async(file) => {
         // 用户行为日志--项目一键优化
         gtag('event', 'optimize_project', {
             user_info_id: sessionStorage.getItem('userId'),
             project_info_id: file.id,
         });
-        openTuningModal.value = true;
-        nextTick(() => {
-            openTuningModalRef.value.openTuningModalFn(file);
+        let { checkPackage } = await useProjectHandle();
+        checkPackage(file.itemType).then((res) => {
+            if (res.isEffective) {
+                openTuningModal.value = true;
+                nextTick(() => {
+                    openTuningModalRef.value.openTuningModalFn(file);
+                });
+            }else{
+                messageType.value = res.messageType;
+                TipsDialogVisible.value = res.TipsDialogVisible;
+            }
         });
+        // openTuningModal.value = true;
+        // nextTick(() => {
+        //     openTuningModalRef.value.openTuningModalFn(file);
+        // });
     };
     // 删除
     const openDeleteModal = ref(false);
@@ -303,13 +315,25 @@
         try {
             let res = await getProjectListIsCheck(file.id);
             if (res.data) {
-                sessionStorage.setItem('projectID', file.id);
-                router.push({
-                    path: path,
-                    query: {
-                        type: 'edit',
-                    },
+                let { checkPackage } = await useProjectHandle();
+                checkPackage(file.itemType).then((res) => {
+                    if (res.isEffective) {
+                        sessionStorage.setItem('projectID', file.id);
+                        router.push({
+                            path: path,
+                            query: {
+                                type: 'edit',
+                            },
+                        });
+                    }
                 });
+                // sessionStorage.setItem('projectID', file.id);
+                // router.push({
+                //     path: path,
+                //     query: {
+                //         type: 'edit',
+                //     },
+                // });
             } else {
                 message.warning('目前存在该项目其他版本计算，暂不能调整');
             }

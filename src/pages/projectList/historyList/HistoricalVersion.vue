@@ -223,6 +223,8 @@
     import { useProjectHandle } from '../useProject.js';
     import {postLog} from '@/api/modules/userLog.js';
     import {getProjectListIsCheck} from '@/api/modules/home.js';
+    import usePublicDataStore from '@/pinia/modules/public';
+    const publicDataStore = usePublicDataStore()
     const obsUpload = useObsUpload();
     const router = useRouter();
     const route = useRoute();
@@ -467,12 +469,17 @@
             message.warning('目前存在该项目其他版本计算，暂不能调整');
             return false;
         }
-        sessionStorage.setItem('projectID', file.id);
-        router.push({
-            path: '/styleAI/create',
-            query: {
-                type: 'edit',
-            },
+        let { checkPackage } = await useProjectHandle();
+        checkPackage(1).then((res) => {
+            if (res.isEffective) {
+                sessionStorage.setItem('projectID', file.id);
+                router.push({
+                    path: publicDataStore.headActiveKey == 'light' ? '/pv/create' : '/styleAI/create',
+                    query: {
+                        type: 'edit',
+                    },
+                });
+            }
         });
     };
     // 一键优化--打开弹窗
