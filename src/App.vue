@@ -10,9 +10,9 @@ import zhCN from 'ant-design-vue/es/locale/zh_CN';
   dayjs.locale('zh-cn');
 
 onMounted(()=> {
-  window.addEventListener('vite:preloadError', (event) => {
-    window.location.reload() // 例如，刷新页面
-  })
+  // window.addEventListener('vite:preloadError', (event) => {
+  //   window.location.reload() // 例如，刷新页面
+  // })
   // checkLogIsOpen()
   // document.addEventListener('keydown', function(event){
   //   return 123 != event.keyCode || (event.returnValue = false)
