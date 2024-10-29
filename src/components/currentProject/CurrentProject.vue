@@ -154,6 +154,9 @@
                     </ul> -->
                 </li>
             </a-col>
+            <a-col :span="24" class="home-project-more" v-if="projectList.length ==12">
+                <p class="home-project-btn">更多项目，可到 <span @click="goproject">我的项目</span> 查看</p>
+            </a-col> 
         </a-row>
     </ul>
     <div class="empty-img-wrap" v-else>
@@ -612,6 +615,11 @@
             console.log('首页报错', e);
         }
     };
+    const goproject = ()=> {
+        router.push({
+            path: publicDataStore.headActiveKey == 'light' ? '/pv/project' : '/styleAI/project'
+        })
+    }
     onBeforeMount(() => {
         initData();
     });

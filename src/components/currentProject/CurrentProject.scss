@@ -179,6 +179,21 @@ $primary-light-color: var(--themeLight);
         }
     }
 }
+.home-project-more {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    .home-project-btn{
+        align-items: center;
+        font-size: 14px;
+        color: #7C8294;
+        span {
+            color: $primary-color;
+            font-weight: bold;
+            cursor: pointer;
+        }
+    }
+}
 
 .empty-img-wrap {
     display: flex;

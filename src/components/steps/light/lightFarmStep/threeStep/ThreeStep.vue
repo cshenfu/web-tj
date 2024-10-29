@@ -240,7 +240,7 @@
         },
         {
             name: rangeYearOut2.value,
-            dataIndex: 'warrantyOutFix1',
+            dataIndex: 'warrantyOutFix',
             unit: '固定资产原值%',
             default: 0.5,
             price: null,
@@ -453,6 +453,55 @@
     const isDeductTimesRemark = ref('');
     onMounted(() => {
         eventBus.on('validateStep', onValidateStep);
+        
+    });
+    onUnmounted(() => {
+        eventBus.off('validateStep', onValidateStep);
+    });
+    // 监听当前是第几步骤
+    const onValidateStep = async (step) => {
+        if (step == 3) {
+            await onInitParam();
+            // 调整回显
+            if (route.query.type == 'edit') {
+                echoData();
+                if (route.query.type == 'edit') {
+                    checkAdjustProjectIsDeductTimesEvent();
+                }
+            } else {
+                if (route.query.type == 'draft') {
+                    echoData();
+                }
+            }
+        }
+    };
+    // 调整阶段判断该项目是否需要扣减次数
+    const checkAdjustProjectIsDeductTimesEvent = async () => {
+        const data = await checkAdjustProjectIsDeductTimes(sessionStorage.getItem('projectID'));
+        console.log(data, '验证套餐扣减接口');
+        if (data && data.code == 200) {
+            if (data.data) {
+                isDeductTimes.value = data.data?.flag;
+                isDeductTimesRemark.value = data.data?.remark;
+            }
+        }
+    };
+    // 第三步参数默认值显示
+    const onInitParam = async () => {
+        const data = await getThreeStepParam({
+            id: sessionStorage.getItem('projectID'),
+        });
+        console.log(data);
+        if (data && data.code == 200) {
+            const requiredData = data.data;
+            dataSource.value.map((ele) => {
+                ele.default = requiredData[ele.dataIndex];
+            });
+            // 如果是调整，需要渲染新的特殊字段（名称为动态）
+            if (route.query.type == 'edit') {
+            }
+            console.log('dataSource', dataSource.value);
+        }
         nextTick(() => {
             columns.value = [
                 {
@@ -521,54 +570,6 @@
                 },
             ];
         });
-    });
-    onUnmounted(() => {
-        eventBus.off('validateStep', onValidateStep);
-    });
-    // 监听当前是第几步骤
-    const onValidateStep = async (step) => {
-        if (step == 3) {
-            await onInitParam();
-            // 调整回显
-            if (route.query.type == 'edit') {
-                echoData();
-                if (route.query.type == 'edit') {
-                    checkAdjustProjectIsDeductTimesEvent();
-                }
-            } else {
-                if (route.query.type == 'draft') {
-                    echoData();
-                }
-            }
-        }
-    };
-    // 调整阶段判断该项目是否需要扣减次数
-    const checkAdjustProjectIsDeductTimesEvent = async () => {
-        const data = await checkAdjustProjectIsDeductTimes(sessionStorage.getItem('projectID'));
-        console.log(data, '验证套餐扣减接口');
-        if (data && data.code == 200) {
-            if (data.data) {
-                isDeductTimes.value = data.data?.flag;
-                isDeductTimesRemark.value = data.data?.remark;
-            }
-        }
-    };
-    // 第三步参数默认值显示
-    const onInitParam = async () => {
-        const data = await getThreeStepParam({
-            id: sessionStorage.getItem('projectID'),
-        });
-        console.log(data);
-        if (data && data.code == 200) {
-            const requiredData = data.data;
-            dataSource.value.map((ele) => {
-                ele.default = requiredData[ele.dataIndex];
-            });
-            // 如果是调整，需要渲染新的特殊字段（名称为动态）
-            if (route.query.type == 'edit') {
-            }
-            console.log('dataSource', dataSource.value);
-        }
     };
     const filterDataSource = (data) => {
         const originData = JSON.parse(JSON.stringify(data));
