@@ -11,7 +11,7 @@ routers.onError((error) => {
     
 })
 routers.beforeEach(async(to, from, next) => {
-    console.log(to,'路由周期',from);
+    console.log(to,'路由周期sss',from);
     await versionCheck(to);
     next();
 });
