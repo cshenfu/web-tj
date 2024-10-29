@@ -7,7 +7,7 @@ const routers = createRouter({
     routes: routes,
 });
 routers.onError((error) => {
-    console.log('错误',error);
+    console.log('错误sss',error);
     
 })
 routers.beforeEach(async(to, from, next) => {
