@@ -71,6 +71,6 @@ const removeLoading = () => {
 
 export function responseInterceptorRejected(err) {
     removeLoading();
-    // console.log('请求错误', err.config.__isRefreshToken);
+    console.log('请求错误', err.config.__isRefreshToken);
     return Promise.reject(err);
 }
