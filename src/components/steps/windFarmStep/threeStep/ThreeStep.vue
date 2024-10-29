@@ -490,6 +490,12 @@
                     // 保存成草稿停留在当前页面
                 } else {
                     router.push({ path: '/reportResult' });
+                    router.onError(error => {
+                    if (error.message.includes("Failed to fetch dynamically imported module")) {
+                            // reload()：类似于点击浏览器上的刷新页面按钮
+                            // window.location.reload();
+                    }
+                    });
                 }
             } else {
                 formLoading.value = false;
