@@ -8,10 +8,11 @@ const routers = createRouter({
 });
 routers.beforeEach(async(to, from, next) => {
     console.log(to,'路由周期',from);
-    await versionCheck();
+    await versionCheck(to);
     next();
 });
-const versionCheck = async() => {
+const versionCheck = async(to) => {
+    console.log('看看路由有没有获取到',to.fullPath);
     if (process.env.NODE_ENV === 'development') return;
     console.log(404, window.location.origin + '/version.json');
     const response = await axios.get(window.location.origin + '/version.json');
