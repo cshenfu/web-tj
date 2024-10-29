@@ -489,8 +489,8 @@
                 if (type == 1) {
                     // 保存成草稿停留在当前页面
                 } else {
-                    router.push({ path: '/reportResult' });
                     router.onError(error => {
+                        console.log('---报错222了--',error);
                     if (error.message.includes("Failed to fetch dynamically imported module")) {
                         console.log('---报错了--',error);
                         
@@ -498,6 +498,8 @@
                             // window.location.reload();
                     }
                     });
+                    router.push({ path: '/reportResult' });
+                   
                 }
             } else {
                 formLoading.value = false;
