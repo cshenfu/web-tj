@@ -14,7 +14,7 @@ routers.beforeEach(async(to, from, next) => {
     next();
 });
 routers.onError(error => {
-    console.log('---报错222了--',error);
+    console.log('---报错7777了--',error);
 if (error.message.includes("Failed to fetch dynamically imported module")) {
     window.location.href = window.location.origin + toPath.fullPath;
     console.log('---报错了--',error);
