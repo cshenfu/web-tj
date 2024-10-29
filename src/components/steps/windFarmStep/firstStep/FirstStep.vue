@@ -862,7 +862,8 @@
                 for (let index = 0; index < Object.values(areaData).length; index++) {
                     const area = Object.values(areaData)[index];
                     if (area.length == 1) {
-                        pointInArea = getDistance(area[0], area[1], ele['x'], ele['y']);
+                        pointInArea = getDistance(area[0][0], area[0][1], ele['x'], ele['y']);
+                        // pointInArea = getDistance(area[0], area[1], ele['x'], ele['y']);
                         subKey = subKey || pointInArea;
                         if (index == Object.values(areaData).length - 1) {
                             key = key && subKey;
