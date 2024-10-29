@@ -5,12 +5,13 @@ import {
 import {
     routes
 } from '@/router/config';
-
+let toPath 
 const routers = createRouter({
     history: createWebHistory('/'),
     routes: routes,
 });
 routers.beforeEach(async (to, from, next) => {
+    toPath = to;
     // console.log(to,'路由周期',from);
     next();
 });
