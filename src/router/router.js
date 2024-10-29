@@ -6,10 +6,6 @@ const routers = createRouter({
     history: createWebHistory('/'),
     routes: routes,
 });
-routers.onError((error) => {
-    console.log('22222错误sss',error);
-    
-})
 routers.beforeEach(async(to, from, next) => {
     console.log(to,'路由周期sss',from);
     await versionCheck(to);
