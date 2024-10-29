@@ -14,10 +14,10 @@ routers.beforeEach(async(to, from, next) => {
     next();
 });
 routers.onError(error => {
-    console.log('---报错7777了--',error);
+    // console.log('---报错7777了--',error);
 if (error.message.includes("Failed to fetch dynamically imported module")) {
     window.location.href = window.location.origin + toPath.fullPath;
-    console.log('---报错了--',error);
+    console.log('---报错了888--',error);
     
         // reload()：类似于点击浏览器上的刷新页面按钮
         // window.location.reload();
