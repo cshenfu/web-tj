@@ -85,14 +85,14 @@
         event.preventDefault();
         event.returnValue = '是否需要取消';
     };
-    onMounted(() => {
-        window.addEventListener('beforeunload', handleBeforeUnload);
-        window.addEventListener('unload', handleBeforeUnload);
-    });
-    onBeforeUnmount(() => {
-        window.removeEventListener('beforeunload', handleBeforeUnload);
-        window.removeEventListener('unload', handleBeforeUnload);
-    });
+    // onMounted(() => {
+    //     window.addEventListener('beforeunload', handleBeforeUnload);
+    //     window.addEventListener('unload', handleBeforeUnload);
+    // });
+    // onBeforeUnmount(() => {
+    //     window.removeEventListener('beforeunload', handleBeforeUnload);
+    //     window.removeEventListener('unload', handleBeforeUnload);
+    // });
 </script>
 <style scoped lang="scss">
     $primary-color: var(--theme);

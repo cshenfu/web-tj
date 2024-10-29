@@ -6,7 +6,7 @@
                 >说明：系统提供以下费用项的默认值，您可根据公司项目进行相关费用的单价调整，也可不进行调整</span
             >
         </div>
-        <EditTable :columns="columns" :dataSource="filterDataSource(dataSource)"></EditTable>
+        <EditTable ref="editTableRef" :columns="columns" :dataSource="filterDataSource(dataSource)" @updateRangeYear="updateRangeYearEvent"></EditTable>
         <div class="handle-submit-group">
             <a-button
                 v-if="route.query.type !== 'edit'"
@@ -35,7 +35,7 @@
     </div>
 </template>
 <script setup>
-    import { ref, reactive, onMounted, onUnmounted, h } from 'vue';
+    import { ref, reactive, onMounted, onUnmounted, h, nextTick, computed } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import EditTable from '@/components/editTable/EditTable.vue';
     import {
@@ -49,6 +49,7 @@
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     import { PACKAGE_TYPE } from '@/assets/js/static.js';
     import { Modal } from 'ant-design-vue';
+    const editTableRef = ref();
     // 提交loading
     const formLoading = ref(false);
     const route = useRoute();
@@ -57,6 +58,14 @@
     const messageType = ref(1);
     // 光伏组件质保年限
     const rangYear = ref(3);
+    const rangYearOut1 = computed(() => {
+        return `修理费（质保期外${rangYear.value + 1}-${
+                Math.ceil(25 / rangYear.value) + rangYear.value
+            }年）`;
+    });
+    const rangeYearOut2 = computed(() => {
+        return `修理费（质保期外${Math.ceil(25 / rangYear.value) + rangYear.value + 1}-25年）`;
+    })
     // 数据源常量
     const dataSource = ref([
         {
@@ -71,83 +80,83 @@
         },
         {
             name: '逆变器单价',
-            dataIndex: 'windGroupJson',
+            dataIndex: 'fundingRatio',
             unit: '元/kW',
             default: 8,
             price: null,
             min: 1,
             max: 100,
-            type: '设备单价'
+            type: '设备单价',
         },
         {
             name: '主变压器单价',
-            dataIndex: 'towerJson',
+            dataIndex: 'fundingRatio',
             unit: '元/MVA',
             default: 50000,
             price: null,
             min: 10000,
             max: 100000,
-            type: '设备单价'
+            type: '设备单价',
         },
         {
             name: '箱变单价',
-            dataIndex: 'boosterJson',
+            dataIndex: 'fundingRatio',
             unit: '元/kVA',
             default: 95,
             price: null,
             min: 10,
             max: 1000,
-            type: '设备单价'
+            type: '设备单价',
         },
         {
             name: '光伏支架单价',
-            dataIndex: 'boosterJson',
+            dataIndex: 'fundingRatio',
             unit: '元/t',
             default: 7500,
             price: null,
             min: 1000,
             max: 100000,
-            type: '设备单价'
+            type: '设备单价',
         },
         {
             name: `项目资本金比例`,
-            dataIndex: 'svgGroupJson',
+            dataIndex: 'fundingRatio',
             unit: '%',
             default: 20,
             price: null,
             min: 20,
             max: 100,
-            type: '融资金额'
+            type: '融资金额',
         },
         {
             name: `长期贷款利率`,
-            dataIndex: 'svgGroupJson',
+            dataIndex: 'fundingRatio',
             unit: '%',
             default: 3.85,
             price: null,
             min: 0,
             max: 20,
-            type: '融资金额'
+            type: '融资金额',
         },
         {
             name: `短期贷款利率`,
-            dataIndex: 'svgGroupJson',
+            dataIndex: 'fundingRatio',
             unit: '%',
             default: 3.35,
             price: null,
             min: 0,
             max: 20,
-            type: '融资金额'
+            type: '融资金额',
         },
         {
             name: `流动资金贷款利率`,
-            dataIndex: 'svgGroupJson',
+            dataIndex: 'fundingRatio',
             unit: '%',
             default: 3.35,
             price: null,
             min: 0,
             max: 20,
-            type: '融资金额'
+            type: '融资金额',
         },
         {
             name: '定员人数',
@@ -157,7 +166,7 @@
             price: null,
             min: 1,
             max: 100,
-            type: '运维费用'
+            type: '运维费用',
         },
         {
             name: '人工工资（不含福利）',
@@ -167,7 +176,7 @@
             price: null,
             min: 50000,
             max: 1000000,
-            type: '运维费用'
+            type: '运维费用',
         },
         {
             name: '保险费率',
@@ -177,7 +186,7 @@
             price: null,
             min: 0,
             max: 1,
-            type: '运维费用'
+            type: '运维费用',
         },
         {
             name: '光伏组件质保期',
@@ -187,7 +196,7 @@
             price: null,
             min: 1,
             max: 50,
-            type: '运维费用'
+            type: '运维费用',
         },
         {
             name: '设备折旧年限',
@@ -197,7 +206,7 @@
             price: null,
             min: 5,
             max: 20,
-            type: '运维费用'
+            type: '运维费用',
         },
         {
             name: '设备折旧残值',
@@ -207,7 +216,7 @@
             price: null,
             min: 0,
             max: 5,
-            type: '运维费用'
+            type: '运维费用',
         },
         {
             name: '修理费（质保期内）',
@@ -217,27 +226,27 @@
             price: null,
             min: 0,
             max: 1000,
-            type: '运维费用'
+            type: '运维费用',
         },
         {
-            name: `修理费（质保期外${rangYear.value + 1}-${Math.ceil(25 / rangYear.value) + rangYear.value}年）`,
+            name: rangYearOut1.value,
             dataIndex: 'warrantyOutFix',
             unit: '固定资产原值%',
             default: 0.3,
             price: null,
             min: 0.01,
             max: 1,
-            type: '运维费用'
+            type: '运维费用',
         },
         {
-            name: `修理费（质保期外${Math.ceil(25 / rangYear.value) + rangYear.value}-25年）`,
-            dataIndex: 'warrantyOutFix',
+            name: rangeYearOut2.value,
+            dataIndex: 'warrantyOutFix1',
             unit: '固定资产原值%',
             default: 0.5,
             price: null,
             min: 0.01,
             max: 1,
-            type: '运维费用'
+            type: '运维费用',
         },
         {
             name: '材料费',
@@ -247,7 +256,7 @@
             price: null,
             min: 0,
             max: 100,
-            type: '运维费用'
+            type: '运维费用',
         },
         {
             name: '其他费',
@@ -257,7 +266,7 @@
             price: null,
             min: 0,
             max: 100,
-            type: '运维费用'
+            type: '运维费用',
         },
         {
             name: '长期租地费用',
@@ -267,7 +276,7 @@
             price: null,
             min: 0,
             max: 10000,
-            type: '用地费用'
+            type: '用地费用',
         },
         {
             name: '永久征地费',
@@ -277,7 +286,7 @@
             price: null,
             min: 100000,
             max: 1000000,
-            type: '用地费用'
+            type: '用地费用',
         },
         {
             name: '耕地占用税',
@@ -287,7 +296,7 @@
             price: null,
             min: 100,
             max: 1000,
-            type: '用地费用'
+            type: '用地费用',
         },
         {
             name: '耕地占用面积',
@@ -297,7 +306,7 @@
             price: null,
             min: 0,
             max: 1000000,
-            type: '用地费用'
+            type: '用地费用',
         },
         {
             name: '青苗补偿费',
@@ -307,7 +316,7 @@
             price: null,
             min: 10000,
             max: 100000,
-            type: '用地费用'
+            type: '用地费用',
         },
         {
             name: '青苗补偿面积',
@@ -317,7 +326,7 @@
             price: null,
             min: 0,
             max: 1000000,
-            type: '用地费用'
+            type: '用地费用',
         },
         {
             name: '林地补偿费',
@@ -327,7 +336,7 @@
             price: null,
             min: 1000,
             max: 100000,
-            type: '用地费用'
+            type: '用地费用',
         },
         {
             name: '林地补偿面积',
@@ -337,7 +346,7 @@
             price: null,
             min: 0,
             max: 1000000,
-            type: '用地费用'
+            type: '用地费用',
         },
         {
             name: '基本预备费费率',
@@ -347,9 +356,29 @@
             price: null,
             min: 0,
             max: 100,
-            type: '预备费用'
+            type: '预备费用',
         },
     ]);
+    const updateRangeYearEvent = (value) => {
+        nextTick(() => {
+            const originDataSource = JSON.parse(JSON.stringify(editTableRef.value.dataList));
+            if (value) {
+                rangYear.value = value;
+            } else {
+                rangYear.value = 3;
+            }
+            const index1 = dataSource.value.findIndex(item => item.dataIndex == 'warrantyOutFix');
+            if (index1 > -1) {
+                originDataSource[index1].name = rangYearOut1.value;
+            }
+            const index2 = dataSource.value.findIndex(item => item.dataIndex == 'warrantyOutFix1');
+            if (index2 > -1) {
+                originDataSource[index2].name = rangeYearOut2.value;
+            }
+            dataSource.value =  JSON.parse(JSON.stringify(originDataSource));
+            console.log(originDataSource, rangYear.value, rangYearOut1.value, rangeYearOut2.value, dataSource.value);
+        })
+    }
     // 详情唯一标识id
     const projectDetailID = ref('');
     // 表头常量
@@ -360,31 +389,30 @@
             width: '17%',
             align: 'center',
             customCell: (_, index) => {
-                console.log('列：', _ , index);
                 if (index == 0) {
                     return {
-                        rowSpan: 5
-                    }
+                        rowSpan: 5,
+                    };
                 } else if (index == 5) {
                     return {
-                        rowSpan: 4
-                    }
+                        rowSpan: 4,
+                    };
                 } else if (index == 9) {
                     return {
-                        rowSpan: 11
-                    }
+                        rowSpan: 11,
+                    };
                 } else if (index == 20) {
                     return {
-                        rowSpan: 8
-                    }
+                        rowSpan: 8,
+                    };
                 } else if (index == 28) {
                     return {
-                        rowSpan: 1
-                    }
+                        rowSpan: 1,
+                    };
                 } else {
                     return {
-                        rowSpan: 0
-                    }
+                        rowSpan: 0,
+                    };
                 }
                 // if (index == 2) {
                 //     return {
@@ -416,8 +444,8 @@
             dataIndex: 'price',
             width: '20%',
             align: 'center',
-            isEdit: true,
             type: 1,
+            isEdit: true
         },
     ]);
     // 是否扣减套餐次数
@@ -425,6 +453,74 @@
     const isDeductTimesRemark = ref('');
     onMounted(() => {
         eventBus.on('validateStep', onValidateStep);
+        nextTick(() => {
+            columns.value = [
+                {
+                    title: '类型',
+                    dataIndex: 'type',
+                    width: '17%',
+                    align: 'center',
+                    customCell: (_, index) => {
+                        if (index == 0) {
+                            return {
+                                rowSpan: 5,
+                            };
+                        } else if (index == 5) {
+                            return {
+                                rowSpan: 4,
+                            };
+                        } else if (index == 9) {
+                            return {
+                                rowSpan: 11,
+                            };
+                        } else if (index == 20) {
+                            return {
+                                rowSpan: 8,
+                            };
+                        } else if (index == 28) {
+                            return {
+                                rowSpan: 1,
+                            };
+                        } else {
+                            return {
+                                rowSpan: 0,
+                            };
+                        }
+                        // if (index == 2) {
+                        //     return {
+                        //         rowSpan: 0
+                        //     }
+                        // }
+                    },
+                },
+                {
+                    title: '费用项',
+                    dataIndex: 'name',
+                    width: '28%',
+                    align: 'center',
+                },
+                {
+                    title: '单位',
+                    dataIndex: 'unit',
+                    width: '15%',
+                    align: 'center',
+                },
+                {
+                    title: '默认值/单价(元)',
+                    dataIndex: 'default',
+                    width: '20%',
+                    align: 'center',
+                },
+                {
+                    title: '调整值/单价(元)',
+                    dataIndex: 'price',
+                    width: '20%',
+                    align: 'center',
+                    type: 1,
+                    isEdit: true
+                },
+            ];
+        });
     });
     onUnmounted(() => {
         eventBus.off('validateStep', onValidateStep);
@@ -435,28 +531,6 @@
             await onInitParam();
             // 调整回显
             if (route.query.type == 'edit') {
-                columns.value = [
-                    {
-                        title: '费用项',
-                        dataIndex: 'name',
-                        width: '28%',
-                        align: 'center',
-                    },
-                    {
-                        title: '单位',
-                        dataIndex: 'unit',
-                        width: '22%',
-                        align: 'center',
-                    },
-                    {
-                        title: '调整值/单价(元)',
-                        dataIndex: 'price',
-                        width: '25%',
-                        align: 'center',
-                        isEdit: true,
-                        type: 1,
-                    },
-                ];
                 echoData();
                 if (route.query.type == 'edit') {
                     checkAdjustProjectIsDeductTimesEvent();
@@ -627,7 +701,7 @@
         const formateResult = {
             projectId: sessionStorage.getItem('projectID'),
         };
-        dataSource.value.map((ele) => {
+        editTableRef.value.dataList.map((ele) => {
             formateResult[ele.dataIndex] = ele.price || ele.price == 0 ? ele.price : ele.default;
         });
         const params = {
