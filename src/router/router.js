@@ -6,7 +6,9 @@ const routers = createRouter({
     history: createWebHistory('/'),
     routes: routes,
 });
+let toPath 
 routers.beforeEach(async(to, from, next) => {
+    toPath = to
     console.log(to,'路由周期',from);
     // await versionCheck(to);
     next();
@@ -14,6 +16,7 @@ routers.beforeEach(async(to, from, next) => {
 routers.onError(error => {
     console.log('---报错222了--',error);
 if (error.message.includes("Failed to fetch dynamically imported module")) {
+    window.location.href = window.location.origin + toPath.fullPath;
     console.log('---报错了--',error);
     
         // reload()：类似于点击浏览器上的刷新页面按钮
