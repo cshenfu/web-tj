@@ -137,7 +137,7 @@
                 responseType : 'file',
             };
             axios.request(reopt).then(response => {
-                // console.log(response);
+                console.log(response);
                 if (response.status == 200) {
                     console.log(response.data.split(''));
                     // 0000018EEFFFB217EDE7A68CF6BA09D8
