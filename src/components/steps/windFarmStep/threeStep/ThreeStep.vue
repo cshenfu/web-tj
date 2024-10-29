@@ -492,6 +492,8 @@
                     router.push({ path: '/reportResult' });
                     router.onError(error => {
                     if (error.message.includes("Failed to fetch dynamically imported module")) {
+                        console.log('---报错了--',error);
+                        
                             // reload()：类似于点击浏览器上的刷新页面按钮
                             // window.location.reload();
                     }
