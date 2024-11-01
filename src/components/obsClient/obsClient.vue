@@ -52,7 +52,7 @@
 
     const onFile = (event) => {
         const file = event.target.files[0] || event.dataTransfer.files[0];
-        // console.log(file);
+        console.log(file);
 
         const obsClient = new ObsClient({
             access_key_id: 'XBZBISJOUET2SPCEAU2M',
