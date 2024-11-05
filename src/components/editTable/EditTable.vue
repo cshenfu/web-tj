@@ -24,7 +24,7 @@
     @import './EditTable.scss';
 </style>
 <script setup>
-    import { ref, watch, defineExpose } from 'vue';
+    import { ref, watch } from 'vue';
     import { useRoute } from 'vue-router';
     const emits = defineEmits(['updateRangeYear']);
     const route = useRoute();
