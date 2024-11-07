@@ -251,6 +251,15 @@
             price: null,
             min: 2000,
             max: 250000,
+        }, {
+            name: '送出工程总费用',
+            dataIndex: 'landCompensation',
+            unit: '万元',
+            default: '系统确认升压站位置后自动计算', 
+            // 填写升压站并且输入接入站位置，后台根据公式算出来一个默认值；未填写升压站但填写了接入站位置，默认值换成“系统确认升压站位置后自动计算”；未填写接入站位置，默认值换成0。用户调整值以调整值为准
+            price: null,
+            min: 100,
+            max: 10000,
         },
     ]);
     // 详情唯一标识id
@@ -266,13 +275,13 @@
         {
             title: '单位',
             dataIndex: 'unit',
-            width: '22%',
+            width: '20%',
             align: 'center',
         },
         {
             title: '默认值/单价(元)',
             dataIndex: 'default',
-            width: '25%',
+            width: '27%',
             align: 'center',
         },
         {

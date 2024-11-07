@@ -200,7 +200,22 @@
                         />
                     </a-input-group>
                 </a-form-item>
-
+                <a-form-item
+                    name="accessSubstationPrice"
+                    label="送出工程单价&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"
+                    style="margin-top: 24px;"
+                    class="form-item-margin-zero"
+                >
+                    <a-input-group compact>
+                        <a-input
+                            style="width: 278px"
+                            autocomplete="off"
+                            placeholder="请输入送出工程单价"
+                            suffix="万元/km"
+                            v-model:value="formState.accessSubstationPrice"
+                        />
+                    </a-input-group>
+                </a-form-item>
                 <template v-if="formState.isSystemReport == 1">
                     <a-form-item label="" name="systemReportFile">
                         <Upload
@@ -626,6 +641,7 @@
         cableLayingMethod: 0, //线路铺设方式
         iceThickness: 999, //覆冰厚度
         dirtyLevel: 0, //电网污秽等级
+        accessSubstationPrice: '', // 送出工程单价
     });
     const waitHandle = [
         // 'anemometerTowerFile',
@@ -702,6 +718,28 @@
             return Promise.reject('请录入变电站经度纬度坐标！');
         }
     };
+    const checkAccessSubstationPrice = (_rule, value, callback) => {
+        let minValue = 80;
+        let maxValue = 130;
+        if (value || value == 0) {
+            if (formState.value.substationRatedVoltage == 1) {
+                // 110kv  80~130
+                minValue = 80;
+                maxValue = 130;
+            } else if (formState.value.substationRatedVoltage == 2) {
+                // 220kv  170~250
+                minValue = 170;
+                maxValue = 250;
+            }
+            if (value >= minValue && value <= maxValue) {
+                return Promise.resolve();
+            } else {
+                return Promise.reject(`请输入${minValue}~${maxValue}之间的数字`);
+            }
+        } else {
+            return Promise.resolve();
+        }
+    }
     // 表单校验规则
     const rules = {
         substationRatedVoltage: [
@@ -775,6 +813,12 @@
                 trigger: ['change'],
                 message: '请选择拟接入变电站名称',
             },
+        ],
+        accessSubstationPrice: [
+            {
+                trigger: ['change'],
+                validator: checkAccessSubstationPrice,
+            }
         ],
         accessSubstationLat: [
             {
@@ -1416,7 +1460,9 @@
                     formState.value.substationRatedVoltage = val.target.value == 1 ? 2 : 1;
                 },
             });
+            return false;
         }
+        formRef.value.validateFields(['accessSubstationPrice']);
     };
     // 删除文件之后
     const changeWeatherImgShow = () => {
