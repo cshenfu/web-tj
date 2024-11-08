@@ -4,11 +4,13 @@ const themes = {
       '--theme': '#FF8411',
       '--themeLight': '#FDF9F0',
       '--themeGradation': 'linear-gradient(270deg, #F4C62A 0%, #FF8411 100%)',
+      '--themeProgress': '#F8EBC8'
     },
     dark: {
       '--theme': '#036B64',
       '--themeLight': '#f2f7f7',
       '--themeGradation': 'linear-gradient(90deg, #049087 0%, #3FAFA8 100%)',
+      '--themeProgress': '#E5F0EF'
     },
   };
   

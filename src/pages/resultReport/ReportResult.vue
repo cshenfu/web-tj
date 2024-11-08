@@ -425,6 +425,7 @@
 $primary-gradation-color: var(--themeGradation);
 $primary-color: var(--theme);
 $primary-light-color: var(--themeLight);
+$primary-progress-color: var(--themeProgress);
 .report-result-template{
     overflow-y: auto;
     overflow-x: hidden;
@@ -481,7 +482,7 @@ $primary-light-color: var(--themeLight);
             justify-content: center;
             box-sizing: border-box;
             height: 38px;
-            background: #f2f7f7;
+            background: $primary-progress-color;
             border-radius: 19px;
             width: 427px;
             .progress-bar__outer {
