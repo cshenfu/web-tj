@@ -1463,6 +1463,7 @@
             });
             return false;
         }
+        formState.value.sendOutUnitPrice = val.target.value == 1 ? 110 : 220;
         formRef.value.validateFields(['sendOutUnitPrice']);
     };
     // 删除文件之后
