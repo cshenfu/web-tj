@@ -201,7 +201,7 @@
                     </a-input-group>
                 </a-form-item>
                 <a-form-item
-                    name="accessSubstationPrice"
+                    name="sendOutUnitPrice"
                     label="送出工程单价&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"
                     style="margin-top: 24px;"
                     class="form-item-margin-zero"
@@ -212,7 +212,7 @@
                             autocomplete="off"
                             placeholder="请输入送出工程单价"
                             suffix="万元/km"
-                            v-model:value="formState.accessSubstationPrice"
+                            v-model:value="formState.sendOutUnitPrice"
                         />
                     </a-input-group>
                 </a-form-item>
@@ -641,7 +641,7 @@
         cableLayingMethod: 0, //线路铺设方式
         iceThickness: 999, //覆冰厚度
         dirtyLevel: 0, //电网污秽等级
-        accessSubstationPrice: '', // 送出工程单价
+        sendOutUnitPrice: '', // 送出工程单价
     });
     const waitHandle = [
         // 'anemometerTowerFile',
@@ -721,7 +721,7 @@
     const checkAccessSubstationPrice = (_rule, value, callback) => {
         let minValue = 80;
         let maxValue = 130;
-        if (value || value == 0) {
+        if (value) {
             if (formState.value.substationRatedVoltage == 1) {
                 // 110kv  80~130
                 minValue = 80;
@@ -737,7 +737,7 @@
                 return Promise.reject(`请输入${minValue}~${maxValue}之间的数字`);
             }
         } else {
-            return Promise.resolve();
+            return Promise.reject(`请输入送出工程单价`);
         }
     }
     // 表单校验规则
@@ -814,7 +814,7 @@
                 message: '请选择拟接入变电站名称',
             },
         ],
-        accessSubstationPrice: [
+        sendOutUnitPrice: [
             {
                 trigger: ['change'],
                 validator: checkAccessSubstationPrice,
@@ -1386,6 +1386,7 @@
                     currentProjectCapacity.value = sessionStorage.getItem('currentProjectCapacity');
                     formState.value.substationRatedVoltage =
                         currentProjectCapacity.value > 140 ? 2 : 1;
+                    formState.value.sendOutUnitPrice = formState.value.substationRatedVoltage == 1 ? 110 : 220;
                 }
                 if (route.query.type) {
                     getProjectInfo();
@@ -1462,7 +1463,7 @@
             });
             return false;
         }
-        formRef.value.validateFields(['accessSubstationPrice']);
+        formRef.value.validateFields(['sendOutUnitPrice']);
     };
     // 删除文件之后
     const changeWeatherImgShow = () => {

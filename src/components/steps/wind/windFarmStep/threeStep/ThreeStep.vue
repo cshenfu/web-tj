@@ -253,7 +253,7 @@
             max: 250000,
         }, {
             name: '送出工程总费用',
-            dataIndex: 'landCompensation',
+            dataIndex: 'sendOutTotalPrice',
             unit: '万元',
             default: '系统确认升压站位置后自动计算', 
             // 填写升压站并且输入接入站位置，后台根据公式算出来一个默认值；未填写升压站但填写了接入站位置，默认值换成“系统确认升压站位置后自动计算”；未填写接入站位置，默认值换成0。用户调整值以调整值为准
@@ -390,6 +390,10 @@
             const requiredData = data.data;
             dataSource.value.map((ele) => {
                 ele.default = requiredData[ele.dataIndex];
+                // 送出工程总费用字段特殊处理 后台返回-1需要渲染成特殊文字
+                if (ele.dataIndex == 'sendOutTotalPrice') {
+                    ele.default = requiredData[ele.dataIndex] == -1 ? '系统确认升压站位置后自动计算' : requiredData[ele.dataIndex];
+                }
             });
             // 如果是调整，需要渲染新的特殊字段（名称为动态）
             if (route.query.type == 'edit') {
@@ -498,7 +502,7 @@
                 if (type == 1) {
                     // 保存成草稿停留在当前页面
                 } else {
-                    router.push({ path: '/reportResult' });
+                    router.push({ path: '/styleAI/reportResult' });
                 }
             } else {
                 formLoading.value = false;
@@ -528,6 +532,8 @@
         dataSource.value.map((ele) => {
             formateResult[ele.dataIndex] = ele.price || ele.price == 0 ? ele.price : ele.default;
         });
+        // 送出工程总费用字段特殊处理
+        formateResult.sendOutTotalPrice = formateResult.sendOutTotalPrice >= 0 ? formateResult.sendOutTotalPrice : -1;
         const params = {
             id: sessionStorage.getItem('projectID'),
             step: 3,
@@ -568,7 +574,7 @@
         }
         params.obsPath = sessionStorage.getItem('obsFilePath');
         console.log(params);
-        // debugger;
+        debugger;
         if (route.query.type == 'edit') {
             if (isDeductTimes.value) {
                 Modal.confirm({
