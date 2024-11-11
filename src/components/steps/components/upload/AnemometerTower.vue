@@ -181,6 +181,7 @@ const pointList = ref([]); // 校验测风塔文件之后返回的坐标
                     pointList.value.push({
                         latitude: res.data.latitude,
                         longitude: res.data.longitude,
+                        alt: res.data.elevation,
                     });
                     processSelf.value = Math.floor(obsUpload.processSize);
                     formState.value.anemometerTowerFile.forEach((item, index) => {

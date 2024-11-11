@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { routes } from '@/router/config';
+import axios from 'axios';
 
 const routers = createRouter({
     history: createWebHistory('/'),

@@ -141,7 +141,18 @@ module.exports = defineConfig({
                 },
                 entryFileNames: 'js/[name].[hash].js',
                 assetFileNames: '[ext]/[name].[hash:4].[ext]',
+                // chunkFileNames: (chunkInfo) => {
+                //     const facadeModuleId = chunkInfo.facadeModuleId ?
+                //         chunkInfo.facadeModuleId.split('/') : [];
+                //     const fileName1 = facadeModuleId[facadeModuleId.length - 2] || '[name]';
+                //     return `js/${fileName1}/[name].js`;
+                // },
+                // entryFileNames: 'js/[name].js',
+                // assetFileNames: '[ext]/[name].[ext]',
             },
         },
     },
+    define: {
+        __APP_VERSION__: JSON.stringify(now),
+    }
 });

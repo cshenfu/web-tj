@@ -28,7 +28,7 @@ export async function responseInterceptor(response, val) {
                 return resp;
             } else {
                 removeLoading();
-                console.log('没有登录，跳转到登录页');
+                // console.log('没有登录，跳转到登录页');
                 // 确实是没有登录
                 router.push('/wh/login');
             }
