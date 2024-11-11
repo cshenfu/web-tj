@@ -1161,7 +1161,7 @@
             } = result.data;
             formState.value = {
                 substationRatedVoltage: !substationRatedVoltage
-                    ? 1
+                    ? (sessionStorage.getItem('currentProjectCapacity') ? (sessionStorage.getItem('currentProjectCapacity') > 140 ? 2 : 1)  : 1)
                     : substationRatedVoltage == 110
                       ? 1
                       : 2,
