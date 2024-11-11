@@ -23,7 +23,7 @@
                         alt=""
                     />
                 </div>
-                <div class="pv-head" v-if="item.meta.activeKey =='light'">
+                <div class="pv-head" v-if="item.meta.activeKey =='light' && isDevelopment">
                     <img src="@/assets/img/head/light.png" alt=""/>
                     <!-- <img src="@/assets/img/head/light-info.png" alt="" class="light-pop"/> -->
                 </div>
@@ -76,6 +76,7 @@
     const isShow = ref(false);
     const  menu = ref([])
     const userName = ref('');
+    const isDevelopment = ref(true);
     const goJump = (menu, index) => {
         // if (menu['route'] == '/project') {
         //     // 用户行为日志--项目列表查看
@@ -125,6 +126,8 @@
         menu.value = routes[0]['children'].filter((item)=>!item.meta.isShowHeadMenu)
     })
     onMounted(() => {
+        // 判断是否是开发环境
+        isDevelopment.value = process.env.NODE_ENV === 'development';
         // 获取用户信息
         userName.value = sessionStorage.getItem('userName') || '';
         // 获取当前路由
