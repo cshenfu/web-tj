@@ -9,7 +9,6 @@ import vitePluginRequire from 'vite-plugin-require';
 import { createHtmlPlugin } from 'vite-plugin-html'
 // https://vitejs.dev/config/
 const env = process.env;
-
 const htmlParams = {
     styleAI: {
       minify: 'terser',
@@ -151,8 +150,5 @@ module.exports = defineConfig({
                 // assetFileNames: '[ext]/[name].[ext]',
             },
         },
-    },
-    define: {
-        __APP_VERSION__: JSON.stringify(now),
     }
 });
