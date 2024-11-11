@@ -1436,33 +1436,34 @@
     };
     // 检测本期容量140MW临界逻辑
     const checkCurrentProjectCapacity = (val) => {
-        if (
-            (val.target.value == 1 && currentProjectCapacity.value > 140) ||
-            (val.target.value == 2 &&
-                currentProjectCapacity.value * 1 !== 100 &&
-                currentProjectCapacity.value * 1 <= 140)
-        ) {
-            Modal.warning({
-                title: '温馨提示',
-                // content: h('div', {class: 'modal-content-div'}, [h('p', '目前系统支持110kv规划50~140MW容量，220kv规划100MW、140~200MW（不含140），如有问题可联系平台客服处理'),h('p',{class: 'modal-content-desc'}, `您的客户经理：${customInfos.value?.name} ${customInfos.value?.phone}`), h('p',{class: 'modal-content-desc'}, `平台客服：155-6259-8617`)]),
-                content: h('div', { class: 'modal-content-div' }, [
-                    h(
-                        'p',
-                        '目前系统支持110kv规划50~140MW容量，220kv规划100MW、140~200MW（不含140），如有问题可联系平台客服处理',
-                    ),
-                    h(
-                        'p',
-                        { class: 'modal-content-desc' },
-                        `平台客服：155-6259-8617`,
-                    ),
-                ]),
-                okText: '知道了',
-                onOk: () => {
-                    formState.value.substationRatedVoltage = val.target.value == 1 ? 2 : 1;
-                },
-            });
-            return false;
-        }
+        // 后期这块儿逻辑还要调整
+        // if (
+        //     (val.target.value == 1 && currentProjectCapacity.value > 140) ||
+        //     (val.target.value == 2 &&
+        //         currentProjectCapacity.value * 1 !== 100 &&
+        //         currentProjectCapacity.value * 1 <= 140)
+        // ) {
+        //     Modal.warning({
+        //         title: '温馨提示',
+        //         // content: h('div', {class: 'modal-content-div'}, [h('p', '目前系统支持110kv规划50~140MW容量，220kv规划100MW、140~200MW（不含140），如有问题可联系平台客服处理'),h('p',{class: 'modal-content-desc'}, `您的客户经理：${customInfos.value?.name} ${customInfos.value?.phone}`), h('p',{class: 'modal-content-desc'}, `平台客服：155-6259-8617`)]),
+        //         content: h('div', { class: 'modal-content-div' }, [
+        //             h(
+        //                 'p',
+        //                 '目前系统支持110kv规划50~140MW容量，220kv规划100MW、140~200MW（不含140），如有问题可联系平台客服处理',
+        //             ),
+        //             h(
+        //                 'p',
+        //                 { class: 'modal-content-desc' },
+        //                 `平台客服：155-6259-8617`,
+        //             ),
+        //         ]),
+        //         okText: '知道了',
+        //         onOk: () => {
+        //             formState.value.substationRatedVoltage = val.target.value == 1 ? 2 : 1;
+        //         },
+        //     });
+        //     return false;
+        // }
         formState.value.sendOutUnitPrice = val.target.value == 1 ? 110 : 220;
         formRef.value.validateFields(['sendOutUnitPrice']);
     };
