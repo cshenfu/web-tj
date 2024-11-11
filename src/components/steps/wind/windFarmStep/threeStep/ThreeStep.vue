@@ -279,13 +279,13 @@
             align: 'center',
         },
         {
-            title: '默认值/单价(元)',
+            title: '默认值',
             dataIndex: 'default',
             width: '27%',
             align: 'center',
         },
         {
-            title: '调整值/单价(元)',
+            title: '调整值',
             dataIndex: 'price',
             width: '25%',
             align: 'center',
@@ -574,7 +574,7 @@
         }
         params.obsPath = sessionStorage.getItem('obsFilePath');
         console.log(params);
-        debugger;
+        // debugger;
         if (route.query.type == 'edit') {
             if (isDeductTimes.value) {
                 Modal.confirm({

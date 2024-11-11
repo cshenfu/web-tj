@@ -1158,6 +1158,7 @@
                 cableLayingMethod,
                 iceThickness,
                 dirtyLevel,
+                sendOutUnitPrice
             } = result.data;
             formState.value = {
                 substationRatedVoltage: !substationRatedVoltage
@@ -1181,6 +1182,7 @@
                 dirtyLevel: dirtyLevel || 0,
                 id,
             };
+            formState.value.sendOutUnitPrice = sendOutUnitPrice || (formState.value.substationRatedVoltage == 1 ? 110 : 220);
             for (let key in detailObj) {
                 let dataKey = result.data.projectFileList?.filter((item) => item.fileType == key);
                 let checkData = dataKey.map((item) => {
