@@ -84,7 +84,7 @@ const STYLEAI_ROUTES = [
                 },
             },
             {
-                path: '/historical',
+                path: '/styleAI/historical',
                 name: 'historicalVersion',
                 component: () => import('@/pages/projectList/historyList/HistoricalVersion.vue'),
                 meta: {
@@ -227,9 +227,9 @@ const PHOTOVOLTAICAI_ROUTES = [
             },
         },
         {
-            path: '/historical',
-            name: 'historicalVersion',
-            component: () => import('@/pages/projectList/historyList/HistoricalVersion.vue'),
+            path: '/pv/historical',
+            name: 'lightHistoricalVersion',
+            component: () => import('@/pages/projectList/historyList/LightHistoricalVersion.vue'),
             meta: {
                 title: '一键可研历史版本',
                 leftActive: '/pv/project',

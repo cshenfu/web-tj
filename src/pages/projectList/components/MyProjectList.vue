@@ -602,7 +602,7 @@
     // 查看历史版本
     const goToHistory = (record) => {
         router.push({
-            path: '/historical',
+            path: publicDataStore.headActiveKey == 'light' ? '/pv/historical' : '/styleAI/historical',
             query: {
                 id: record.id,
                 projectTitle: record.projectName,

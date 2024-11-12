@@ -1,7 +1,7 @@
 <template>
     <div class="project-list history-list">
         <div class="my-project-header">
-            <span class="static-title" @click="goBackList">一键可研 / </span>
+            <span class="static-title" @click="goBackList">一键风电可研 / </span>
             <span class="auto-title">{{ projectTitle }}</span>
         </div>
         <table-list
@@ -50,7 +50,7 @@
                         <template #content>
                             <p class="error-reason">{{ record.reason }}</p>
                         </template>
-                        <iconpark-icon name="bangzhu" style="color: #036b64;cu"></iconpark-icon>
+                        <iconpark-icon name="bangzhu" style="color: #036b64;"></iconpark-icon>
                     </a-popover>
                 </div>
                 <!-- 审核计算已完成 -->
