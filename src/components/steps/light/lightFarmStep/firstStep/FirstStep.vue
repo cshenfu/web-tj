@@ -110,7 +110,7 @@
                     },{
                         label: '有', value: 1
                     }]" />
-                    <a-form-item v-if="formState.preferComponent == 1" style="margin-top: 12px;margin-bottom: -28px;" label="" name="preferComponentGroup">
+                    <a-form-item v-if="formState.preferComponent == 1" style="margin-top: 16px;margin-bottom: -28px;" label="" name="preferComponentGroup">
                         <a-checkbox-group v-model:value="formState.preferComponentGroup" name="checkboxgroup" :options="preferComponentGroupOptions" />
                     </a-form-item>
                 </a-form-item>
@@ -120,7 +120,7 @@
                     },{
                         label: '有', value: 1
                     }]" />
-                    <a-form-item v-if="formState.preferInverter == 1" style="margin-top: 12px;margin-bottom: -28px;" label="" name="preferInverterGroup">
+                    <a-form-item v-if="formState.preferInverter == 1" style="margin-top: 16px;margin-bottom: -28px;" label="" name="preferInverterGroup">
                         <a-checkbox-group v-model:value="formState.preferInverterGroup" name="checkboxgroup" :options="preferInverterGroupOptions" />
                     </a-form-item>
                 </a-form-item>
@@ -130,7 +130,7 @@
                     },{
                         label: '有', value: 1
                     }]" />
-                    <a-form-item v-if="formState.minHeight == 1" style="margin-top: 12px;margin-bottom: -28px;" label="高度m" name="minHeightValue">
+                    <a-form-item v-if="formState.minHeight == 1" style="margin-top: 16px;margin-bottom: -28px;" label="高度m" name="minHeightValue">
                         <a-input-number
                             placeholder="默认0.3"
                             v-model:value="formState.minHeightValue"

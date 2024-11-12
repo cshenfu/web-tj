@@ -48,7 +48,7 @@
                 ></iconpark-icon>
             </div>
             <div class="project-map-footer">
-                <span>
+                <!-- <span>
                     <iconpark-icon size="13" name="cefengta"></iconpark-icon>
                     测风塔
                 </span>
@@ -56,7 +56,7 @@
                 <span>
                     <iconpark-icon size="14" name="fengji" style="color: #ffd72b"></iconpark-icon>
                     风机
-                </span>
+                </span> -->
                 <a-divider type="vertical" />
                 <span>
                     <iconpark-icon size="14" name="shengyazhan"></iconpark-icon>
