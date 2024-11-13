@@ -50,6 +50,7 @@
         }
     }
     watch(() => props.dataSource, (newValue, oldValue) => {
+        console.log('又进来了？');
         const arrs = [];
         props.dataSource && props.dataSource.forEach(ele => {
                 if (ele.default || ele.default == 0) {

@@ -6,7 +6,7 @@
                 >说明：系统提供以下费用项的默认值，您可根据公司项目进行相关费用的单价调整，也可不进行调整</span
             >
         </div>
-        <EditTable :columns="columns" :dataSource="filterDataSource(dataSource)"></EditTable>
+        <EditTable ref="editTableRef" :columns="columns" :dataSource="filterDataSource(dataSource)"></EditTable>
         <div class="handle-submit-group">
             <a-button
                 v-if="route.query.type !== 'edit'"
@@ -49,6 +49,7 @@
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     import { PACKAGE_TYPE } from '@/assets/js/static.js';
     import { Modal } from 'ant-design-vue';
+    const editTableRef = ref(null);
     // 提交loading
     const formLoading = ref(false);
     const route = useRoute();
@@ -322,7 +323,7 @@
                         align: 'center',
                     },
                     {
-                        title: '调整值/单价(元)',
+                        title: '调整值',
                         dataIndex: 'price',
                         width: '25%',
                         align: 'center',
@@ -349,13 +350,13 @@
                         align: 'center',
                     },
                     {
-                        title: '默认值/单价(元)',
+                        title: '默认值',
                         dataIndex: 'default',
                         width: '25%',
                         align: 'center',
                     },
                     {
-                        title: '调整值/单价(元)',
+                        title: '调整值',
                         dataIndex: 'price',
                         width: '25%',
                         align: 'center',
@@ -514,6 +515,7 @@
     };
     // 提交数据前数据处理操作
     const onBeforeSubmitForm = async (type) => {
+        dataSource.value = editTableRef.value.dataList;
         // 用户行为日志--草稿,生成项目
         if (type == 1) {
             gtag('event', 'save_draft', {
@@ -529,7 +531,7 @@
         const formateResult = {
             projectId: sessionStorage.getItem('projectID'),
         };
-        dataSource.value.map((ele) => {
+        editTableRef.value.dataList.map((ele) => {
             formateResult[ele.dataIndex] = ele.price || ele.price == 0 ? ele.price : ele.default;
         });
         // 送出工程总费用字段特殊处理
@@ -574,7 +576,7 @@
         }
         params.obsPath = sessionStorage.getItem('obsFilePath');
         console.log(params);
-        // debugger;
+        debugger;
         if (route.query.type == 'edit') {
             if (isDeductTimes.value) {
                 Modal.confirm({
