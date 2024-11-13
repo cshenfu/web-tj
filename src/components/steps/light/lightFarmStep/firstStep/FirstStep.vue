@@ -308,7 +308,6 @@
     const route = useRoute();
     // 表单REF
     const formRef = ref(); // 整体表单
-    const fanClassifyRef = ref(null); // 风机类型填写组件
     const uploadImgLandformRef = ref(null); // 上传地形图组件
     const labelCol = { style: { width: '270px', marginRight: '16px' } };
     // 表单数据变量
@@ -1261,20 +1260,6 @@
                 eventBus.emit('uploadFan', []);
             }
 
-            // 推荐使用的风机类型数据回显
-            formState.value.preferDeviceCodes = infos.preferDeviceCodes;
-            if (infos.preferDeviceCodes) {
-                const data = infos.preferDeviceCodes.split(';');
-                const result = [];
-                data.map((ele) => {
-                    result.push({
-                        classify: ele.split(',')[0],
-                        power: ele.split(',')[1],
-                    });
-                });
-                fanClassifyRef.value.updatePointData(result);
-            }
-
             // 升压站数据回显
             if (JSON.parse(infos.boosterStationLocations).length > 0) {
                 handlePointCount.value = JSON.parse(infos.boosterStationLocations).length;
@@ -1366,18 +1351,6 @@
                         fieldPointRef.value &&
                         fieldPointRef.value.pointLocationRef.updateFileData(pointFile);
 
-                    // 风机文件回显
-                    const fanFile = infos.projectFileList.filter((ele) => {
-                        return ele.fileType == 11;
-                    });
-                    formState.value.fanLocation = fanFile.length > 0 ? 1 : 0;
-                    if (fanFile.length > 0 && fanPointRef.value) {
-                        fanPointRef.value.fanFile = fanFile;
-                        fanPointRef.value.fanLocationRef.updateFileData(fanFile);
-                        fanPointRef.value.fanPointFileInfo = fanFile;
-                        fieldFanDataStore.fanFile = fanFile;
-                        fanPointRef.value.fanPointFileData = infos.devicePoints;
-                    }
                     reloadMapData(infos);
                 }
             });
