@@ -154,7 +154,7 @@
 <script setup>
     import dayjs from 'dayjs';
     import { useDebounceFn } from '@vueuse/core';
-    import { reactive, ref, onMounted, watch, h, nextTick } from 'vue';
+    import { reactive, ref, onMounted, onBeforeMount, h, nextTick } from 'vue';
     import { routerKey, useRoute, useRouter } from 'vue-router';
     import { message, Modal } from 'ant-design-vue';
     import eventBus from '@/utils/eventBus';
@@ -165,7 +165,7 @@
         selectProjectInfoById, //根据项目ID进行信息回显
     } from '@/api/modules/proposalStep';
     import { PACKAGE_TYPE } from '@/assets/js/static.js';
-    import { coverPoints, getDictionary } from '@/api/modules/base.js';
+    import { coverPoints, getDictionary,getCustomer} from '@/api/modules/base.js';
     import fieldPoint from '../../../components/fieldPoint/fieldPoint.vue';
     import usefieldFanDataStore from '@/pinia/modules/fieldFanData.js';
     import { useObsUpload } from '@/components/obsClient/obsUpload.js';
@@ -267,6 +267,9 @@
     };
     // 客服信息
     const customInfos = ref();
+    onBeforeMount(() => {
+        updateCompanyName()
+    })
     onMounted(() => {
         getPayDictionary();
         if (sessionStorage.getItem('customerInfo')) {
@@ -930,6 +933,23 @@
             });
         }
     };
+    // 更新企业名称
+    const updateCompanyName = (name) => {
+        getCustomer().then((res) => {
+            if (res && res.code == 200) {
+                const customerInfo = {
+                    name: res.data.customerManagerName,
+                    phone: res.data.customerManagerPhone,
+                    companyProfile: res.data.companyProfile
+                };
+                formState.value.companyProfile = res.data.companyProfile;
+                sessionStorage.setItem(
+                    'customerInfo',
+                    JSON.stringify(customerInfo),
+                );
+            }
+        });
+    }
 </script>
 <style scoped lang="scss">
     @import './FirstStep.scss';
