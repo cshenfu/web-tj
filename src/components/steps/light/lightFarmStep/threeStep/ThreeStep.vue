@@ -40,7 +40,7 @@
     import EditTable from '@/components/editTable/EditTable.vue';
     import {
         getThreeStepParam, // 获取第三步骤默认值
-    } from '@/api/modules/threeStep';
+    } from '@/api/modules/light/threeStep';
     import { saveFormData, updateFormData, selectProjectInfoById } from '@/api/modules/firstStep';
     import { checkAdjustProjectIsDeductTimes } from '@/api/modules/project';
     import { message } from 'ant-design-vue';
@@ -58,19 +58,19 @@
     const messageType = ref(1);
     // 光伏组件质保年限
     const rangYear = ref(3);
-    const rangYearOut1 = computed(() => {
+    const warrantyOutFixX1Y1 = computed(() => {
         return `修理费（质保期外${rangYear.value + 1}-${
                 Math.ceil(25 / rangYear.value) + rangYear.value
             }年）`;
     });
-    const rangeYearOut2 = computed(() => {
+    const warrantyOutFixX2X25 = computed(() => {
         return `修理费（质保期外${Math.ceil(25 / rangYear.value) + rangYear.value + 1}-25年）`;
     })
     // 数据源常量
     const dataSource = ref([
         {
             name: '光伏组件单价',
-            dataIndex: 'fundingRatio',
+            dataIndex: 'pvMondule',
             unit: '元/kW',
             default: 700,
             price: null,
@@ -80,7 +80,7 @@
         },
         {
             name: '逆变器单价',
-            dataIndex: 'fundingRatio',
+            dataIndex: 'tendInverter',
             unit: '元/kW',
             default: 8,
             price: null,
@@ -90,7 +90,7 @@
         },
         {
             name: '主变压器单价',
-            dataIndex: 'fundingRatio',
+            dataIndex: 'mainTransformer',
             unit: '元/MVA',
             default: 50000,
             price: null,
@@ -100,7 +100,7 @@
         },
         {
             name: '箱变单价',
-            dataIndex: 'fundingRatio',
+            dataIndex: 'boxTransformer',
             unit: '元/kVA',
             default: 95,
             price: null,
@@ -110,7 +110,7 @@
         },
         {
             name: '光伏支架单价',
-            dataIndex: 'fundingRatio',
+            dataIndex: 'pvBracket',
             unit: '元/t',
             default: 7500,
             price: null,
@@ -130,7 +130,7 @@
         },
         {
             name: `长期贷款利率`,
-            dataIndex: 'fundingRatio',
+            dataIndex: 'longLoanRate',
             unit: '%',
             default: 3.85,
             price: null,
@@ -140,7 +140,7 @@
         },
         {
             name: `短期贷款利率`,
-            dataIndex: 'fundingRatio',
+            dataIndex: 'shortLoanRate',
             unit: '%',
             default: 3.35,
             price: null,
@@ -150,7 +150,7 @@
         },
         {
             name: `流动资金贷款利率`,
-            dataIndex: 'fundingRatio',
+            dataIndex: 'workingCapitalLoanRate',
             unit: '%',
             default: 3.35,
             price: null,
@@ -180,7 +180,7 @@
         },
         {
             name: '保险费率',
-            dataIndex: 'longLoanRate',
+            dataIndex: 'safeRate',
             unit: '%',
             default: 0.25,
             price: null,
@@ -200,7 +200,7 @@
         },
         {
             name: '设备折旧年限',
-            dataIndex: 'depreciationPeriod',
+            dataIndex: 'equipmentDepreciationPeriod',
             unit: '年',
             default: 20,
             price: null,
@@ -210,7 +210,7 @@
         },
         {
             name: '设备折旧残值',
-            dataIndex: 'depreciationResidual',
+            dataIndex: 'equipmentDepreciationResidual',
             unit: '%',
             default: 5,
             price: null,
@@ -229,8 +229,8 @@
             type: '运维费用',
         },
         {
-            name: rangYearOut1.value,
-            dataIndex: 'warrantyOutFix',
+            name: warrantyOutFixX1Y1.value,
+            dataIndex: 'warrantyOutFixX1Y1',
             unit: '固定资产原值%',
             default: 0.3,
             price: null,
@@ -239,8 +239,8 @@
             type: '运维费用',
         },
         {
-            name: rangeYearOut2.value,
-            dataIndex: 'warrantyOutFix',
+            name: warrantyOutFixX2X25.value,
+            dataIndex: 'warrantyOutFixX2X25',
             unit: '固定资产原值%',
             default: 0.5,
             price: null,
@@ -250,7 +250,7 @@
         },
         {
             name: '材料费',
-            dataIndex: 'warrantyInMaterial',
+            dataIndex: 'warrantyMaterial',
             unit: '元/kW',
             default: 8,
             price: null,
@@ -270,7 +270,7 @@
         },
         {
             name: '长期租地费用',
-            dataIndex: 'safeRate',
+            dataIndex: 'longTermLandRentalCosts',
             unit: '元/亩/年',
             default: 600,
             price: null,
@@ -280,7 +280,7 @@
         },
         {
             name: '永久征地费',
-            dataIndex: 'landAcquisitionFee',
+            dataIndex: 'permanentLandTaxCollection',
             unit: '元/亩',
             default: 150000,
             price: null,
@@ -290,7 +290,7 @@
         },
         {
             name: '耕地占用税',
-            dataIndex: 'safeRate',
+            dataIndex: 'farmlandOccupationTax',
             unit: '元/亩',
             default: 330,
             price: null,
@@ -300,7 +300,7 @@
         },
         {
             name: '耕地占用面积',
-            dataIndex: 'safeRate',
+            dataIndex: 'farmlandOccupationTax',
             unit: '亩',
             default: 0,
             price: null,
@@ -310,7 +310,7 @@
         },
         {
             name: '青苗补偿费',
-            dataIndex: 'safeRate',
+            dataIndex: 'compensationFeeYoungCrops',
             unit: '元/亩',
             default: 30000,
             price: null,
@@ -320,7 +320,7 @@
         },
         {
             name: '青苗补偿面积',
-            dataIndex: 'safeRate',
+            dataIndex: 'compensationAreaYoungCrops',
             unit: '亩',
             default: 0,
             price: null,
@@ -330,7 +330,7 @@
         },
         {
             name: '林地补偿费',
-            dataIndex: 'safeRate',
+            dataIndex: 'forestCompensationFee',
             unit: '元/亩',
             default: 12000,
             price: null,
@@ -340,7 +340,7 @@
         },
         {
             name: '林地补偿面积',
-            dataIndex: 'safeRate',
+            dataIndex: 'compensationAreaForestLand',
             unit: '亩',
             default: 0,
             price: null,
@@ -350,7 +350,7 @@
         },
         {
             name: '基本预备费费率',
-            dataIndex: 'landCompensation',
+            dataIndex: 'basicContingencyRate',
             unit: '%',
             default: 0,
             price: null,
@@ -367,16 +367,16 @@
             } else {
                 rangYear.value = 3;
             }
-            const index1 = dataSource.value.findIndex(item => item.dataIndex == 'warrantyOutFix');
+            const index1 = dataSource.value.findIndex(item => item.dataIndex == 'warrantyOutFixX1Y1');
             if (index1 > -1) {
-                originDataSource[index1].name = rangYearOut1.value;
+                originDataSource[index1].name = warrantyOutFixX1Y1.value;
             }
-            const index2 = dataSource.value.findIndex(item => item.dataIndex == 'warrantyOutFix1');
+            const index2 = dataSource.value.findIndex(item => item.dataIndex == 'warrantyOutFixX2X25');
             if (index2 > -1) {
-                originDataSource[index2].name = rangeYearOut2.value;
+                originDataSource[index2].name = warrantyOutFixX2X25.value;
             }
             dataSource.value =  JSON.parse(JSON.stringify(originDataSource));
-            console.log(originDataSource, rangYear.value, rangYearOut1.value, rangeYearOut2.value, dataSource.value);
+            console.log(originDataSource, rangYear.value, warrantyOutFixX1Y1.value, warrantyOutFixX2X25.value, dataSource.value);
         })
     }
     // 详情唯一标识id
