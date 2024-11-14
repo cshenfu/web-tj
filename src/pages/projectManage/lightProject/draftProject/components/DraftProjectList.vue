@@ -5,10 +5,18 @@
             class="project-table"
             :loading="loading"
             :tableData="dataList"
-            :tableColumn="DRAFT_AUTO_TABLE_LIST_CLOUMN"
+            :tableColumn="DRAFT_TABLE_LIST_CLOUMN"
             :page="page"
             @changePage="changePage"
         >
+            <template #value2="record">
+                <a-popover overlay-class-name="name-popover-self">
+                    <template #content>
+                        {{ record.value2 }}
+                    </template>
+                    <div class="ellipsis-text-name">{{ record.value2 }}</div>
+                </a-popover>
+            </template>
             <template #projectName="record">
                 <a-popover overlay-class-name="name-popover-self">
                     <template #content>
@@ -19,21 +27,39 @@
             </template>
             <template #areaCode="record">
                 <template v-if="record.provinceName">{{ record.provinceName }}/</template>
-                    <template v-if="record.cityName">{{ record.cityName }}/</template>
-                    <template v-else>--</template>
-                    <template v-if="record.districtName">{{ record.districtName }}</template>
+                <template v-if="record.cityName">{{ record.cityName }}/</template>
+                <template v-else>--</template>
+                <template v-if="record.districtName">{{ record.districtName }}</template>
                 <!-- <div>{{record.areaName}}</div> -->
             </template>
             <template #capacity="record">
-                <div>{{ record.currentProjectCapacity }}</div>
+                <div>{{ record.totalProjectCapacity }} /{{ record.currentProjectCapacity }}</div>
             </template>
             <template #createTime="record">
-                <div>{{ record.createTime?dayjs(record.createTime).format('YYYY-MM-DD HH:mm:ss'):'' }}</div>
+                <div>{{
+                    record.createTime ? dayjs(record.createTime).format('YYYY-MM-DD HH:mm:ss') : ''
+                }}</div>
             </template>
             <template #operation="record">
                 <div class="operation-btn">
-                    <span class="operation-btn-item" v-softDog="{callback: editFile, params: record, packageType: PACKAGE_TYPE.auto}">编辑</span>
-                    <span class="operation-btn-item" v-softDog="{callback: handleDeleteFile, params: record, packageType: PACKAGE_TYPE.auto}">删除</span>
+                    <span
+                        class="operation-btn-item"
+                        v-softDog="{
+                            callback: editFile,
+                            params: record,
+                            packageType: PACKAGE_TYPE.default,
+                        }"
+                        >编辑</span
+                    >
+                    <span
+                        class="operation-btn-item"
+                        v-softDog="{
+                            callback: handleDeleteFile,
+                            params: record,
+                            packageType: PACKAGE_TYPE.default,
+                        }"
+                        >删除</span
+                    >
                 </div>
             </template>
         </table-list>
@@ -42,27 +68,39 @@
             msg=" 确定删除此草稿内容吗?"
             @updateList="getUpdateList"
             v-if="openDraftDeleteModal"
-            >
+            :chooseListDetil="chooseListDetil"
+        >
         </delete-modal-project>
-        <projectPackage :TipsDialogVisible="TipsDialogVisible" :messageType="messageType" @changeShowKey="TipsDialogVisible = false"></projectPackage>
+        <projectPackage
+            :TipsDialogVisible="TipsDialogVisible"
+            :messageType="messageType"
+            @changeShowKey="TipsDialogVisible = false"
+        ></projectPackage>
     </div>
 </template>
 
 <script setup>
-    import { ref,onBeforeMount, onMounted, watch, nextTick, computed} from 'vue';
+    import { ref, nextTick, onBeforeMount, onMounted, watch, computed } from 'vue';
     import DraftProjectSearchBar from './DraftProjectSearchBar.vue';
     import TableList from '@/components/tableList/TableList.vue';
-    // import TipsModal from './TipsModal.vue';
-    import {DRAFT_AUTO_TABLE_LIST_CLOUMN } from '../../project';
-    import DeleteModalProject from '../../components/DeleteModalProject.vue';
+    import DeleteModalProject from '../../../components/DeleteModalProject.vue';
+    import {
+        DRAFT_TABLE_LIST_CLOUMN
+    } from '../../project';
     import dayjs from 'dayjs';
     import { useRouter } from 'vue-router';
     import {useProjectHandle} from '../../useProject.js';
     import {PACKAGE_TYPE,} from '@/assets/js/static.js';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
+    import usePublicDataStore from '@/pinia/modules/public';
+    const publicDataStore = usePublicDataStore()
     const props = defineProps({
+        draftListTotal: {
+            type: Number,
+            default: 0,
+        },
     });
-    const emits= defineEmits([]);
+    const emits = defineEmits([]);
     const router = useRouter();
     const messageType = ref(4);
     const TipsDialogVisible = ref(false);
@@ -81,42 +119,43 @@
         initData();
     };
     // 初始化数据
-    const initData = async() => {
+    const initData = async () => {
         dataList.value = [];
         searchCont.value.projectStatus = 1;
-        searchCont.value.itemType = PACKAGE_TYPE.auto;
-        let {initDataList} = await useProjectHandle();
-        await initDataList(searchCont.value,page).then((res)=> {
+        searchCont.value.itemType = PACKAGE_TYPE.default;
+        let { initDataList } = await useProjectHandle();
+        await initDataList(searchCont.value, page, 1).then((res) => {
             dataList.value = res.dataLists.value;
             page.value.totalNum = res.total.value;
             loading.value = res.loading.value;
-         })
+        });
     };
     // 编辑
     const editFile = (file) => {
-        sessionStorage.setItem('projectID',file.id);
+        sessionStorage.setItem('projectID', file.id);
         router.push({
-            path: '/styleAI/createAuto',
+            path: publicDataStore.headActiveKey=='light' ? '/light/create' : '/styleAI/create',
             query: {
                 type: 'draft',
             },
         });
     };
-    const openDeleteModalRef = ref(null)
+    const chooseListDetil = ref({});
+    const openDeleteModalRef = ref(null);
     const openDraftDeleteModal = ref(false);
     // 删除
     const handleDeleteFile = (file) => {
         openDraftDeleteModal.value = !openDraftDeleteModal.value;
-        nextTick(()=> {
-            openDeleteModalRef.value && openDeleteModalRef.value.openDeleteModalFn(file)
-        })
+        nextTick(() => {
+            openDeleteModalRef.value.openDeleteModalFn(file);
+        });
     };
-    const getUpdateList = (val)=> {
+    const getUpdateList = (val) => {
         openDraftDeleteModal.value = !openDraftDeleteModal.value;
-        if(val){
-            initData()
+        if (val) {
+            initData();
         }
-    }
+    };
     // 获取页面分页
     const changePage = (val) => {
         let { pageNo, pageSize } = val;
@@ -125,16 +164,19 @@
         handleSearch({searchKey:searchCont.value, page:pageNo});
     };
     onBeforeMount(async() => {
-
     });
     onMounted(() => {
     });
+    onMounted(() => {});
 </script>
 <style scoped lang="scss">
-    @import '../../project.scss';
+    @import '../../../project.scss';
     $primary-color: var(--theme);
     .my-draft-list {
-
+        .my-project-list-search {
+            display: flex;
+            align-items: flex-start;
+        }
         .search-item {
             // height: 40px;
             display: flex;
@@ -149,6 +191,8 @@
 
             .search-label-self {
                 flex: 0 0 auto;
+                // padding: 0 12px;
+                // min-width: 60px;
                 margin-right: 12px;
                 font-size: 12px;
                 color: #363b4d;

@@ -1,21 +1,30 @@
 <template>
-    <div class="my-project-list">
-        <project-search-bar @search="handleSearch"></project-search-bar>
+    <div class="project-list history-list">
+        <div class="my-project-header">
+            <span class="static-title" @click="goBackList">AI找风资源 / </span>
+            <span class="auto-title">{{ projectTitle }}</span>
+        </div>
         <table-list
             class="project-table"
             id="projectTable"
             :loading="loading"
             :tableData="dataList"
-            :tableColumn="MY_AUTO_TABLE_LIST_CLOUMN"
+            :tableColumn="MY_AUTO_HISTORY_TABLE_LIST_CLOUMN"
             :page="page"
             @changePage="changePage"
         >
             <template #projectStatus="record">
                 <!-- 状态为1的草稿数据 -->
-                <div class="status-tag default-icon" v-if="record.projectStatus == 1">草稿</div>
+                <div
+                    class="status-tag default-icon"
+                    v-if="record.projectStatus == 1"
+                    >草稿</div
+                >
                 <!-- 计算中（包含： 初始化、计算中、文件待解析、计算完成） -->
                 <div
-                    v-if="record.projectStatus == 3"
+                    v-if="
+                        record.projectStatus == 3 
+                    "
                     class="status-content"
                     @click.stop="goToResult(record)"
                 >
@@ -31,12 +40,8 @@
                     排队中
                 </div>
                 <!-- 计算终止（包含：异常暂停、计算终止） -->
-                <div style="display: flex; align-items: center" v-if="record.projectStatus == 4">
-                    <div
-                        class="status-content status-tag error-icon"
-                        @click.stop="goToResult(record)"
-                        style="margin-right: 8px"
-                    >
+                <div style="display: flex;align-items:center" v-if="record.projectStatus == 4">
+                    <div class="status-content status-tag error-icon" @click.stop="goToResult(record)" style="margin-right: 8px;">
                         计算终止
                     </div>
                     <a-popover placement="topRight" v-if="record.reason">
@@ -110,17 +115,6 @@
                         : '--'
                 }}</div>
             </template>
-            <template #historyCount="record">
-                <div @click="goToHistory(record)" class="history-num">
-                    {{ record.historyCount }}
-                    <iconpark-icon
-                        name="chakan"
-                        size="12"
-                        v-if="record.historyCount > 0"
-                        class="num-icon"
-                    ></iconpark-icon
-                ></div>
-            </template>
             <template #deviceCapacity="record">
                 <div>{{record.deviceCapacity? record.deviceCapacity: '--'}} / {{ record.deviceNum?record.deviceNum: '--' }}</div>
             </template>
@@ -135,13 +129,10 @@
             </template>
             <template #operation="record">
                 <!-- 只有审核计算完成、计算终止状态才显示按钮 -->
-                <div
-                    class="operation-btn"
-                    v-if="record.projectStatus == 5 || record.projectStatus == 4"
-                >
+                <div class="operation-btn" v-if="record.projectStatus == 5 || record.projectStatus == 4">
                     <span
                         class="operation-btn-item"
-                        v-softDog="{ callback: previewResult, params: record,packageType: PACKAGE_TYPE.auto }"
+                        v-softDog="{ callback: previewResult, params: record, packageType:PACKAGE_TYPE.auto}"
                         v-if="record.projectStatus == 5"
                         >预览</span
                     >
@@ -152,7 +143,8 @@
                     >
                     <span
                         class="operation-btn-item"
-                        v-softDog="{ callback: handleDeleteFile, params: record, packageType:PACKAGE_TYPE.auto }"
+                        v-softDog="{ callback: handleDeleteFile, params: record, packageType:PACKAGE_TYPE.auto}"
+                        v-if="record.projectStatus !== 5"
                     >
                         删除
                     </span>
@@ -172,52 +164,92 @@
 </template>
 
 <script setup>
-    import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed, nextTick } from 'vue';
-    import  ProjectSearchBar from './ProjectSearchBar.vue';
+    import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed } from 'vue';
     import TableList from '@/components/tableList/TableList.vue';
-    import DeleteModalProject from './DeleteModalProject.vue';
+    import DeleteModalProject from '../../components/DeleteModalProject.vue';
     import {
-        MY_AUTO_TABLE_LIST_CLOUMN,
-        PROJECT_STATUS,
-        applyConditionalStatus,
+        MY_AUTO_HISTORY_TABLE_LIST_CLOUMN,
+        getAreaData,
+        removeEmpty,
+        applyConditionalStatus
     } from '../project';
     import { message, Modal } from 'ant-design-vue';
-    import { useRouter } from 'vue-router';
-    import printJS from 'print-js';
+    import { useRouter,useRoute } from 'vue-router';
     import {} from '@/api/modules/project';
-    import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     import dayjs from 'dayjs';
-    import { useProjectHandle } from '../useProject.js';
     import eventBus from '@/utils/eventBus';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
     import {PACKAGE_TYPE,} from '@/assets/js/static.js';
-    import { postLog } from '@/api/modules/userLog';
     import {getProjectListIsCheck} from '@/api/modules/home.js';
+    import {
+        getHistoryList,
+    } from '@/api/modules/project';
     const props = defineProps({
+        automaticTotal: {
+            type: Number,
+            default: 0,
+        },
     });
-    const emits = defineEmits([]);
+
+    const emits = defineEmits(['update:automaticTotal']);
     const router = useRouter();
+    const route = useRoute();
     const TipsDialogVisible = ref(false);
     const messageType = ref(4);
+    const areaCodeOptions = ref([]);
+    const searchKey = ref({
+        areaCode: [],
+        projectStatus: null,
+        minCurrentProjectCapacity: '',
+        maxCurrentProjectCapacity: '',
+        dataTime: [],
+        projectName: '',
+    });
     const searchCont = ref({});
+    const chooseListDetil = ref({});
+    const isSelectOpen = ref({
+        first: false,
+        second: false,
+    });
+    const isActive = ref(false);
+    const isFocus = ref(false);
     const dataList = ref([]);
     const page = ref({
         pageNo: 1,
         pageSize: 10,
         totalNum: 0,
     });
+    const dateFormat = 'YYYY-MM-DD HH:mm:ss';
     const loading = ref(true);
+    const projectTitle = route.query.projectTitle;
     // 搜索
-    const handleSearch = (e) => {
-        searchCont.value = { ...e.searchKey };
-        page.value.pageNo = e.page || 1;
+    const handleSearch = (e, val) => {
+        searchCont.value = { ...e };
+        page.value.pageNo = val || 1;
         initData();
     };
     // 初始化数据
-    const initData = async () => {
+       // 初始化数据
+       const initData = async() => {
         dataList.value = [];
-        searchCont.value.itemType = PACKAGE_TYPE.auto;
-        let { initDataList } = await useProjectHandle();
+        loading.value = true;
+        let searchData = {
+            projectId: route.query.id,
+            provinceCode: searchKey.areaCode?.length > 0 ? searchKey.areaCode[0] : '',
+            cityCode: searchKey.areaCode?.length > 0 ? searchKey.areaCode[1] : '',
+            countyCode: searchKey.areaCode?.length > 0 ? searchKey.areaCode[2] : '',
+            projectStatus: searchKey.projectStatus,
+            minCurrentProjectCapacity: searchKey.minCurrentProjectCapacity,
+            maxCurrentProjectCapacity: searchKey.maxCurrentProjectCapacity,
+            startTime: searchKey.dataTime?.length > 0 ? searchKey.dataTime[0] : '',
+            endTime: searchKey.dataTime?.length > 0 ? searchKey.dataTime[1] : '',
+            projectName: searchKey.projectName,
+            pageNo: page.value.pageNo,
+            pageSize: page.value.pageSize,
+            
+        };
+        searchData.itemType = PACKAGE_TYPE.auto
+        let data = removeEmpty(searchData);
         const fieldsToCheck = [
             'installedCapacity',
             'deviceCapacity',
@@ -226,13 +258,29 @@
             'fullLoadHours',
             'correctionCoefficient',
         ];
-        await initDataList(searchCont.value, page).then((res) => {
-            dataList.value = res.dataLists.value.map((item) => {
+        getHistoryList(data).then((res) => {
+            dataList.value = res.data?.list?.map((item) => {
+                item.areaName = item.provinceName? `${item.provinceName}/${item.cityName}/${item.districtName}` : '--'
                 return applyConditionalStatus(item, fieldsToCheck, item.projectStatus == 5)
             });
-            page.value.totalNum = res.total.value;
-            loading.value = res.loading.value;
+            page.value.totalNum = res.data?.total;
+            loading.value = false;
         });
+    };
+    // 预览文件
+    const checkFile = (data) => {
+        // 用户行为日志--预览报告
+        gtag('event', 'report_preview', {
+            user_info_id: sessionStorage.getItem('userId'),
+            project_info_id: data.id
+        });
+        chooseListDetil.value = data;
+        if (!data.pdfReportObjectKey) {
+            message.error('暂无生成报告');
+            return;
+        }
+        sessionStorage.setItem('pdfReportObjectKey', data.pdfReportObjectKey || '');
+        window.open(location.origin + '/pdfPreview');
     };
     // 预览文件
     const previewResult = (file) => {
@@ -304,45 +352,33 @@
         let { pageNo, pageSize } = val;
         page.value.pageNo = pageNo;
         page.value.pageSize = pageSize;
-        handleSearch({searchKey:searchCont.value, page:pageNo});
+        handleSearch(searchKey.value, pageNo);
     };
     // 查看报告结果生成页
     const goToResult = (record) => {
         sessionStorage.setItem('projectID', record.id);
         router.push({
             path: '/autoResult',
-            query: {
-        }
         });
     };
-    // 查看历史版本
-    const goToHistory = (record) => {
-        router.push({
-            path: '/autoHistorical',
-            query: {
-                id: record.id,
-                projectTitle: record.projectName,
-            },
-        });
+    const goBackList = () => {
+        // 为了回到列表时，默认选中“AI找风资源”项
+        sessionStorage.setItem('activeHistoryIndex', 2);
+        router.go(-1);
     };
-    // watch(
-    //     () => props.activeKey,
-    //     (val) => {
-    //         areaCodeOptions.value = areaDataStore.areaArr;
-    //         if(val==2){
-    //             handleSearch(searchKey.value, 1);
-    //         }
-    //     },
-    //     {immediate:true },
-    // );
     onBeforeMount(() => {
+        getAreaData().then((res) => {
+            areaCodeOptions.value = res.subList;
+            initData();
+        });
     });
     onMounted(async () => {
-      
+        
     });
 </script>
 <style scoped lang="scss">
-    @import '../project.scss';
+    @import '../../project.scss';
+    @import './historyList.scss';
     $primary-color: var(--theme);
     .my-project-list {
         .my-project-list-search {
@@ -366,9 +402,8 @@
     .reason-icon{
         color: $primary-color;
     }
-    .error-reason {
+    .error-reason{
         display: inline-block;
-        max-width: 200px;
-        word-break: break-all;
+        width: 200px;
     }
 </style>

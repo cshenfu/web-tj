@@ -1,7 +1,7 @@
 <template>
     <div class="project-list history-list">
         <div class="my-project-header">
-            <span class="static-title" @click="goBackList">一键光伏可研 / </span>
+            <span class="static-title" @click="goBackList">一键风电可研 / </span>
             <span class="auto-title">{{ projectTitle }}</span>
         </div>
         <table-list
@@ -196,8 +196,8 @@
     import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed, h, nextTick } from 'vue';
     import TableList from '@/components/tableList/TableList.vue';
     import DropDownList from '@/components/tableList/components/DropDownList.vue';
-    import DeleteModalProject from '../components/DeleteModalProject.vue';
-    import OptimizationModal from  '../components/OptimizationModal.vue';
+    import DeleteModalProject from '../../components/DeleteModalProject.vue';
+    import OptimizationModal from  '../../components/OptimizationModal.vue';
     import {
         HISTORY_TABLE_LIST_CLOUMN,
         getAreaData,
@@ -474,7 +474,7 @@
             if (res.isEffective) {
                 sessionStorage.setItem('projectID', file.id);
                 router.push({
-                    path: publicDataStore.headActiveKey == 'light' ? '/pv/create' : '/styleAI/create',
+                    path: publicDataStore.headActiveKey == 'light' ? '/light/create' : '/styleAI/create',
                     query: {
                         type: 'edit',
                     },
@@ -546,7 +546,7 @@
     });
 </script>
 <style scoped lang="scss">
-    @import '../project.scss';
+    @import '../../project.scss';
     @import './historyList.scss';
     .project-table {
         margin-top: 0;

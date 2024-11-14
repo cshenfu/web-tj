@@ -125,7 +125,7 @@
     watchEffect(() => {});
 </script>
 <style scoped lang="scss">
-@import '@/pages/projectList/project.scss';
+@import '@/pages/projectManage/project.scss';
     .project-table {
         margin: 16px 24px;
     }

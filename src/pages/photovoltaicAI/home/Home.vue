@@ -194,7 +194,7 @@
                     let path = '';
                     switch (type) {
                         case 1:
-                            path = '/pv/create';
+                            path = '/light/create';
                             break;
                         case 2:
                             path = '/styleAI/createAuto';

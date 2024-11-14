@@ -62,7 +62,7 @@ const STYLEAI_ROUTES = [
             {
                 path: '/styleAI/project',
                 name: 'project',
-                component: () => import('@/pages/projectList/Project.vue'),
+                component: () => import('@/pages/projectManage/windProject/Project.vue'),
                 meta: {
                     title: '我的项目',
                     leftMenu: true,
@@ -74,7 +74,7 @@ const STYLEAI_ROUTES = [
             {
                 path: '/styleAI/draft',
                 name: 'draftLists',
-                component: () => import('@/pages/projectList/draftProject/DraftList.vue'),
+                component: () => import('@/pages/projectManage/windProject/draftProject/DraftList.vue'),
                 meta: {
                     title: '项目草稿',
                     leftMenu: true,
@@ -86,7 +86,7 @@ const STYLEAI_ROUTES = [
             {
                 path: '/styleAI/historical',
                 name: 'historicalVersion',
-                component: () => import('@/pages/projectList/historyList/HistoricalVersion.vue'),
+                component: () => import('@/pages/projectManage/windProject/historyList/HistoricalVersion.vue'),
                 meta: {
                     title: '一键可研历史版本',
                     leftActive: '/styleAI/project',
@@ -96,7 +96,7 @@ const STYLEAI_ROUTES = [
             {
                 path: '/autoHistorical',
                 name: 'autoHistoricalVersion',
-                component: () => import('@/pages/projectList/historyList/AutoHistoricalVersion.vue'),
+                component: () => import('@/pages/projectManage/windProject/historyList/AutoHistoricalVersion.vue'),
                 meta: {
                     title: 'AI找风资源历史版本',
                     leftActive: '/styleAI/project',
@@ -106,7 +106,7 @@ const STYLEAI_ROUTES = [
             {
                 path: '/proposalHistorical',
                 name: 'proposalHistoricalVersion',
-                component: () => import('@/pages/projectList/historyList/ProposalVersion.vue'),
+                component: () => import('@/pages/projectManage/windProject/historyList/ProposalVersion.vue'),
                 meta: {
                     title: '项目建议书历史版本',
                     leftActive: '/styleAI/project',
@@ -168,17 +168,17 @@ const STYLEAI_ROUTES = [
 ]
 const PHOTOVOLTAICAI_ROUTES = [
     {
-        path: '/pv',
-        name: 'pvHome',
+        path: '/light',
+        name: 'lightHome',
         component: () => import('@/pages/photovoltaicAI/Index.vue'),
-        redirect: '/pv/home',
+        redirect: '/light/home',
         meta: {
             title: '光御AI',
             activeKey: 'light',
         },
         children: [{
-            path: '/pv/home',
-            name: 'pvHome',
+            path: '/light/home',
+            name: 'lightHome',
             component: () => import('@/pages/photovoltaicAI/home/Home.vue'),
             meta: {
                 title: '光御首页',
@@ -190,7 +190,7 @@ const PHOTOVOLTAICAI_ROUTES = [
             },
         },
         {
-            path: '/pv/create',
+            path: '/light/create',
             name: 'pvCreateProject',
             // component: () => import('@/pages/styleAI/home/createProject.vue'),
             component: createLightProject,
@@ -201,9 +201,9 @@ const PHOTOVOLTAICAI_ROUTES = [
             },
         },
         {
-            path: '/pv/project',
+            path: '/light/project',
             name: 'pvProject',
-            component: () => import('@/pages/projectList/Project.vue'),
+            component: () => import('@/pages/projectManage/lightProject/Project.vue'),
             meta: {
                 title: '我的项目',
                 leftMenu: true,
@@ -214,9 +214,9 @@ const PHOTOVOLTAICAI_ROUTES = [
             },
         },
         {
-            path: '/pv/draft',
+            path: '/light/draft',
             name: 'pvDraftLists',
-            component: () => import('@/pages/projectList/draftProject/DraftList.vue'),
+            component: () => import('@/pages/projectManage/lightProject/draftProject/DraftList.vue'),
             meta: {
                 title: '项目草稿',
                 leftMenu: true,
@@ -227,22 +227,22 @@ const PHOTOVOLTAICAI_ROUTES = [
             },
         },
         {
-            path: '/pv/historical',
+            path: '/light/historical',
             name: 'lightHistoricalVersion',
-            component: () => import('@/pages/projectList/historyList/LightHistoricalVersion.vue'),
+            component: () => import('@/pages/projectManage/lightProject/historyList/LightHistoricalVersion.vue'),
             meta: {
                 title: '一键可研历史版本',
-                leftActive: '/pv/project',
+                leftActive: '/light/project',
                 parentActiveKey: 'light',
             },
         },
         {
-            path: '/pv/reportResult',
+            path: '/light/reportResult',
             name: 'pvReportResult',
             component: () => import('@/pages/resultReport/ReportResult.vue'),
             meta: {
                 title: '项目结果页',
-                leftActive: '/pv/project',
+                leftActive: '/light/project',
                 parentActiveKey: 'light',
             },
         },

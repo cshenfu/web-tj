@@ -1,20 +1,17 @@
 <template>
-    <div class="my-project-list">
-        <project-search-bar @search="handleSearch"></project-search-bar>
+    <div class="project-list history-list">
+        <div class="my-project-header">
+            <span class="static-title" @click="goBackList">项目建议书 / </span>
+            <span class="auto-title">{{ projectTitle }}</span>
+        </div>
         <table-list
             class="project-table"
-            id="projectTable"
             :loading="loading"
             :tableData="dataList"
-            :tableColumn="MY_TABLE_LIST_CLOUMN"
+            :tableColumn="HISTORY_TABLE_PROPOSAL_LIST_CLOUMN"
             :page="page"
             @changePage="changePage"
         >
-            <!-- DRAFT(1, "草稿", List.of(1)),
-        QUEUE(2, "排队中", List.of(2，3，8)),
-        ING(3, "计算中", List.of(4, 7)),
-        STOP(4, "计算终止", List.of(5, 6)),
-        FINISH(5, "已完成", List.of(9)); -->
             <template #projectStatus="record">
                 <!-- 状态为1的草稿数据 -->
                 <div class="status-tag default-icon" v-if="record.projectStatus == 1">草稿</div>
@@ -50,8 +47,7 @@
                         </template>
                         <iconpark-icon
                             name="bangzhu"
-                            class="reason-icon"
-                            style="cursor: pointer"
+                            style="color: #036b64; cursor: pointer"
                         ></iconpark-icon>
                     </a-popover>
                 </div>
@@ -177,7 +173,7 @@
                         v-softDog="{
                             callback: checkFile,
                             params: record,
-                            packageType: PACKAGE_TYPE.default,
+                            packageType: PACKAGE_TYPE.proposal,
                         }"
                         v-if="record.projectStatus == 5"
                         >预览</span
@@ -187,7 +183,7 @@
                         v-softDog="{
                             callback: downloadFile,
                             params: record,
-                            packageType: PACKAGE_TYPE.default,
+                            packageType: PACKAGE_TYPE.proposal,
                         }"
                         v-if="record.projectStatus == 5"
                         >下载</span
@@ -197,7 +193,7 @@
                         v-softDog="{
                             callback: handleChangeFile,
                             params: record,
-                            packageType: PACKAGE_TYPE.default,
+                            packageType: PACKAGE_TYPE.proposal,
                         }"
                         >调整</span
                     >
@@ -206,7 +202,7 @@
                         v-softDog="{
                             callback: handleDeleteFile,
                             params: record,
-                            packageType: PACKAGE_TYPE.default,
+                            packageType: PACKAGE_TYPE.proposal,
                         }"
                         v-if="record.projectStatus !== 5"
                     >
@@ -215,24 +211,21 @@
                     <DropDownList class="operation-btn-item" v-if="record.projectStatus == 5">
                         <template #dropDownContent>
                             <ul class="operation-btn-more">
-                                <li class="operation-btn-more-li" @click="showModalEvent">
-                                    资质盖章
-                                </li>
-                                <li
+                                <!-- <li
                                     class="operation-btn-more-li"
                                     v-softDog="{
                                         callback: handleChangeAllFile,
                                         params: record,
-                                        packageType: PACKAGE_TYPE.default,
+                                        packageType: PACKAGE_TYPE.proposal,
                                     }"
                                     >一键优化</li
-                                >
+                                > -->
                                 <li
                                     class="operation-btn-more-li"
                                     v-softDog="{
                                         callback: printFile,
                                         params: record,
-                                        packageType: PACKAGE_TYPE.default,
+                                        packageType: PACKAGE_TYPE.proposal,
                                     }"
                                     >打印</li
                                 >
@@ -241,7 +234,7 @@
                                     v-softDog="{
                                         callback: handleDeleteFile,
                                         params: record,
-                                        packageType: PACKAGE_TYPE.default,
+                                        packageType: PACKAGE_TYPE.proposal,
                                     }"
                                     >删除</li
                                 >
@@ -250,6 +243,7 @@
                     </DropDownList>
                 </div>
             </template>
+
         </table-list>
         <!-- 删除项目 -->
         <delete-modal-project
@@ -274,37 +268,42 @@
 </template>
 
 <script setup>
-    import { ref, reactive, nextTick, onBeforeMount, onMounted, watch, computed, h } from 'vue';
-    import  ProjectSearchBar from './ProjectSearchBar.vue';
+    import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
     import TableList from '@/components/tableList/TableList.vue';
     import DropDownList from '@/components/tableList/components/DropDownList.vue';
-    import DeleteModalProject from './DeleteModalProject.vue';
-    import OptimizationModal from './OptimizationModal.vue';
-    import { MY_TABLE_LIST_CLOUMN, PROJECT_STATUS,applyConditionalStatus } from '../project';
-    import { message, Modal } from 'ant-design-vue';
-    import { useRouter } from 'vue-router';
-    import printJS from 'print-js';
-    import { PACKAGE_TYPE } from '@/assets/js/static.js';
+    import DeleteModalProject from '../../components/DeleteModalProject.vue';
+    import OptimizationModal from '../../components/OptimizationModal.vue';
+    import {
+        HISTORY_TABLE_PROPOSAL_LIST_CLOUMN,
+        getAreaData,
+        removeEmpty,
+        applyConditionalStatus,
+    } from '../project';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
+    import { message, Modal } from 'ant-design-vue';
+    import { useRouter, useRoute } from 'vue-router';
+    import printJS from 'print-js';
+    import {
+        getHistoryList,
+        detaleProject,
+        optimize,
+        getYieldByProjectId,
+        saveYieldByProjectId,
+    } from '@/api/modules/project';
     import dayjs from 'dayjs';
-    import { useProjectHandle } from '../useProject.js';
+    import { PACKAGE_TYPE } from '@/assets/js/static.js';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
     import { useObsUpload } from '@/components/obsClient/obsUpload.js';
+    import { useProjectHandle } from '../useProject.js';
     import { postLog } from '@/api/modules/userLog.js';
     import { getProjectListIsCheck } from '@/api/modules/home.js';
-    import usePublicDataStore from '@/pinia/modules/public';
-    const publicDataStore = usePublicDataStore()
     const obsUpload = useObsUpload();
-    const props = defineProps({
-        activeKey: {
-            type: Number,
-        },
-    });
-    const emits = defineEmits([]);
     const router = useRouter();
-    const TipsDialogVisible = ref(false);
+    const route = useRoute();
     const messageType = ref(4);
-    // 一键优化参数变量
+    const TipsDialogVisible = ref(false);
+    const projectTitle = route.query.projectTitle;
+    // 一键优化变量
     const tuningTips = ref(null);
     let validateCheckAdjusting = async (_rule, value) => {
         if (!value && value !== 0) {
@@ -334,7 +333,8 @@
             { required: true, max: 100, trigger: ['blur'], validator: validateCheckAdjusting },
         ],
     };
-    const searchKey = ref({
+    let areaCodeOptions = ref([]);
+    const searchKey = reactive({
         areaCode: [],
         projectStatus: null,
         minCurrentProjectCapacity: '',
@@ -342,61 +342,88 @@
         dataTime: [],
         projectName: '',
     });
-    const searchCont = ref({});
     const chooseListDetil = ref({});
+    const isSelectOpen = ref({
+        first: false,
+        second: false,
+    });
+    const isActive = ref(false);
+    const isFocus = ref(false);
+    const blur = () => {
+        isActive.value = false;
+        isFocus.value = false;
+    };
     const dataList = ref([]);
     const page = ref({
         pageNo: 1,
         pageSize: 10,
         totalNum: 0,
     });
-    const loading = ref(true);
+    const dateFormat = 'YYYY-MM-DD HH:mm:ss';
+    const loading = ref(false);
     // 搜索
-    const handleSearch = (e) => {
-        searchCont.value = { ...e.searchKey };
-        page.value.pageNo = e.page || 1;
+    const handleSearchData = (val) => {
+        page.value.pageNo = 1;
+        initData();
+    };
+    const handleSearch = (val) => {
+        page.value.pageNo = val;
         initData();
     };
     // 初始化数据
-    const initData = async () => {
+    const initData = () => {
         dataList.value = [];
-        searchCont.value.itemType = PACKAGE_TYPE.default;
-        let { initDataList } = await useProjectHandle();
+        loading.value = true;
+        let searchData = {
+            projectId: route.query.id,
+            provinceCode: searchKey.areaCode?.length > 0 ? searchKey.areaCode[0] : '',
+            cityCode: searchKey.areaCode?.length > 0 ? searchKey.areaCode[1] : '',
+            countyCode: searchKey.areaCode?.length > 0 ? searchKey.areaCode[2] : '',
+            projectStatus: searchKey.projectStatus,
+            minCurrentProjectCapacity: searchKey.minCurrentProjectCapacity,
+            maxCurrentProjectCapacity: searchKey.maxCurrentProjectCapacity,
+            startTime: searchKey.dataTime?.length > 0 ? searchKey.dataTime[0] : '',
+            endTime: searchKey.dataTime?.length > 0 ? searchKey.dataTime[1] : '',
+            projectName: searchKey.projectName,
+            pageNo: page.value.pageNo,
+            pageSize: page.value.pageSize,
+        };
+        searchData.itemType = PACKAGE_TYPE.proposal;
+        let data = removeEmpty(searchData);
         const fieldsToCheck = [
-            'installedCapacity',
-            'deviceCapacity',
-            'deviceNum',
+            'totalInvestmentAmount',
             'yearPower',
             'fullLoadHours',
-            'correctionCoefficient',
-            'totalInvestmentAmount',
             'fundingRatio',
             'internalRateReturnAfterTax',
             'internalRateReturnBeforeTax'
         ];
-        await initDataList(searchCont.value, page, 1).then((res) => {
-            dataList.value = res.dataLists.value.map((item) => {
+        getHistoryList(data).then((res) => {
+            dataList.value = res.data?.list?.map((item) => {
+                item.areaName = item.provinceName
+                    ? `${item.provinceName}/${item.cityName}/${item.districtName}`
+                    : '--';
                 return applyConditionalStatus(item, fieldsToCheck, item.projectStatus == 5)
             });
-            page.value.totalNum = res.total.value;
-            loading.value = res.loading.value;
+            page.value.totalNum = res.data?.total;
+            loading.value = false;
         });
     };
     // 预览文件
-    const checkFile = (data) => {
+    const checkFile = (file) => {
+        chooseListDetil.value = file;
         // 用户行为日志--预览报告
         gtag('event', 'report_preview', {
             user_info_id: sessionStorage.getItem('userId'),
-            project_info_id: data.id,
+            project_info_id: file.id,
         });
         // 用户行为日志--预览报告（给后端记录）
         postLog({ type: 1 });
-        chooseListDetil.value = data;
-        if (!data.pdfReportObjectKey) {
+        if (!file.pdfReportObjectKey) {
             message.error('暂无生成报告');
             return;
         }
-        sessionStorage.setItem('pdfReportObjectKey', data.pdfReportObjectKey || '');
+        sessionStorage.setItem('pdfReportObjectKey', file.pdfReportObjectKey || '');
         window.open(location.origin + '/pdfPreview');
     };
     // 下载
@@ -409,13 +436,12 @@
         });
         // 用户行为日志--下载报告（给后端记录）
         postLog({ type: 3 });
-
         if (!file.pdfReportObjectKey) {
             message.error('暂无生成报告');
             return;
         }
         // 试用用户无法使用下载功能
-        checkPackage(1).then((res) => {
+        checkPackage(3).then((res) => {
             if (res.isEffective) {
                 file.pdfReportObjectKey &&
                     obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
@@ -439,7 +465,7 @@
             message.error('暂无生成报告');
             return;
         }
-        checkPackage(1).then((res) => {
+        checkPackage(3).then((res) => {
             if (res.isEffective) {
                 obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
                     printJS({
@@ -462,7 +488,6 @@
     };
     // 调整
     const handleChangeFile = async (file) => {
-        let { checkPackage } = await useProjectHandle();
         // 用户行为日志--调整
         gtag('event', 'adjust_project', {
             user_info_id: sessionStorage.getItem('userId'),
@@ -474,21 +499,21 @@
             message.warning('目前存在该项目其他版本计算，暂不能调整');
             return false;
         }
-        console.log(file);
-        checkPackage(1).then((res) => {
+        let { checkPackage } = await useProjectHandle();
+        checkPackage(3).then((res) => {
             if (res.isEffective) {
                 sessionStorage.setItem('projectID', file.id);
                 router.push({
-                    path: publicDataStore.headActiveKey == 'light' ? '/pv/create' : '/styleAI/create',
+                    path: '/styleAI/createProposal',
                     query: {
                         type: 'edit',
                     },
                 });
             }
-        })
+        });
         // sessionStorage.setItem('projectID', file.id);
         // router.push({
-        //     path: publicDataStore.headActiveKey == 'light' ? '/pv/create' : '/styleAI/create',
+        //     path: '/styleAI/createProposal',
         //     query: {
         //         type: 'edit',
         //     },
@@ -497,30 +522,17 @@
     // 一键优化--打开弹窗
     const openTuningModal = ref(false);
     const openTuningModalRef = ref(null);
-    const handleChangeAllFile = async (file) => {
-        let { checkPackage } = await useProjectHandle();
+    const handleChangeAllFile = (file) => {
         // 用户行为日志--项目一键优化
         gtag('event', 'optimize_project', {
             user_info_id: sessionStorage.getItem('userId'),
             project_info_id: file.id,
         });
-        // openTuningModal.value = true;
-        // nextTick(() => {
-        //     openTuningModalRef.value.openTuningModalFn(file);
-        // });
-        checkPackage().then((res) => {
-            if (res.isEffective) {
-                openTuningModal.value = true;
-                nextTick(()=> {
-                    openTuningModalRef.value.openTuningModalFn(file)
-                })
-            }else{
-                messageType.value = res.messageType;
-                TipsDialogVisible.value = res.TipsDialogVisible;
-            }
+        openTuningModal.value = true;
+        nextTick(() => {
+            openTuningModalRef.value.openTuningModalFn(file);
         });
     };
-
     // 删除
     const openDeleteModal = ref(false);
     const openDeleteModalRef = ref(null);
@@ -535,44 +547,6 @@
             openDeleteModalRef.value.openDeleteModalFn(file);
         });
     };
-    // 资质盖章
-    const showModalEvent = () => {
-        // 资质盖章服务弹出提示
-        Modal.info({
-                width: 400,
-                title: '资质盖章',
-                icon: null,
-                autoFocusButton: null,
-                content: h(
-                    'div',
-                    {
-                        class: 'softdog-modal-content',
-                    },
-                    [
-                        h('p', '如需资质盖章服务可联系平台客服'),
-                        h(
-                            'p',
-                            {
-                                class: 'softdog-modal-description',
-                            },
-                            [
-                                '',
-                                h('div', [
-                                    '平台客服：',
-                                    h(
-                                        'span',
-                                        {
-                                            class: 'self-bar',
-                                        },
-                                        '155-6259-8617',
-                                    ),
-                                ]),
-                            ],
-                        ),
-                    ],
-                ),
-            });
-    }
     // 弹窗操作之后更新列表
     const getUpdateList = (val) => {
         openDeleteModal.value = false;
@@ -586,59 +560,42 @@
         let { pageNo, pageSize } = val;
         page.value.pageNo = pageNo;
         page.value.pageSize = pageSize;
-        handleSearch({searchKey:searchCont.value, page:pageNo});
+        handleSearch(pageNo);
     };
-
-    // 查看报告结果生成页
     const goToResult = (record) => {
         sessionStorage.setItem('projectID', record.id);
         router.push({
-            path: publicDataStore.headActiveKey == 'light' ? '/pv/reportResult' : '/styleAI/reportResult',
-            query: {
-                projectType: 1,
-            },
+            path: '/reportResult',
         });
     };
-    // 查看历史版本
-    const goToHistory = (record) => {
-        router.push({
-            path: publicDataStore.headActiveKey == 'light' ? '/pv/historical' : '/styleAI/historical',
-            query: {
-                id: record.id,
-                projectTitle: record.projectName,
-            },
-        });
+    const goBackList = () => {
+        sessionStorage.setItem('activeHistoryIndex', 3);
+        router.go(-1);
     };
 
     onBeforeMount(() => {
+        getAreaData().then((res) => {
+            areaCodeOptions.value = res.subList;
+            initData();
+        });
     });
-    onMounted(async () => {});
+    onMounted(() => {
+        //console.log('3.-组件挂载到页面之后执行-------onMounted')
+    });
 </script>
 <style scoped lang="scss">
-    @import '../project.scss';
-    $primary-color: var(--theme);
-
+    @import '../../project.scss';
+    @import './historyList.scss';
+    .project-table {
+        margin-top: 0;
+    }
     .my-project-list {
-        .history-num {
+        .my-project-list-search {
             display: flex;
-            align-items: center;
-            cursor: pointer;
-            color: $primary-color;
-
-            .num-icon {
-                margin-left: 5px;
-                color: $primary-color;
-            }
+            align-items: flex-start;
         }
-
-        .green {
-            color: $primary-color;
-        }
+        padding: 0 25px;
     }
-    .reason-icon{
-        color: $primary-color;
-    }
-
     .error-reason {
         display: inline-block;
         max-width: 200px;

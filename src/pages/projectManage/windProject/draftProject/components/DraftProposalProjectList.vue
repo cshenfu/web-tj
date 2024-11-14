@@ -83,7 +83,7 @@
     import { ref, nextTick, onBeforeMount, onMounted, watch, computed } from 'vue';
     import DraftProjectSearchBar from './DraftProjectSearchBar.vue';
     import TableList from '@/components/tableList/TableList.vue';
-    import DeleteModalProject from '../../components/DeleteModalProject.vue';
+    import DeleteModalProject from '../../../components/DeleteModalProject.vue';
     import {
         DRAFT_TABLE_PROPOSAL_LIST_CLOUMN,
     } from '../../project';
@@ -168,7 +168,7 @@
     onMounted(() => {});
 </script>
 <style scoped lang="scss">
-    @import '../../project.scss';
+    @import '../../../project.scss';
     $primary-color: var(--theme);
     .my-draft-list {
         .my-project-list-search {
