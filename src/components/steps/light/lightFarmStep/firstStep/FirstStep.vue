@@ -101,39 +101,39 @@
             <div class="line-break"></div>
             <!-- 高级参数设置 -->
             <div v-show="showMoreKey">
-                <a-form-item label="地表植被" name="landform">
-                    <a-radio-group style="white-space: nowarp;" v-model:value="formState.landform" :options="landformOptions" />
+                <a-form-item label="地表植被" name="surfaceVegetation">
+                    <a-radio-group style="white-space: nowarp;" v-model:value="formState.surfaceVegetation" :options="surfaceVegetationOptions" />
                 </a-form-item>
-                <a-form-item label="倾向光伏组件" name="preferComponent">
-                    <a-radio-group style="margin-top: 6px;" v-model:value="formState.preferComponent" :options="[{
+                <a-form-item label="倾向光伏组件" name="preferPvMondule">
+                    <a-radio-group style="margin-top: 6px;" v-model:value="formState.preferPvMondule" :options="[{
                         label: '默认设备', value: 0
                     },{
                         label: '有', value: 1
                     }]" />
-                    <a-form-item v-if="formState.preferComponent == 1" style="margin-top: 16px;margin-bottom: -28px;" label="" name="preferComponentGroup">
-                        <a-checkbox-group v-model:value="formState.preferComponentGroup" name="checkboxgroup" :options="preferComponentGroupOptions" />
+                    <a-form-item v-if="formState.preferPvMondule == 1" style="margin-top: 16px;margin-bottom: -28px;" label="" name="preferPvMonduleGroup">
+                        <a-checkbox-group v-model:value="formState.preferPvMonduleGroup" name="checkboxgroup" :options="preferPvMonduleGroupOptions" />
                     </a-form-item>
                 </a-form-item>
-                <a-form-item label="倾向逆变器" name="preferInverter">
-                    <a-radio-group style="margin-top: 6px;" v-model:value="formState.preferInverter" :options="[{
+                <a-form-item label="倾向逆变器" name="preferTendInverter">
+                    <a-radio-group style="margin-top: 6px;" v-model:value="formState.preferTendInverter" :options="[{
                         label: '默认设备', value: 0
                     },{
                         label: '有', value: 1
                     }]" />
-                    <a-form-item v-if="formState.preferInverter == 1" style="margin-top: 16px;margin-bottom: -28px;" label="" name="preferInverterGroup">
-                        <a-checkbox-group v-model:value="formState.preferInverterGroup" name="checkboxgroup" :options="preferInverterGroupOptions" />
+                    <a-form-item v-if="formState.preferTendInverter == 1" style="margin-top: 16px;margin-bottom: -28px;" label="" name="preferTendInverterGroup">
+                        <a-checkbox-group v-model:value="formState.preferTendInverterGroup" name="checkboxgroup" :options="preferTendInverterGroupOptions" />
                     </a-form-item>
                 </a-form-item>
-                <a-form-item label="组件最低点离地高度" name="minHeight">
-                    <a-radio-group style="margin-top: 6px;" v-model:value="formState.minHeight" :options="[{
+                <a-form-item label="组件最低点离地高度" name="pvMonduleLowAlt">
+                    <a-radio-group style="margin-top: 6px;" v-model:value="formState.pvMonduleLowAlt" :options="[{
                         label: '默认高度', value: 0
                     },{
                         label: '有', value: 1
                     }]" />
-                    <a-form-item v-if="formState.minHeight == 1" style="margin-top: 16px;margin-bottom: -28px;" label="高度m" name="minHeightValue">
+                    <a-form-item v-if="formState.pvMonduleLowAlt == 1" style="margin-top: 16px;margin-bottom: -28px;" label="高度m" name="pvMonduleLowAltValue">
                         <a-input-number
                             placeholder="默认0.3"
-                            v-model:value="formState.minHeightValue"
+                            v-model:value="formState.pvMonduleLowAltValue"
                             :controls="false"
                             style="margin-left: 18px"
                         ></a-input-number>
@@ -324,16 +324,16 @@
         boosterStationLocations: [{}],
         preferHubHeight: 120, // 倾向轮毂高度
         rentalPayType: null, // 费用支付方式
-        landform: 0, // 地表植被
-        preferComponent: 0, // 是否有倾向光伏组件
-        preferComponentGroup: [], // 倾向光伏组件
-        preferInverter: 0, // 是否有倾向逆变器
-        preferInverterGroup: [], // 倾向逆变器
-        minHeight: 0, // 组件最低点离地高度
-        minHeightValue: null, // 组件最低点离地高度值
+        surfaceVegetation: 0, // 地表植被
+        preferPvMondule: 0, // 是否有倾向光伏组件
+        preferPvMonduleGroup: [], // 倾向光伏组件
+        preferTendInverter: 0, // 是否有倾向逆变器
+        preferTendInverterGroup: [], // 倾向逆变器
+        pvMonduleLowAlt: 0, // 组件最低点离地高度
+        pvMonduleLowAltValue: null, // 组件最低点离地高度值
     });
     // 地表植被数据
-    const landformOptions = ref([{
+    const surfaceVegetationOptions = ref([{
         label: '无植被',
         value: 0,
     }, {
@@ -350,7 +350,7 @@
         value: 4,
     }]);
     // 倾向光伏组件数据
-    const preferComponentGroupOptions = ref([{
+    const preferPvMonduleGroupOptions = ref([{
         label: '540Wp',
         value: 540
     }, {
@@ -364,7 +364,7 @@
         value: 640
     }]);
     // 倾向逆变器数据
-    const preferInverterGroupOptions = ref([{
+    const preferTendInverterGroupOptions = ref([{
         label: '300kW',
         value: 300
     }, {
@@ -652,25 +652,25 @@
             },
         ],
         // 地表植被
-        landform: [
+        surfaceVegetation: [
             {
                 required: true,
             }
         ],
         // 倾向光伏组件
-        preferComponent: [
+        preferPvMondule: [
             {
                 required: true,
             }
         ],
         // 倾向逆变器
-        preferInverter: [
+        preferTendInverter: [
             {
                 required: true,
             }
         ],
         // 组件最低点离地高度
-        minHeight: [
+        pvMonduleLowAlt: [
             {
                 required: true,
             },
@@ -962,25 +962,13 @@
             storageHours: formState.value.energyStorage !== 3 ? formState.value.storageHours : 0, // 储能配置电量时长
             isTerrainImage: uploadImgLandformRef.value.getData().length ? 1 : 0, // 是否存在地形现场图片 0不存在 1存在
             terrainImageFile: JSON.stringify(uploadImgLandformRef.value.getData()), // 地形现场图片文件
-            isHaveDevicePoints: 0, // 是否存在风机点位文件 0不存在 1存在
-            devicePoints: fanPointRef.value
-                ? typeof fanPointRef.value.fanPointFileData === 'string'
-                    ? fanPointRef.value.fanPointFileData
-                    : JSON.stringify(fanPointRef.value.fanPointFileData)
-                : '[]', // 风机点位数据
-            deviceWindFilePath: fanPointRef.value
-                ? typeof fanPointRef.value.fanFile === 'string'
-                    ? fanPointRef.value.fanFile
-                    : fanPointRef.value.fanFile.length
-                      ? JSON.stringify(fanPointRef.value.fanPointFileInfo)
-                      : '[]'
-                : '[]', // 风机点位文件
             boosterStationLocations: formState.value.boosterLocation
                 ? JSON.stringify(formatBoosterLocationData)
                 : '[]', // 升压站点位数据
             preferDeviceCodes: '',
             obsPath: obsFilePath.value,
-            preferHubHeight: formState.value.preferHubHeight, // 倾向轮毂高度
+            surfaceVegetation: formState.value.surfaceVegetation, // 地表植被
+            preferPvMondule: formState.value.preferPvMondule == 0 ? [0] : formState.value.preferPvMonduleGroup, // 倾向光伏组件
         };
         // 场区坐标数据格式处理
         if (formState.value.pointType == 0) {
@@ -1022,7 +1010,7 @@
         }
         // 将整理好的入参，通过接口传给后台
         console.log(params);
-        // return false;
+        return false;
         checkFormLoading.value = true;
         try {
             const data =
@@ -1186,10 +1174,8 @@
                     capacityProportion: infos.capacityProportion,
                     storageHours: infos.storageHours,
                     isTerrainImage: infos.isTerrainImage, // 是否存在地形现场图片 0不存在 1存在
-                    fanLocation: JSON.parse(infos.devicePoints).length ? 1 : 0, // 风机点位单选
                     boosterLocation: JSON.parse(infos.boosterStationLocations).length ? 1 : 0, // 升压站点位单选
                     boosterStationLocations: JSON.parse(infos.boosterStationLocations), // 升压站点位数据
-                    preferHubHeight: infos.preferHubHeight || 120, // 轮毂高度
                     rentalPayType: infos.rentalPayType ? `${infos.rentalPayType}` : null, // 支付方式
                 },
                 {},
@@ -1250,14 +1236,6 @@
                           },
                       ]
                     : [];
-            }
-            // 风机坐标地图回显
-            if (JSON.parse(infos.devicePoints).length) {
-                eventBus.emit('uploadFan', JSON.parse(infos.devicePoints));
-                fanPointRef.value &&
-                    (fanPointRef.value.fanPointFileData = JSON.parse(infos.devicePoints));
-            } else {
-                eventBus.emit('uploadFan', []);
             }
 
             // 升压站数据回显
