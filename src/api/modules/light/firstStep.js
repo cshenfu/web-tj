@@ -22,7 +22,7 @@ export async function updateFormData(data) {
 }
 // 根据项目ID进行项目回显
  export async function selectProjectInfoById(data) {
-    return await publicService.post('/web/project/selectSunProjectById', data);
+    return await publicService.post('/web/project/selectSunProjectById?projectId=' + data);
 }
 // 获取所有的风机容量列表
 export async function getSimpleCapacityList() {

@@ -921,8 +921,8 @@
     };
     // 获取项目详情
     const getProjectInfo = async () => {
-        let id = sessionStorage.getItem('projectID');
-        let result = await selectProjectInfoById({ id });
+        let projectId = sessionStorage.getItem('projectID');
+        let result = await selectProjectInfoById( projectId );
         if (result.code === 200) {
             let {
                 substationRatedVoltage,

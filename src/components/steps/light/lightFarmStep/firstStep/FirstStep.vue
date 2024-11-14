@@ -1166,20 +1166,14 @@
         console.log('表单场区验证');
         formRef.value.validateFields(['pointType']);
     };
-    const checkFormValidateFieldsFan = () => {
-        console.log('表单风机验证');
-        formRef.value.validateFields(['fanLocation']);
-    };
-    // 清除风机表单验证
-    const clearValidateFan = () => {
-        formRef.value.clearValidate('fanLocation');
-    };
     // 根据项目ID进行回显
     const getProjectInfoByID = async (projectID) => {
         showMoreKey.value = true;
-        const data = await selectProjectInfoById({ id: projectID });
+        const data = await selectProjectInfoById(projectID);
         if (data && data.code == 200) {
-            const infos = data.data;
+            // const infos = data.data;
+            const infos = Object.assign(data.data.pvProjectInfoRespDTO, data.data.pvProjectMainRespDTO);
+            console.log(infos);
             sessionStorage.setItem('currentProjectCapacity', infos.currentProjectCapacity);
             formState.value = Object.assign(
                 formState.value,
@@ -1195,16 +1189,18 @@
                     boosterLocation: JSON.parse(infos.boosterStationLocations).length ? 1 : 0, // 升压站点位单选
                     boosterStationLocations: JSON.parse(infos.boosterStationLocations), // 升压站点位数据
                     rentalPayType: infos.rentalPayType ? `${infos.rentalPayType}` : null, // 支付方式
-                    surfaceVegetation: info.surfaceVegetation, // 地表植被
-                    preferPvMondule: infos.preferPvMondule, // 倾向光伏组件
-                    preferPvMonduleGroup: infos.preferPvMondule ? [] : infos.preferPvMondule,
-                    preferTendInverter: infos.preferTendInverter, // 倾向逆变器
-                    preferTendInverterGroup: infos.preferTendInverter ? [] : formState.value.preferTendInverterGroup,
-                    pvMonduleLowAlt: infos.pvMonduleLowAlt, // 组件最低离地高度
+                    surfaceVegetation: infos.surfaceVegetation, // 地表植被
+                    preferPvMondule: JSON.parse(infos.preferPvMondule).length ? 1 : 0, // 倾向光伏组件
+                    preferPvMonduleGroup: JSON.parse(infos.preferPvMondule),
+                    preferTendInverter: JSON.parse(infos.preferTendInverter).length ? 1 : 0, // 倾向逆变器
+                    preferTendInverterGroup: JSON.parse(infos.preferTendInverter),
+                    pvMonduleLowAlt: 1, // 组件最低离地高度
                     pvMonduleLowAltValue: infos.pvMonduleLowAlt
                 },
                 {},
             );
+
+            console.log(formState.value.preferPvMonduleGroup);
 
             // obs文件上传路径处理（调整步骤调整第四级路径）
             if (infos.obsPath) {
@@ -1279,9 +1275,9 @@
             }
             // 拿到详情传过来的文件数组，对应模块文件数据回填
             nextTick(() => {
-                if (infos.projectFileList) {
+                if (data.data.projectFileList) {
                     // 地形现场照片回显
-                    const imageData = infos.projectFileList.filter((ele) => {
+                    const imageData = data.data.projectFileList.filter((ele) => {
                         return ele.fileType == 1;
                     });
                     if (imageData.length > 0) {
@@ -1289,7 +1285,7 @@
                     }
 
                     // 场区文件回显
-                    const pointFile = infos.projectFileList.filter((ele) => {
+                    const pointFile = data.data.projectFileList.filter((ele) => {
                         return ele.fileType == 10;
                     });
                     if (pointFile.length > 0) {
