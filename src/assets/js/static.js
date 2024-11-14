@@ -34,7 +34,8 @@ const fileIconList = {
   const PACKAGE_TYPE = {
     'default':  1,
     'auto': 2,
-    'proposal': 3
+    'proposal': 3,
+    'lightDefault': 1,
   }
   // 天地图Key
   const tdKey = $config_tdKey;

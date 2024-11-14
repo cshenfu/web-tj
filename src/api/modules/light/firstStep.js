@@ -14,15 +14,15 @@ export async function checkPointInArea(data) {
 }
 // 保存更新表单数据
 export async function saveFormData(data) {
-    return await publicService.post('/web/project/saveOrUpdateProject', data);
+    return await publicService.post('/web/project/saveOrUpdateSunProject', data);
 }
 // 项目调整保存或更新
 export async function updateFormData(data) {
-    return await publicService.post('/web/project/projectAdjustSaveOrUpdate', data);
+    return await publicService.post('/web/project/projectSunAdjustSaveOrUpdate', data);
 }
 // 根据项目ID进行项目回显
  export async function selectProjectInfoById(data) {
-    return await publicService.post('/web/project/selectProjectInfoById', data);
+    return await publicService.post('/web/project/selectSunProjectById', data);
 }
 // 获取所有的风机容量列表
 export async function getSimpleCapacityList() {

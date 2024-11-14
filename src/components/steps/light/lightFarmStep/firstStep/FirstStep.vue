@@ -110,7 +110,7 @@
                     },{
                         label: '有', value: 1
                     }]" />
-                    <a-form-item v-if="formState.preferPvMondule == 1" style="margin-top: 16px;margin-bottom: -28px;" label="" name="preferPvMonduleGroup">
+                    <a-form-item v-if="formState.preferPvMondule == 1" style="margin-top: 16px;margin-bottom: -24px;" label="" name="preferPvMonduleGroup">
                         <a-checkbox-group v-model:value="formState.preferPvMonduleGroup" name="checkboxgroup" :options="preferPvMonduleGroupOptions" />
                     </a-form-item>
                 </a-form-item>
@@ -120,7 +120,7 @@
                     },{
                         label: '有', value: 1
                     }]" />
-                    <a-form-item v-if="formState.preferTendInverter == 1" style="margin-top: 16px;margin-bottom: -28px;" label="" name="preferTendInverterGroup">
+                    <a-form-item v-if="formState.preferTendInverter == 1" style="margin-top: 16px;margin-bottom: -24px;" label="" name="preferTendInverterGroup">
                         <a-checkbox-group v-model:value="formState.preferTendInverterGroup" name="checkboxgroup" :options="preferTendInverterGroupOptions" />
                     </a-form-item>
                 </a-form-item>
@@ -130,12 +130,15 @@
                     },{
                         label: '有', value: 1
                     }]" />
-                    <a-form-item v-if="formState.pvMonduleLowAlt == 1" style="margin-top: 16px;margin-bottom: -28px;" label="高度m" name="pvMonduleLowAltValue">
+                    <a-form-item v-if="formState.pvMonduleLowAlt == 1" style="margin-top: 16px;margin-bottom: -24px;" label="高度m" name="pvMonduleLowAltValue">
                         <a-input-number
                             placeholder="默认0.3"
                             v-model:value="formState.pvMonduleLowAltValue"
                             :controls="false"
                             style="margin-left: 18px"
+                            :min=0
+                            :max="20"
+                            
                         ></a-input-number>
                     </a-form-item>
                 </a-form-item>
@@ -260,7 +263,7 @@
                     v-softDog="{
                         callback: onSubmitForm,
                         params: 1,
-                        packageType: PACKAGE_TYPE.default,
+                        packageType: PACKAGE_TYPE.lightDefault,
                     }"
                     v-if="route.query.type !== 'edit'"
                     >保存草稿</a-button
@@ -269,7 +272,7 @@
                     v-softDog="{
                         callback: onSubmitForm,
                         params: 2,
-                        packageType: PACKAGE_TYPE.default,
+                        packageType: PACKAGE_TYPE.lightDefault,
                     }"
                     class="step-next"
                     >下一步</a-button
@@ -580,6 +583,18 @@
             return Promise.reject('请录入升压站纬度坐标！');
         }
     };
+    // 验证组件最低离地高度
+    const validatePvMonduleLowAlt = async (_rule, value) => {
+        if (value) {
+            if (formState.value.pvMonduleLowAltValue || formState.value.pvMonduleLowAltValue == 0) {
+                return Promise.resolve();
+            } else {
+                return Promise.reject('请输入组件最低点离地高度！');
+            }
+        } else {
+            return Promise.resolve();
+        }
+    };
     const rules = reactive({
         projectName: [
             {
@@ -673,6 +688,7 @@
         pvMonduleLowAlt: [
             {
                 required: true,
+                validator: validatePvMonduleLowAlt,
             },
         ],
     });
@@ -968,7 +984,9 @@
             preferDeviceCodes: '',
             obsPath: obsFilePath.value,
             surfaceVegetation: formState.value.surfaceVegetation, // 地表植被
-            preferPvMondule: formState.value.preferPvMondule == 0 ? [0] : formState.value.preferPvMonduleGroup, // 倾向光伏组件
+            preferPvMondule: formState.value.preferPvMondule == 0 ? '[]' : JSON.stringify(formState.value.preferPvMonduleGroup), // 倾向光伏组件
+            preferTendInverter: formState.value.preferTendInverter == 0 ? '[]' : JSON.stringify(formState.value.preferTendInverterGroup), // 倾向逆变器
+            pvMonduleLowAlt: formState.value.pvMonduleLowAlt == 0 ? 0.3 : formState.value.pvMonduleLowAltValue, // 组件最低离地高度
         };
         // 场区坐标数据格式处理
         if (formState.value.pointType == 0) {
@@ -1010,7 +1028,7 @@
         }
         // 将整理好的入参，通过接口传给后台
         console.log(params);
-        return false;
+        // return false;
         checkFormLoading.value = true;
         try {
             const data =
@@ -1177,6 +1195,13 @@
                     boosterLocation: JSON.parse(infos.boosterStationLocations).length ? 1 : 0, // 升压站点位单选
                     boosterStationLocations: JSON.parse(infos.boosterStationLocations), // 升压站点位数据
                     rentalPayType: infos.rentalPayType ? `${infos.rentalPayType}` : null, // 支付方式
+                    surfaceVegetation: info.surfaceVegetation, // 地表植被
+                    preferPvMondule: infos.preferPvMondule, // 倾向光伏组件
+                    preferPvMonduleGroup: infos.preferPvMondule ? [] : infos.preferPvMondule,
+                    preferTendInverter: infos.preferTendInverter, // 倾向逆变器
+                    preferTendInverterGroup: infos.preferTendInverter ? [] : formState.value.preferTendInverterGroup,
+                    pvMonduleLowAlt: infos.pvMonduleLowAlt, // 组件最低离地高度
+                    pvMonduleLowAltValue: infos.pvMonduleLowAlt
                 },
                 {},
             );

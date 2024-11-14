@@ -360,6 +360,7 @@
         },
     ]);
     const updateRangeYearEvent = (value) => {
+        console.log(value);
         nextTick(() => {
             const originDataSource = JSON.parse(JSON.stringify(editTableRef.value.dataList));
             if (value) {
@@ -389,6 +390,7 @@
             width: '17%',
             align: 'center',
             customCell: (_, index) => {
+                console.log(_);
                 if (index == 0) {
                     return {
                         rowSpan: 5,
