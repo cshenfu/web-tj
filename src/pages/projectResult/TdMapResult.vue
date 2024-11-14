@@ -72,7 +72,7 @@
     import generatorMeter from './components/generatorMeter.vue';
     import { ref, nextTick, onBeforeMount } from 'vue';
     import eventBus from '@/utils/eventBus.js';
-    import { getDeviceData, getPowerList, getDevicePoint } from '@/api/modules/autoResult.js';
+    import { getDeviceData, getPowerList, getDevicePoint } from '@/api/modules/wind/autoResult.js';
     import { exportExcel } from '@/utils/exportExcel';
     const activeKey = ref('1');
     const tdMapNewRef = ref(null);

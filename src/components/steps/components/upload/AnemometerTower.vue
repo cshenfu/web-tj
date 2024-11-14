@@ -129,7 +129,7 @@
 <script setup>
 import { ref,nextTick} from 'vue';
 import Upload from './Upload.vue';
-import {checkWindTowerFileData,} from '@/api/modules/secondStep';
+import {checkWindTowerFileData,} from '@/api/modules/wind/secondStep';
 import { useObsUpload } from '@/components/obsClient/obsUpload';
 import { fileIconList } from '@/assets/js/static.js';
 import { cloneDeep } from 'lodash-es';

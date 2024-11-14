@@ -63,7 +63,7 @@
     import { InfoCircleOutlined } from '@ant-design/icons-vue';
     import {
         checkAreaPointData, // 检测场区坐标文件上传
-    } from '@/api/modules/firstStep';
+    } from '@/api/modules/light/firstStep';
     import { coverPoints } from '@/api/modules/base.js';
     import usefieldFanDataStore from '@/pinia/modules/fieldFanData';
     let fieldFanDataStore = usefieldFanDataStore();

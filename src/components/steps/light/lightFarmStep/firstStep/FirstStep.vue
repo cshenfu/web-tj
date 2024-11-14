@@ -292,7 +292,7 @@
         saveFormData, // 保存更新提交表单（新增）
         updateFormData, // 调整保存或者更新表单（调整）
         selectProjectInfoById, //根据项目ID进行信息回显
-    } from '@/api/modules/firstStep';
+    } from '@/api/modules/light/firstStep';
     import { PACKAGE_TYPE } from '@/assets/js/static.js';
     import { coverPoints, getDictionary } from '@/api/modules/base.js';
     import fieldPoint from '@/components/steps/components/fieldPoint/fieldPoint.vue';

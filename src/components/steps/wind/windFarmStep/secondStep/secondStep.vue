@@ -536,10 +536,9 @@
         checkWindTowerFileData,
         checkRadius,
         checkClimateFile,
-    } from '@/api/modules/secondStep';
-    import { saveFormData, updateFormData } from '@/api/modules/firstStep';
+    } from '@/api/modules/wind/secondStep';
+    import { saveFormData, updateFormData,selectProjectInfoById } from '@/api/modules/wind/firstStep';
     import { useObsUpload } from '@/components/obsClient/obsUpload';
-    import { selectProjectInfoById } from '@/api/modules/firstStep';
     const { imgShowBtnIndex, showImgDelteBtn, hideImgDelteBtn } = useShowBtn();
     import { cloneDeep } from 'lodash-es';
     import uploadFolder from '@/components/steps/components/UploadFolder.vue';

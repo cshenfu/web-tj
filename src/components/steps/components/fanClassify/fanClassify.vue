@@ -55,7 +55,7 @@
 import { reactive, ref, computed } from 'vue';
 import {
     getSimpleCapacityList
-    } from '@/api/modules/firstStep';
+} from '@/api/modules/wind/firstStep';
 const emits = defineEmits(['checkValue'])
     // 是否有风机类型
     const existType = ref('0')

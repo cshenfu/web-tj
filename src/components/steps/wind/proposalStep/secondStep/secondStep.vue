@@ -40,13 +40,13 @@
     import EditTable from '@/components/editTable/EditTable.vue';
     import {
         getThreeStepParam, // 获取第三步骤默认值
-    } from '@/api/modules/threeStep';
+    } from '@/api/modules/wind/threeStep';
     import { checkAdjustProjectIsDeductTimes } from '@/api/modules/project';
     import {
         saveFormData,
         updateFormData,
         selectProjectInfoById,
-    } from '@/api/modules/proposalStep.js';
+    } from '@/api/modules/wind/proposalStep.js';
     import { message } from 'ant-design-vue';
     import eventBus from '@/utils/eventBus';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';

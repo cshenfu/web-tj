@@ -41,7 +41,7 @@
     import {
         getThreeStepParam, // 获取第三步骤默认值
     } from '@/api/modules/light/threeStep';
-    import { saveFormData, updateFormData, selectProjectInfoById } from '@/api/modules/firstStep';
+    import { saveFormData, updateFormData, selectProjectInfoById } from '@/api/modules/light/firstStep';
     import { checkAdjustProjectIsDeductTimes } from '@/api/modules/project';
     import { message } from 'ant-design-vue';
     import eventBus from '@/utils/eventBus';
