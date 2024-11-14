@@ -40,3 +40,7 @@ export async function getTempUrlByObjectKey(data) {
 export async function getDictionary(data) {
     return await publicService.get('/web/dict/getDictValueByDictType',data);
 }
+// 校验气候文件
+export async function checkClimateFile(data) {
+    return await publicService.post('/web/project/file/check-weather', data);
+}
