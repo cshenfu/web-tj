@@ -252,7 +252,7 @@
         saveFormData, // 保存更新提交表单（新增）
         updateFormData, // 调整保存或者更新表单（调整）
         selectProjectInfoById, //根据项目ID进行信息回显
-    } from '@/api/modules/autoStep';
+    } from '@/api/modules/wind/autoStep';
     import { PACKAGE_TYPE, obsClientInfo } from '@/assets/js/static.js';
     import { coverPoints } from '@/api/modules/base.js';
     import fieldPoint from '@/components/steps/components/fieldPoint/fieldPoint.vue';
@@ -262,7 +262,7 @@
     import shp from '@/assets/js/shp.esm.js';
     import Upload from '@/components/steps/components/upload/Upload.vue';
     import { cloneDeep } from 'lodash-es';
-    import { checkRadius } from '@/api/modules/secondStep';
+    import { checkRadius } from '@/api/modules/wind/secondStep';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     import { checkAdjustProjectIsDeductTimesByAuto } from '@/api/modules/project.js';
     const router = useRouter();

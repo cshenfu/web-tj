@@ -43,7 +43,7 @@
     import { InfoCircleOutlined } from '@ant-design/icons-vue';
     import {
         checkPointInArea, // 检测风机点位文件
-    } from '@/api/modules/firstStep';
+    } from '@/api/modules/wind/firstStep';
     import usefieldFanDataStore from '@/pinia/modules/fieldFanData';
     let fieldFanDataStore = usefieldFanDataStore();
     const props = defineProps({

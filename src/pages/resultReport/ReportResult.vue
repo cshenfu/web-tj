@@ -222,8 +222,8 @@
     import { ref, onBeforeMount, onBeforeUnmount, computed } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import { message } from 'ant-design-vue';
-    import { submitPhone, getProjectStatus, submitVersion } from '@/api/modules/threeStep';
-    import { selectProjectInfoById } from '@/api/modules/firstStep';
+    import { submitPhone, getProjectStatus, submitVersion } from '@/api/modules/wind/threeStep';
+    import { selectProjectInfoById } from '@/api/modules/wind/firstStep';
     import { getCoverList, getDefaultCover, saveCover } from '@/api/modules/cover';
     import usePublicDataStore from '@/pinia/modules/public';
     import selectIcon from '@/assets/img/select-icon.png';

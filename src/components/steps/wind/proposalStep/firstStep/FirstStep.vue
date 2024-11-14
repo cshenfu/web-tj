@@ -163,7 +163,7 @@
         saveFormData, // 保存更新提交表单（新增）
         updateFormData, // 调整保存或者更新表单（调整）
         selectProjectInfoById, //根据项目ID进行信息回显
-    } from '@/api/modules/proposalStep';
+    } from '@/api/modules/wind/proposalStep';
     import { PACKAGE_TYPE } from '@/assets/js/static.js';
     import { coverPoints, getDictionary,getCustomer} from '@/api/modules/base.js';
     import fieldPoint from '../../../components/fieldPoint/fieldPoint.vue';

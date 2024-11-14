@@ -134,8 +134,8 @@
     } from 'vue';
     import { useRouter } from 'vue-router';
     import { message } from 'ant-design-vue';
-    import { submitPhone, getProjectStatus, submitVersion } from '@/api/modules/threeStep';
-    import { selectProjectInfoById } from '@/api/modules/firstStep';
+    import { submitPhone, getProjectStatus, submitVersion } from '@/api/modules/wind/threeStep';
+    import { selectProjectInfoById } from '@/api/modules/wind/firstStep';
     const router = useRouter();
     const percentage = ref(0);
     const projectStatusIsError = ref(false);
