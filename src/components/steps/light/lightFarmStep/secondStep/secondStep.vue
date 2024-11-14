@@ -19,9 +19,9 @@
                     @change="checkCurrentProjectCapacity"
                     v-model:value="formState.substationRatedVoltage"
                 >
+                    <a-radio :value="3">35kV</a-radio>
                     <a-radio :value="1">110kV</a-radio>
                     <a-radio :value="2">220kV</a-radio>
-                    <a-radio :value="2">35kV</a-radio>
                 </a-radio-group>
             </a-form-item>
             <a-form-item
@@ -451,22 +451,15 @@
         ICE_THICKNESS_OPTIONS,
         POWER_GRID_OPTIONS,
     } from './secondStep';
-    import { useShowBtn } from '@/components/steps/step';
     import Upload from '@/components/steps/components/upload/Upload.vue';
     import ClimateTip from '@/components/steps/components/ClimateTip.vue';
     import { message, Modal } from 'ant-design-vue';
-    import {
-        checkWindTowerFileData,
-        checkRadius,
-        checkClimateFile,
-    } from '@/api/modules/secondStep';
-    import { saveFormData, updateFormData } from '@/api/modules/firstStep';
     import { useObsUpload } from '@/components/obsClient/obsUpload';
-    import { selectProjectInfoById } from '@/api/modules/firstStep';
+    import { selectProjectInfoById,saveFormData, updateFormData } from '@/api/modules/light/firstStep';
     import { cloneDeep } from 'lodash-es';
     import uploadFolder from '@/components/steps/components/UploadFolder.vue';
     import {templatePath,PACKAGE_TYPE} from '@/assets/js/static.js';
-    import { coverPoints } from '@/api/modules/base.js';
+    import { coverPoints,checkClimateFile } from '@/api/modules/base.js';
     import usefieldFanDataStore from '@/pinia/modules/fieldFanData.js';
     const fieldFanDataStore = usefieldFanDataStore();
     const route = useRoute();
