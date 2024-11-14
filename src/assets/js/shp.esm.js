@@ -976,7 +976,7 @@ function globals(defs) {
   function add(proj, i) {
     var len = projStore.length;
     if (!proj.names) {
-      console.log(i);
+      // console.log(i);
       return true;
     }
     projStore[len] = proj;

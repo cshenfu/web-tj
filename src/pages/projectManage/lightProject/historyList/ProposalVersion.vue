@@ -243,7 +243,6 @@
                     </DropDownList>
                 </div>
             </template>
-
         </table-list>
         <!-- 删除项目 -->
         <delete-modal-project
@@ -396,14 +395,14 @@
             'fullLoadHours',
             'fundingRatio',
             'internalRateReturnAfterTax',
-            'internalRateReturnBeforeTax'
+            'internalRateReturnBeforeTax',
         ];
         getHistoryList(data).then((res) => {
             dataList.value = res.data?.list?.map((item) => {
                 item.areaName = item.provinceName
                     ? `${item.provinceName}/${item.cityName}/${item.districtName}`
                     : '--';
-                return applyConditionalStatus(item, fieldsToCheck, item.projectStatus == 5)
+                return applyConditionalStatus(item, fieldsToCheck, item.projectStatus == 5);
             });
             page.value.totalNum = res.data?.total;
             loading.value = false;

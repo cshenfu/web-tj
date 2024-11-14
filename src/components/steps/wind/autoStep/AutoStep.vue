@@ -1125,7 +1125,6 @@
     // 验证项目是否需要扣除套餐次数
     const checkAdjustProjectIsDeductTimesByAutoEvent = async (params) => {
         const res = await checkAdjustProjectIsDeductTimesByAuto(params);
-        console.log(res);
         if (res.code == 200 && res.data) {
             if (res.data.flag) {
                 // 调整项目需要先判断是否需要扣除套餐次数，如果需要扣除，要验证套餐是否有效，有效再去发送数据到后台

@@ -508,7 +508,7 @@
         // nextTick(() => {
         //     openTuningModalRef.value.openTuningModalFn(file);
         // });
-        checkPackage().then((res) => {
+        checkPackage(1).then((res) => {
             if (res.isEffective) {
                 openTuningModal.value = true;
                 nextTick(()=> {

@@ -272,10 +272,6 @@
                 TipsDialogVisible.value = res.TipsDialogVisible;
             }
         });
-        // openTuningModal.value = true;
-        // nextTick(() => {
-        //     openTuningModalRef.value.openTuningModalFn(file);
-        // });
     };
     // 删除
     const openDeleteModal = ref(false);

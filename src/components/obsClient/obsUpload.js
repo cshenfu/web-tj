@@ -198,7 +198,7 @@ export function useObsUpload() {
         })
     };
     const uploadEvent = function (err, result) {
-        console.log('Error---->' + err);
+        // console.log('Error---->' + err);
         // new Promise((resolve, reject) => {
         if (err) {
             if (isEnd.value) {
