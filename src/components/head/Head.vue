@@ -23,7 +23,7 @@
                         alt=""
                     />
                 </div>
-                <div class="pv-head" v-if="item.meta.activeKey =='light' && isDevelopment">
+                <div class="light-head" v-if="item.meta.activeKey =='light' && isDevelopment">
                     <img src="@/assets/img/head/light.png" alt=""/>
                     <!-- <img src="@/assets/img/head/light-info.png" alt="" class="light-pop"/> -->
                 </div>

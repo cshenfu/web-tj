@@ -5,7 +5,7 @@
             class="project-table"
             :loading="loading"
             :tableData="dataList"
-            :tableColumn="DRAFT_TABLE_LIST_CLOUMN"
+            :tableColumn="DRAFT_TABLE_PROPOSAL_LIST_CLOUMN"
             :page="page"
             @changePage="changePage"
         >
@@ -47,7 +47,7 @@
                         v-softDog="{
                             callback: editFile,
                             params: record,
-                            packageType: PACKAGE_TYPE.default,
+                            packageType: PACKAGE_TYPE.proposal,
                         }"
                         >编辑</span
                     >
@@ -56,7 +56,7 @@
                         v-softDog="{
                             callback: handleDeleteFile,
                             params: record,
-                            packageType: PACKAGE_TYPE.default,
+                            packageType: PACKAGE_TYPE.proposal,
                         }"
                         >删除</span
                     >
@@ -83,17 +83,15 @@
     import { ref, nextTick, onBeforeMount, onMounted, watch, computed } from 'vue';
     import DraftProjectSearchBar from './DraftProjectSearchBar.vue';
     import TableList from '@/components/tableList/TableList.vue';
-    import DeleteModalProject from '../../components/DeleteModalProject.vue';
+    import DeleteModalProject from '../../../components/DeleteModalProject.vue';
     import {
-        DRAFT_TABLE_LIST_CLOUMN
+        DRAFT_TABLE_PROPOSAL_LIST_CLOUMN,
     } from '../../project';
     import dayjs from 'dayjs';
     import { useRouter } from 'vue-router';
     import {useProjectHandle} from '../../useProject.js';
     import {PACKAGE_TYPE,} from '@/assets/js/static.js';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
-    import usePublicDataStore from '@/pinia/modules/public';
-    const publicDataStore = usePublicDataStore()
     const props = defineProps({
         draftListTotal: {
             type: Number,
@@ -113,7 +111,7 @@
     });
     const loading = ref(true);
     // 搜索
-    const handleSearch = (e) => {
+    const handleSearch = (e,val) => {
         searchCont.value = { ...e.searchKey };
         page.value.pageNo = e.page || 1;
         initData();
@@ -122,9 +120,9 @@
     const initData = async () => {
         dataList.value = [];
         searchCont.value.projectStatus = 1;
-        searchCont.value.itemType = PACKAGE_TYPE.default;
+        searchCont.value.itemType = PACKAGE_TYPE.proposal;
         let { initDataList } = await useProjectHandle();
-        await initDataList(searchCont.value, page, 1).then((res) => {
+        await initDataList(searchCont.value, page, PACKAGE_TYPE.proposal).then((res) => {
             dataList.value = res.dataLists.value;
             page.value.totalNum = res.total.value;
             loading.value = res.loading.value;
@@ -134,7 +132,7 @@
     const editFile = (file) => {
         sessionStorage.setItem('projectID', file.id);
         router.push({
-            path: publicDataStore.headActiveKey=='light' ? '/pv/create' : '/styleAI/create',
+            path: '/styleAI/createProposal',
             query: {
                 type: 'draft',
             },
@@ -170,7 +168,7 @@
     onMounted(() => {});
 </script>
 <style scoped lang="scss">
-    @import '../../project.scss';
+    @import '../../../project.scss';
     $primary-color: var(--theme);
     .my-draft-list {
         .my-project-list-search {

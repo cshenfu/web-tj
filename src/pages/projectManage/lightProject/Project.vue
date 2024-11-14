@@ -60,7 +60,6 @@
     import eventBus from '@/utils/eventBus.js';
     import usePublicDataStore from '@/pinia/modules/public';
     const publicDataStore = usePublicDataStore()
-    console.log('---数据我的项目---', publicDataStore);
     let areaDataStore = useAreaDataStore();
     const chooseTabs = (index) => {
         gtag('event', 'view_project_list', {
@@ -156,5 +155,5 @@
     })
 </script>
 <style scoped lang="scss">
-    @import './project.scss';
+    @import '../project.scss';
 </style>

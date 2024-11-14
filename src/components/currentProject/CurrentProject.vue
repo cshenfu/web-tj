@@ -191,10 +191,10 @@
     import lightVertical from '@/assets/img/light-vertical.png';
     import { ref, nextTick, toRefs, onBeforeMount, onMounted, watchEffect, computed, h } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
-    import DeleteModalProject from '@/pages/projectList/components/DeleteModalProject.vue';
-    import OptimizationModal from '@/pages/projectList/components/OptimizationModal.vue';
+    import DeleteModalProject from '@/pages/projectManage/components/DeleteModalProject.vue';
+    import OptimizationModal from '@/pages/projectManage/components/OptimizationModal.vue';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
-    import { useProjectHandle } from '@/pages/projectList/useProject';
+    import { useProjectHandle } from '@/pages/projectManage/windProject/useProject';
     import { PACKAGE_TYPE } from '@/assets/js/static.js';
     import { useObsUpload } from '@/components/obsClient/obsUpload.js';
     import printJS from 'print-js';
@@ -232,7 +232,7 @@
         let path = null;
         switch (file.itemType) {
             case 1:
-                path = publicDataStore.headActiveKey == 'light' ? '/pv/create' : '/styleAI/create';
+                path = publicDataStore.headActiveKey == 'light' ? '/light/create' : '/styleAI/create';
                 break;
             case 2:
                 path = '/styleAI/createAuto';
@@ -299,7 +299,7 @@
         let path;
         switch (file.itemType) {
             case 1:
-                path = publicDataStore.headActiveKey == 'light' ? '/pv/create' : '/styleAI/create';
+                path = publicDataStore.headActiveKey == 'light' ? '/light/create' : '/styleAI/create';
                 break;
             case 2:
                 path = '/styleAI/createAuto';
@@ -618,7 +618,7 @@
     };
     const goproject = ()=> {
         router.push({
-            path: publicDataStore.headActiveKey == 'light' ? '/pv/project' : '/styleAI/project'
+            path: publicDataStore.headActiveKey == 'light' ? '/light/project' : '/styleAI/project'
         })
     }
     onBeforeMount(() => {

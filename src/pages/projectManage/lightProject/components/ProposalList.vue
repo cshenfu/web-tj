@@ -279,8 +279,8 @@
     import  ProjectSearchBar from './ProjectSearchBar.vue';
     import TableList from '@/components/tableList/TableList.vue';
     import DropDownList from '@/components/tableList/components/DropDownList.vue';
-    import DeleteModalProject from './DeleteModalProject.vue';
-    import OptimizationModal from './OptimizationModal.vue';
+    import DeleteModalProject from '../../components/DeleteModalProject.vue';
+    import OptimizationModal from '../../components/OptimizationModal.vue';
     import { MY_TABLE_PROPOSAL_LIST_CLOUMN, PROJECT_STATUS,applyConditionalStatus } from '../project';
     import { message, Modal } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
@@ -566,7 +566,7 @@
     });
 </script>
 <style scoped lang="scss">
-    @import '../project.scss';
+    @import '../../project.scss';
     $primary-color: var(--theme);
     .my-project-list {
         .my-project-list-search {

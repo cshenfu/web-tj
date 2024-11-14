@@ -113,7 +113,7 @@ onMounted(() => {
 
 </script>
 <style scoped lang='scss'>
-@import '../../project.scss';
+@import '../../../project.scss';
 
 .my-project-list-search {
     display: flex;

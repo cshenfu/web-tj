@@ -137,5 +137,5 @@
     })
 </script>
 <style scoped lang="scss">
-    @import '../project.scss';
+    @import '../../project.scss';
 </style>

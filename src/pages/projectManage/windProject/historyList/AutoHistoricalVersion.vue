@@ -166,7 +166,7 @@
 <script setup>
     import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed } from 'vue';
     import TableList from '@/components/tableList/TableList.vue';
-    import DeleteModalProject from '../components/DeleteModalProject.vue';
+    import DeleteModalProject from '../../components/DeleteModalProject.vue';
     import {
         MY_AUTO_HISTORY_TABLE_LIST_CLOUMN,
         getAreaData,
@@ -377,7 +377,7 @@
     });
 </script>
 <style scoped lang="scss">
-    @import '../project.scss';
+    @import '../../project.scss';
     @import './historyList.scss';
     $primary-color: var(--theme);
     .my-project-list {
