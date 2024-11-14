@@ -13,8 +13,8 @@ routers.beforeEach((to, from, next) => {
     next();
 });
 routers.onError(error => {
-    // if (error.message.includes("Failed to fetch dynamically imported module")) {
-    //     window.location.href = window.location.origin + toPath.fullPath;
-    // }
+    if (error.message.includes("Failed to fetch dynamically imported module")) {
+        window.location.href = window.location.origin + toPath.fullPath;
+    }
 });
 export default routers;
