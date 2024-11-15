@@ -23,6 +23,7 @@
     "ant-design-vue": "^4.0.7",
     "axios": "^1.6.1",
     "dayjs": "^1.11.10",
+    "disable-devtool": "^0.3.8",
     "echarts": "^5.4.3",
     "esdk-obs-browserjs": "^3.20.7",
     "file-saver": "^2.0.5",

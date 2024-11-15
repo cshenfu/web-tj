@@ -490,14 +490,16 @@
     };
     // 第三步参数默认值显示
     const onInitParam = async () => {
-        const data = await getThreeStepParam({
-            id: sessionStorage.getItem('projectID'),
-        });
+        const data = await getThreeStepParam(sessionStorage.getItem('projectID')
+        );
         console.log(data);
         if (data && data.code == 200) {
             const requiredData = data.data;
             dataSource.value.map((ele) => {
                 ele.default = requiredData[ele.dataIndex];
+                if(ele.dataIndex == 'deviceWarranty') {
+                    updateRangeYearEvent(requiredData[ele.dataIndex]);
+                }
             });
             // 如果是调整，需要渲染新的特殊字段（名称为动态）
             if (route.query.type == 'edit') {
@@ -584,7 +586,7 @@
     };
     // 调整数据回显
     const echoData = async () => {
-        const data = await selectProjectInfoById({ id: sessionStorage.getItem('projectID') });
+        const data = await selectProjectInfoById(sessionStorage.getItem('projectID'));
         if (data && data.code == 200) {
             const projectDetail = data.data.projectDetailDTO
                 ? JSON.parse(JSON.stringify(data.data.projectDetailDTO))

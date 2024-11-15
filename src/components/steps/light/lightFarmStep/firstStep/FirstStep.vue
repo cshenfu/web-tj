@@ -595,6 +595,30 @@
             return Promise.resolve();
         }
     };
+    // 验证倾向光伏组件
+    const validatePreferPvMondule = async (_rule, value) => {
+        if (value) {
+            if (formState.value.preferPvMonduleGroup.length) {
+                return Promise.resolve();
+            } else {
+                return Promise.reject('请选择要提交的倾向光伏组件！');
+            }
+        } else {
+            return Promise.resolve();
+        }
+    };
+    // 验证倾向逆变器
+    const validatePreferTendInverter = async (_rule, value) => {
+        if (value) {
+            if (formState.value.preferTendInverterGroup.length) {
+                return Promise.resolve();
+            } else {
+                return Promise.reject('请选择要提交的倾向逆变器！');
+            }
+        } else {
+            return Promise.resolve();
+        }
+    };
     const rules = reactive({
         projectName: [
             {
@@ -676,12 +700,14 @@
         preferPvMondule: [
             {
                 required: true,
+                validator: validatePreferPvMondule,
             }
         ],
         // 倾向逆变器
         preferTendInverter: [
             {
                 required: true,
+                validator: validatePreferTendInverter,
             }
         ],
         // 组件最低点离地高度
