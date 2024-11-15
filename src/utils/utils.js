@@ -5,8 +5,8 @@ const checkLogIsOpen = () => {
       function testDebugger() {
         var d = new Date();
         debugger;
+        sessionStorage.clear()
         if (new Date() - d > 10) {
-          sessionStorage.clear()
           window.location.replace("about:blank");
           document.body.innerHTML = '<div style="color:red;font-size:18px;margin:20px">年轻人，不要太好奇</div>';
           window.location.replace("about:blank");
@@ -39,10 +39,11 @@ const isDisabledDevtool = () => {
   if (process.env.NODE_ENV == 'production') {    
       disableDevtool({
         // 配置选项
-        md5:'47bce5c74f589f4867dbd57e9ca9f808', // 线上环境跳过校验 路径拼接ddtk=aaa
+        // md5:'47bce5c74f589f4867dbd57e9ca9f808', // 线上环境跳过校验 路径拼接ddtk=aaa
         clearIntervalWhenDevOpenTrigger: true,
         clearLog:false,
         disableMenu:false,
+        rewriteHTML:'<div style="color:red;font-size:18px;margin:20px">年轻人，不要太好奇</div>',
         ondevtoolopen: (type,next) => {
             sessionStorage.clear()
             window.location.replace("about:blank");
