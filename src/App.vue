@@ -4,7 +4,7 @@ import zhCN from 'ant-design-vue/es/locale/zh_CN';
   // import copyRight from './components/copyRight/CopyRight.vue';
   import { onBeforeUpdate, onMounted, watch } from 'vue';
   import customerService from './components/customerService/customerService.vue';
-  import {checkLogIsOpen} from './utils/utils.js'
+  import {checkLogIsOpen,isDisabledDevtool} from './utils/utils.js'
   import dayjs from 'dayjs';
   import 'dayjs/locale/zh-cn';
   import usePublicDataStore from '@/pinia/modules/public';
@@ -12,7 +12,8 @@ import zhCN from 'ant-design-vue/es/locale/zh_CN';
   dayjs.locale('zh-cn');
   const publicDataStore = usePublicDataStore()
 onMounted(()=> {
-  checkLogIsOpen()
+  isDisabledDevtool()
+  // checkLogIsOpen()
   // document.addEventListener('keydown', function(event){
   //   return 123 != event.keyCode || (event.returnValue = false)
   // });
