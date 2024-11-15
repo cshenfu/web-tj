@@ -1,6 +1,6 @@
 import disableDevtool from 'disable-devtool';
 const checkLogIsOpen = () => {
-  if (process.env.NODE_ENV == 'development') {
+  if (process.env.NODE_ENV == 'production') {
     (function noDebugger() {
       function testDebugger() {
         var d = new Date();
@@ -36,7 +36,7 @@ const checkLogIsOpen = () => {
 const isDisabledDevtool = () => {
   console.log('disable devtool',process.env.NODE_ENV);
   
-  if (process.env.NODE_ENV == 'development') {    
+  if (process.env.NODE_ENV == 'production') {    
       disableDevtool({
         // 配置选项
         // md5:'47bce5c74f589f4867dbd57e9ca9f808', // 线上环境跳过校验 路径拼接ddtk=aaa
