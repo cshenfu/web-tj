@@ -1,7 +1,7 @@
 import { publicService } from '@/api/base';
 // 第三步参数默认值获取
 export async function getThreeStepParam(data) {
-    return await publicService.post('/web/project/getThreeStepSunParam', data);
+    return await publicService.post('/web/project/getThreeStepSunParam?projectId=' + data);
 }
 // // 提交第三步参数表单数据
 // export async function submitThreeStepParam(data) {

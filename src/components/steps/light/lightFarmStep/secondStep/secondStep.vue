@@ -939,7 +939,7 @@
                 isCanDeployableAreaData,
                 iceThickness,
                 dirtyLevel,
-            } = result.data;
+            } = result.data.pvProjectInfoRespDTO;
             formState.value = {
                 substationRatedVoltage: !substationRatedVoltage
                     ? 1

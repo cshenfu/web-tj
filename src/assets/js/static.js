@@ -35,7 +35,7 @@ const fileIconList = {
     'default':  1,
     'auto': 2,
     'proposal': 3,
-    'lightDefault': 1,
+    'lightDefault': 4,
   }
   // 天地图Key
   const tdKey = $config_tdKey;
