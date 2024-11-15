@@ -177,7 +177,7 @@
                         v-softDog="{
                             callback: checkFile,
                             params: record,
-                            packageType: PACKAGE_TYPE.default,
+                            packageType: PACKAGE_TYPE.lightDefault,
                         }"
                         v-if="record.projectStatus == 5"
                         >预览</span
@@ -187,7 +187,7 @@
                         v-softDog="{
                             callback: downloadFile,
                             params: record,
-                            packageType: PACKAGE_TYPE.default,
+                            packageType: PACKAGE_TYPE.lightDefault,
                         }"
                         v-if="record.projectStatus == 5"
                         >下载</span
@@ -197,7 +197,7 @@
                         v-softDog="{
                             callback: handleChangeFile,
                             params: record,
-                            packageType: PACKAGE_TYPE.default,
+                            packageType: PACKAGE_TYPE.lightDefault,
                         }"
                         >调整</span
                     >
@@ -206,7 +206,7 @@
                         v-softDog="{
                             callback: handleDeleteFile,
                             params: record,
-                            packageType: PACKAGE_TYPE.default,
+                            packageType: PACKAGE_TYPE.lightDefault,
                         }"
                         v-if="record.projectStatus !== 5"
                     >
@@ -218,21 +218,21 @@
                                 <li class="operation-btn-more-li" @click="showModalEvent">
                                     资质盖章
                                 </li>
-                                <li
+                                <!-- <li
                                     class="operation-btn-more-li"
                                     v-softDog="{
                                         callback: handleChangeAllFile,
                                         params: record,
-                                        packageType: PACKAGE_TYPE.default,
+                                        packageType: PACKAGE_TYPE.lightDefault,
                                     }"
                                     >一键优化</li
-                                >
+                                > -->
                                 <li
                                     class="operation-btn-more-li"
                                     v-softDog="{
                                         callback: printFile,
                                         params: record,
-                                        packageType: PACKAGE_TYPE.default,
+                                        packageType: PACKAGE_TYPE.lightDefault,
                                     }"
                                     >打印</li
                                 >
@@ -241,7 +241,7 @@
                                     v-softDog="{
                                         callback: handleDeleteFile,
                                         params: record,
-                                        packageType: PACKAGE_TYPE.default,
+                                        packageType: PACKAGE_TYPE.lightDefault,
                                     }"
                                     >删除</li
                                 >
@@ -360,7 +360,7 @@
     // 初始化数据
     const initData = async () => {
         dataList.value = [];
-        searchCont.value.itemType = PACKAGE_TYPE.default;
+        searchCont.value.itemType = PACKAGE_TYPE.lightDefault;
         let { initDataList } = await useProjectHandle();
         const fieldsToCheck = [
             'installedCapacity',
@@ -374,7 +374,7 @@
             'internalRateReturnAfterTax',
             'internalRateReturnBeforeTax'
         ];
-        await initDataList(searchCont.value, page, 1).then((res) => {
+        await initDataList(searchCont.value, page, 4).then((res) => {
             dataList.value = res.dataLists.value.map((item) => {
                 return applyConditionalStatus(item, fieldsToCheck, item.projectStatus == 5)
             });

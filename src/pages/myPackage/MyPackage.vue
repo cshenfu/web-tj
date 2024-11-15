@@ -92,6 +92,7 @@ const valueToDataMap = new Map([
   [1, MEMO_LIST.default],
   [2, MEMO_LIST.default],
   [3, MEMO_LIST.proposal],
+  [4, MEMO_LIST.default]
 ])
 const allPackageData = ref([])
 const tabLists = ref([])
