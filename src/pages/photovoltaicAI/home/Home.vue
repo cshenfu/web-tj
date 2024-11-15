@@ -117,8 +117,8 @@
     import { PACKAGE_TYPE } from '@/assets/js/static.js';
     import { Modal } from 'ant-design-vue';
 
-    import windBg from '@/assets/img/index/light-bg.png';
-    import windBtnIcon from '@/assets/img/index/light-btn.png';
+    import lightBg from '@/assets/img/index/light-bg.png';
+    import lightBtnIcon from '@/assets/img/index/light-btn.png';
 
     const router = useRouter();
     const messageType = ref(4);
@@ -130,9 +130,9 @@
             params: 1,
             title: '一键生成光伏电场可行性研究报告',
             subTitle: '光伏电场',
-            type: 'default',
-            bg: windBg,
-            btn: windBtnIcon,
+            type: 'lightDefault',
+            bg: lightBg,
+            btn: lightBtnIcon,
         },
     ]);
     const reporting = useDebounceFn(async (type) => {
