@@ -975,8 +975,8 @@
                 });
                 formState.value[detailObj[key]] = dataKey ? checkData : [];
             }
-            let points = result.data.accessSubstationPoints
-                ? JSON.parse(result.data.accessSubstationPoints)
+            let points = result.data.pvProjectInfoRespDTO.accessSubstationPoints
+                ? JSON.parse(result.data.pvProjectInfoRespDTO.accessSubstationPoints)
                 : [];
             formState.value.accessSubstationLng = points?.length > 0 ? points[0] : '';
             formState.value.accessSubstationLat = points?.length > 1 ? points[1] : '';

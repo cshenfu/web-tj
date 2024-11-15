@@ -588,8 +588,8 @@
     const echoData = async () => {
         const data = await selectProjectInfoById(sessionStorage.getItem('projectID'));
         if (data && data.code == 200) {
-            const projectDetail = data.data.projectDetailDTO
-                ? JSON.parse(JSON.stringify(data.data.projectDetailDTO))
+            const projectDetail = data.data.pvProjectFinanceRespDTO
+                ? JSON.parse(JSON.stringify(data.data.pvProjectFinanceRespDTO))
                 : {};
             dataSource.value.map((ele) => {
                 // if (projectDetail[ele.dataIndex] !== ele.default) {
@@ -679,7 +679,7 @@
                 if (type == 1) {
                     // 保存成草稿停留在当前页面
                 } else {
-                    router.push({ path: '/reportResult' });
+                    router.push({ path: '/light/reportResult' });
                 }
             } else {
                 formLoading.value = false;
@@ -715,22 +715,22 @@
             uniqueIdentification: sessionStorage.getItem('uniqueIdentification'),
             projectAdjustOneStepFlag: false,
             projectAdjustFlag: route.query.type == 'edit',
-            projectDetail: formateResult,
+            sunProjectDetail: formateResult,
         };
         // 如果是草稿传特殊字段
         type == 1 && (params.isDraft = true);
         if (route.query.type == 'draft') {
-            params.projectDetail.id = projectDetailID.value;
+            params.sunProjectDetail.id = projectDetailID.value;
         }
         if (route.query.type == 'edit') {
             params.projectId = sessionStorage.getItem('projectID');
-            params.projectDetail.id = projectDetailID.value;
+            params.sunProjectDetail.id = projectDetailID.value;
             params.projectAdjustId = sessionStorage.getItem('originProjectID');
             const formatSpeParParams = (parsArr) => {
                 parsArr.map((ele) => {
                     const index = getIndex(ele);
                     if (index > -1) {
-                        params.projectDetail[ele] = JSON.stringify({
+                        params.sunProjectDetail[ele] = JSON.stringify({
                             name: dataSource.value[index].name,
                             equipmentFee:
                                 dataSource.value[index].price || dataSource.value[index].default,
@@ -744,12 +744,12 @@
         } else {
             // 新增创建、草稿编辑不传这几个特殊字段数据
             ['windGroupJson', 'towerJson', 'boosterJson', 'svgGroupJson'].forEach((ele) => {
-                delete params.projectDetail[ele];
+                delete params.sunProjectDetail[ele];
             });
         }
         params.obsPath = sessionStorage.getItem('obsFilePath');
         console.log(params);
-        // debugger;
+        debugger;
         if (route.query.type == 'edit') {
             if (isDeductTimes.value) {
                 Modal.confirm({
