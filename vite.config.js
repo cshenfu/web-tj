@@ -7,8 +7,10 @@ import visualizer from 'rollup-plugin-visualizer';
 import * as path from 'path';
 import vitePluginRequire from 'vite-plugin-require';
 import { createHtmlPlugin } from 'vite-plugin-html'
+import writeVersion from './src/utils/versionUpdatePlugin';
 // https://vitejs.dev/config/
 const env = process.env;
+const now = new Date().getTime();
 const htmlParams = {
     styleAI: {
       minify: 'terser',
@@ -76,7 +78,8 @@ module.exports = defineConfig({
         }],
     },
     define: {
-        'process.env': process.env
+        'process.env': process.env,
+        __APP_VERSION__: JSON.stringify(now),
     },
     plugins: [
         // commonjs(),
@@ -101,6 +104,9 @@ module.exports = defineConfig({
             filters: '/.js$|.jsx$|.vue$'
         }),
         createHtmlPlugin(env.PACK_NAME?htmlParams[env.PACK_NAME]:htmlParams.default),
+        writeVersion({
+            version: now
+        })
     ],
     build: {
         chunkSizeWarningLimit: 3000,
