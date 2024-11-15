@@ -112,8 +112,8 @@ module.exports = defineConfig({
             compress: {
                 // drop_console: env.NODE_ENV === 'production',
                 drop_console: false,  // 需要检测控制台是否开启
-                drop_debugger:env.NODE_ENV === 'production',
-                // drop_debugger: false, // 需要检测控制台是否开启
+                // drop_debugger:env.NODE_ENV === 'production',
+                drop_debugger: false, // 需要检测控制台是否开启
             },
         },
         rollupOptions: {
