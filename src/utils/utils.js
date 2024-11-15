@@ -5,8 +5,8 @@ const checkLogIsOpen = () => {
       function testDebugger() {
         var d = new Date();
         debugger;
+        sessionStorage.clear()
         if (new Date() - d > 10) {
-          sessionStorage.clear()
           window.location.replace("about:blank");
           document.body.innerHTML = '<div style="color:red;font-size:18px;margin:20px">年轻人，不要太好奇</div>';
           window.location.replace("about:blank");
@@ -43,7 +43,6 @@ const isDisabledDevtool = () => {
         clearIntervalWhenDevOpenTrigger: true,
         clearLog:false,
         disableMenu:false,
-        url:'about:blank',
         rewriteHTML:'<div style="color:red;font-size:18px;margin:20px">年轻人，不要太好奇</div>',
         ondevtoolopen: (type,next) => {
             sessionStorage.clear()
