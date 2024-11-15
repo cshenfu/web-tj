@@ -12,7 +12,7 @@ import zhCN from 'ant-design-vue/es/locale/zh_CN';
   dayjs.locale('zh-cn');
   const publicDataStore = usePublicDataStore()
 onMounted(()=> {
-  isDisabledDevtool()
+  // isDisabledDevtool()
   // checkLogIsOpen()
   // document.addEventListener('keydown', function(event){
   //   return 123 != event.keyCode || (event.returnValue = false)
