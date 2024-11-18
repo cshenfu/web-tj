@@ -297,12 +297,24 @@
             value: 110,
         },
         {
+            label: '115m',
+            value: 115,
+        },
+        {
             label: '120m',
             value: 120,
         },
         {
+            label: '125m',
+            value: 125,
+        },
+        {
             label: '130m',
             value: 130,
+        },
+        {
+            label: '135m',
+            value: 135,
         },
         {
             label: '140m',
