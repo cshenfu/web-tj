@@ -48,7 +48,7 @@
                 </a-tabs>
             </div>
             <div class="result-content-footer">
-                <span @click="checkShowHidden('booster')" :class="pointShowKey['booster'] ? '': 'disabledSpan'">
+                <span @click="checkShowHidden('tower')" :class="pointShowKey['tower'] ? '': 'disabledSpan'">
                     <iconpark-icon size="13" name="cefengta"></iconpark-icon>
                     测风塔
                 </span>
@@ -133,7 +133,7 @@
     const pointShowKey = ref({
         'fan': true,
         'fan1': true,
-        'booster': true,
+        'tower': true,
     });
     const powerData = ref([]);
     const fanExcelData = ref([]);
