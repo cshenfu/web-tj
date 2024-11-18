@@ -48,17 +48,17 @@
                 </a-tabs>
             </div>
             <div class="result-content-footer">
-                <span>
+                <span @click="checkShowHidden('booster')" :class="pointShowKey['booster'] ? '': 'disabledSpan'">
                     <iconpark-icon size="13" name="cefengta"></iconpark-icon>
                     测风塔
                 </span>
                 <a-divider type="vertical" />
-                <span>
+                <span @click="checkShowHidden('fan')" :class="pointShowKey['fan'] ? '': 'disabledSpan'">
                     <iconpark-icon size="14" name="fengji" style="color: #ffd72b"></iconpark-icon>
                     推荐风机
                 </span>
                 <a-divider type="vertical" />
-                <span>
+                <span @click="checkShowHidden('fan1')" :class="pointShowKey['fan1'] ? '': 'disabledSpan'">
                     <iconpark-icon size="14" name="fengji" style="color: #7df9ff"></iconpark-icon>
                     备选风机
                 </span>
@@ -130,6 +130,11 @@
             data: '--/--',
         },
     ]);
+    const pointShowKey = ref({
+        'fan': true,
+        'fan1': true,
+        'booster': true,
+    });
     const powerData = ref([]);
     const fanExcelData = ref([]);
     // 请求主要数据
@@ -328,6 +333,14 @@
             getDevicePointEvent();
         }
     });
+    // 控制地图点位显示隐藏
+    const checkShowHidden = (type) => {
+        pointShowKey.value[type] = !pointShowKey.value[type];
+        eventBus.emit('updateShowHidden', {
+            type: type,
+            isShow: pointShowKey.value[type]
+        });
+    }
 </script>
 <style scoped lang="scss">
     .pdf-header {
@@ -518,8 +531,12 @@
                 display: flex;
                 align-items: center;
                 padding: 8px 16px;
+                cursor: pointer;
                 iconpark-icon {
                     margin-right: 8px;
+                }
+                &.disabledSpan{
+                    color: rgba(255, 255, 255, 0.54);
                 }
             }
             :deep(.ant-divider-vertical) {
