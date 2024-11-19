@@ -750,7 +750,7 @@
         }
         params.obsPath = sessionStorage.getItem('obsFilePath');
         console.log(params);
-        debugger;
+        // debugger;
         if (route.query.type == 'edit') {
             if (isDeductTimes.value) {
                 Modal.confirm({
