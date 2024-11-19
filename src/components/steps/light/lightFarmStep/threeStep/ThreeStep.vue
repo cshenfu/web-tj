@@ -706,6 +706,7 @@
         const formateResult = {
             projectId: sessionStorage.getItem('projectID'),
         };
+        dataSource.value = [...editTableRef.value.dataList];
         editTableRef.value.dataList.map((ele) => {
             formateResult[ele.dataIndex] = ele.price || ele.price == 0 ? ele.price : ele.default;
         });
