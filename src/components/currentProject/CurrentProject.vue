@@ -199,7 +199,7 @@
     import { useObsUpload } from '@/components/obsClient/obsUpload.js';
     import printJS from 'print-js';
     import { message } from 'ant-design-vue';
-    import { getSimpleCapacityList, getProjectListIsCheck } from '@/api/modules/home';
+    import { getSimpleCapacityList, getProjectListIsCheck, getSimpleCapacityLightList } from '@/api/modules/home';
     import dayjs from 'dayjs';
     import { postLog } from '@/api/modules/userLog.js';
     import DropDownList from '@/components/tableList/components/DropDownList.vue';
@@ -591,7 +591,7 @@
         projectList.value = [];
         try {
             let userId = sessionStorage.getItem('userId');
-            let res = await getSimpleCapacityList(userId);
+            let res = publicDataStore.headActiveKey == 'light' ? await getSimpleCapacityLightList(userId) : await getSimpleCapacityList(userId);
 
             if (res.data && res.data.length > 0) {
                 projectList.value = res.data.map((item) => {

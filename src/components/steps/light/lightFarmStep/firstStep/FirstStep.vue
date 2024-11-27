@@ -616,7 +616,11 @@
     const validatePreferTendInverter = async (_rule, value) => {
         if (value) {
             if (formState.value.preferTendInverterGroup.length) {
-                return Promise.resolve();
+                if (formState.value.preferTendInverterGroup.length > 2) {
+                    return Promise.reject('至多选择两种倾向逆变器！');
+                } else {
+                    return Promise.resolve();
+                }
             } else {
                 return Promise.reject('请选择要提交的倾向逆变器！');
             }
