@@ -47,7 +47,7 @@
                         v-softDog="{
                             callback: editFile,
                             params: record,
-                            packageType: PACKAGE_TYPE.default,
+                            packageType: PACKAGE_TYPE.lightDefault,
                         }"
                         >编辑</span
                     >
@@ -56,7 +56,7 @@
                         v-softDog="{
                             callback: handleDeleteFile,
                             params: record,
-                            packageType: PACKAGE_TYPE.default,
+                            packageType: PACKAGE_TYPE.lightDefault,
                         }"
                         >删除</span
                     >
@@ -122,9 +122,9 @@
     const initData = async () => {
         dataList.value = [];
         searchCont.value.projectStatus = 1;
-        searchCont.value.itemType = PACKAGE_TYPE.default;
+        searchCont.value.itemType = PACKAGE_TYPE.lightDefault;
         let { initDataList } = await useProjectHandle();
-        await initDataList(searchCont.value, page, 1).then((res) => {
+        await initDataList(searchCont.value, page, searchCont.value.itemType).then((res) => {
             dataList.value = res.dataLists.value;
             page.value.totalNum = res.total.value;
             loading.value = res.loading.value;

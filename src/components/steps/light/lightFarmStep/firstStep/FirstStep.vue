@@ -111,7 +111,7 @@
                         label: '有', value: 1
                     }]" />
                     <a-form-item v-if="formState.preferPvMondule == 1" style="margin-top: 16px;margin-bottom: -24px;" label="" name="preferPvMonduleGroup">
-                        <a-checkbox-group v-model:value="formState.preferPvMonduleGroup" name="checkboxgroup" :options="preferPvMonduleGroupOptions" />
+                        <a-checkbox-group @change="onCheckFormFields('preferPvMondule')" v-model:value="formState.preferPvMonduleGroup" name="checkboxgroup" :options="preferPvMonduleGroupOptions" />
                     </a-form-item>
                 </a-form-item>
                 <a-form-item label="倾向逆变器" name="preferTendInverter">
@@ -121,7 +121,7 @@
                         label: '有', value: 1
                     }]" />
                     <a-form-item v-if="formState.preferTendInverter == 1" style="margin-top: 16px;margin-bottom: -24px;" label="" name="preferTendInverterGroup">
-                        <a-checkbox-group v-model:value="formState.preferTendInverterGroup" name="checkboxgroup" :options="preferTendInverterGroupOptions" />
+                        <a-checkbox-group @change="onCheckFormFields('preferTendInverter')" v-model:value="formState.preferTendInverterGroup" name="checkboxgroup" :options="preferTendInverterGroupOptions" />
                     </a-form-item>
                 </a-form-item>
                 <a-form-item label="组件最低点离地高度" name="pvMonduleLowAlt">
@@ -132,6 +132,7 @@
                     }]" />
                     <a-form-item v-if="formState.pvMonduleLowAlt == 1" style="margin-top: 16px;margin-bottom: -24px;" label="高度m" name="pvMonduleLowAltValue">
                         <a-input-number
+                            @change="onCheckFormFields('pvMonduleLowAlt')"
                             placeholder="默认0.3"
                             v-model:value="formState.pvMonduleLowAltValue"
                             :controls="false"
@@ -425,6 +426,10 @@
             eventBus.emit('fanDisabled', false);
         }
     };
+    // 手动触发表单部分字段验证
+    const onCheckFormFields = (fields) => {
+        formRef.value.validateFields([fields]);
+    }
     onBeforeMount(() => {
         getPayDictionary();
     });
@@ -611,7 +616,11 @@
     const validatePreferTendInverter = async (_rule, value) => {
         if (value) {
             if (formState.value.preferTendInverterGroup.length) {
-                return Promise.resolve();
+                if (formState.value.preferTendInverterGroup.length > 2) {
+                    return Promise.reject('至多选择两种倾向逆变器！');
+                } else {
+                    return Promise.resolve();
+                }
             } else {
                 return Promise.reject('请选择要提交的倾向逆变器！');
             }

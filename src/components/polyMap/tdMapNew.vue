@@ -24,6 +24,7 @@
     // import geoJsonData from './STHX.json';
     const areaPolygon = ref(0);
     let map = null;
+    let points;
     let marker;
     const zoom = ref(4);
     let T = window.T;
@@ -117,7 +118,7 @@
     // 添加多边形拐点
     const addPolygon = async (pointData, type) => {
         areaPolygon.value = 0;
-        const points = formatPolygonData(pointData);
+        points = formatPolygonData(pointData);
         // console.log(points);
         if (!map) {
             await onInitMap();
@@ -189,7 +190,6 @@
             console.log('总面积(平方千米)，', areaPolygon.value / 1000000);
             sessionStorage.setItem('areaPolygon', areaPolygon.value / 1000000);
         } else {
-            
             sessionStorage.setItem('areaPolygon', 0);
         }
         console.log('坐标点',points);
@@ -294,7 +294,7 @@
 
         for (let i = 0; i < fanData.length; i++) {
             const point = new T.LngLat(fanData[i].longitude, fanData[i].latitude);
-            const marker = new T.Marker(point, {
+            marker = new T.Marker(point, {
                 type: type,
                 icon: icon,
                 // zIndexOffset: 100,
@@ -372,6 +372,18 @@
             map.setZoom(zoom.value);
         }
     };
+    // 显示隐藏坐标点
+    const controlShowHidden = ({type, isShow}) => {
+        const allMarkers = map.getOverlays();
+        const formatMarkers = [];
+        allMarkers.length &&
+            allMarkers.forEach((item) => {
+                if (item.options && item.options.type === type) {
+                    formatMarkers.push(item);
+                    isShow ? item.show() : item.hide();
+                }
+            });
+    }
     onMounted(() => {
         nextTick(() => {
             onInitMap();
@@ -407,6 +419,10 @@
             });
             eventBus.on('setFanInfo', (label) => {
                 label && getSelectFanToWinInfo(label);
+            });
+            eventBus.on('updateShowHidden', ({type, isShow}) => {
+                console.log('事件传过来更新显示隐藏装填type', type);
+                type && controlShowHidden({type, isShow});
             })
         });
     });
@@ -434,6 +450,7 @@
         eventBus.off('uploadSubStation');
         eventBus.off('uploadAvoid');
         eventBus.off('setFanInfo');
+        eventBus.off('updateShowHidden'); 
     });
     defineExpose({
         resizeMapView,

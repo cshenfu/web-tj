@@ -143,7 +143,7 @@ const getPackageDetailInfoEvent = () => {
 const getAllPackageData = async ()=> {
   try {
       let params = {
-          dictType: 'item_type',
+          dictType: publicDataStore.headActiveKey == 'light' ? 'pv_item_type' : 'item_type',
       }
       let res = await getDictionary(params);
       if((res.code === 200) && (res.data && res.data.length)){

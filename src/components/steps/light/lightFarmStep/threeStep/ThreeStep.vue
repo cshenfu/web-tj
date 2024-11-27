@@ -307,6 +307,7 @@
             min: 0,
             max: 1000000,
             type: '用地费用',
+            isEdit: true,
         },
         {
             name: '青苗补偿费',
@@ -327,6 +328,7 @@
             min: 0,
             max: 1000000,
             type: '用地费用',
+            isEdit: true,
         },
         {
             name: '林地补偿费',
@@ -347,6 +349,7 @@
             min: 0,
             max: 1000000,
             type: '用地费用',
+            isEdit: true,
         },
         {
             name: '基本预备费费率',
@@ -706,6 +709,7 @@
         const formateResult = {
             projectId: sessionStorage.getItem('projectID'),
         };
+        dataSource.value = [...editTableRef.value.dataList];
         editTableRef.value.dataList.map((ele) => {
             formateResult[ele.dataIndex] = ele.price || ele.price == 0 ? ele.price : ele.default;
         });
@@ -749,7 +753,7 @@
         }
         params.obsPath = sessionStorage.getItem('obsFilePath');
         console.log(params);
-        debugger;
+        // debugger;
         if (route.query.type == 'edit') {
             if (isDeductTimes.value) {
                 Modal.confirm({
