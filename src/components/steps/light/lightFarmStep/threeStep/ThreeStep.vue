@@ -531,9 +531,9 @@
                             };
                         } else if (index == 20) {
                             return {
-                                rowSpan: 8,
+                                rowSpan: route.query.type == 'edit' ? 8 : 5,
                             };
-                        } else if (index == 28) {
+                        } else if (route.query.type == 'edit' ? index == 28 : index == 25) {
                             return {
                                 rowSpan: 1,
                             };

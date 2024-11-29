@@ -1207,7 +1207,8 @@
         const data = await selectProjectInfoById(projectID);
         if (data && data.code == 200) {
             // const infos = data.data;
-            const infos = Object.assign(data.data.pvProjectInfoRespDTO, data.data.pvProjectMainRespDTO);
+            console.log(data.data);
+            const infos = Object.assign(data.data?.pvProjectInfoRespDTO, data.data?.pvProjectMainRespDTO);
             console.log(infos);
             sessionStorage.setItem('currentProjectCapacity', infos.currentProjectCapacity);
             formState.value = Object.assign(
@@ -1225,10 +1226,10 @@
                     boosterStationLocations: JSON.parse(infos.boosterStationLocations), // 升压站点位数据
                     rentalPayType: infos.rentalPayType ? `${infos.rentalPayType}` : null, // 支付方式
                     surfaceVegetation: infos.surfaceVegetation, // 地表植被
-                    preferPvMondule: JSON.parse(infos.preferPvMondule).length ? 1 : 0, // 倾向光伏组件
-                    preferPvMonduleGroup: JSON.parse(infos.preferPvMondule),
-                    preferTendInverter: JSON.parse(infos.preferTendInverter).length ? 1 : 0, // 倾向逆变器
-                    preferTendInverterGroup: JSON.parse(infos.preferTendInverter),
+                    preferPvMondule: infos.preferPvMondule && JSON.parse(infos.preferPvMondule).length ? 1 : 0, // 倾向光伏组件
+                    preferPvMonduleGroup: infos.preferPvMondule ? JSON.parse(infos.preferPvMondule) : [],
+                    preferTendInverter: infos.preferTendInverter && JSON.parse(infos.preferTendInverter).length ? 1 : 0, // 倾向逆变器
+                    preferTendInverterGroup: infos.preferTendInverter ? JSON.parse(infos.preferTendInverter) : [],
                     pvMonduleLowAlt: 1, // 组件最低离地高度
                     pvMonduleLowAltValue: infos.pvMonduleLowAlt
                 },
