@@ -28,6 +28,11 @@ export async function saveYieldByProjectId(data) {
 export async function getDataStatistics(data) {
     return await publicService.get(`/web/project/count/${data}`);
 }
+// 获取数据统计(光伏)
+export async function getDataLightStatistics(data) {
+    // return await publicService.get(`/web/pv/project/count/${data}`);
+    return await publicService.get(`/web/project/count/${data}`);
+}
 // 校验调整项目是否需要扣减套餐次数(适用于风电可研和项目建议书)
 export async function checkAdjustProjectIsDeductTimes(projectId) {
     return await publicService.get(`/web/project/queryIsDeductTimesByAdjustProjectId?projectId=${projectId}`);

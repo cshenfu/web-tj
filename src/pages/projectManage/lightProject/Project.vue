@@ -56,7 +56,7 @@
     import { useRoute, useRouter } from 'vue-router';
     import { getProvince } from '@/api/modules/base';
     import useAreaDataStore from '@/pinia/modules/areaData';
-    import {getDataStatistics} from '@/api/modules/project';
+    import {getDataStatistics, getDataLightStatistics} from '@/api/modules/project';
     import eventBus from '@/utils/eventBus.js';
     import usePublicDataStore from '@/pinia/modules/public';
     const publicDataStore = usePublicDataStore()
@@ -95,7 +95,7 @@
     const getAllCount = async () => {
         try {
             let data =sessionStorage.getItem('userId')
-            const res = await getDataStatistics(data);
+            const res = publicDataStore.headActiveKey == 'light' ? await getDataLightStatistics(data) : await getDataStatistics(data);
             if (res.code === 200 && res.data) {
                 areaDataStore.allDataCount  =res.data
                 windTypeNum.value = res.data?.windTypeProjectCount?.windTypeNum;
