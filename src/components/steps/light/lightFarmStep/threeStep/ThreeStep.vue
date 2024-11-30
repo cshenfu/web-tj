@@ -427,7 +427,7 @@
             },
         },
         {
-            title: '费用项',
+            title: '明细',
             dataIndex: 'name',
             width: '28%',
             align: 'center',
@@ -439,13 +439,13 @@
             align: 'center',
         },
         {
-            title: '默认值/单价(元)',
+            title: '默认值',
             dataIndex: 'default',
             width: '20%',
             align: 'center',
         },
         {
-            title: '调整值/单价(元)',
+            title: '调整值',
             dataIndex: 'price',
             width: '20%',
             align: 'center',
@@ -531,9 +531,9 @@
                             };
                         } else if (index == 20) {
                             return {
-                                rowSpan: 8,
+                                rowSpan: route.query.type == 'edit' ? 8 : 5,
                             };
-                        } else if (index == 28) {
+                        } else if (route.query.type == 'edit' ? index == 28 : index == 25) {
                             return {
                                 rowSpan: 1,
                             };
@@ -550,7 +550,7 @@
                     },
                 },
                 {
-                    title: '费用项',
+                    title: '明细',
                     dataIndex: 'name',
                     width: '28%',
                     align: 'center',
@@ -562,13 +562,13 @@
                     align: 'center',
                 },
                 {
-                    title: '默认值/单价(元)',
+                    title: '默认值',
                     dataIndex: 'default',
                     width: '20%',
                     align: 'center',
                 },
                 {
-                    title: '调整值/单价(元)',
+                    title: '调整值',
                     dataIndex: 'price',
                     width: '20%',
                     align: 'center',
