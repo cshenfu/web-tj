@@ -19,8 +19,10 @@
                     @change="checkCurrentProjectCapacity"
                     v-model:value="formState.substationRatedVoltage"
                 >
-                    <a-radio :value="1">110kV</a-radio>
                     <a-radio :value="2">220kV</a-radio>
+                    <a-radio :value="1">110kV</a-radio>
+                    <a-radio :value="3">35kV</a-radio>
+                    <a-radio :value="4">10kV</a-radio>
                 </a-radio-group>
             </a-form-item>
             <a-form-item label="测风塔数据" name="isAnemometerTowerData" class="form-item-margin">
@@ -1378,6 +1380,15 @@
             submitFormData(data, 'draft');
         }
     });
+    // 获取变电站额定电压默认值
+    const setDefaultsubstationRatedVoltage = () => {
+        if (sessionStorage.getItem('currentProjectCapacity')) {
+            currentProjectCapacity.value = sessionStorage.getItem('currentProjectCapacity');
+            if (currentProjectCapacity.value >= 5 && currentProjectCapacity.value < 12.5) {
+                formState.value.substationRatedVoltage = 4;
+            }
+        }
+    }
     watch(
         () => props.stepProps,
         (val) => {
