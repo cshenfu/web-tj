@@ -104,14 +104,14 @@
                 <a-form-item label="地表植被" name="surfaceVegetation">
                     <a-radio-group style="white-space: nowarp;" v-model:value="formState.surfaceVegetation" :options="surfaceVegetationOptions" />
                 </a-form-item>
-                <a-form-item label="倾向光伏组件" name="preferPvMondule">
-                    <a-radio-group style="margin-top: 6px;" v-model:value="formState.preferPvMondule" :options="[{
+                <a-form-item label="倾向光伏组件" name="preferPvModule">
+                    <a-radio-group style="margin-top: 6px;" v-model:value="formState.preferPvModule" :options="[{
                         label: '默认设备', value: 0
                     },{
                         label: '有', value: 1
                     }]" />
-                    <a-form-item v-if="formState.preferPvMondule == 1" style="margin-top: 16px;margin-bottom: -24px;" label="" name="preferPvMonduleGroup">
-                        <a-checkbox-group @change="onCheckFormFields('preferPvMondule')" v-model:value="formState.preferPvMonduleGroup" name="checkboxgroup" :options="preferPvMonduleGroupOptions" />
+                    <a-form-item v-if="formState.preferPvModule == 1" style="margin-top: 16px;margin-bottom: -24px;" label="" name="preferPvModuleGroup">
+                        <a-checkbox-group @change="onCheckFormFields('preferPvModule')" v-model:value="formState.preferPvModuleGroup" name="checkboxgroup" :options="preferPvModuleGroupOptions" />
                     </a-form-item>
                 </a-form-item>
                 <a-form-item label="倾向逆变器" name="preferTendInverter">
@@ -329,8 +329,8 @@
         preferHubHeight: 120, // 倾向轮毂高度
         rentalPayType: null, // 费用支付方式
         surfaceVegetation: 0, // 地表植被
-        preferPvMondule: 0, // 是否有倾向光伏组件
-        preferPvMonduleGroup: [], // 倾向光伏组件
+        preferPvModule: 0, // 是否有倾向光伏组件
+        preferPvModuleGroup: [], // 倾向光伏组件
         preferTendInverter: 0, // 是否有倾向逆变器
         preferTendInverterGroup: [], // 倾向逆变器
         pvMonduleLowAlt: 0, // 组件最低点离地高度
@@ -354,7 +354,7 @@
         value: 4,
     }]);
     // 倾向光伏组件数据
-    const preferPvMonduleGroupOptions = ref([{
+    const preferPvModuleGroupOptions = ref([{
         label: '540Wp',
         value: 540
     }, {
@@ -601,9 +601,9 @@
         }
     };
     // 验证倾向光伏组件
-    const validatePreferPvMondule = async (_rule, value) => {
+    const validatepreferPvModule = async (_rule, value) => {
         if (value) {
-            if (formState.value.preferPvMonduleGroup.length) {
+            if (formState.value.preferPvModuleGroup.length) {
                 return Promise.resolve();
             } else {
                 return Promise.reject('请选择要提交的倾向光伏组件！');
@@ -706,10 +706,10 @@
             }
         ],
         // 倾向光伏组件
-        preferPvMondule: [
+        preferPvModule: [
             {
                 required: true,
-                validator: validatePreferPvMondule,
+                validator: validatepreferPvModule,
             }
         ],
         // 倾向逆变器
@@ -1019,7 +1019,7 @@
             preferDeviceCodes: '',
             obsPath: obsFilePath.value,
             surfaceVegetation: formState.value.surfaceVegetation, // 地表植被
-            preferPvMondule: formState.value.preferPvMondule == 0 ? '[]' : JSON.stringify(formState.value.preferPvMonduleGroup), // 倾向光伏组件
+            preferPvModule: formState.value.preferPvModule == 0 ? '[]' : JSON.stringify(formState.value.preferPvModuleGroup), // 倾向光伏组件
             preferTendInverter: formState.value.preferTendInverter == 0 ? '[]' : JSON.stringify(formState.value.preferTendInverterGroup), // 倾向逆变器
             pvMonduleLowAlt: formState.value.pvMonduleLowAlt == 0 ? 0.3 : formState.value.pvMonduleLowAltValue, // 组件最低离地高度
         };
@@ -1226,8 +1226,8 @@
                     boosterStationLocations: JSON.parse(infos.boosterStationLocations), // 升压站点位数据
                     rentalPayType: infos.rentalPayType ? `${infos.rentalPayType}` : null, // 支付方式
                     surfaceVegetation: infos.surfaceVegetation, // 地表植被
-                    preferPvMondule: infos.preferPvMondule && JSON.parse(infos.preferPvMondule).length ? 1 : 0, // 倾向光伏组件
-                    preferPvMonduleGroup: infos.preferPvMondule ? JSON.parse(infos.preferPvMondule) : [],
+                    preferPvModule: infos.preferPvModule && JSON.parse(infos.preferPvModule).length ? 1 : 0, // 倾向光伏组件
+                    preferPvModuleGroup: infos.preferPvModule ? JSON.parse(infos.preferPvModule) : [],
                     preferTendInverter: infos.preferTendInverter && JSON.parse(infos.preferTendInverter).length ? 1 : 0, // 倾向逆变器
                     preferTendInverterGroup: infos.preferTendInverter ? JSON.parse(infos.preferTendInverter) : [],
                     pvMonduleLowAlt: 1, // 组件最低离地高度
@@ -1236,7 +1236,7 @@
                 {},
             );
 
-            console.log(formState.value.preferPvMonduleGroup);
+            console.log(formState.value.preferPvModuleGroup);
 
             // obs文件上传路径处理（调整步骤调整第四级路径）
             if (infos.obsPath) {
