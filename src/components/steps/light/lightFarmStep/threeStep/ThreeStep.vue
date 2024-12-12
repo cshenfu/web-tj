@@ -385,6 +385,21 @@
     }
     // 详情唯一标识id
     const projectDetailID = ref('');
+    const computedRowSpan = (data, key) => {
+        const rowSpanData = Array(data.length).fill(1);
+        let i = 0;
+        while (i < data.length) {
+            let count = 1;
+            while (i + count < data.length && data[i][key] === data[i + count][key]) {
+                rowSpanData[i + count] = 0;
+                count++;
+            }
+            rowSpanData[i] = count;
+            i += count;
+        }
+        return rowSpanData;
+    };
+    const nameRowSpan = computedRowSpan(route.query.type == 'edit' ? dataSource.value : dataSource.value.filter(ele => !ele.isEdit), 'type');
     // 表头常量
     const columns = ref([
         {
@@ -393,37 +408,10 @@
             width: '17%',
             align: 'center',
             customCell: (_, index) => {
-                console.log(_);
-                if (index == 0) {
-                    return {
-                        rowSpan: 5,
-                    };
-                } else if (index == 5) {
-                    return {
-                        rowSpan: 4,
-                    };
-                } else if (index == 9) {
-                    return {
-                        rowSpan: 11,
-                    };
-                } else if (index == 20) {
-                    return {
-                        rowSpan: 8,
-                    };
-                } else if (index == 28) {
-                    return {
-                        rowSpan: 1,
-                    };
-                } else {
-                    return {
-                        rowSpan: 0,
-                    };
-                }
-                // if (index == 2) {
-                //     return {
-                //         rowSpan: 0
-                //     }
-                // }
+                // console.log(_);
+                return {
+                    rowSpan: nameRowSpan[index],
+                };
             },
         },
         {
@@ -517,31 +505,34 @@
                     width: '17%',
                     align: 'center',
                     customCell: (_, index) => {
-                        if (index == 0) {
-                            return {
-                                rowSpan: 5,
-                            };
-                        } else if (index == 5) {
-                            return {
-                                rowSpan: 4,
-                            };
-                        } else if (index == 9) {
-                            return {
-                                rowSpan: 11,
-                            };
-                        } else if (index == 20) {
-                            return {
-                                rowSpan: route.query.type == 'edit' ? 8 : 5,
-                            };
-                        } else if (route.query.type == 'edit' ? index == 28 : index == 25) {
-                            return {
-                                rowSpan: 1,
-                            };
-                        } else {
-                            return {
-                                rowSpan: 0,
-                            };
-                        }
+                        return {
+                            rowSpan: nameRowSpan[index],
+                        };
+                        // if (index == 0) {
+                        //     return {
+                        //         rowSpan: 5,
+                        //     };
+                        // } else if (index == 5) {
+                        //     return {
+                        //         rowSpan: 4,
+                        //     };
+                        // } else if (index == 9) {
+                        //     return {
+                        //         rowSpan: 11,
+                        //     };
+                        // } else if (index == 20) {
+                        //     return {
+                        //         rowSpan: route.query.type == 'edit' ? 8 : 5,
+                        //     };
+                        // } else if (route.query.type == 'edit' ? index == 28 : index == 25) {
+                        //     return {
+                        //         rowSpan: 1,
+                        //     };
+                        // } else {
+                        //     return {
+                        //         rowSpan: 0,
+                        //     };
+                        // }
                         // if (index == 2) {
                         //     return {
                         //         rowSpan: 0
@@ -631,14 +622,14 @@
                     }
                 });
             };
-            if (route.query.type == 'edit') {
-                formatSpeParData(projectDetail, [
-                    'windGroupJson',
-                    'towerJson',
-                    'boosterJson',
-                    'svgGroupJson',
-                ]);
-            }
+            // if (route.query.type == 'edit') {
+            //     formatSpeParData(projectDetail, [
+            //         'windGroupJson',
+            //         'towerJson',
+            //         'boosterJson',
+            //         'svgGroupJson',
+            //     ]);
+            // }
             projectDetailID.value = projectDetail.id || '';
         }
         console.log('fangshu', dataSource.value);

@@ -90,7 +90,7 @@
         },
         {
             name: '主变单价',
-            dataIndex: 'boosterJson',
+            dataIndex: 'mainTransformer',
             unit: '元/MVA',
             default: 50000,
             price: null,
@@ -100,7 +100,7 @@
         },
         {
             name: '箱变单价',
-            dataIndex: 'fundingRatio',
+            dataIndex: 'boxTransformer',
             unit: '元/kVA',
             default: 95,
             price: null,
@@ -170,7 +170,7 @@
         },
         {
             name: '基本预备费费率',
-            dataIndex: 'shortLoanRate',
+            dataIndex: 'basicContingencyRate',
             unit: '%',
             default: 3,
             price: null,
@@ -427,7 +427,7 @@
         },
         {
             name: '青苗补偿费',
-            dataIndex: 'landCompensation',
+            dataIndex: 'compensationFeeYoungCrops',
             unit: '元/亩',
             default: 30000,
             price: null,
@@ -437,7 +437,7 @@
         },
         {
             name: '青苗补偿占用面积',
-            dataIndex: 'landCompensation',
+            dataIndex: 'compensationAreaYoungCrops',
             unit: '亩',
             default: '系统自动计算',
             price: null,
@@ -448,7 +448,7 @@
         },
         {
             name: '林地林木补偿费',
-            dataIndex: 'landCompensation',
+            dataIndex: 'forestCompensationFee',
             unit: '元/亩',
             default: 13340,
             price: null,
@@ -458,7 +458,7 @@
         },
         {
             name: '林地林木占用面积',
-            dataIndex: 'landCompensation',
+            dataIndex: 'compensationAreaForestLand',
             unit: '亩',
             default: '系统自动计算',
             price: null,
@@ -469,7 +469,7 @@
         },
         {
             name: '耕地占用税',
-            dataIndex: 'landCompensation',
+            dataIndex: 'farmlandOccupationTax',
             unit: '元/亩',
             default: 10000,
             price: null,
@@ -479,7 +479,7 @@
         },
         {
             name: '耕地占用面积',
-            dataIndex: 'landCompensation',
+            dataIndex: 'landOccupationArea',
             unit: '亩',
             default: '系统自动计算',
             price: null,
