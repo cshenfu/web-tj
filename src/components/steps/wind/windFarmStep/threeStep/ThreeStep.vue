@@ -762,6 +762,10 @@
                 if (route.query.type == 'draft') {
                     if (projectDetail[ele.dataIndex] == ele.default) {
                         ele.price = null;
+                        // 送出工程总费用字段特殊处理 后台返回-1需要渲染成特殊文字
+                        if (ele.dataIndex == 'sendOutTotalPrice') {
+                            ele.price = projectDetail[ele.dataIndex] == -1 ? null : projectDetail[ele.dataIndex];
+                        }
                     }
                 }
             });
