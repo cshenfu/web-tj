@@ -19,9 +19,9 @@
                     @change="checkCurrentProjectCapacity"
                     v-model:value="formState.substationRatedVoltage"
                 >
-                    <a-radio :value="3">35kV</a-radio>
-                    <a-radio :value="1">110kV</a-radio>
-                    <a-radio :value="2">220kV</a-radio>
+                    <a-radio :value="35">35kV</a-radio>
+                    <a-radio :value="110">110kV</a-radio>
+                    <a-radio :value="220">220kV</a-radio>
                 </a-radio-group>
             </a-form-item>
             <a-form-item
@@ -526,7 +526,7 @@
     };
     //form表单字段
     const formState = ref({
-        substationRatedVoltage: 1,
+        substationRatedVoltage: 110,
         isGeologicalSurveyReport: 0,
         geologicalReportType: 1,
         geologicalReportFile: [],
@@ -942,10 +942,10 @@
             } = result.data.pvProjectInfoRespDTO;
             formState.value = {
                 substationRatedVoltage: !substationRatedVoltage
-                    ? 1
+                    ? 110
                     : substationRatedVoltage == 110
-                      ? 1
-                      : 2,
+                      ? 110
+                      : 220,
                 isGeologicalSurveyReport: isGeologicalSurveyReport || 0,
                 geologicalReportType: geologicalReportType || 1,
                 isTopographicMap: isTopographicMap || 0,
@@ -1134,7 +1134,7 @@
                 if (sessionStorage.getItem('currentProjectCapacity')) {
                     currentProjectCapacity.value = sessionStorage.getItem('currentProjectCapacity');
                     formState.value.substationRatedVoltage =
-                        currentProjectCapacity.value > 140 ? 2 : 1;
+                        currentProjectCapacity.value > 140 ? 220 : 110;
                 }
                 if (route.query.type) {
                     getProjectInfo();
@@ -1193,7 +1193,7 @@
                 ]),
                 okText: '知道了',
                 onOk: () => {
-                    formState.value.substationRatedVoltage = val.target.value == 1 ? 2 : 1;
+                    formState.value.substationRatedVoltage = val.target.value == 110 ? 220 : 110;
                 },
             });
         }

@@ -19,10 +19,10 @@
                     @change="checkCurrentProjectCapacity"
                     v-model:value="formState.substationRatedVoltage"
                 >
-                    <a-radio :value="2">220kV</a-radio>
-                    <a-radio :value="1">110kV</a-radio>
-                    <a-radio :value="3">35kV</a-radio>
-                    <a-radio :value="4">10kV</a-radio>
+                    <a-radio :value="220">220kV</a-radio>
+                    <a-radio :value="110">110kV</a-radio>
+                    <a-radio :value="35">35kV</a-radio>
+                    <a-radio :value="10">10kV</a-radio>
                 </a-radio-group>
             </a-form-item>
             <a-form-item label="测风塔数据" name="isAnemometerTowerData" class="form-item-margin">
@@ -614,7 +614,7 @@
     };
     //form表单字段
     const formState = ref({
-        substationRatedVoltage: 1,
+        substationRatedVoltage: 110,
         isAnemometerTowerData: 0,
         anemometerTowerFile: [],
         isGeologicalSurveyReport: 0,
@@ -724,19 +724,19 @@
         let minValue = 80;
         let maxValue = 130;
         const values = {
-            1: {
+            110: {
                 minValue: 80,
                 maxValue: 130
             },
-            2: {
+            220: {
                 minValue: 170,
                 maxValue: 250
             },
-            3: {
+            35: {
                 minValue: 60,
                 maxValue: 110
             },
-            4: {
+            10: {
                 minValue: 13,
                 maxValue: 18
             }
@@ -1174,11 +1174,7 @@
                 sendOutUnitPrice
             } = result.data;
             formState.value = {
-                substationRatedVoltage: !substationRatedVoltage
-                    ? (sessionStorage.getItem('currentProjectCapacity') ? (sessionStorage.getItem('currentProjectCapacity') > 140 ? 2 : 1)  : 1)
-                    : substationRatedVoltage == 110
-                      ? 1
-                      : 2,
+                substationRatedVoltage: substationRatedVoltage ? substationRatedVoltage : setDefaultsubstationRatedVoltage(),
                 isAnemometerTowerData: isAnemometerTowerData || 0,
                 isGeologicalSurveyReport: isGeologicalSurveyReport || 0,
                 geologicalReportType: geologicalReportType || 1,
@@ -1195,7 +1191,8 @@
                 dirtyLevel: dirtyLevel || 0,
                 id,
             };
-            formState.value.sendOutUnitPrice = sendOutUnitPrice || (formState.value.substationRatedVoltage == 1 ? 110 : 220);
+            
+            formState.value.sendOutUnitPrice = sendOutUnitPrice || setDefaultSendOutUnitPrice();
             for (let key in detailObj) {
                 let dataKey = result.data.projectFileList?.filter((item) => item.fileType == key);
                 let checkData = dataKey.map((item) => {
@@ -1395,16 +1392,16 @@
     // 获取变电站额定电压默认值
     const setDefaultsubstationRatedVoltage = () => {
         if (sessionStorage.getItem('currentProjectCapacity')) {
-            let value = 1;
+            let value = 110;
             currentProjectCapacity.value = sessionStorage.getItem('currentProjectCapacity');
             if (currentProjectCapacity.value >= 5 && currentProjectCapacity.value < 12.5) {
-                value = 4;
+                value = 10;
             } else if (currentProjectCapacity.value >= 12.5 && currentProjectCapacity.value < 30) {
-                value = 3;
+                value = 35;
             } else if (currentProjectCapacity.value >= 30 && currentProjectCapacity.value < 140) {
-                value = 1;
+                value = 110;
             } else if (currentProjectCapacity.value >= 140 && currentProjectCapacity.value <= 500) {
-                value = 2;
+                value = 220;
             }
             formState.value.substationRatedVoltage = value;
             // return value;
@@ -1413,19 +1410,19 @@
     // 获取送出工程单价默认值
     const setDefaultSendOutUnitPrice = (substationRatedVoltage) => {
         switch (substationRatedVoltage) {
-            case 1:
+            case 110:
                 // 110kv 默认 110
                 formState.value.sendOutUnitPrice = 110;
                 break;
-                case 2:
+                case 220:
                 // 220kv 默认 220
                 formState.value.sendOutUnitPrice = 220;
                 break;
-                case 3:
+                case 35:
                 // 35kv 默认 80
                 formState.value.sendOutUnitPrice = 80;
                 break;
-                case 4:
+                case 10:
                 // 10kv 默认 15
                 formState.value.sendOutUnitPrice = 15;
                 break;
@@ -1492,19 +1489,19 @@
     // 检测本期容量临界逻辑
     const checkCurrentProjectCapacity = (val) => {
         const logicObj = {
-            1: {
+            110: {
                 msg: '110kV',
                 logic: currentProjectCapacity.value >= 30 && currentProjectCapacity.value <= 200, // 110kv逻辑
             },
-            2: {
+            220: {
                 msg: '220kV',
                 logic: currentProjectCapacity.value >= 50 && currentProjectCapacity.value <= 500, // 220kv逻辑
             },
-            3: {
+            35: {
                 msg: '35kV',
                 logic: currentProjectCapacity.value >= 5 && currentProjectCapacity.value <= 30, // 35kv逻辑
             },
-            4: {
+            10: {
                 msg: '10kV',
                 logic: currentProjectCapacity.value >= 5 && currentProjectCapacity.value < 12.5 // 10kv逻辑
             }

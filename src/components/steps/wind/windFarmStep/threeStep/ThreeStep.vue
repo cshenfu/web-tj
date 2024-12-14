@@ -44,7 +44,7 @@
     import { useRoute, useRouter } from 'vue-router';
     import EditTable from '@/components/editTable/EditTable.vue';
     import {
-        getThreeStepParam, // 获取第三步骤默认值
+        getThreeStepParam, submitThreeStepParam // 获取第三步骤默认值
     } from '@/api/modules/wind/threeStep';
     import {
         saveFormData,
@@ -70,7 +70,7 @@
     const dataSource = ref([
         {
             name: '风机单价',
-            dataIndex: 'windGroupJson',
+            dataIndex: 'windTurbineUnitPrice',
             unit: '元/kW',
             default: 1300,
             price: null,
@@ -80,7 +80,7 @@
         },
         {
             name: '塔筒单价',
-            dataIndex: 'towerJson',
+            dataIndex: 'towerBarrelUnitPrice',
             unit: '元/t',
             default: 8500,
             price: null,
@@ -90,7 +90,7 @@
         },
         {
             name: '主变单价',
-            dataIndex: 'mainTransformer',
+            dataIndex: 'mainTransformerUnitPrice',
             unit: '元/MVA',
             default: 50000,
             price: null,
@@ -100,7 +100,7 @@
         },
         {
             name: '箱变单价',
-            dataIndex: 'boxTransformer',
+            dataIndex: 'boxTransformerUnitPrice',
             unit: '元/kVA',
             default: 95,
             price: null,
@@ -110,7 +110,7 @@
         },
         {
             name: '无功率补偿装置SVG单价',
-            dataIndex: 'fundingRatio',
+            dataIndex: 'svgUnitPrice',
             unit: '元/Mvar',
             default: 70000,
             price: null,
@@ -130,7 +130,7 @@
         },
         {
             name: '储能设备费',
-            dataIndex: 'fundingRatio',
+            dataIndex: 'energyStorageDeviceFee',
             unit: '万元/MWh',
             default: 70,
             price: null,
@@ -181,7 +181,7 @@
 
         {
             name: '工程前期费',
-            dataIndex: 'shortLoanRate',
+            dataIndex: 'preConstructionFee',
             unit: '万元',
             default: 80,
             price: null,
@@ -191,7 +191,7 @@
         },
         {
             name: '勘查费',
-            dataIndex: 'shortLoanRate',
+            dataIndex: 'surveyFee',
             unit: '万元',
             default: '系统自动计算',
             price: null,
@@ -202,7 +202,7 @@
         },
         {
             name: '设计费',
-            dataIndex: 'shortLoanRate',
+            dataIndex: 'designFee',
             unit: '万元',
             default: '系统自动计算',
             price: null,
@@ -213,7 +213,7 @@
         },
         {
             name: '环境保护工程',
-            dataIndex: 'shortLoanRate',
+            dataIndex: 'environmentalProtectionFee',
             unit: '万元',
             default: '系统自动计算',
             price: null,
@@ -224,7 +224,7 @@
         },
         {
             name: '水土保持工程',
-            dataIndex: 'shortLoanRate',
+            dataIndex: 'waterSoilConservationFee',
             unit: '万元',
             default: '系统自动计算',
             price: null,
@@ -235,7 +235,7 @@
         },
         {
             name: '劳动安全与职业卫生工程',
-            dataIndex: 'shortLoanRate',
+            dataIndex: 'laborSafetyOccupationalHygieneFee',
             unit: '万元',
             default: '系统自动计算',
             price: null,
@@ -246,7 +246,7 @@
         },
         {
             name: '水土保持补偿费',
-            dataIndex: 'shortLoanRate',
+            dataIndex: 'waterSoilConservationCompensationFee',
             unit: '万元',
             default: '系统自动计算',
             price: null,
@@ -377,7 +377,7 @@
         },
         {
             name: '长期征地费',
-            dataIndex: 'landAcquisitionFee',
+            dataIndex: 'longLandAcquisitionFee',
             unit: '元/亩',
             default: 113390,
             price: null,
@@ -397,7 +397,7 @@
         },
         {
             name: '临时用地租用费',
-            dataIndex: 'landCompensation',
+            dataIndex: 'tempLandRentalFee',
             unit: '元/亩',
             default: 6670,
             price: null,
@@ -407,7 +407,7 @@
         },
         {
             name: '土地使用税',
-            dataIndex: 'landCompensation',
+            dataIndex: 'landUseTax',
             unit: '元/亩',
             default: 10000,
             price: null,
@@ -417,7 +417,7 @@
         },
         {
             name: '土地复垦费',
-            dataIndex: 'landCompensation',
+            dataIndex: 'landReclamationFee',
             unit: '元/亩',
             default: 150000,
             price: null,
@@ -427,7 +427,7 @@
         },
         {
             name: '青苗补偿费',
-            dataIndex: 'compensationFeeYoungCrops',
+            dataIndex: 'youngCropCompensationFee',
             unit: '元/亩',
             default: 30000,
             price: null,
@@ -437,7 +437,7 @@
         },
         {
             name: '青苗补偿占用面积',
-            dataIndex: 'compensationAreaYoungCrops',
+            dataIndex: 'youngCropCompensationOccupiedArea',
             unit: '亩',
             default: '系统自动计算',
             price: null,
@@ -448,7 +448,7 @@
         },
         {
             name: '林地林木补偿费',
-            dataIndex: 'forestCompensationFee',
+            dataIndex: 'forestLandCompensationFee',
             unit: '元/亩',
             default: 13340,
             price: null,
@@ -458,7 +458,7 @@
         },
         {
             name: '林地林木占用面积',
-            dataIndex: 'compensationAreaForestLand',
+            dataIndex: 'forestLandOccupiedArea',
             unit: '亩',
             default: '系统自动计算',
             price: null,
@@ -469,7 +469,7 @@
         },
         {
             name: '耕地占用税',
-            dataIndex: 'farmlandOccupationTax',
+            dataIndex: 'farmlandOccupiedTax',
             unit: '元/亩',
             default: 10000,
             price: null,
@@ -479,7 +479,7 @@
         },
         {
             name: '耕地占用面积',
-            dataIndex: 'landOccupationArea',
+            dataIndex: 'farmlandOccupiedArea',
             unit: '亩',
             default: '系统自动计算',
             price: null,
@@ -720,14 +720,15 @@
     };
     // 第三步参数默认值显示
     const onInitParam = async () => {
-        const data = await getThreeStepParam({
-            id: sessionStorage.getItem('projectID'),
-        });
+        // const data = await getThreeStepParam({
+        //     id: sessionStorage.getItem('projectID'),
+        // });
+        const data = await getThreeStepParam(sessionStorage.getItem('projectID'));
         console.log(data);
         if (data && data.code == 200) {
             const requiredData = data.data;
             dataSource.value.map((ele) => {
-                ele.default = requiredData[ele.dataIndex];
+                ele.default = requiredData[ele.dataIndex] == null ? '系统自动计算' : requiredData[ele.dataIndex];
                 // 送出工程总费用字段特殊处理 后台返回-1需要渲染成特殊文字
                 if (ele.dataIndex == 'sendOutTotalPrice') {
                     ele.default =
@@ -835,10 +836,12 @@
     const postData = async (type, params) => {
         formLoading.value = true;
         try {
-            const data =
-                route.query.type == 'edit'
-                    ? await updateFormData(params)
-                    : await saveFormData(params);
+            // const data =
+            //     route.query.type == 'edit'
+            //         ? await updateFormData(params)
+            //         : await saveFormData(params);
+                    const data =
+                await submitThreeStepParam(params);
             if (data && data.code == 200) {
                 formLoading.value = false;
                 message.success('操作成功！');
@@ -910,7 +913,7 @@
                 });
             };
             // 四个字段特殊处理
-            formatSpeParParams(['windGroupJson', 'towerJson', 'boosterJson', 'svgGroupJson']);
+            // formatSpeParParams(['windGroupJson', 'towerJson', 'boosterJson', 'svgGroupJson']);
         } else {
             // 新增创建、草稿编辑不传这几个特殊字段数据
             ['windGroupJson', 'towerJson', 'boosterJson', 'svgGroupJson'].forEach((ele) => {
