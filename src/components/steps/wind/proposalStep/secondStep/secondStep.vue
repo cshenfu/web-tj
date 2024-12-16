@@ -463,7 +463,7 @@
                 // }
                 ele.price = projectDetail[ele.dataIndex];
                 // 草稿状态下还要把默认和调整值一致的去除掉
-                if (route.query.type == 'draft') {
+                if (route.query.type == 'draft' || !route.query.type) {
                     if (projectDetail[ele.dataIndex] == ele.default) {
                         ele.price = null;
                     }
@@ -518,6 +518,7 @@
                 message.success('操作成功！');
                 if (type == 1) {
                     // 保存成草稿停留在当前页面
+                    echoData();
                 } else {
                     router.push({ path: '/autoResult' });
                 }
