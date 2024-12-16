@@ -745,6 +745,7 @@
         }
         // 将整理好的入参，通过接口传给后台
         console.log(params);
+        sessionStorage.setItem('energyStorage', formState.value.energyStorage);
         // debugger;
         checkFormLoading.value = true;
         try {

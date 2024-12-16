@@ -1,12 +1,13 @@
 import { publicService } from '@/api/base';
 // 第三步参数默认值获取
 export async function getThreeStepParam(data) {
-    return await publicService.post('/web/project/getThreeStepParam', data);
+    // return await publicService.post('/web/project/getThreeStepParam', data);
+    return await publicService.get('/web/project/getThreeStepParam/' + data);
 }
-// // 提交第三步参数表单数据
-// export async function submitThreeStepParam(data) {
-//     return await publicService.post('/web/project/saveOrUpdateProject', data);
-// }
+// 提交第三步参数表单数据
+export async function submitThreeStepParam(data) {
+    return await publicService.post('/web/project/save/step3', data);
+}
 // 提交手机号
 export async function submitPhone(data) {
     return await publicService.put('/web/project/update/phone', data);

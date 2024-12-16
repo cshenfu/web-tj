@@ -383,13 +383,14 @@
         if (fieldFanDataStore.pointData.length == 1 && formState.value.pointType == 1) {
             console.log(fieldFanDataStore.pointData);
             const originData = JSON.parse(JSON.stringify(fieldFanDataStore.pointData));
-            originData.length && originData.map(ele => {
-                ele.lng = ele.longitude * 1;
-                ele.lat = ele.latitude * 1;
-            });
+            originData.length &&
+                originData.map((ele) => {
+                    ele.lng = ele.longitude * 1;
+                    ele.lat = ele.latitude * 1;
+                });
             let formatData = [];
             const resultData = [];
-            fieldFanDataStore.pointData = []; 
+            fieldFanDataStore.pointData = [];
             const res = await formatLatLng(originData, 'lng', 'lat');
             formatData = res;
             formatData.length &&
@@ -450,17 +451,18 @@
             formState.value.totalProjectCapacity = '';
             return Promise.reject('请输入总装机容量');
         } else {
-            if (formateValue < 50 || formateValue > 1000) {
-                return Promise.reject('总装机容量范围为50~1000,可输入2位小数点');
+            if (formateValue < 5 || formateValue > 1000) {
+                return Promise.reject('总装机容量范围为5~1000,可输入2位小数点');
             } else {
-                if (
-                    formState.value.currentProjectCapacity &&
-                    (formState.value.currentProjectCapacity < formateValue ||
-                        formState.value.currentProjectCapacity > formateValue)
-                ) {
-                    formRef.value.validateFields(['currentProjectCapacity']);
-                }
+                // if (
+                //     formState.value.currentProjectCapacity &&
+                //     (formState.value.currentProjectCapacity < formateValue ||
+                //         formState.value.currentProjectCapacity > formateValue)
+                // ) {
+                //     formRef.value.validateFields(['currentProjectCapacity']);
+                // }
                 formState.value.totalProjectCapacity = formateValue.toFixed(2);
+                formState.value.currentProjectCapacity && formRef.value.validateFields(['currentProjectCapacity']) && formRef.value.validateFields(['energyStorage']);
                 return Promise.resolve();
             }
         }
@@ -471,17 +473,29 @@
             formState.value.currentProjectCapacity = '';
             return Promise.reject('请输入本期装机容量');
         } else {
-            if (formateValue < 50 || formateValue > 200) {
-                return Promise.reject('本期装机容量范围为50~200,若您有需要可联系平台客服处理');
+            if (formateValue < 5 || formateValue > 200) {
+                return Promise.reject('本期装机容量范围为5~200,若您有需要可联系平台客服处理');
             } else {
-                if (formState.value.totalProjectCapacity < formateValue) {
+                if (formState.value.totalProjectCapacity && formState.value.totalProjectCapacity < formateValue) {
                     return Promise.reject('本期装机容量不能大于总装机容量');
                 }
                 formState.value.currentProjectCapacity = formateValue.toFixed(2);
+                formRef.value.validateFields(['energyStorage']);
                 return Promise.resolve();
             }
         }
     };
+    let validateEnergyStorage = async(_rule, value) => {
+        if (formState.value.currentProjectCapacity) {
+            if (formState.value.currentProjectCapacity < 30 && formState.value.energyStorage == 1) {
+                return Promise.reject('暂不支持小于30MW自建储能，如有问题可联系平台客服');
+            } else {
+                return Promise.resolve();
+            }
+        } else {
+            return Promise.resolve();
+        }
+    }
     let validateStorageRatio = async (_rule, value) => {
         if (formState.value.energyStorage !== 3 && formState.value.select == null) {
             return Promise.reject('请选择配置容量占本期比例');
@@ -572,7 +586,10 @@
     let validatePointType = async (_rule, value) => {
         if (formState.value.pointType == 0) {
             if (fieldFanDataStore.pointFile && fieldFanDataStore.pointFile.length > 0) {
-                if (fieldPointRef.value.pointFileInfo.length && fieldPointRef.value.pointFileInfo[0]['filePath']) {
+                if (
+                    fieldPointRef.value.pointFileInfo.length &&
+                    fieldPointRef.value.pointFileInfo[0]['filePath']
+                ) {
                     return Promise.resolve();
                 } else {
                     return Promise.reject('场区坐标文件上传异常，请删除后重新上传！');
@@ -647,6 +664,7 @@
         energyStorage: [
             {
                 required: true,
+                validator: validateEnergyStorage
             },
         ],
         // 场区坐标导入类型
@@ -811,6 +829,19 @@
                 return false;
             }
         }
+        // 本期规划小于30，若勾选自建需要提示：暂不支持小于30MW自建储能，如有问题可联系平台客服
+        // if (formState.value.currentProjectCapacity < 30 && formState.value.energyStorage == 1) {
+        //     Modal.warning({
+        //         title: '温馨提示',
+        //         content: h('div', { class: 'modal-content-div' }, [
+        //             h('p', `暂不支持小于30MW自建储能，如有问题可联系平台客服`),
+        //             h('p', { class: 'modal-content-desc' }, `平台客服：155-6259-8617`),
+        //         ]),
+        //         okText: '知道了',
+        //         onOk: () => {},
+        //     });
+        //     return false;
+        // }
         return true;
     };
     const getDistance = (lng1, lat1, lng2, lat2) => {
@@ -1069,6 +1100,8 @@
         console.log(params);
         // return false;
         checkFormLoading.value = true;
+        // 临时缓存 存储类型(用于第三步控制储能设备费是否显示)
+        sessionStorage.setItem('energyStorage', formState.value.energyStorage);
         try {
             const data =
                 route.query.type == 'edit'
@@ -1104,16 +1137,12 @@
                         title: '温馨提示',
                         content: h('div', { class: 'modal-content-div' }, [
                             h('p', `${data.msg}`),
-                            h(
-                                'p',
-                                { class: 'modal-content-desc' },
-                                `您的客户经理：${customInfos.value?.name} ${customInfos.value?.phone}`,
-                            ),
-                            h(
-                                'p',
-                                { class: 'modal-content-desc' },
-                                `平台客服：155-6259-8617`,
-                            ),
+                            // h(
+                            //     'p',
+                            //     { class: 'modal-content-desc' },
+                            //     `您的客户经理：${customInfos.value?.name} ${customInfos.value?.phone}`,
+                            // ),
+                            h('p', { class: 'modal-content-desc' }, `平台客服：155-6259-8617`),
                         ]),
                         okText: '知道了',
                         onOk: () => {},
@@ -1532,15 +1561,18 @@
             eventBus.emit('clearFanData');
         }
     });
-    watch(() => formState.value.boosterLocation, () => {
-        if (formState.value.boosterLocation == 0) {
-            eventBus.emit('uploadBooster', []);
-        } else {
-            nextTick(() => {
-                checkStationLocations();
-            });
-        }
-    })
+    watch(
+        () => formState.value.boosterLocation,
+        () => {
+            if (formState.value.boosterLocation == 0) {
+                eventBus.emit('uploadBooster', []);
+            } else {
+                nextTick(() => {
+                    checkStationLocations();
+                });
+            }
+        },
+    );
 </script>
 <style scoped lang="scss">
     @import './FirstStep.scss';

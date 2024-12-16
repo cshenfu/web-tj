@@ -6,7 +6,7 @@
                 >说明：系统提供以下费用项的默认值，您可根据公司项目进行相关费用的单价调整，也可不进行调整</span
             >
         </div>
-        <EditTable :columns="columns" :dataSource="dataSource"></EditTable>
+        <EditTable :columns="columns" :dataSource="dataSource.filter(ele => ele.show == null || ele.show)"></EditTable>
         <div class="handle-submit-group">
             <a-button
                 v-if="route.query.type !== 'edit'"
@@ -69,6 +69,27 @@
             price: null,
             min: 20,
             max: 100,
+            type: '投资设置',
+        },
+        {
+            name: '长期贷款利率',
+            dataIndex: 'longLoanRate',
+            unit: '%',
+            default: 4.9,
+            price: null,
+            min: 0,
+            max: 20,
+            type: '投资设置',
+        },
+        {
+            name: '短期贷款利率',
+            dataIndex: 'shortLoanRate',
+            unit: '%',
+            default: 3.2,
+            price: null,
+            min: 0,
+            max: 20,
+            type: '投资设置',
         },
         {
             name: '单位千瓦静态投资(不含储能)',
@@ -80,6 +101,7 @@
             max: 10000,
             isParseInt: true,
             isShow: true,
+            type: '投资设置',
         },
         {
             name: '储能单位静态投资',
@@ -90,7 +112,8 @@
             min: 700,
             max: 1200,
             isParseInt: true,
-            isShow: true,
+            show: sessionStorage.getItem('energyStorage') == 1,
+            type: '投资设置',
         },
         {
             name: '定员人数',
@@ -101,6 +124,7 @@
             min: 1,
             max: 100,
             isParseInt: true,
+            type: '运维',
         },
         {
             name: '人工工资（不含福利）',
@@ -110,24 +134,7 @@
             price: null,
             min: 50000,
             max: 1000000,
-        },
-        {
-            name: '长期贷款利率',
-            dataIndex: 'longLoanRate',
-            unit: '%',
-            default: 4.9,
-            price: null,
-            min: 0,
-            max: 20,
-        },
-        {
-            name: '短期贷款利率',
-            dataIndex: 'shortLoanRate',
-            unit: '%',
-            default: 3.2,
-            price: null,
-            min: 0,
-            max: 20,
+            type: '运维',
         },
         {
             name: '风机质保期',
@@ -137,6 +144,7 @@
             price: null,
             min: 1,
             max: 50,
+            type: '运维',
         },
         {
             name: '材料费（质保期内）',
@@ -146,6 +154,7 @@
             price: null,
             min: 0,
             max: 1000,
+            type: '运维',
         },
         {
             name: '材料费（质保期外）',
@@ -155,6 +164,7 @@
             price: null,
             min: 0,
             max: 1000,
+            type: '运维',
         },
         {
             name: '其他费',
@@ -164,6 +174,7 @@
             price: null,
             min: 0,
             max: 1000,
+            type: '运维',
         },
         {
             name: '保险费率',
@@ -173,6 +184,7 @@
             price: null,
             min: 0,
             max: 1,
+            type: '运维',
         },
         {
             name: '修理费（质保期内）',
@@ -182,6 +194,7 @@
             price: null,
             min: 0,
             max: 1000,
+            type: '运维',
         },
         {
             name: '修理费（质保期外）',
@@ -191,6 +204,7 @@
             price: null,
             min: 0,
             max: 1000,
+            type: '运维',
         },
         {
             name: '折旧年限',
@@ -200,6 +214,7 @@
             price: null,
             min: 5,
             max: 20,
+            type: '运维',
         },
         {
             name: '折旧残值',
@@ -209,6 +224,7 @@
             price: null,
             min: 0,
             max: 5,
+            type: '运维',
         },
         // {
         //     name: '永久征地费',
@@ -232,8 +248,38 @@
     ]);
     // 详情唯一标识id
     const projectDetailID = ref('');
+    const computedRowSpan = (data, key) => {
+        console.log(data);
+        const rowSpanData = Array(data.length).fill(1);
+        let i = 0;
+        while (i < data.length) {
+            let count = 1;
+            while (i + count < data.length && data[i][key] === data[i + count][key]) {
+                rowSpanData[i + count] = 0;
+                count++;
+            }
+            rowSpanData[i] = count;
+            i += count;
+        }
+        return rowSpanData;
+    };
+    const nameRowSpan = computedRowSpan(
+        dataSource.value.filter((ele) => ele.show == null || ele.show),
+        'type',
+    );
     // 表头常量
     const columns = ref([
+        {
+            title: '类型',
+            dataIndex: 'type',
+            width: '17%',
+            align: 'center',
+            customCell: (_, index) => {
+                return {
+                    rowSpan: nameRowSpan[index],
+                };
+            },
+        },
         {
             title: '费用项',
             dataIndex: 'name',
@@ -243,13 +289,19 @@
         {
             title: '单位',
             dataIndex: 'unit',
-            width: '22%',
+            width: '15%',
             align: 'center',
         },
         {
-            title: '调整值/单价(元)',
+            title: '默认值/单价',
+            dataIndex: 'default',
+            width: '20%',
+            align: 'center',
+        },
+        {
+            title: '调整值/单价',
             dataIndex: 'price',
-            width: '25%',
+            width: '20%',
             align: 'center',
             isEdit: true,
             type: 1,
@@ -283,6 +335,17 @@
             if (route.query.type == 'edit') {
                 columns.value = [
                     {
+                        title: '类型',
+                        dataIndex: 'type',
+                        width: '17%',
+                        align: 'center',
+                        customCell: (_, index) => {
+                            return {
+                                rowSpan: nameRowSpan[index],
+                            };
+                        },
+                    },
+                    {
                         title: '费用项',
                         dataIndex: 'name',
                         width: '28%',
@@ -291,13 +354,13 @@
                     {
                         title: '单位',
                         dataIndex: 'unit',
-                        width: '22%',
+                        width: '15%',
                         align: 'center',
                     },
                     {
-                        title: '调整值/单价(元)',
+                        title: '调整值/单价',
                         dataIndex: 'price',
-                        width: '25%',
+                        width: '20%',
                         align: 'center',
                         isEdit: true,
                         type: 1,
@@ -310,6 +373,17 @@
             } else {
                 columns.value = [
                     {
+                        title: '类型',
+                        dataIndex: 'type',
+                        width: '17%',
+                        align: 'center',
+                        customCell: (_, index) => {
+                            return {
+                                rowSpan: nameRowSpan[index],
+                            };
+                        },
+                    },
+                    {
                         title: '费用项',
                         dataIndex: 'name',
                         width: '28%',
@@ -318,19 +392,19 @@
                     {
                         title: '单位',
                         dataIndex: 'unit',
-                        width: '22%',
+                        width: '15%',
                         align: 'center',
                     },
                     {
-                        title: '默认值/单价(元)',
+                        title: '默认值/单价',
                         dataIndex: 'default',
-                        width: '25%',
+                        width: '20%',
                         align: 'center',
                     },
                     {
-                        title: '调整值/单价(元)',
+                        title: '调整值/单价',
                         dataIndex: 'price',
-                        width: '25%',
+                        width: '20%',
                         align: 'center',
                         isEdit: true,
                         type: 1,
@@ -344,20 +418,11 @@
     };
     // 第三步参数默认值显示
     const onInitParam = async () => {
-        const data = await getThreeStepParam({
-            id: sessionStorage.getItem('projectID'),
-        });
+        const data = await getThreeStepParam(sessionStorage.getItem('projectID'));
         console.log(data, '项目建议书第三部默认参数');
         if (data && data.code == 200) {
             const requiredData = data.data;
             dataSource.value.map((ele, eleIndex) => {
-                // if (ele.dataIndex == 'unitStaticInvestment') {
-                //     ele.default = requiredData['adjustAfterUnitStaticInvestment'];
-                //     // ele.price = requiredData['adjustAfterUnitStaticInvestment'];
-                //     console.log(ele, '静态投资');
-                // } else {
-                //     ele.default = requiredData[ele.dataIndex];
-                // }
                 ele.default = requiredData[ele.dataIndex];
             });
             console.log(dataSource.value, '结果');
@@ -396,10 +461,14 @@
                         ele.price = null;
                     }
                 }
-                if ((ele.dataIndex == 'unitStaticInvestment' || ele.dataIndex == 'investmentEnergyStorageUnits') && !projectDetail[ele.dataIndex]) {
+                if (
+                    (ele.dataIndex == 'unitStaticInvestment' ||
+                        ele.dataIndex == 'investmentEnergyStorageUnits') &&
+                    !projectDetail[ele.dataIndex]
+                ) {
                     console.log('进来，', ele.price, ele.default);
                     ele.price = ele.default;
-                } 
+                }
             });
             dataSource.value = [...originDataSource];
             console.log(dataSource.value, '回显的结果');
@@ -469,6 +538,7 @@
         }
         const formateResult = {
             projectId: sessionStorage.getItem('projectID'),
+            id: sessionStorage.getItem('projectID'),
         };
         dataSource.value.map((ele) => {
             if (ele.default || ele.default == 0) {
@@ -476,44 +546,27 @@
                     ele.price || ele.price == 0 ? ele.price : ele.default;
             }
         });
-        const params = {
-            id: sessionStorage.getItem('projectID'),
-            proposalStep: 2,
-            uniqueIdentification: sessionStorage.getItem('uniqueIdentification'),
-            projectAdjustOneStepFlag: false,
-            projectAdjustFlag: route.query.type == 'edit',
-            projectDetail: formateResult,
-            proposalId: sessionStorage.getItem('projectID'),
-            isDraft: type == 1,
-        };
+        // const params = {
+        //     id: sessionStorage.getItem('projectID'),
+        //     proposalStep: 2,
+        //     uniqueIdentification: sessionStorage.getItem('uniqueIdentification'),
+        //     projectAdjustOneStepFlag: false,
+        //     projectAdjustFlag: route.query.type == 'edit',
+        //     projectDetail: formateResult,
+        //     proposalId: sessionStorage.getItem('projectID'),
+        //     isDraft: type == 1,
+        // };
+        const params = formateResult;
         // 如果是草稿传特殊字段
         if (route.query.type == 'draft') {
-            params.projectDetail.id = projectDetailID.value;
+            // params.projectDetail.id = projectDetailID.value;
+            params.id = projectDetailID.value;
         }
         if (route.query.type == 'edit') {
             params.projectId = sessionStorage.getItem('projectID');
-            params.projectDetail.id = projectDetailID.value;
+            // params.projectDetail.id = projectDetailID.value;
+            params.id = projectDetailID.value;
             params.projectAdjustId = sessionStorage.getItem('originProjectID');
-            const formatSpeParParams = (parsArr) => {
-                parsArr.map((ele) => {
-                    const index = getIndex(ele);
-                    if (index > -1) {
-                        params.projectDetail[ele] = JSON.stringify({
-                            name: dataSource.value[index].name,
-                            equipmentFee:
-                                dataSource.value[index].price || dataSource.value[index].default,
-                            unit: dataSource.value[index].unit,
-                        });
-                    }
-                });
-            };
-            // 四个字段特殊处理
-            formatSpeParParams(['windGroupJson', 'towerJson', 'boosterJson', 'svgGroupJson']);
-        } else {
-            // 新增创建、草稿编辑不传这几个特殊字段数据
-            ['windGroupJson', 'towerJson', 'boosterJson', 'svgGroupJson'].forEach((ele) => {
-                delete params.projectDetail[ele];
-            });
         }
         params.obsPath = sessionStorage.getItem('obsFilePath');
         console.log(params);

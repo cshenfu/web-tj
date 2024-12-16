@@ -18,7 +18,8 @@ export async function saveFormData(data) {
 }
 // 项目调整保存或更新
 export async function updateFormData(data) {
-    return await publicService.post('/web/project/proposal/update', data);
+    // return await publicService.post('/web/project/proposal/update', data);
+    return await publicService.post('/web/project/save/step3', data);
 }
 // 根据项目ID进行项目回显
  export async function selectProjectInfoById(data) {

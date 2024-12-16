@@ -19,8 +19,10 @@
                     @change="checkCurrentProjectCapacity"
                     v-model:value="formState.substationRatedVoltage"
                 >
-                    <a-radio :value="1">110kV</a-radio>
-                    <a-radio :value="2">220kV</a-radio>
+                    <a-radio :value="220">220kV</a-radio>
+                    <a-radio :value="110">110kV</a-radio>
+                    <a-radio :value="35">35kV</a-radio>
+                    <a-radio :value="10">10kV</a-radio>
                 </a-radio-group>
             </a-form-item>
             <a-form-item label="测风塔数据" name="isAnemometerTowerData" class="form-item-margin">
@@ -612,7 +614,7 @@
     };
     //form表单字段
     const formState = ref({
-        substationRatedVoltage: 1,
+        substationRatedVoltage: 110,
         isAnemometerTowerData: 0,
         anemometerTowerFile: [],
         isGeologicalSurveyReport: 0,
@@ -717,19 +719,31 @@
             return Promise.reject('请录入变电站经度纬度坐标！');
         }
     };
+    // 检测送出工程单价输入范围是否符合
     const checkAccessSubstationPrice = (_rule, value, callback) => {
         let minValue = 80;
         let maxValue = 130;
-        if (value) {
-            if (formState.value.substationRatedVoltage == 1) {
-                // 110kv  80~130
-                minValue = 80;
-                maxValue = 130;
-            } else if (formState.value.substationRatedVoltage == 2) {
-                // 220kv  170~250
-                minValue = 170;
-                maxValue = 250;
+        const values = {
+            110: {
+                minValue: 80,
+                maxValue: 130
+            },
+            220: {
+                minValue: 170,
+                maxValue: 250
+            },
+            35: {
+                minValue: 60,
+                maxValue: 110
+            },
+            10: {
+                minValue: 13,
+                maxValue: 18
             }
+        }
+        if (value) {
+            minValue = values[formState.value.substationRatedVoltage]['minValue'];
+            maxValue = values[formState.value.substationRatedVoltage]['maxValue'];
             if (value >= minValue && value <= maxValue) {
                 return Promise.resolve();
             } else {
@@ -1160,11 +1174,7 @@
                 sendOutUnitPrice
             } = result.data;
             formState.value = {
-                substationRatedVoltage: !substationRatedVoltage
-                    ? (sessionStorage.getItem('currentProjectCapacity') ? (sessionStorage.getItem('currentProjectCapacity') > 140 ? 2 : 1)  : 1)
-                    : substationRatedVoltage == 110
-                      ? 1
-                      : 2,
+                substationRatedVoltage: substationRatedVoltage,
                 isAnemometerTowerData: isAnemometerTowerData || 0,
                 isGeologicalSurveyReport: isGeologicalSurveyReport || 0,
                 geologicalReportType: geologicalReportType || 1,
@@ -1180,8 +1190,17 @@
                 iceThickness: iceThickness || 999,
                 dirtyLevel: dirtyLevel || 0,
                 id,
+                sendOutUnitPrice: sendOutUnitPrice
             };
-            formState.value.sendOutUnitPrice = sendOutUnitPrice || (formState.value.substationRatedVoltage == 1 ? 110 : 220);
+            // 没有额定电压，选取默认
+            if (!formState.value.substationRatedVoltage) {
+                setDefaultsubstationRatedVoltage()
+            }
+            // 没有送出工程单价，根据额定电压渲染默认值
+            if (!formState.value.sendOutUnitPrice) {
+                setDefaultSendOutUnitPrice(formState.value.substationRatedVoltage);
+            }
+            // formState.value.sendOutUnitPrice = sendOutUnitPrice || setDefaultSendOutUnitPrice(formState.value.substationRatedVoltage);
             for (let key in detailObj) {
                 let dataKey = result.data.projectFileList?.filter((item) => item.fileType == key);
                 let checkData = dataKey.map((item) => {
@@ -1378,6 +1397,47 @@
             submitFormData(data, 'draft');
         }
     });
+    // 获取变电站额定电压默认值
+    const setDefaultsubstationRatedVoltage = () => {
+        if (sessionStorage.getItem('currentProjectCapacity')) {
+            let value = 110;
+            currentProjectCapacity.value = sessionStorage.getItem('currentProjectCapacity');
+            if (currentProjectCapacity.value >= 5 && currentProjectCapacity.value < 12.5) {
+                value = 10;
+            } else if (currentProjectCapacity.value >= 12.5 && currentProjectCapacity.value < 30) {
+                value = 35;
+            } else if (currentProjectCapacity.value >= 30 && currentProjectCapacity.value < 140) {
+                value = 110;
+            } else if (currentProjectCapacity.value >= 140 && currentProjectCapacity.value <= 500) {
+                value = 220;
+            }
+            formState.value.substationRatedVoltage = value;
+            console.log('formState.value.substationRatedVoltage',typeof formState.value.substationRatedVoltage)
+        }
+    }
+    // 获取送出工程单价默认值
+    const setDefaultSendOutUnitPrice = (substationRatedVoltage) => {
+        switch (substationRatedVoltage) {
+            case 110:
+                // 110kv 默认 110
+                formState.value.sendOutUnitPrice = 110;
+                break;
+                case 220:
+                // 220kv 默认 220
+                formState.value.sendOutUnitPrice = 220;
+                break;
+                case 35:
+                // 35kv 默认 80
+                formState.value.sendOutUnitPrice = 80;
+                break;
+                case 10:
+                // 10kv 默认 15
+                formState.value.sendOutUnitPrice = 15;
+                break;
+            default:
+                break;
+        }
+    }
     watch(
         () => props.stepProps,
         (val) => {
@@ -1385,9 +1445,10 @@
                 obsFilePath.value = sessionStorage.getItem('obsFilePath');
                 if (sessionStorage.getItem('currentProjectCapacity')) {
                     currentProjectCapacity.value = sessionStorage.getItem('currentProjectCapacity');
-                    formState.value.substationRatedVoltage =
-                        currentProjectCapacity.value > 140 ? 2 : 1;
-                    formState.value.sendOutUnitPrice = formState.value.substationRatedVoltage == 1 ? 110 : 220;
+                    if (!route.query.type) {
+                        setDefaultsubstationRatedVoltage();
+                        setDefaultSendOutUnitPrice(formState.value.substationRatedVoltage);
+                    }
                 }
                 if (route.query.type) {
                     getProjectInfo();
@@ -1435,37 +1496,49 @@
     const downTemplate = () => {
         window.open(templatePath['weather']);
     };
-    // 检测本期容量140MW临界逻辑
+    // 检测本期容量临界逻辑
     const checkCurrentProjectCapacity = (val) => {
-        // 后期这块儿逻辑还要调整
-        // if (
-        //     (val.target.value == 1 && currentProjectCapacity.value > 140) ||
-        //     (val.target.value == 2 &&
-        //         currentProjectCapacity.value * 1 !== 100 &&
-        //         currentProjectCapacity.value * 1 <= 140)
-        // ) {
-        //     Modal.warning({
-        //         title: '温馨提示',
-        //         // content: h('div', {class: 'modal-content-div'}, [h('p', '目前系统支持110kv规划50~140MW容量，220kv规划100MW、140~200MW（不含140），如有问题可联系平台客服处理'),h('p',{class: 'modal-content-desc'}, `您的客户经理：${customInfos.value?.name} ${customInfos.value?.phone}`), h('p',{class: 'modal-content-desc'}, `平台客服：155-6259-8617`)]),
-        //         content: h('div', { class: 'modal-content-div' }, [
-        //             h(
-        //                 'p',
-        //                 '目前系统支持110kv规划50~140MW容量，220kv规划100MW、140~200MW（不含140），如有问题可联系平台客服处理',
-        //             ),
-        //             h(
-        //                 'p',
-        //                 { class: 'modal-content-desc' },
-        //                 `平台客服：155-6259-8617`,
-        //             ),
-        //         ]),
-        //         okText: '知道了',
-        //         onOk: () => {
-        //             formState.value.substationRatedVoltage = val.target.value == 1 ? 2 : 1;
-        //         },
-        //     });
-        //     return false;
-        // }
-        formState.value.sendOutUnitPrice = val.target.value == 1 ? 110 : 220;
+        const logicObj = {
+            110: {
+                msg: '110kV',
+                logic: currentProjectCapacity.value >= 30 && currentProjectCapacity.value <= 200, // 110kv逻辑
+            },
+            220: {
+                msg: '220kV',
+                logic: currentProjectCapacity.value >= 50 && currentProjectCapacity.value <= 500, // 220kv逻辑
+            },
+            35: {
+                msg: '35kV',
+                logic: currentProjectCapacity.value >= 5 && currentProjectCapacity.value <= 30, // 35kv逻辑
+            },
+            10: {
+                msg: '10kV',
+                logic: currentProjectCapacity.value >= 5 && currentProjectCapacity.value < 12.5 // 10kv逻辑
+            }
+        };
+        if (!logicObj[val.target.value]['logic']) {
+            Modal.warning({
+                title: '温馨提示',
+                content: h('div', { class: 'modal-content-div' }, [
+                    h(
+                        'p',
+                        `目前系统${logicObj[val.target.value]['msg']}暂不支持本期规划${currentProjectCapacity.value}MW方案，如有问题可联系平台客服处理`,
+                    ),
+                    h(
+                        'p',
+                        { class: 'modal-content-desc' },
+                        `平台客服：155-6259-8617`,
+                    ),
+                ]),
+                okText: '知道了',
+                onOk: () => {
+                    setDefaultsubstationRatedVoltage();
+                },
+            });
+            return false;
+        }
+        console.log(currentProjectCapacity.value);
+        setDefaultSendOutUnitPrice(val.target.value);
         formRef.value.validateFields(['sendOutUnitPrice']);
     };
     // 删除文件之后
