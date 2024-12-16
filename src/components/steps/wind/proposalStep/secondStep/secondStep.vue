@@ -39,7 +39,7 @@
     import { useRoute, useRouter } from 'vue-router';
     import EditTable from '@/components/editTable/EditTable.vue';
     import {
-        getThreeStepParam, // 获取第三步骤默认值
+        getThreeStepParam, getUserThreeStepParam // 获取第三步骤默认值
     } from '@/api/modules/wind/threeStep';
     import { checkAdjustProjectIsDeductTimes } from '@/api/modules/project';
     import {
@@ -424,6 +424,9 @@
             const requiredData = data.data;
             dataSource.value.map((ele, eleIndex) => {
                 ele.default = requiredData[ele.dataIndex];
+                if (ele.dataIndex == 'investmentEnergyStorageUnits') {
+                    ele.show = sessionStorage.getItem('energyStorage') == 1;
+                }
             });
             console.log(dataSource.value, '结果');
             // 如果是调整，需要渲染新的特殊字段（名称为动态）
@@ -444,9 +447,13 @@
     };
     // 调整数据回显
     const echoData = async () => {
+        const userData = await getUserThreeStepParam(sessionStorage.getItem('projectID'));
         const data = await selectProjectInfoById({ id: sessionStorage.getItem('projectID') });
         if (data && data.code == 200) {
-            const projectDetail = data.data.projectDetailDTO || {};
+            // const projectDetail = data.data.projectDetailDTO || {};
+            const projectDetail = userData.data ? JSON.parse(JSON.stringify(userData.data)) : (data.data.projectDetailDTO
+                ? JSON.parse(JSON.stringify(data.data.projectDetailDTO))
+                : {});
             const originDataSource = [...dataSource.value];
             originDataSource.map((ele) => {
                 // if (projectDetail[ele.dataIndex] !== ele.default) {
