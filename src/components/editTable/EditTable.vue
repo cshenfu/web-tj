@@ -24,7 +24,7 @@
                         style="margin: -5px 0"
                     />
                 </template>
-                <template v-if="column.isDesc">
+                <template v-if="typeof record[column.dataIndex] == 'string' && column.isDesc">
                     <span style="display: inline-block; margin-right: 8px">{{
                         record[column.dataIndex]
                     }}</span>

@@ -127,6 +127,7 @@
             min: 100,
             max: 10000,
             type: '设备相关',
+            desc: '说明：系统确认升压站位置后自动计算。若调整价格，则以您调整的价格为准',
         },
         {
             name: '储能设备费',
@@ -658,9 +659,7 @@
                     },
                 ];
                 echoData();
-                if (route.query.type == 'edit') {
-                    checkAdjustProjectIsDeductTimesEvent();
-                }
+                checkAdjustProjectIsDeductTimesEvent();
             } else {
                 columns.value = [
                     {
@@ -733,9 +732,10 @@
                 // 送出工程总费用字段特殊处理 后台返回-1需要渲染成特殊文字
                 if (ele.dataIndex == 'sendOutTotalPrice') {
                     ele.default =
-                        requiredData[ele.dataIndex] == -1
-                            ? '系统确认升压站位置后自动计算'
+                        requiredData[ele.dataIndex] == -1 || requiredData[ele.dataIndex] == null
+                            ? '系统自动计算'
                             : requiredData[ele.dataIndex];
+                    console.log(ele.default);
                 }
             });
             // 如果是调整，需要渲染新的特殊字段（名称为动态）
