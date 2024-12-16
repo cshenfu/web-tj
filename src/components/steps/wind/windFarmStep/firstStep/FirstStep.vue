@@ -413,6 +413,9 @@
     // 客服信息
     const customInfos = ref();
     onMounted(() => {
+        fieldFanDataStore.pointData = [];
+        fieldFanDataStore.fanFile = [];
+        fieldFanDataStore.pointFile = [];
         if (sessionStorage.getItem('customerInfo')) {
             customInfos.value = JSON.parse(sessionStorage.getItem('customerInfo'));
         }
@@ -462,7 +465,9 @@
                 //     formRef.value.validateFields(['currentProjectCapacity']);
                 // }
                 formState.value.totalProjectCapacity = formateValue.toFixed(2);
-                formState.value.currentProjectCapacity && formRef.value.validateFields(['currentProjectCapacity']) && formRef.value.validateFields(['energyStorage']);
+                formState.value.currentProjectCapacity &&
+                    formRef.value.validateFields(['currentProjectCapacity']) &&
+                    formRef.value.validateFields(['energyStorage']);
                 return Promise.resolve();
             }
         }
@@ -476,7 +481,10 @@
             if (formateValue < 5 || formateValue > 200) {
                 return Promise.reject('本期装机容量范围为5~200,若您有需要可联系平台客服处理');
             } else {
-                if (formState.value.totalProjectCapacity && formState.value.totalProjectCapacity < formateValue) {
+                if (
+                    formState.value.totalProjectCapacity &&
+                    formState.value.totalProjectCapacity < formateValue
+                ) {
                     return Promise.reject('本期装机容量不能大于总装机容量');
                 }
                 formState.value.currentProjectCapacity = formateValue.toFixed(2);
@@ -485,7 +493,7 @@
             }
         }
     };
-    let validateEnergyStorage = async(_rule, value) => {
+    let validateEnergyStorage = async (_rule, value) => {
         if (formState.value.currentProjectCapacity) {
             if (formState.value.currentProjectCapacity < 30 && formState.value.energyStorage == 1) {
                 return Promise.reject('暂不支持小于30MW自建储能，如有问题可联系平台客服');
@@ -495,7 +503,7 @@
         } else {
             return Promise.resolve();
         }
-    }
+    };
     let validateStorageRatio = async (_rule, value) => {
         if (formState.value.energyStorage !== 3 && formState.value.select == null) {
             return Promise.reject('请选择配置容量占本期比例');
@@ -572,10 +580,20 @@
                     return Promise.reject('风机点位文件上传异常，请删除后重新上传！');
                 }
             } else {
-                if (fieldFanDataStore.pointFile && fieldFanDataStore.pointFile.length > 0) {
-                    return Promise.reject('请上传风机点位文件！');
+                if (!formState.value.pointType) {
+                    // 批量导入文件形式
+                    if (fieldFanDataStore.pointFile && fieldFanDataStore.pointFile.length > 0) {
+                        return Promise.reject('请上传风机点位文件！');
+                    } else {
+                        return Promise.reject('请先完善场区坐标后再上传风机点位文件！');
+                    }
                 } else {
-                    return Promise.reject('请先完善场区坐标后再上传风机点位文件！');
+                    // 手动录入场区坐标形式
+                    if (fieldFanDataStore.pointData.length > 0) {
+                        return Promise.reject('请上传风机点位文件！');
+                    } else {
+                        return Promise.reject('请先完善场区坐标后再上传风机点位文件！');
+                    }
                 }
             }
         } else {
@@ -664,7 +682,7 @@
         energyStorage: [
             {
                 required: true,
-                validator: validateEnergyStorage
+                validator: validateEnergyStorage,
             },
         ],
         // 场区坐标导入类型
@@ -1325,14 +1343,6 @@
                       ]
                     : [];
             }
-            // 风机坐标地图回显
-            if (JSON.parse(infos.devicePoints).length) {
-                eventBus.emit('uploadFan', JSON.parse(infos.devicePoints));
-                fanPointRef.value &&
-                    (fanPointRef.value.fanPointFileData = JSON.parse(infos.devicePoints));
-            } else {
-                eventBus.emit('uploadFan', []);
-            }
 
             // 推荐使用的风机类型数据回显
             formState.value.preferDeviceCodes = infos.preferDeviceCodes;
@@ -1440,17 +1450,28 @@
                         fieldPointRef.value.pointLocationRef.updateFileData(pointFile);
 
                     // 风机文件回显
-                    const fanFile = infos.projectFileList.filter((ele) => {
-                        return ele.fileType == 11;
-                    });
-                    formState.value.fanLocation = fanFile.length > 0 ? 1 : 0;
-                    if (fanFile.length > 0 && fanPointRef.value) {
-                        fanPointRef.value.fanFile = fanFile;
-                        fanPointRef.value.fanLocationRef.updateFileData(fanFile);
-                        fanPointRef.value.fanPointFileInfo = fanFile;
-                        fieldFanDataStore.fanFile = fanFile;
-                        fanPointRef.value.fanPointFileData = infos.devicePoints;
-                    }
+                    setTimeout(() => {
+                        const fanFile = infos.projectFileList.filter((ele) => {
+                            return ele.fileType == 11;
+                        });
+                        formState.value.fanLocation = fanFile.length > 0 ? 1 : 0;
+                        if (fanFile.length > 0 && fanPointRef.value) {
+                            fanPointRef.value.fanFile = fanFile;
+                            fanPointRef.value.fanPointFileInfo = fanFile;
+                            fieldFanDataStore.fanFile = fanFile;
+                            fanPointRef.value.fanPointFileData = infos.devicePoints;
+                            fanPointRef.value.fanLocationRef.updateFileData(fanFile);
+                        }
+                        // 风机坐标地图回显
+                        if (JSON.parse(infos.devicePoints).length) {
+                            eventBus.emit('uploadFan', JSON.parse(infos.devicePoints));
+                            fanPointRef.value &&
+                                (fanPointRef.value.fanPointFileData = JSON.parse(infos.devicePoints));
+                        } else {
+                            eventBus.emit('uploadFan', []);
+                        }
+                    }, 300);
+
                     reloadMapData(infos);
                 }
             });

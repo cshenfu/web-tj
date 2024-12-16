@@ -94,8 +94,8 @@
             unit: '元/MVA',
             default: 50000,
             price: null,
-            min: 50000 * 0.95,
-            max: 50000 * 1.1,
+            min: 47000,
+            max: 55000,
             type: '设备相关',
         },
         {
@@ -104,8 +104,8 @@
             unit: '元/kVA',
             default: 95,
             price: null,
-            min: 95 * 0.95,
-            max: 95 * 1.1,
+            min: 90,
+            max: 110,
             type: '设备相关',
         },
         {
@@ -114,8 +114,8 @@
             unit: '元/Mvar',
             default: 70000,
             price: null,
-            min: 70000 * 0.95,
-            max: 70000 * 1.1,
+            min: 66000,
+            max: 77000,
             type: '设备相关',
         },
         {
@@ -393,7 +393,7 @@
             unit: '元/亩',
             default: 213440,
             price: null,
-            min: 10500,
+            min: 105000,
             max: 300000,
             type: '用地',
         },
@@ -444,7 +444,7 @@
             default: '系统自动计算',
             price: null,
             min: 0,
-            max: 100000000,
+            max: 10000000,
             type: '用地',
             desc: '说明：系统会根据实际占用的相关土地面积自动计算。若调整则以您调整的面积为准',
         },
@@ -465,7 +465,7 @@
             default: '系统自动计算',
             price: null,
             min: 0,
-            max: 100000000,
+            max: 10000000,
             type: '用地',
             desc: '说明：系统会根据实际占用的相关土地面积自动计算。若调整则以您调整的面积为准',
         },
@@ -486,7 +486,7 @@
             default: '系统自动计算',
             price: null,
             min: 0,
-            max: 100000000,
+            max: 10000000,
             type: '用地',
             desc: '说明：系统会根据实际占用的相关土地面积自动计算。若调整则以您调整的面积为准',
         },
@@ -815,7 +815,7 @@
             //         ? await updateFormData(params)
             //         : await saveFormData(params);
                     const data =
-                await submitThreeStepParam(params);
+                await submitThreeStepParam(type == 1 ? 0 : 1, params);
             if (data && data.code == 200) {
                 formLoading.value = false;
                 message.success('操作成功！');
