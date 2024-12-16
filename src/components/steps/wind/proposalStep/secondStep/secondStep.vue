@@ -424,6 +424,9 @@
             const requiredData = data.data;
             dataSource.value.map((ele, eleIndex) => {
                 ele.default = requiredData[ele.dataIndex];
+                if (ele.dataIndex == 'investmentEnergyStorageUnits') {
+                    ele.show = sessionStorage.getItem('energyStorage') == 1;
+                }
             });
             console.log(dataSource.value, '结果');
             // 如果是调整，需要渲染新的特殊字段（名称为动态）
