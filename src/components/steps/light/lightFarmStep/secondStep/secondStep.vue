@@ -19,9 +19,9 @@
                     @change="checkCurrentProjectCapacity"
                     v-model:value="formState.substationRatedVoltage"
                 >
-                    <a-radio :value="35">35kV</a-radio>
-                    <a-radio :value="110">110kV</a-radio>
+                    <!-- <a-radio :value="35">35kV</a-radio> -->
                     <a-radio :value="220">220kV</a-radio>
+                    <a-radio :value="110">110kV</a-radio>
                 </a-radio-group>
             </a-form-item>
             <a-form-item

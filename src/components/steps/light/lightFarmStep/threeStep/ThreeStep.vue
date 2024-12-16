@@ -60,11 +60,11 @@
     const rangYear = ref(3);
     const warrantyOutFixX1Y1 = computed(() => {
         return `修理费（质保期外${rangYear.value + 1}-${
-                Math.ceil(25 / rangYear.value) + rangYear.value
+                Math.ceil((25 - rangYear.value) / 2) + rangYear.value
             }年）`;
     });
     const warrantyOutFixX2X25 = computed(() => {
-        return `修理费（质保期外${Math.ceil(25 / rangYear.value) + rangYear.value + 1}-25年）`;
+        return `修理费（质保期外${Math.ceil((25 - rangYear.value) / 2) + rangYear.value + 1}-25年）`;
     })
     // 数据源常量
     const dataSource = ref([

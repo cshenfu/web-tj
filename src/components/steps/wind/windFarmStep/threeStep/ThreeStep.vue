@@ -9,7 +9,7 @@
         <EditTable
             ref="editTableRef"
             :columns="columns"
-            :dataSource="dataSource"
+            :dataSource="dataSource.filter(ele => ele.show == null || ele.show)"
             :showMoreTemplate="true"
         ></EditTable>
         <div class="handle-submit-group">
@@ -137,6 +137,7 @@
             min: 60,
             max: 80,
             type: '设备相关',
+            show: sessionStorage.getItem('energyStorage') == 1  // 只有储能系统为自建情况下才显示
         },
         {
             name: '项目资金比例',
@@ -566,7 +567,7 @@
         }
         return rowSpanData;
     };
-    const nameRowSpan = computedRowSpan(dataSource.value, 'type');
+    const nameRowSpan = computedRowSpan(dataSource.value.filter(ele => ele.show == null || ele.show), 'type');
     // 表头常量
     const columns = ref([
         {
@@ -770,39 +771,6 @@
                     }
                 }
             });
-
-            // 特殊字段（风电机组、塔筒、变压器、svg）数据处理
-            const formatSpeParData = (sourceData, dataIndexArr) => {
-                dataIndexArr.map((ele) => {
-                    const index = getIndex(ele);
-                    if (sourceData[ele]) {
-                        const jsons = JSON.parse(sourceData[ele]);
-                        if (index > -1) {
-                            dataSource.value[index].isEdit = true;
-                            dataSource.value[index].default = jsons.equipmentFee;
-                            dataSource.value[index].name = jsons.name;
-                            dataSource.value[index].unit = jsons.unit;
-                            dataSource.value[index].price = jsons.equipmentFee;
-                            // 主变压器数据需要单独设置最大值最小值；
-                            if (ele == 'boosterJson') {
-                                dataSource.value[index].min = jsons.equipmentFee * 0.95;
-                                dataSource.value[index].max = jsons.equipmentFee * 1.1;
-                            }
-                        }
-                    } else {
-                        // 没有字段的，需要删除这条字段数据
-                        dataSource.value.splice(index, 1);
-                    }
-                });
-            };
-            if (route.query.type == 'edit') {
-                formatSpeParData(projectDetail, [
-                    'windGroupJson',
-                    'towerJson',
-                    'boosterJson',
-                    'svgGroupJson',
-                ]);
-            }
             projectDetailID.value = projectDetail.id || '';
         }
         console.log('fangshu', dataSource.value);
@@ -874,51 +842,34 @@
             });
         }
         const formateResult = {
+            id: sessionStorage.getItem('projectID'),
             projectId: sessionStorage.getItem('projectID'),
         };
         editTableRef.value.dataList.map((ele) => {
-            formateResult[ele.dataIndex] = ele.price || ele.price == 0 ? ele.price : ele.default;
+            formateResult[ele.dataIndex] = ele.price || ele.price == 0 ? ele.price : (typeof ele.default == 'string' ? null : ele.default);
         });
         // 送出工程总费用字段特殊处理
-        formateResult.sendOutTotalPrice =
-            formateResult.sendOutTotalPrice >= 0 ? formateResult.sendOutTotalPrice : -1;
-        const params = {
-            id: sessionStorage.getItem('projectID'),
-            step: 3,
-            uniqueIdentification: sessionStorage.getItem('uniqueIdentification'),
-            projectAdjustOneStepFlag: false,
-            projectAdjustFlag: route.query.type == 'edit',
-            projectDetail: formateResult,
-        };
+        // formateResult.sendOutTotalPrice =
+        //     formateResult.sendOutTotalPrice >= 0 ? formateResult.sendOutTotalPrice : -1;
+        // const params = {
+        //     id: sessionStorage.getItem('projectID'),
+        //     step: 3,
+        //     uniqueIdentification: sessionStorage.getItem('uniqueIdentification'),
+        //     projectAdjustOneStepFlag: false,
+        //     projectAdjustFlag: route.query.type == 'edit',
+        //     projectDetail: formateResult,
+        // };
+        const params = formateResult;
         // 如果是草稿传特殊字段
         type == 1 && (params.isDraft = true);
         if (route.query.type == 'draft') {
-            params.projectDetail.id = projectDetailID.value;
+            // params.projectDetail.id = projectDetailID.value;
+            params.id = projectDetailID.value;
         }
         if (route.query.type == 'edit') {
             params.projectId = sessionStorage.getItem('projectID');
-            params.projectDetail.id = projectDetailID.value;
+            params.id = projectDetailID.value;
             params.projectAdjustId = sessionStorage.getItem('originProjectID');
-            const formatSpeParParams = (parsArr) => {
-                parsArr.map((ele) => {
-                    const index = getIndex(ele);
-                    if (index > -1) {
-                        params.projectDetail[ele] = JSON.stringify({
-                            name: dataSource.value[index].name,
-                            equipmentFee:
-                                dataSource.value[index].price || dataSource.value[index].default,
-                            unit: dataSource.value[index].unit,
-                        });
-                    }
-                });
-            };
-            // 四个字段特殊处理
-            // formatSpeParParams(['windGroupJson', 'towerJson', 'boosterJson', 'svgGroupJson']);
-        } else {
-            // 新增创建、草稿编辑不传这几个特殊字段数据
-            ['windGroupJson', 'towerJson', 'boosterJson', 'svgGroupJson'].forEach((ele) => {
-                delete params.projectDetail[ele];
-            });
         }
         params.obsPath = sessionStorage.getItem('obsFilePath');
         console.log(params);

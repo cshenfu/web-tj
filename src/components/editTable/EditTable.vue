@@ -99,7 +99,6 @@
     watch(
         () => props.dataSource.length,
         (newValue, oldValue) => {
-            console.log('又进来了？', props.dataSource);
             const arrs = [];
             const formatData =
                 route.query.type == 'edit'
@@ -107,9 +106,10 @@
                     : props.dataSource.filter((ele) => !ele.isEdit);
             formatData &&
                 formatData.forEach((ele) => {
-                    if (ele.default || ele.default == 0) {
-                        arrs.push(ele);
-                    }
+                    // if (ele.default || ele.default == 0) {
+                    //     arrs.push(ele);
+                    // }
+                    arrs.push(ele);
                 });
             dataList.value = arrs;
             // debugger

@@ -1100,6 +1100,8 @@
         console.log(params);
         // return false;
         checkFormLoading.value = true;
+        // 临时缓存 存储类型(用于第三步控制储能设备费是否显示)
+        sessionStorage.setItem('energyStorage', formState.value.energyStorage);
         try {
             const data =
                 route.query.type == 'edit'

@@ -1174,7 +1174,7 @@
                 sendOutUnitPrice
             } = result.data;
             formState.value = {
-                substationRatedVoltage: substationRatedVoltage ? substationRatedVoltage : setDefaultsubstationRatedVoltage(),
+                substationRatedVoltage: substationRatedVoltage,
                 isAnemometerTowerData: isAnemometerTowerData || 0,
                 isGeologicalSurveyReport: isGeologicalSurveyReport || 0,
                 geologicalReportType: geologicalReportType || 1,
@@ -1190,9 +1190,17 @@
                 iceThickness: iceThickness || 999,
                 dirtyLevel: dirtyLevel || 0,
                 id,
+                sendOutUnitPrice: sendOutUnitPrice
             };
-            
-            formState.value.sendOutUnitPrice = sendOutUnitPrice || setDefaultSendOutUnitPrice();
+            // 没有额定电压，选取默认
+            if (!formState.value.substationRatedVoltage) {
+                setDefaultsubstationRatedVoltage()
+            }
+            // 没有送出工程单价，根据额定电压渲染默认值
+            if (!formState.value.sendOutUnitPrice) {
+                setDefaultSendOutUnitPrice(formState.value.substationRatedVoltage);
+            }
+            // formState.value.sendOutUnitPrice = sendOutUnitPrice || setDefaultSendOutUnitPrice(formState.value.substationRatedVoltage);
             for (let key in detailObj) {
                 let dataKey = result.data.projectFileList?.filter((item) => item.fileType == key);
                 let checkData = dataKey.map((item) => {
@@ -1404,7 +1412,7 @@
                 value = 220;
             }
             formState.value.substationRatedVoltage = value;
-            // return value;
+            console.log('formState.value.substationRatedVoltage',typeof formState.value.substationRatedVoltage)
         }
     }
     // 获取送出工程单价默认值
@@ -1437,8 +1445,10 @@
                 obsFilePath.value = sessionStorage.getItem('obsFilePath');
                 if (sessionStorage.getItem('currentProjectCapacity')) {
                     currentProjectCapacity.value = sessionStorage.getItem('currentProjectCapacity');
-                    setDefaultsubstationRatedVoltage();
-                    setDefaultSendOutUnitPrice();
+                    if (!route.query.type) {
+                        setDefaultsubstationRatedVoltage();
+                        setDefaultSendOutUnitPrice(formState.value.substationRatedVoltage);
+                    }
                 }
                 if (route.query.type) {
                     getProjectInfo();
