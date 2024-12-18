@@ -1200,6 +1200,11 @@
             if (!formState.value.sendOutUnitPrice) {
                 setDefaultSendOutUnitPrice(formState.value.substationRatedVoltage);
             }
+            // 如果第一步本期规划有了更改，需要重新渲染默认额定电压和工程单价
+            if (sessionStorage.getItem('oldCurrentProjectCapacity') && sessionStorage.getItem('oldCurrentProjectCapacity') !== sessionStorage.getItem('currentProjectCapacity')) {
+                setDefaultsubstationRatedVoltage();
+                setDefaultSendOutUnitPrice(formState.value.substationRatedVoltage);
+            }
             // formState.value.sendOutUnitPrice = sendOutUnitPrice || setDefaultSendOutUnitPrice(formState.value.substationRatedVoltage);
             for (let key in detailObj) {
                 let dataKey = result.data.projectFileList?.filter((item) => item.fileType == key);
