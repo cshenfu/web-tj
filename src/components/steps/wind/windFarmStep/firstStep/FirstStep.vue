@@ -1286,6 +1286,7 @@
                 },
                 {},
             );
+            sessionStorage.setItem('oldCurrentProjectCapacity', infos.currentProjectCapacity);
 
             // obs文件上传路径处理（调整步骤调整第四级路径）
             if (infos.obsPath) {
