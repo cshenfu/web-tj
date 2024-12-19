@@ -9,7 +9,7 @@
         <EditTable
             ref="editTableRef"
             :columns="columns"
-            :dataSource="dataSource.filter(ele => ele.show == null || ele.show)"
+            :dataSource="dataSource.filter((ele) => ele.show == null || ele.show)"
             :showMoreTemplate="true"
         ></EditTable>
         <div class="handle-submit-group">
@@ -44,7 +44,9 @@
     import { useRoute, useRouter } from 'vue-router';
     import EditTable from '@/components/editTable/EditTable.vue';
     import {
-        getThreeStepParam, getUserThreeStepParam, submitThreeStepParam // 获取第三步骤默认值
+        getThreeStepParam,
+        getUserThreeStepParam,
+        submitThreeStepParam, // 获取第三步骤默认值
     } from '@/api/modules/wind/threeStep';
     import {
         saveFormData,
@@ -138,7 +140,7 @@
             min: 60,
             max: 80,
             type: '设备相关',
-            show: sessionStorage.getItem('energyStorage') == 1  // 只有储能系统为自建情况下才显示
+            show: sessionStorage.getItem('energyStorage') == 1, // 只有储能系统为自建情况下才显示
         },
         {
             name: '项目资金比例',
@@ -561,55 +563,15 @@
             let count = 1;
             while (i + count < data.length && data[i][key] === data[i + count][key]) {
                 rowSpanData[i + count] = 0;
-                count++;
+                ++count;
             }
             rowSpanData[i] = count;
             i += count;
         }
         return rowSpanData;
     };
-    const nameRowSpan = computedRowSpan(dataSource.value.filter(ele => ele.show == null || ele.show), 'type');
     // 表头常量
-    const columns = ref([
-        {
-            title: '类型',
-            dataIndex: 'type',
-            width: '17%',
-            align: 'center',
-            customCell: (_, index) => {
-                return {
-                    rowSpan: nameRowSpan[index],
-                };
-            },
-        },
-        {
-            title: '费用项',
-            dataIndex: 'name',
-            width: '28%',
-            align: 'center',
-        },
-        {
-            title: '单位',
-            dataIndex: 'unit',
-            width: '15%',
-            align: 'center',
-        },
-        {
-            title: '默认值',
-            dataIndex: 'default',
-            width: '20%',
-            isDesc: true,
-            align: 'center',
-        },
-        {
-            title: '调整值',
-            dataIndex: 'price',
-            width: '20%',
-            align: 'center',
-            isEdit: true,
-            type: 1,
-        },
-    ]);
+    const columns = ref([]);
     // 是否扣减套餐次数
     const isDeductTimes = ref(false);
     const isDeductTimesRemark = ref('');
@@ -624,85 +586,11 @@
         if (step == 3) {
             await onInitParam();
             // 调整回显
-            if (route.query.type == 'edit') {
-                columns.value = [
-                    {
-                        title: '类型',
-                        dataIndex: 'type',
-                        width: '17%',
-                        align: 'center',
-                        customCell: (_, index) => {
-                            return {
-                                rowSpan: nameRowSpan[index],
-                            };
-                        },
-                    },
-                    {
-                        title: '费用项',
-                        dataIndex: 'name',
-                        width: '28%',
-                        align: 'center',
-                    },
-                    {
-                        title: '单位',
-                        dataIndex: 'unit',
-                        width: '15%',
-                        align: 'center',
-                    },
-                    {
-                        title: '调整值',
-                        dataIndex: 'price',
-                        width: '20%',
-                        align: 'center',
-                        isEdit: true,
-                        type: 1,
-                    },
-                ];
+            if (route.query.type) {
                 echoData();
-                checkAdjustProjectIsDeductTimesEvent();
-            } else {
-                columns.value = [
-                    {
-                        title: '类型',
-                        dataIndex: 'type',
-                        width: '17%',
-                        align: 'center',
-                        customCell: (_, index) => {
-                            return {
-                                rowSpan: nameRowSpan[index],
-                            };
-                        },
-                    },
-                    {
-                        title: '费用项',
-                        dataIndex: 'name',
-                        width: '28%',
-                        align: 'center',
-                    },
-                    {
-                        title: '单位',
-                        dataIndex: 'unit',
-                        width: '15%',
-                        align: 'center',
-                    },
-                    {
-                        title: '默认值',
-                        dataIndex: 'default',
-                        width: '20%',
-                        isDesc: true,
-                        align: 'center',
-                    },
-                    {
-                        title: '调整值',
-                        dataIndex: 'price',
-                        width: '20%',
-                        align: 'center',
-                        isEdit: true,
-                        type: 1,
-                    },
-                ];
-                if (route.query.type == 'draft') {
-                    echoData();
+                if (route.query.type == 'edit') {
+                    checkAdjustProjectIsDeductTimesEvent();
+                } else {
                 }
             }
         }
@@ -720,15 +608,15 @@
     };
     // 第三步参数默认值显示
     const onInitParam = async () => {
-        // const data = await getThreeStepParam({
-        //     id: sessionStorage.getItem('projectID'),
-        // });
         const data = await getThreeStepParam(sessionStorage.getItem('projectID'));
         console.log(data);
         if (data && data.code == 200) {
             const requiredData = data.data;
-            dataSource.value.map((ele) => {
-                ele.default = requiredData[ele.dataIndex] == null ? '系统自动计算' : requiredData[ele.dataIndex];
+            dataSource.value.map((ele, eleIndex) => {
+                ele.default =
+                    requiredData[ele.dataIndex] == null
+                        ? '系统自动计算'
+                        : requiredData[ele.dataIndex];
                 // 送出工程总费用字段特殊处理 后台返回-1需要渲染成特殊文字
                 if (ele.dataIndex == 'sendOutTotalPrice') {
                     ele.default =
@@ -741,30 +629,66 @@
                 if (ele.dataIndex == 'energyStorageDeviceFee') {
                     ele.show = sessionStorage.getItem('energyStorage') == 1;
                 }
+                if (eleIndex == dataSource.value.length - 1) {
+                    const rowSpanData = computedRowSpan(
+                        dataSource.value.filter((ele) => ele.show == null || ele.show),
+                        'type',
+                    );
+                    columns.value = [
+                        {
+                            title: '类型',
+                            dataIndex: 'type',
+                            width: '17%',
+                            align: 'center',
+                            customCell: (_, index) => {
+                                return {
+                                    rowSpan: rowSpanData[index],
+                                };
+                            },
+                        },
+                        {
+                            title: '费用项',
+                            dataIndex: 'name',
+                            width: '28%',
+                            align: 'center',
+                        },
+                        {
+                            title: '单位',
+                            dataIndex: 'unit',
+                            width: '15%',
+                            align: 'center',
+                        },
+                        {
+                            title: '默认值',
+                            dataIndex: 'default',
+                            width: '20%',
+                            isDesc: true,
+                            align: 'center',
+                        },
+                        {
+                            title: '调整值',
+                            dataIndex: 'price',
+                            width: '20%',
+                            align: 'center',
+                            isEdit: true,
+                            type: 1,
+                        },
+                    ];
+                }
             });
-            // 如果是调整，需要渲染新的特殊字段（名称为动态）
-            if (route.query.type == 'edit') {
-            }
         }
-    };
-    // 根据字段名称查找对应的index
-    const getIndex = (dataIndex) => {
-        const index = dataSource.value.findIndex((ele) => ele.dataIndex == dataIndex);
-        return index;
     };
     // 调整数据回显
     const echoData = async () => {
         const userData = await getUserThreeStepParam(sessionStorage.getItem('projectID'));
-        console.log(userData);
         const data = await selectProjectInfoById({ id: sessionStorage.getItem('projectID') });
         if (data && data.code == 200) {
-            const projectDetail = userData.data ? JSON.parse(JSON.stringify(userData.data)) : (data.data.projectDetailDTO
-                ? JSON.parse(JSON.stringify(data.data.projectDetailDTO))
-                : {});
+            const projectDetail = userData.data
+                ? JSON.parse(JSON.stringify(userData.data))
+                : data.data.projectDetailDTO
+                  ? JSON.parse(JSON.stringify(data.data.projectDetailDTO))
+                  : {};
             dataSource.value.map((ele) => {
-                // if (projectDetail[ele.dataIndex] !== ele.default) {
-                //     ele.price = projectDetail[ele.dataIndex];
-                // }
                 ele.price = projectDetail[ele.dataIndex];
                 // 草稿状态下还要把默认和调整值一致的去除掉
                 if (route.query.type == 'draft' || !route.query.type) {
@@ -772,14 +696,56 @@
                         ele.price = null;
                         // 送出工程总费用字段特殊处理 后台返回-1需要渲染成特殊文字
                         if (ele.dataIndex == 'sendOutTotalPrice') {
-                            ele.price = projectDetail[ele.dataIndex] == -1 ? null : projectDetail[ele.dataIndex];
+                            ele.price =
+                                projectDetail[ele.dataIndex] == -1
+                                    ? null
+                                    : projectDetail[ele.dataIndex];
                         }
                     }
                 }
             });
             projectDetailID.value = projectDetail.id || '';
+            if (route.query.type == 'edit') {
+                const rowSpanData = computedRowSpan(
+                    dataSource.value.filter((ele) => ele.show == null || ele.show),
+                    'type',
+                );
+                columns.value = [
+                    {
+                        title: '类型',
+                        dataIndex: 'type',
+                        width: '17%',
+                        align: 'center',
+                        customCell: (_, index) => {
+                            console.log(index);
+                            return {
+                                rowSpan: rowSpanData[index],
+                            };
+                        },
+                    },
+                    {
+                        title: '费用项',
+                        dataIndex: 'name',
+                        width: '28%',
+                        align: 'center',
+                    },
+                    {
+                        title: '单位',
+                        dataIndex: 'unit',
+                        width: '15%',
+                        align: 'center',
+                    },
+                    {
+                        title: '调整值',
+                        dataIndex: 'price',
+                        width: '20%',
+                        align: 'center',
+                        isEdit: true,
+                        type: 1,
+                    },
+                ];
+            }
         }
-        console.log('fangshu', dataSource.value);
     };
     // 验证服务的有效性
     const checkPackage = async () => {
@@ -810,12 +776,7 @@
     const postData = async (type, params) => {
         formLoading.value = true;
         try {
-            // const data =
-            //     route.query.type == 'edit'
-            //         ? await updateFormData(params)
-            //         : await saveFormData(params);
-                    const data =
-                await submitThreeStepParam(type == 1 ? 0 : 1, params);
+            const data = await submitThreeStepParam(type == 1 ? 0 : 1, params);
             if (data && data.code == 200) {
                 formLoading.value = false;
                 message.success('操作成功！');
@@ -853,24 +814,17 @@
             projectId: sessionStorage.getItem('projectID'),
         };
         editTableRef.value.dataList.map((ele) => {
-            formateResult[ele.dataIndex] = ele.price || ele.price == 0 ? ele.price : (typeof ele.default == 'string' ? null : ele.default);
+            formateResult[ele.dataIndex] =
+                ele.price || ele.price == 0
+                    ? ele.price
+                    : typeof ele.default == 'string'
+                      ? null
+                      : ele.default;
         });
-        // 送出工程总费用字段特殊处理
-        // formateResult.sendOutTotalPrice =
-        //     formateResult.sendOutTotalPrice >= 0 ? formateResult.sendOutTotalPrice : -1;
-        // const params = {
-        //     id: sessionStorage.getItem('projectID'),
-        //     step: 3,
-        //     uniqueIdentification: sessionStorage.getItem('uniqueIdentification'),
-        //     projectAdjustOneStepFlag: false,
-        //     projectAdjustFlag: route.query.type == 'edit',
-        //     projectDetail: formateResult,
-        // };
         const params = formateResult;
         // 如果是草稿传特殊字段
         type == 1 && (params.isDraft = true);
         if (route.query.type == 'draft') {
-            // params.projectDetail.id = projectDetailID.value;
             params.id = projectDetailID.value;
         }
         if (route.query.type == 'edit') {

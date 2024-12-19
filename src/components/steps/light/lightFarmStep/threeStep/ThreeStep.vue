@@ -6,7 +6,12 @@
                 >说明：系统提供以下费用项的默认值，您可根据公司项目进行相关费用的单价调整，也可不进行调整</span
             >
         </div>
-        <EditTable ref="editTableRef" :columns="columns" :dataSource="filterDataSource(dataSource)" @updateRangeYear="updateRangeYearEvent"></EditTable>
+        <EditTable
+            ref="editTableRef"
+            :columns="columns"
+            :dataSource="filterDataSource(dataSource)"
+            @updateRangeYear="updateRangeYearEvent"
+        ></EditTable>
         <div class="handle-submit-group">
             <a-button
                 v-if="route.query.type !== 'edit'"
@@ -41,7 +46,11 @@
     import {
         getThreeStepParam, // 获取第三步骤默认值
     } from '@/api/modules/light/threeStep';
-    import { saveFormData, updateFormData, selectProjectInfoById } from '@/api/modules/light/firstStep';
+    import {
+        saveFormData,
+        updateFormData,
+        selectProjectInfoById,
+    } from '@/api/modules/light/firstStep';
     import { checkAdjustProjectIsDeductTimes } from '@/api/modules/project';
     import { message } from 'ant-design-vue';
     import eventBus from '@/utils/eventBus';
@@ -60,12 +69,14 @@
     const rangYear = ref(3);
     const warrantyOutFixX1Y1 = computed(() => {
         return `修理费（质保期外${rangYear.value + 1}-${
-                Math.ceil((25 - rangYear.value) / 2) + rangYear.value
-            }年）`;
+            Math.ceil((25 - rangYear.value) / 2) + rangYear.value
+        }年）`;
     });
     const warrantyOutFixX2X25 = computed(() => {
-        return `修理费（质保期外${Math.ceil((25 - rangYear.value) / 2) + rangYear.value + 1}-25年）`;
-    })
+        return `修理费（质保期外${
+            Math.ceil((25 - rangYear.value) / 2) + rangYear.value + 1
+        }-25年）`;
+    });
     // 数据源常量
     const dataSource = ref([
         {
@@ -76,7 +87,7 @@
             price: null,
             min: 100,
             max: 10000,
-            type: '设备单价'
+            type: '设备单价',
         },
         {
             name: '逆变器单价',
@@ -371,18 +382,28 @@
             } else {
                 rangYear.value = 3;
             }
-            const index1 = dataSource.value.findIndex(item => item.dataIndex == 'warrantyOutFixX1Y1');
+            const index1 = dataSource.value.findIndex(
+                (item) => item.dataIndex == 'warrantyOutFixX1Y1',
+            );
             if (index1 > -1) {
                 originDataSource[index1].name = warrantyOutFixX1Y1.value;
             }
-            const index2 = dataSource.value.findIndex(item => item.dataIndex == 'warrantyOutFixX2X25');
+            const index2 = dataSource.value.findIndex(
+                (item) => item.dataIndex == 'warrantyOutFixX2X25',
+            );
             if (index2 > -1) {
                 originDataSource[index2].name = warrantyOutFixX2X25.value;
             }
-            dataSource.value =  JSON.parse(JSON.stringify(originDataSource));
-            console.log(originDataSource, rangYear.value, warrantyOutFixX1Y1.value, warrantyOutFixX2X25.value, dataSource.value);
-        })
-    }
+            dataSource.value = JSON.parse(JSON.stringify(originDataSource));
+            console.log(
+                originDataSource,
+                rangYear.value,
+                warrantyOutFixX1Y1.value,
+                warrantyOutFixX2X25.value,
+                dataSource.value,
+            );
+        });
+    };
     // 详情唯一标识id
     const projectDetailID = ref('');
     const computedRowSpan = (data, key) => {
@@ -399,54 +420,19 @@
         }
         return rowSpanData;
     };
-    const nameRowSpan = computedRowSpan(route.query.type == 'edit' ? dataSource.value : dataSource.value.filter(ele => !ele.isEdit), 'type');
+    // const nameRowSpan = computedRowSpan(
+    //     route.query.type == 'edit'
+    //         ? dataSource.value
+    //         : dataSource.value.filter((ele) => !ele.isEdit),
+    //     'type',
+    // );
     // 表头常量
-    const columns = ref([
-        {
-            title: '类型',
-            dataIndex: 'type',
-            width: '17%',
-            align: 'center',
-            customCell: (_, index) => {
-                // console.log(_);
-                return {
-                    rowSpan: nameRowSpan[index],
-                };
-            },
-        },
-        {
-            title: '明细',
-            dataIndex: 'name',
-            width: '28%',
-            align: 'center',
-        },
-        {
-            title: '单位',
-            dataIndex: 'unit',
-            width: '15%',
-            align: 'center',
-        },
-        {
-            title: '默认值',
-            dataIndex: 'default',
-            width: '20%',
-            align: 'center',
-        },
-        {
-            title: '调整值',
-            dataIndex: 'price',
-            width: '20%',
-            align: 'center',
-            type: 1,
-            isEdit: true
-        },
-    ]);
+    const columns = ref([]);
     // 是否扣减套餐次数
     const isDeductTimes = ref(false);
     const isDeductTimesRemark = ref('');
     onMounted(() => {
         eventBus.on('validateStep', onValidateStep);
-        
     });
     onUnmounted(() => {
         eventBus.off('validateStep', onValidateStep);
@@ -456,14 +442,10 @@
         if (step == 3) {
             await onInitParam();
             // 调整回显
-            if (route.query.type == 'edit') {
+            if (route.query.type) {
                 echoData();
                 if (route.query.type == 'edit') {
                     checkAdjustProjectIsDeductTimesEvent();
-                }
-            } else {
-                if (route.query.type == 'draft') {
-                    echoData();
                 }
             }
         }
@@ -481,93 +463,64 @@
     };
     // 第三步参数默认值显示
     const onInitParam = async () => {
-        const data = await getThreeStepParam(sessionStorage.getItem('projectID')
-        );
+        const data = await getThreeStepParam(sessionStorage.getItem('projectID'));
         console.log(data);
         if (data && data.code == 200) {
             const requiredData = data.data;
-            dataSource.value.map((ele) => {
+            dataSource.value.map((ele, eleIndex) => {
                 ele.default = requiredData[ele.dataIndex];
-                if(ele.dataIndex == 'deviceWarranty') {
+                if (ele.dataIndex == 'deviceWarranty') {
                     updateRangeYearEvent(requiredData[ele.dataIndex]);
                 }
+                if (eleIndex == dataSource.value.length - 1) {
+                    const rowSpanData = computedRowSpan(
+                        route.query.type == 'edit'
+                            ? dataSource.value
+                            : dataSource.value.filter((ele) => !ele.isEdit),
+                        'type',
+                    );
+                    columns.value = [
+                        {
+                            title: '类型',
+                            dataIndex: 'type',
+                            width: '17%',
+                            align: 'center',
+                            customCell: (_, index) => {
+                                return {
+                                    rowSpan: rowSpanData[index],
+                                };
+                            },
+                        },
+                        {
+                            title: '明细',
+                            dataIndex: 'name',
+                            width: '28%',
+                            align: 'center',
+                        },
+                        {
+                            title: '单位',
+                            dataIndex: 'unit',
+                            width: '15%',
+                            align: 'center',
+                        },
+                        {
+                            title: '默认值',
+                            dataIndex: 'default',
+                            width: '20%',
+                            align: 'center',
+                        },
+                        {
+                            title: '调整值',
+                            dataIndex: 'price',
+                            width: '20%',
+                            align: 'center',
+                            type: 1,
+                            isEdit: true,
+                        },
+                    ];
+                }
             });
-            // 如果是调整，需要渲染新的特殊字段（名称为动态）
-            if (route.query.type == 'edit') {
-            }
-            console.log('dataSource', dataSource.value);
         }
-        nextTick(() => {
-            columns.value = [
-                {
-                    title: '类型',
-                    dataIndex: 'type',
-                    width: '17%',
-                    align: 'center',
-                    customCell: (_, index) => {
-                        return {
-                            rowSpan: nameRowSpan[index],
-                        };
-                        // if (index == 0) {
-                        //     return {
-                        //         rowSpan: 5,
-                        //     };
-                        // } else if (index == 5) {
-                        //     return {
-                        //         rowSpan: 4,
-                        //     };
-                        // } else if (index == 9) {
-                        //     return {
-                        //         rowSpan: 11,
-                        //     };
-                        // } else if (index == 20) {
-                        //     return {
-                        //         rowSpan: route.query.type == 'edit' ? 8 : 5,
-                        //     };
-                        // } else if (route.query.type == 'edit' ? index == 28 : index == 25) {
-                        //     return {
-                        //         rowSpan: 1,
-                        //     };
-                        // } else {
-                        //     return {
-                        //         rowSpan: 0,
-                        //     };
-                        // }
-                        // if (index == 2) {
-                        //     return {
-                        //         rowSpan: 0
-                        //     }
-                        // }
-                    },
-                },
-                {
-                    title: '明细',
-                    dataIndex: 'name',
-                    width: '28%',
-                    align: 'center',
-                },
-                {
-                    title: '单位',
-                    dataIndex: 'unit',
-                    width: '15%',
-                    align: 'center',
-                },
-                {
-                    title: '默认值',
-                    dataIndex: 'default',
-                    width: '20%',
-                    align: 'center',
-                },
-                {
-                    title: '调整值',
-                    dataIndex: 'price',
-                    width: '20%',
-                    align: 'center',
-                    type: 1,
-                    isEdit: true
-                },
-            ];
-        });
     };
     const filterDataSource = (data) => {
         const originData = JSON.parse(JSON.stringify(data));
@@ -586,9 +539,6 @@
                 ? JSON.parse(JSON.stringify(data.data.pvProjectFinanceRespDTO))
                 : {};
             dataSource.value.map((ele) => {
-                // if (projectDetail[ele.dataIndex] !== ele.default) {
-                //     ele.price = projectDetail[ele.dataIndex];
-                // }
                 ele.price = projectDetail[ele.dataIndex];
                 // 草稿状态下还要把默认和调整值一致的去除掉
                 if (route.query.type == 'draft') {
@@ -597,42 +547,49 @@
                     }
                 }
             });
-
-            // 特殊字段（风电机组、塔筒、变压器、svg）数据处理
-            const formatSpeParData = (sourceData, dataIndexArr) => {
-                dataIndexArr.map((ele) => {
-                    const index = getIndex(ele);
-                    if (sourceData[ele]) {
-                        const jsons = JSON.parse(sourceData[ele]);
-                        if (index > -1) {
-                            dataSource.value[index].isEdit = true;
-                            dataSource.value[index].default = jsons.equipmentFee;
-                            dataSource.value[index].name = jsons.name;
-                            dataSource.value[index].unit = jsons.unit;
-                            dataSource.value[index].price = jsons.equipmentFee;
-                            // 主变压器数据需要单独设置最大值最小值；
-                            if (ele == 'boosterJson') {
-                                dataSource.value[index].min = jsons.equipmentFee * 0.95;
-                                dataSource.value[index].max = jsons.equipmentFee * 1.1;
-                            }
-                        }
-                    } else {
-                        // 没有字段的，需要删除这条字段数据
-                        dataSource.value.splice(index, 1);
-                    }
-                });
-            };
-            // if (route.query.type == 'edit') {
-            //     formatSpeParData(projectDetail, [
-            //         'windGroupJson',
-            //         'towerJson',
-            //         'boosterJson',
-            //         'svgGroupJson',
-            //     ]);
-            // }
             projectDetailID.value = projectDetail.id || '';
+            if (route.query.type == 'edit') {
+                const rowSpanData = computedRowSpan(
+                    route.query.type == 'edit'
+                        ? dataSource.value
+                        : dataSource.value.filter((ele) => !ele.isEdit),
+                    'type',
+                );
+                columns.value = [
+                    {
+                        title: '类型',
+                        dataIndex: 'type',
+                        width: '17%',
+                        align: 'center',
+                        customCell: (_, index) => {
+                            return {
+                                rowSpan: rowSpanData[index],
+                            };
+                        },
+                    },
+                    {
+                        title: '明细',
+                        dataIndex: 'name',
+                        width: '28%',
+                        align: 'center',
+                    },
+                    {
+                        title: '单位',
+                        dataIndex: 'unit',
+                        width: '15%',
+                        align: 'center',
+                    },
+                    {
+                        title: '调整值',
+                        dataIndex: 'price',
+                        width: '20%',
+                        align: 'center',
+                        type: 1,
+                        isEdit: true,
+                    },
+                ];
+            }
         }
-        console.log('fangshu', dataSource.value);
     };
     // 验证服务的有效性
     const checkPackage = async () => {
