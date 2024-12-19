@@ -669,7 +669,6 @@
             projectAdjustFlag: route.query.type == 'edit',
             sunProjectDetail: formateResult,
         };
-        // 如果是草稿传特殊字段
         type == 1 && (params.isDraft = true);
         if (route.query.type == 'draft') {
             params.sunProjectDetail.id = projectDetailID.value;
@@ -678,21 +677,6 @@
             params.projectId = sessionStorage.getItem('projectID');
             params.sunProjectDetail.id = projectDetailID.value;
             params.projectAdjustId = sessionStorage.getItem('originProjectID');
-            const formatSpeParParams = (parsArr) => {
-                parsArr.map((ele) => {
-                    const index = getIndex(ele);
-                    if (index > -1) {
-                        params.sunProjectDetail[ele] = JSON.stringify({
-                            name: dataSource.value[index].name,
-                            equipmentFee:
-                                dataSource.value[index].price || dataSource.value[index].default,
-                            unit: dataSource.value[index].unit,
-                        });
-                    }
-                });
-            };
-            // 四个字段特殊处理
-            formatSpeParParams(['windGroupJson', 'towerJson', 'boosterJson', 'svgGroupJson']);
         } else {
             // 新增创建、草稿编辑不传这几个特殊字段数据
             ['windGroupJson', 'towerJson', 'boosterJson', 'svgGroupJson'].forEach((ele) => {
@@ -772,6 +756,7 @@
         } else {
             postData(type, params);
         }
+        
     };
 </script>
 <style lang="scss" scoped>
