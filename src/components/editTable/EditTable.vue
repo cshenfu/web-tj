@@ -7,7 +7,7 @@
             bordered
         >
             <template #bodyCell="{ column, text, record }">
-                <template v-if="column.isEdit">
+                <template v-if="column && column.isEdit">
                     <a-input-number
                         v-if="column.type"
                         :min="record.min"
@@ -24,7 +24,7 @@
                         style="margin: -5px 0"
                     />
                 </template>
-                <template v-if="typeof record[column.dataIndex] == 'string' && column.isDesc">
+                <template v-if="column && typeof record[column.dataIndex] == 'string' && column.isDesc">
                     <span style="display: inline-block; margin-right: 8px">{{
                         record[column.dataIndex]
                     }}</span>
