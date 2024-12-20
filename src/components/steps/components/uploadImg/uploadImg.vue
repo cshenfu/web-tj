@@ -132,7 +132,7 @@
                 }
                 const path = ele.filePath
                     .split('?')[0]
-                    .split('https://whln.obs.cn-north-4.myhuaweicloud.com:443/')[1];
+                    .split(':443/')[1];
                 path && (ele.filePath = path);
             });
         // debugger;
