@@ -1411,17 +1411,19 @@
                         fieldPointRef.value.pointLocationRef.updateFileData(pointFile);
 
                     // 风机文件回显
-                    const fanFile = infos.projectFileList.filter((ele) => {
-                        return ele.fileType == 11;
-                    });
-                    formState.value.fanLocation = fanFile.length > 0 ? 1 : 0;
-                    if (fanFile.length > 0 && fanPointRef.value) {
-                        fanPointRef.value.fanFile = fanFile;
-                        fanPointRef.value.fanLocationRef.updateFileData(fanFile);
-                        fanPointRef.value.fanPointFileInfo = fanFile;
-                        fieldFanDataStore.fanFile = fanFile;
-                        fanPointRef.value.fanPointFileData = infos.devicePoints;
-                    }
+                    setTimeout(() => {
+                        const fanFile = infos.projectFileList.filter((ele) => {
+                            return ele.fileType == 11;
+                        });
+                        formState.value.fanLocation = fanFile.length > 0 ? 1 : 0;
+                        if (fanFile.length > 0 && fanPointRef.value) {
+                            fanPointRef.value.fanFile = fanFile;
+                            fanPointRef.value.fanLocationRef.updateFileData(fanFile);
+                            fanPointRef.value.fanPointFileInfo = fanFile;
+                            fieldFanDataStore.fanFile = fanFile;
+                            fanPointRef.value.fanPointFileData = infos.devicePoints;
+                        }
+                    }, 300)
                     reloadMapData(infos);
                 }
             });
