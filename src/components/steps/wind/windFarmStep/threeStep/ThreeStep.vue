@@ -618,13 +618,13 @@
                         ? '系统自动计算'
                         : requiredData[ele.dataIndex];
                 // 送出工程总费用字段特殊处理 后台返回-1需要渲染成特殊文字
-                if (ele.dataIndex == 'sendOutTotalPrice') {
-                    ele.default =
-                        requiredData[ele.dataIndex] == -1 || requiredData[ele.dataIndex] == null
-                            ? '系统自动计算'
-                            : requiredData[ele.dataIndex];
-                    console.log(ele.default);
-                }
+                // if (ele.dataIndex == 'sendOutTotalPrice') {
+                //     ele.default =
+                //         requiredData[ele.dataIndex] == -1 || requiredData[ele.dataIndex] == null
+                //             ? '系统自动计算'
+                //             : requiredData[ele.dataIndex];
+                //     console.log(ele.default);
+                // }
                 // 储能设备费，如果第一步是自建需要展示出来
                 if (ele.dataIndex == 'energyStorageDeviceFee') {
                     ele.show = sessionStorage.getItem('energyStorage') == 1;
