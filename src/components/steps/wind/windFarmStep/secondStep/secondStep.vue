@@ -1409,7 +1409,7 @@
             currentProjectCapacity.value = sessionStorage.getItem('currentProjectCapacity');
             if (currentProjectCapacity.value >= 5 && currentProjectCapacity.value < 12.5) {
                 value = 10;
-            } else if (currentProjectCapacity.value >= 12.5 && currentProjectCapacity.value < 30) {
+            } else if (currentProjectCapacity.value >= 12.5 && currentProjectCapacity.value < 40) {
                 value = 35;
             } else if (currentProjectCapacity.value >= 30 && currentProjectCapacity.value < 140) {
                 value = 110;
@@ -1514,7 +1514,7 @@
             },
             35: {
                 msg: '35kV',
-                logic: currentProjectCapacity.value >= 5 && currentProjectCapacity.value <= 30, // 35kv逻辑
+                logic: currentProjectCapacity.value >= 5 && currentProjectCapacity.value <= 40, // 35kv逻辑
             },
             10: {
                 msg: '10kV',
