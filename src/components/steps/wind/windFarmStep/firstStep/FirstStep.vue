@@ -495,8 +495,8 @@
     };
     let validateEnergyStorage = async (_rule, value) => {
         if (formState.value.currentProjectCapacity) {
-            if (formState.value.currentProjectCapacity < 40 && formState.value.energyStorage == 1) {
-                return Promise.reject('暂不支持小于40MW自建储能，如有问题可联系平台客服');
+            if (formState.value.currentProjectCapacity <= 40 && formState.value.energyStorage == 1) {
+                return Promise.reject('暂不支持小于等于40MW自建储能，如有问题可联系平台客服');
             } else {
                 return Promise.resolve();
             }
