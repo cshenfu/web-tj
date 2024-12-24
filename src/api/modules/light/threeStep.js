@@ -10,13 +10,13 @@ export async function getThreeStepParam(data) {
 // }
 // 提交手机号
 export async function submitPhone(data) {
-    return await publicService.put('/web/project/update/phone', data);
+    return await publicService.put('/web/pv/project/update/phone', data);
 }
 // 项目状态
 export async function getProjectStatus(data) {
-    return await publicService.get(`/web/project/status/${data}`);
+    return await publicService.get(`/web/pv/project/status/${data}`);
 }
 // 提交版本信息
 export async function submitVersion(data) {
-    return await publicService.post('/web/project/updateProjectVersionById', data);
+    return await publicService.post('/web/pv/project/updateProjectVersionById', data);
 }

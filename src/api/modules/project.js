@@ -4,6 +4,10 @@ import { publicService } from '@/api/base';
 export async function getProjectList(data) {
     return await publicService.post('/web/project/list/page', data);
 }
+// 获取项目列表（光伏）
+export async function getLightProjectList(data) {
+    return await publicService.post('/web/pv/project/list/page', data);
+}
 // 获取历史版本列表
 export async function getHistoryList(data) {
     return await publicService.post('/web/project/history/page', data);
@@ -31,7 +35,7 @@ export async function getDataStatistics(data) {
 // 获取数据统计(光伏)
 export async function getDataLightStatistics(data) {
     // return await publicService.get(`/web/pv/project/count/${data}`);
-    return await publicService.get(`/web/project/count/${data}`);
+    return await publicService.get(`/web/pv/project/count`);
 }
 // 校验调整项目是否需要扣减套餐次数(适用于风电可研和项目建议书)
 export async function checkAdjustProjectIsDeductTimes(projectId) {

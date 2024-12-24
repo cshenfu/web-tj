@@ -238,7 +238,7 @@ const PHOTOVOLTAICAI_ROUTES = [
             },
         },
         {
-            path: '/reportResultNew',
+            path: '/light/reportResultNew',
             name: 'reportResultNew',
             component: () => import('@/pages/resultReport/ReportResultNew.vue'),
             meta: {
