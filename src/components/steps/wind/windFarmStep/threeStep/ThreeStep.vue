@@ -787,6 +787,12 @@
                 if (type == 1) {
                     // 保存成草稿停留在当前页面
                     echoData();
+                    router.push({
+                        path: router.currentRoute.value.fullPath,
+                        query: {
+                            type: 'draft'
+                        },
+                    });
                 } else {
                     router.push({ path: '/styleAI/reportResult' });
                 }
