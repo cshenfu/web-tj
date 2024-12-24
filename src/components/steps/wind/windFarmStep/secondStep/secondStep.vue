@@ -1409,7 +1409,7 @@
             currentProjectCapacity.value = sessionStorage.getItem('currentProjectCapacity');
             if (currentProjectCapacity.value >= 5 && currentProjectCapacity.value < 12.5) {
                 value = 10;
-            } else if (currentProjectCapacity.value >= 12.5 && currentProjectCapacity.value <= 40) {
+            } else if (currentProjectCapacity.value >= 12.5 && currentProjectCapacity.value < 30) {
                 value = 35;
             } else if (currentProjectCapacity.value >= 30 && currentProjectCapacity.value < 140) {
                 value = 110;
@@ -1538,6 +1538,7 @@
                 okText: '知道了',
                 onOk: () => {
                     setDefaultsubstationRatedVoltage();
+                    setDefaultSendOutUnitPrice(formState.value.substationRatedVoltage);
                 },
             });
             return false;

@@ -124,7 +124,7 @@
         searchCont.value.projectStatus = 1;
         searchCont.value.itemType = PACKAGE_TYPE.lightDefault;
         let { initDataList } = await useProjectHandle();
-        await initDataList(searchCont.value, page, searchCont.value.itemType).then((res) => {
+        await initDataList(searchCont.value, page, searchCont.value.itemType, true).then((res) => {
             dataList.value = res.dataLists.value;
             page.value.totalNum = res.total.value;
             loading.value = res.loading.value;

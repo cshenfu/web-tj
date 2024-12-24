@@ -4,13 +4,13 @@
             <div class="project-tabs"  >
                 <ul class="project-tabs-ul">
                     <li
-                        v-if="windTypeNum"
+                        v-if="pvTypeNum"
                         class="project-tabs-li"
                         @click="chooseTabs(1)"
                         :class="activeKey == 1 ? 'active' : ''"
-                        >一键可研({{ windTypeNum }})</li
+                        >一键可研({{ pvTypeNum }})</li
                     >
-                    <li
+                    <!-- <li
                         v-if="autoTypeNum"
                         class="project-tabs-li"
                         @click="chooseTabs(2)"
@@ -23,7 +23,7 @@
                         @click="chooseTabs(3)"
                         :class="activeKey == 3 ? 'active' : ''"
                         >项目建议书({{ proposalTypeNum }})</li
-                    >
+                    > -->
                 </ul>
             </div>
             <div class="project-content">
@@ -68,12 +68,13 @@
         activeKey.value = index;
         sessionStorage.setItem('activeIndex', activeKey.value);
     };
-    const windTypeNum = ref(0); //一键可研
-    const autoTypeNum = ref(0); // AI找风资源
-    const proposalTypeNum = ref(0); //  项目建议书
+    const pvTypeNum = ref(0); //光伏一键可研
+    // const autoTypeNum = ref(0); // AI找风资源
+    // const proposalTypeNum = ref(0); //  项目建议书
     const activeKey = ref(0); // 默认显示一键可研
     const isShowList = computed(() => {
-        return windTypeNum.value || autoTypeNum.value || proposalTypeNum.value;
+        return pvTypeNum.value;
+        // return pvTypeNum.value || autoTypeNum.value || proposalTypeNum.value;
     })
     /**
      * 路由对象
@@ -95,19 +96,22 @@
     const getAllCount = async () => {
         try {
             let data =sessionStorage.getItem('userId')
-            const res = publicDataStore.headActiveKey == 'light' ? await getDataLightStatistics(data) : await getDataStatistics(data);
+            const res = await getDataLightStatistics(data);
             if (res.code === 200 && res.data) {
                 areaDataStore.allDataCount  =res.data
-                windTypeNum.value = res.data?.windTypeProjectCount?.windTypeNum;
-                autoTypeNum.value = res.data?.autoTypeProjectCount?.autoTypeNum;
-                proposalTypeNum.value = res.data?.proposalTypeProjectCount?.proposalTypeNum;
-                if (windTypeNum.value) {
+                pvTypeNum.value = res.data?.pvTypeNum;
+                // autoTypeNum.value = res.data?.autoTypeProjectCount?.autoTypeNum;
+                // proposalTypeNum.value = res.data?.proposalTypeProjectCount?.proposalTypeNum;
+                if (pvTypeNum.value) {
                     activeKey.value = 1;
-                } else if (autoTypeNum.value) {
-                    activeKey.value = 2;
-                } else if (proposalTypeNum.value) {
-                    activeKey.value = 3;
                 }
+                // if (pvTypeNum.value) {
+                //     activeKey.value = 1;
+                // } else if (autoTypeNum.value) {
+                //     activeKey.value = 2;
+                // } else if (proposalTypeNum.value) {
+                //     activeKey.value = 3;
+                // }
                 // 用于删除操作tab回到原来状态
                 if (sessionStorage.getItem('activeIndex')) {
                     activeKey.value = Number(sessionStorage.getItem('activeIndex'));
@@ -119,9 +123,9 @@
                     sessionStorage.removeItem('activeHistoryIndex');
                 }
             }else {
-                windTypeNum.value = 0;
-                autoTypeNum.value =0;
-                proposalTypeNum.value =0;
+                pvTypeNum.value = 0;
+                // autoTypeNum.value =0;
+                // proposalTypeNum.value =0;
             }
         } catch (error) {
             
@@ -129,9 +133,9 @@
     }
     onBeforeMount(async () => {
         // if(areaDataStore.allDataCount?.windTypeProjectCount || areaDataStore.allDataCount?.autoTypeProjectCount){
-        //     windTypeNum.value = areaDataStore.allDataCount?.windTypeProjectCount?.windTypeNum;
+        //     pvTypeNum.value = areaDataStore.allDataCount?.windTypeProjectCount?.pvTypeNum;
         //     autoTypeNum.value = areaDataStore.allDataCount?.autoTypeProjectCount.autoTypeNum;
-        //     activeKey.value = windTypeNum.value? 1 : 2;
+        //     activeKey.value = pvTypeNum.value? 1 : 2;
         //     // 用于AI找风资源历史版本回到列表，tab回显
         //     if (sessionStorage.getItem('activeIndex')) {
         //         activeKey.value = Number(sessionStorage.getItem('activeIndex'));

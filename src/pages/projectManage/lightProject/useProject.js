@@ -1,6 +1,6 @@
 import {ref,onBeforeMount} from 'vue';
 import {removeEmpty,getAreaName,getAreaData} from './project'
-import {getProjectList} from '@/api/modules/project'
+import {getLightProjectList} from '@/api/modules/project'
 import useAreaDataStore from '@/pinia/modules/areaData'
 import { checkPackageEffective } from '@/api/modules/reportIndex.js';
 import { message, Modal } from 'ant-design-vue';
@@ -10,7 +10,7 @@ export async  function  useProjectHandle() {
     const areaCodeOptions = ref([]);
     const total = ref(0);
     let areaDataStore = useAreaDataStore();
-    const initDataList = async(searchKey,page,itemType)=>{
+    const initDataList = async(searchKey,page,itemType,isDefault)=>{
         loading.value = true;
         let searchData = {
             provinceCode:searchKey.areaCode?.length > 0? searchKey.areaCode[0]:'',
@@ -25,12 +25,13 @@ export async  function  useProjectHandle() {
             pageNo: page.value.pageNo,
             pageSize: page.value.pageSize,
             itemType: searchKey.itemType, // 项目类型
+            selectDraft: !!isDefault
         };
         if (itemType) {
             searchData.itemType = itemType;
         }
         let data = removeEmpty(searchData);
-        await getProjectList(data).then((res) => {
+        await getLightProjectList(data).then((res) => {
             dataLists.value = res.data?.list?.map((item) => {
                 item.areaName = item.provinceName? `${item.provinceName}/${item.cityName}/${item.districtName}` : '--'
                 return item;

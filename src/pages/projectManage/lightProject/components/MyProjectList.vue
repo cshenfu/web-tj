@@ -192,7 +192,7 @@
                         v-if="record.projectStatus == 5"
                         >下载</span
                     >
-                    <span
+                    <!-- <span
                         class="operation-btn-item"
                         v-softDog="{
                             callback: handleChangeFile,
@@ -200,7 +200,7 @@
                             packageType: PACKAGE_TYPE.lightDefault,
                         }"
                         >调整</span
-                    >
+                    > -->
                     <span
                         class="operation-btn-item"
                         v-softDog="{
@@ -208,17 +208,16 @@
                             params: record,
                             packageType: PACKAGE_TYPE.lightDefault,
                         }"
-                        v-if="record.projectStatus !== 5"
                     >
                         删除
                     </span>
-                    <DropDownList class="operation-btn-item" v-if="record.projectStatus == 5">
+                    <!-- <DropDownList class="operation-btn-item" v-if="record.projectStatus == 5">
                         <template #dropDownContent>
                             <ul class="operation-btn-more">
                                 <li class="operation-btn-more-li" @click="showModalEvent">
                                     资质盖章
                                 </li>
-                                <!-- <li
+                                <li
                                     class="operation-btn-more-li"
                                     v-softDog="{
                                         callback: handleChangeAllFile,
@@ -226,7 +225,7 @@
                                         packageType: PACKAGE_TYPE.lightDefault,
                                     }"
                                     >一键优化</li
-                                > -->
+                                >
                                 <li
                                     class="operation-btn-more-li"
                                     v-softDog="{
@@ -247,7 +246,7 @@
                                 >
                             </ul>
                         </template>
-                    </DropDownList>
+                    </DropDownList> -->
                 </div>
             </template>
         </table-list>
@@ -361,6 +360,7 @@
     const initData = async () => {
         dataList.value = [];
         searchCont.value.itemType = PACKAGE_TYPE.lightDefault;
+        searchCont.value.selectDraft = false;
         let { initDataList } = await useProjectHandle();
         const fieldsToCheck = [
             'installedCapacity',
@@ -374,7 +374,7 @@
             'internalRateReturnAfterTax',
             'internalRateReturnBeforeTax'
         ];
-        await initDataList(searchCont.value, page, 4).then((res) => {
+        await initDataList(searchCont.value, page, PACKAGE_TYPE.lightDefault, false).then((res) => {
             dataList.value = res.dataLists.value.map((item) => {
                 return applyConditionalStatus(item, fieldsToCheck, item.projectStatus == 5)
             });
@@ -593,7 +593,7 @@
     const goToResult = (record) => {
         sessionStorage.setItem('projectID', record.id);
         router.push({
-            path: publicDataStore.headActiveKey == 'light' ? '/light/reportResult' : '/styleAI/reportResult',
+            path: publicDataStore.headActiveKey == 'light' ? '/light/reportResultNew' : '/styleAI/reportResult',
             query: {
                 projectType: 1,
             },
