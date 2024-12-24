@@ -627,8 +627,16 @@
             if (data && data.code == 200) {
                 formLoading.value = false;
                 message.success('操作成功！');
+                sessionStorage.setItem('projectID', data.data);
                 if (type == 1) {
                     // 保存成草稿停留在当前页面
+                    echoData();
+                    router.push({
+                        path: router.currentRoute.value.fullPath,
+                        query: {
+                            type: 'draft'
+                        },
+                    })
                 } else {
                     router.push({ path: '/light/reportResult' });
                 }
@@ -677,14 +685,10 @@
             params.projectId = sessionStorage.getItem('projectID');
             params.sunProjectDetail.id = projectDetailID.value;
             params.projectAdjustId = sessionStorage.getItem('originProjectID');
-        } else {
-            // 新增创建、草稿编辑不传这几个特殊字段数据
-            ['windGroupJson', 'towerJson', 'boosterJson', 'svgGroupJson'].forEach((ele) => {
-                delete params.sunProjectDetail[ele];
-            });
         }
         params.obsPath = sessionStorage.getItem('obsFilePath');
         console.log(params);
+        // return false;
         // debugger;
         if (route.query.type == 'edit') {
             if (isDeductTimes.value) {
