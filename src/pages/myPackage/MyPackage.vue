@@ -70,6 +70,7 @@ import { getDictionary } from '@/api/modules/base.js';
 import usePublicDataStore from '@/pinia/modules/public';
 import windVertical from '@/assets/img/vertical.png';
 import lightVertical from '@/assets/img/light-vertical.png';
+import { PACKAGE_TYPE } from '@/assets/js/static.js'
 const publicDataStore = usePublicDataStore()
 /**
 * 路由对象
@@ -89,10 +90,10 @@ const choosePackageTabs = (index) => {
   activeKey.value = index;
 }
 const valueToDataMap = new Map([
-  [1, MEMO_LIST.default],
-  [2, MEMO_LIST.default],
-  [3, MEMO_LIST.proposal],
-  [10, MEMO_LIST.default]
+  [PACKAGE_TYPE.default, MEMO_LIST.default],
+  [PACKAGE_TYPE.auto, MEMO_LIST.default],
+  [PACKAGE_TYPE.proposal, MEMO_LIST.proposal],
+  [PACKAGE_TYPE.lightDefault, MEMO_LIST.default]
 ])
 const allPackageData = ref([])
 const tabLists = ref([])
