@@ -190,7 +190,7 @@
             itemType: type, // 字符串类型 1风电可研 2AI找风资源
         };
         try {
-            const data = await checkPackageEffective(params);
+            const data = await checkPackageEffective(params, PACKAGE_TYPE.default);
             if (data && data.code == 200) {
                 sessionStorage.setItem('isInitiate', data.data.isInitiate);
                 if (data.data.isInitiate) {

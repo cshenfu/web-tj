@@ -18,7 +18,7 @@
                 v-softDog="{
                     callback: onBeforeSubmitForm,
                     params: 1,
-                    packageType: PACKAGE_TYPE.default,
+                    packageType: PACKAGE_TYPE.lightDefault,
                 }"
                 >保存草稿</a-button
             >
@@ -27,7 +27,7 @@
                 v-softDog="{
                     callback: onBeforeSubmitForm,
                     params: 2,
-                    packageType: PACKAGE_TYPE.default,
+                    packageType: PACKAGE_TYPE.lightDefault,
                 }"
                 >一键生成报告</a-button
             >
@@ -206,7 +206,7 @@
             default: 3,
             price: null,
             min: 1,
-            max: 50,
+            max: 5,
             type: '运维费用',
         },
         {
@@ -233,10 +233,10 @@
             name: '修理费（质保期内）',
             dataIndex: 'warrantyInFix',
             unit: '固定资产原值%',
-            default: 16,
+            default: 0.1,
             price: null,
-            min: 0,
-            max: 1000,
+            min: 0.01,
+            max: 1,
             type: '运维费用',
         },
         {
@@ -596,7 +596,7 @@
         let isEffective = true;
         await checkPackageEffective({
             companyId: sessionStorage.getItem('userId'),
-            itemType: PACKAGE_TYPE.default, // 字符串类型 1风电可研 2光伏可研
+            itemType: PACKAGE_TYPE.lightDefault, // 字符串类型 1风电可研 2光伏可研
         }).then((res) => {
             if (res.code == 200) {
                 sessionStorage.setItem('isInitiate', res.data.isInitiate);

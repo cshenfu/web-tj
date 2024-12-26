@@ -127,7 +127,7 @@
     const TipsDialogVisible = ref(false);
     const paramsList = ref([
         {
-            params: 1,
+            params: 10,
             title: '一键生成光伏电场可行性研究报告',
             subTitle: '光伏电场',
             type: 'lightDefault',
@@ -135,8 +135,8 @@
             btn: lightBtnIcon,
         },
     ]);
-    const reporting = useDebounceFn(async (type) => {
-        if (type == 4) {
+    const reporting = useDebounceFn(async (paramsData) => {
+        if (paramsData == 4) {
             // 现场踏勘服务弹出提示
             Modal.info({
                 width: 400,
@@ -182,25 +182,24 @@
         // 进入前验证用户服务是否失效，失效给出相应提示
         const params = {
             companyId: sessionStorage.getItem('userId'),
-            itemType: type, // 字符串类型 1风电可研 2AI找风资源
+            itemType: paramsData, // 字符串类型 1风电可研 2AI找风资源
         };
         try {
-            const data = await checkPackageEffective(params);
+            const data = await checkPackageEffective(params, paramsData);
             if (data && data.code == 200) {
                 sessionStorage.setItem('isInitiate', data.data.isInitiate);
                 if (data.data.isInitiate) {
                     // 可以去创建模板
-                    // let path = type ==1?'/styleAI/create':'/styleAI/createAuto';
                     let path = '';
-                    switch (type) {
-                        case 1:
+                    switch (paramsData) {
+                        case 10:
                             path = '/light/create';
                             break;
                         case 2:
-                            path = '/styleAI/createAuto';
+                            path = '/light/createAuto';
                             break;
                         case 3:
-                            path = '/styleAI/createProposal';
+                            path = '/light/createProposal';
                             break;
                         default:
                             break;
