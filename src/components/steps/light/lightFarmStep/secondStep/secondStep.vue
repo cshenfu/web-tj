@@ -423,7 +423,7 @@
                 <a-button class="next-step" @click="nexThreetStep('next')" type="primary">下一步</a-button> -->
                 <a-button
                     :disabled="disabled"
-                    v-softDog="{ callback: nexThreetStep, params: 'draft', packageType:PACKAGE_TYPE.default}"
+                    v-softDog="{ callback: nexThreetStep, params: 'draft', packageType:PACKAGE_TYPE.lightDefault}"
                     class="save-btn"
                     html-type="submit"
                     v-if="isEditOrAdd"
@@ -432,7 +432,7 @@
                 <a-button
                     :disabled="disabled"
                     class="next-step"
-                    v-softDog="{ callback: nexThreetStep, params: 'next', packageType:PACKAGE_TYPE.default}"
+                    v-softDog="{ callback: nexThreetStep, params: 'next', packageType:PACKAGE_TYPE.lightDefault}"
                     type="primary"
                     >下一步</a-button
                 >
