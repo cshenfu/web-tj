@@ -97,7 +97,7 @@
                 </div>
             </a-col>
         </a-row>
-        <current-project></current-project>
+        <!-- <current-project></current-project> -->
     </div>
     <projectPackage
         :TipsDialogVisible="TipsDialogVisible"
