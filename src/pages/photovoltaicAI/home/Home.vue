@@ -1,5 +1,14 @@
 <template>
     <div class="style-home-content">
+        <div class="home-banner">
+            <div>
+                <img src="../../../assets/img/home/light-title.png" alt="">
+            </div>
+            <div class="home-banner-content">
+                自研光御AI，光伏前期项目可行性报告一键生成，自动解析地形图，规划道路线路，快速出表出图，操作简便，反馈迅速，<br />
+准确性高，助力项目高效推进。
+            </div>
+        </div>
         <a-row :gutter="[18, 18]">
             <template v-for="(item, itemIndex) in paramsList">
                 <a-col

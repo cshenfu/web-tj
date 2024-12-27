@@ -1,5 +1,13 @@
 <template>
     <div class="style-home-content">
+        <div class="home-banner">
+            <div>
+                <img src="../../../assets/img/home/wind-title.png" alt="">
+            </div>
+            <div class="home-banner-content">
+                自研风范AI，风电前期项目一键生成报告，含风资源分析、布机及可行性研究，自动解析地形图、气象数据，规划道路，<br />出图快准，操作简便，小时级反馈。
+            </div>
+        </div>
         <a-row :gutter="[18, 18]">
             <template v-for="(item, itemIndex) in paramsList">
                 <a-col :span="paramsList.length == 2 || paramsList.length == 4 ? 12 : 8">
@@ -66,7 +74,7 @@
                 </a-col>
             </template>
         </a-row>
-        <current-project></current-project>
+        <!-- <current-project></current-project> -->
     </div>
     <projectPackage
         :TipsDialogVisible="TipsDialogVisible"
