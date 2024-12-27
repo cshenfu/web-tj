@@ -638,7 +638,7 @@
                         },
                     })
                 } else {
-                    router.push({ path: '/light/reportResult' });
+                    router.push({ path: '/light/reportResultNew' });
                 }
             } else {
                 formLoading.value = false;
@@ -760,7 +760,6 @@
         } else {
             postData(type, params);
         }
-        
     };
 </script>
 <style lang="scss" scoped>
