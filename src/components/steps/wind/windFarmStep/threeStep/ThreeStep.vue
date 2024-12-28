@@ -288,6 +288,7 @@
             min: 1,
             max: 50,
             type: '运维',
+            isParseInt: true
         },
         {
             name: '材料费（质保期内）',
@@ -358,6 +359,7 @@
             min: 5,
             max: 20,
             type: '运维',
+            isParseInt: true
         },
         {
             name: '折旧残值',

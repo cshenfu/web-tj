@@ -208,6 +208,7 @@
             min: 1,
             max: 5,
             type: '运维费用',
+            isParseInt: true,
         },
         {
             name: '设备折旧年限',
@@ -218,6 +219,7 @@
             min: 5,
             max: 20,
             type: '运维费用',
+            isParseInt: true,
         },
         {
             name: '设备折旧残值',
