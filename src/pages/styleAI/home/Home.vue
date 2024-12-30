@@ -118,7 +118,7 @@
         {
             params: 1,
             title: '一键生成风电场可行性研究报告',
-            subTitle: '陆上风电场',
+            subTitle: '集中式、分散式陆上风电场',
             type: 'default',
             bg: windBg,
             btn: windBtnIcon,
