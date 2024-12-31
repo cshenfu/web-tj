@@ -4,13 +4,13 @@
             <div class="project-tabs">
                 <ul class="project-tabs-ul">
                     <li
-                        v-if="windTypeDraftNum"
+                        v-if="pvTypeDraftNum"
                         class="project-tabs-li"
                         @click="chooseTabs(1)"
                         :class="activeKey == 1 ? 'active' : ''"
-                        >一键可研({{ windTypeDraftNum }})</li
+                        >一键可研({{ pvTypeDraftNum }})</li
                     >
-                    <li
+                    <!-- <li
                         v-if="autoTypeDraftNum"
                         class="project-tabs-li"
                         @click="chooseTabs(2)"
@@ -23,7 +23,7 @@
                         @click="chooseTabs(3)"
                         :class="activeKey == 3 ? 'active' : ''"
                         >项目建议书({{ proposalTypeDraftNum }})</li
-                    >
+                    > -->
                 </ul>
             </div>
             <div class="project-content">
@@ -46,7 +46,7 @@
     import { useRoute, useRouter } from 'vue-router';
     import { getProvince } from '@/api/modules/base';
     import useAreaDataStore from '@/pinia/modules/areaData';
-    import {getDataStatistics} from '@/api/modules/project';
+    import {getDataLightStatistics} from '@/api/modules/project';
     import eventBus from '@/utils/eventBus.js';
     let areaDataStore = useAreaDataStore();
     const chooseTabs = (index) => {
@@ -65,12 +65,13 @@
         activeKey.value = index;
         sessionStorage.setItem('activeIndex', activeKey.value);
     };
-    const windTypeDraftNum = ref(0);
-    const autoTypeDraftNum = ref(0); // AI找风资源
-    const proposalTypeDraftNum = ref(0); // 项目建议书
+    const pvTypeDraftNum = ref(0);
+    // const autoTypeDraftNum = ref(0); // AI找风资源
+    // const proposalTypeDraftNum = ref(0); // 项目建议书
     const activeKey = ref(0); // 默认显示一键可研
     const isShowList = computed(() => {
-        return windTypeDraftNum.value || autoTypeDraftNum.value || proposalTypeDraftNum.value;
+        return pvTypeDraftNum.value;
+        // return pvTypeDraftNum.value || autoTypeDraftNum.value || proposalTypeDraftNum.value;
     });
     const route = useRoute();
     /**
@@ -89,37 +90,40 @@
     const getAllCount = async () => {
         try {
             let data = sessionStorage.getItem('userId');
-            const res = await getDataStatistics(data);
+            const res = await getDataLightStatistics(data);
             if (res.code === 200 && res.data) {
                 areaDataStore.allDataCount  =res.data
-                windTypeDraftNum.value = res.data?.windTypeProjectCount?.windTypeDraftNum;
-                autoTypeDraftNum.value = res.data?.autoTypeProjectCount?.autoTypeDraftNum;
-                proposalTypeDraftNum.value = res.data?.proposalTypeProjectCount?.proposalTypeDraftNum;
-                // activeKey.value = windTypeDraftNum.value ? 1 : 2;
-                if (windTypeDraftNum.value) {
+                pvTypeDraftNum.value = res.data?.pvTypeDraftNum;
+                // autoTypeDraftNum.value = res.data?.autoTypeProjectCount?.autoTypeDraftNum;
+                // proposalTypeDraftNum.value = res.data?.proposalTypeProjectCount?.proposalTypeDraftNum;
+                // activeKey.value = pvTypeDraftNum.value ? 1 : 2;
+                if (pvTypeDraftNum.value) {
                     activeKey.value = 1;
-                } else if (autoTypeDraftNum.value) {
-                    activeKey.value = 2;
-                } else if (proposalTypeDraftNum.value) {
-                    activeKey.value = 3;
                 }
+                // if (pvTypeDraftNum.value) {
+                //     activeKey.value = 1;
+                // } else if (autoTypeDraftNum.value) {
+                //     activeKey.value = 2;
+                // } else if (proposalTypeDraftNum.value) {
+                //     activeKey.value = 3;
+                // }
                 // 用于AI找风资源历史版本回到列表，tab回显
                 if (sessionStorage.getItem('activeIndex')) {
                     activeKey.value = Number(sessionStorage.getItem('activeIndex'));
                     sessionStorage.removeItem('activeIndex');
                 }
             } else {
-                windTypeDraftNum.value = 0;
-                autoTypeDraftNum.value = 0;
-                proposalTypeDraftNum.value = 0;
+                pvTypeDraftNum.value = 0;
+                // autoTypeDraftNum.value = 0;
+                // proposalTypeDraftNum.value = 0;
             }
         } catch (error) {}
     };
     onBeforeMount(async () => {
         // if(areaDataStore.allDataCount?.windTypeProjectCount || areaDataStore.allDataCount?.autoTypeProjectCount){
-        //     windTypeDraftNum.value = areaDataStore.allDataCount?.windTypeProjectCount?.windTypeDraftNum;
+        //     pvTypeDraftNum.value = areaDataStore.allDataCount?.windTypeProjectCount?.pvTypeDraftNum;
         //     autoTypeDraftNum.value = areaDataStore.allDataCount?.autoTypeProjectCount.autoTypeDraftNum;
-        //     activeKey.value = windTypeDraftNum.value? 1 : 2;
+        //     activeKey.value = pvTypeDraftNum.value? 1 : 2;
         // }else {
         //     getAllCount();
         // }

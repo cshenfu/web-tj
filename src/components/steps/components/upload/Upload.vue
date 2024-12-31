@@ -3,40 +3,40 @@
         <!-- {{ fileList }} -->
         <div class="upload-item">
             <!-- 进度： {{ process }} -->
-            <a-spin :indicator="indicator"  :spinning="loading">
-            <a-upload
-                :accept="accept"
-                :showUploadList="false"
-                v-model:file-list="fileList"
-                :percent="90"
-                :name="name"
-                :listType="listType"
-                :multiple="multiple"
-                :max-count="maxCount"
-                :disabled="props.disabled"
-                class="avatar-uploader"
-                :customRequest="customRequest"
-                :before-upload="beforeUpload"
-                @change="handleChange"
-                v-bind="$attrs"
-            >
-                <slot name="customBtn"></slot>
-                <div class="up-load-file" v-if="!$slots.customBtn">
-                    <iconpark-icon
-                        name="shangchuanwenjian"
-                        v-if="name === 'file'"
-                        size="20"
-                        class="up-load-file-icon"
-                    ></iconpark-icon>
-                    <iconpark-icon
-                        name="shangchuantupian"
-                        v-else
-                        size="20"
-                        class="up-load-file-icon"
-                    ></iconpark-icon>
-                </div>
-            </a-upload>
-        </a-spin>
+            <a-spin :indicator="indicator" :spinning="loading">
+                <a-upload
+                    :accept="accept"
+                    :showUploadList="false"
+                    v-model:file-list="fileList"
+                    :percent="90"
+                    :name="name"
+                    :listType="listType"
+                    :multiple="multiple"
+                    :max-count="maxCount"
+                    :disabled="props.disabled"
+                    class="avatar-uploader"
+                    :customRequest="customRequest"
+                    :before-upload="beforeUpload"
+                    @change="handleChange"
+                    v-bind="$attrs"
+                >
+                    <slot name="customBtn"></slot>
+                    <div class="up-load-file" v-if="!$slots.customBtn">
+                        <iconpark-icon
+                            name="shangchuanwenjian"
+                            v-if="name === 'file'"
+                            size="20"
+                            class="up-load-file-icon"
+                        ></iconpark-icon>
+                        <iconpark-icon
+                            name="shangchuantupian"
+                            v-else
+                            size="20"
+                            class="up-load-file-icon"
+                        ></iconpark-icon>
+                    </div>
+                </a-upload>
+            </a-spin>
             <div class="tip-content">
                 <slot name="tip" />
             </div>
@@ -44,11 +44,21 @@
         <div class="up-list" v-if="showUploadList">
             <ul>
                 <li v-for="(item, index) in fileList" :key="item.name">
-                    <div class="name-icon"   @mouseover="showDelteBtn(index)" @mouseleave="hideDelteBtn()">
+                    <div
+                        class="name-icon"
+                        @mouseover="showDelteBtn(index)"
+                        @mouseleave="hideDelteBtn()"
+                    >
                         <iconpark-icon
-                            :name="fileIconList[fileType] ||fileIconList[item.fileSuffix] ||fileIconList[item.suffix]  ||'txt'"
+                            :name="
+                                fileIconList[fileType] ||
+                                fileIconList[item.fileSuffix] ||
+                                fileIconList[item.suffix] ||
+                                'txt'
+                            "
                             size="18"
-                            class="file-icon">
+                            class="file-icon"
+                        >
                         </iconpark-icon>
                         <div class="file-progress">
                             <div class="up-load-file-title">
@@ -61,44 +71,42 @@
                                     @click="deleteItem(index)"
                                 ></iconpark-icon>
                             </div>
-                            <div v-if="item.processSelf && item.processSelf !==100" class="loader-check">
+                            <div
+                                v-if="item.processSelf && item.processSelf !== 100"
+                                class="loader-check"
+                            >
                                 <!-- <div class="loader"></div> -->
                                 <!-- <span class="is-check-data">文件上传中…</span> -->
                                 <a-progress
-                                        :showInfo="false"
-                                        size="small"
-                                        class="loading-progress"
-                                        :stroke-color="{
-                                            '0%': '#108ee9',
-                                            '100%': '#87d068',
-                                        }"
-                                        :strokeWidth="2"
-                                        :percent="item.processSelf"
-                                    />
+                                    :showInfo="false"
+                                    size="small"
+                                    class="loading-progress"
+                                    :stroke-color="{
+                                        '0%': '#108ee9',
+                                        '100%': '#87d068',
+                                    }"
+                                    :strokeWidth="2"
+                                    :percent="item.processSelf"
+                                />
                             </div>
                         </div>
                     </div>
                     <div class="upload-error" v-if="item.msg">
-                    <iconpark-icon
-                        name="jinggao"
-                        size="14px"
-                        class="upload-error-icon"
-                    ></iconpark-icon
-                    >{{ item.msg }}
-                </div>
+                        <iconpark-icon
+                            name="jinggao"
+                            size="14px"
+                            class="upload-error-icon"
+                        ></iconpark-icon
+                        >{{ item.msg }}
+                    </div>
                 </li>
             </ul>
         </div>
     </div>
 </template>
 <script setup>
-    import {
-        h,
-        ref,
-        watch,
-        computed,
-    } from 'vue';
-    
+    import { h, ref, watch, computed, nextTick } from 'vue';
+
     import { message, Upload } from 'ant-design-vue';
     import { LoadingOutlined } from '@ant-design/icons-vue';
     import { fileIconList } from '@/assets/js/static.js';
@@ -152,7 +160,7 @@
             default: true,
         },
     });
-    const emit = defineEmits(['upFileList', 'update:defaultFiles','deleteFile']);
+    const emit = defineEmits(['upFileList', 'update:defaultFiles', 'deleteFile']);
     const indicator = h(LoadingOutlined, {
         style: {
             fontSize: '18px',
@@ -209,27 +217,27 @@
             const isFileSize = (file.size / 1024 / 1024).toFixed(2) < props.fileSize;
             if (!isFileSize) {
                 message.error(props.fileSizeMessage);
-                return flag = false || Upload.LIST_IGNORE;
+                return (flag = false || Upload.LIST_IGNORE);
             }
         }
-        fileList.value.push(file)
-        if(fileList.value.length > props.maxCount){
+        fileList.value.push(file);
+        if (fileList.value.length > props.maxCount) {
             // 删除数组最后一项
-            if( props.maxCount > 1){
+            if (props.maxCount > 1) {
                 fileList.value.pop();
-                message.error('最多上传'+props.maxCount+'个文件');
-                return flag = false || Upload.LIST_IGNORE;
-            }else {
+                message.error('最多上传' + props.maxCount + '个文件');
+                return (flag = false || Upload.LIST_IGNORE);
+            } else {
                 fileList.value.shift();
             }
         }
-        console.log('数据呢',fileList.value);
+        console.log('数据呢', fileList.value);
         uploadedFiles.add(file.name);
         return flag || Upload.LIST_IGNORE;
     };
     // 上传文件
     const customRequest = async (file) => {
-        console.log(fileList,'file-customRequest', file);
+        console.log(fileList, 'file-customRequest', file);
         // const formData = new FormData();
         // formData.append('file', file.file);
         // for (const key in props.dataObj) {
@@ -241,22 +249,25 @@
         //     console.log(pair[0] + ', ' + pair[1]);
         // }
         fileList.value.forEach((item) => {
-            if (item.uid){
-                item.processSelf = 0
+            if (item.uid) {
+                item.processSelf = 0;
             }
-        })
+        });
         if (props.isImmediatelyUpload) {
-            loading.value = true
+            loading.value = true;
             // let obsUpload = useObsUpload();
             processSelf.value = obsUpload.processSize;
             fileList.value.forEach((item) => {
                 if (item.uid === file.file.uid) {
-                    item.processSelf =  processSelf.value
+                    item.processSelf = processSelf.value;
                 }
             });
-            let uploadResult = await obsUpload.uploadFile(file.file, sessionStorage.getItem('obsFilePath') || '');
-            loading.value = false
-            if(fileList.value.length>0){
+            let uploadResult = await obsUpload.uploadFile(
+                file.file,
+                sessionStorage.getItem('obsFilePath') || '',
+            );
+            loading.value = false;
+            if (fileList.value.length > 0) {
                 emit('upFileList', {
                     filePath: uploadResult.obsPath,
                     fileName: fileName.value,
@@ -285,6 +296,7 @@
     };
     // 删除文件
     const deleteItem = (index) => {
+        console.log(88888)
         if (index == null) {
             fileList.value = [];
         } else {
@@ -293,34 +305,54 @@
             obsUpload.abortUpload();
         }
         emit('update:defaultFiles', fileList.value);
-        emit('deleteFile')
+        emit('deleteFile');
     };
     // 回显图片
-    const updateImgData = (index)=> {
-        fileList.value.splice(index,1)
-    }
+    const updateImgData = (index) => {
+        console.log(77777)
+        fileList.value.splice(index, 1);
+    };
     // 回显文件
     const updateFileData = (data) => {
-        fileList.value = [];
-        console.log(data);
-        data && data.length && data.map(ele => {
-            fileList.value.push({
-                ...ele,
-                name: ele.fileName,
-            })
-            fileName.value = ele.fileName;
-            fileType.value = ele.fileSuffix ? ele.fileSuffix.split('.')[1] : ele.fileName.split('.')[1];
-        })
-        console.log(fileList.value);
+        nextTick(() => {
+            fileList.value = [];
+            console.log(data);
+            // data && data.length && data.map(ele => {
+            //     fileList.value.push({
+            //         ...ele,
+            //         name: ele.fileName,
+            //     })
+            //     fileName.value = ele.fileName;
+            //     fileType.value = ele.fileSuffix ? ele.fileSuffix.split('.')[1] : ele.fileName.split('.')[1];
+            // })
+            if (data && data.length) {
+                for (let index = 0; index < data.length; index++) {
+                    const ele = data[index];
+                    console.log(ele, {
+                        ...ele,
+                        name: ele.fileName,
+                    });
+                    fileList.value.push({
+                        ...ele,
+                        name: ele.fileName,
+                    });
+                    fileName.value = ele.fileName;
+                    fileType.value = ele.fileSuffix
+                        ? ele.fileSuffix.split('.')[1]
+                        : ele.fileName.split('.')[1];
+                    console.log(fileList.value);
+                }
+            }
+        });
     };
     defineExpose({
         deleteItem,
         updateFileData,
-        updateImgData
+        updateImgData,
     });
 </script>
 <style scoped lang="scss">
-$primary-color: var(--theme);
+    $primary-color: var(--theme);
     .upload-content {
         margin-top: 20px;
         :deep(.ant-upload-disabled) {
@@ -350,7 +382,7 @@ $primary-color: var(--theme);
                 }
             }
         }
-        .tip-content{
+        .tip-content {
             margin-left: 16px;
         }
     }
@@ -366,7 +398,7 @@ $primary-color: var(--theme);
                 cursor: pointer;
                 // display: flex;
                 // align-items: center;
-                .name-icon{
+                .name-icon {
                     display: flex;
                     align-items: center;
                     margin-bottom: 5px;

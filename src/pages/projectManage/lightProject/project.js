@@ -73,7 +73,8 @@ const MY_TABLE_LIST_CLOUMN = [
     {
         title: '资金本财务内部收益率(%)',
         width: 200,
-        scopedSlots: 'internalRateReturnAfterTax',
+        // scopedSlots: 'internalRateReturnAfterTax',
+        scopedSlots: 'yieldRate'
     },
     {
         title: '项目投资财务内部收益率(%)(所得税前)',

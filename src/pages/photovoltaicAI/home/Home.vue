@@ -1,5 +1,14 @@
 <template>
     <div class="style-home-content">
+        <div class="home-banner">
+            <div>
+                <img src="../../../assets/img/home/light-title.png" alt="">
+            </div>
+            <div class="home-banner-content">
+                自研光御AI，光伏前期项目可行性报告一键生成，自动解析地形图，规划道路线路，快速出表出图，操作简便，反馈迅速，<br />
+准确性高，助力项目高效推进。
+            </div>
+        </div>
         <a-row :gutter="[18, 18]">
             <template v-for="(item, itemIndex) in paramsList">
                 <a-col
@@ -97,7 +106,7 @@
                 </div>
             </a-col>
         </a-row>
-        <current-project></current-project>
+        <!-- <current-project></current-project> -->
     </div>
     <projectPackage
         :TipsDialogVisible="TipsDialogVisible"
@@ -135,8 +144,12 @@
             btn: lightBtnIcon,
         },
     ]);
-    const reporting = useDebounceFn(async (type) => {
-        if (type == 4) {
+    const reporting = useDebounceFn(async (paramsData) => {
+        const findType = () => {
+            const index = paramsList.value.findIndex((item) => item.params == paramsData);
+            return paramsList.value[index].type;
+        }
+        if (paramsData == 4) {
             // 现场踏勘服务弹出提示
             Modal.info({
                 width: 400,
@@ -182,25 +195,24 @@
         // 进入前验证用户服务是否失效，失效给出相应提示
         const params = {
             companyId: sessionStorage.getItem('userId'),
-            itemType: type, // 字符串类型 1风电可研 2AI找风资源
+            itemType: PACKAGE_TYPE[findType()], // 字符串类型 1风电可研 2AI找风资源
         };
         try {
-            const data = await checkPackageEffective(params);
+            const data = await checkPackageEffective(params, paramsData);
             if (data && data.code == 200) {
                 sessionStorage.setItem('isInitiate', data.data.isInitiate);
                 if (data.data.isInitiate) {
                     // 可以去创建模板
-                    // let path = type ==1?'/styleAI/create':'/styleAI/createAuto';
                     let path = '';
-                    switch (type) {
+                    switch (paramsData) {
                         case 1:
                             path = '/light/create';
                             break;
                         case 2:
-                            path = '/styleAI/createAuto';
+                            path = '/light/createAuto';
                             break;
                         case 3:
-                            path = '/styleAI/createProposal';
+                            path = '/light/createProposal';
                             break;
                         default:
                             break;

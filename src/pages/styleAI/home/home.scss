@@ -1,3 +1,29 @@
+.home-banner{
+    max-width: 100%;
+    min-height: 177px;
+    background: url(../../../assets/img/home/wind-bg.png) no-repeat;
+    background-size: cover;
+    background-position: center;
+    margin-bottom: 32px;
+    margin-top: 12px;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-left: 117px;
+    @media screen and (max-width: 1536px) {
+        padding-left: 67px;
+    }
+    img{
+        height: 34px;
+        margin-bottom: 16px;
+    }
+    .home-banner-content{
+        font-size: 14px;
+        color: #fff;
+        line-height: 24px;
+    }
+}
 .style-home-content {
     margin: 18px 0 0 16px;
     height: calc(100vh - 50px);

@@ -11,7 +11,7 @@
             :scrollToFirstError="true"
         >
             <a-form-item
-                label="拟接入变电站额定电压"
+                label="拟接入电压等级"
                 name="substationRatedVoltage"
                 class="form-item-margin"
             >
@@ -19,9 +19,9 @@
                     @change="checkCurrentProjectCapacity"
                     v-model:value="formState.substationRatedVoltage"
                 >
-                    <a-radio :value="3">35kV</a-radio>
-                    <a-radio :value="1">110kV</a-radio>
-                    <a-radio :value="2">220kV</a-radio>
+                    <!-- <a-radio :value="35">35kV</a-radio> -->
+                    <a-radio :value="220">220kV</a-radio>
+                    <a-radio :value="110">110kV</a-radio>
                 </a-radio-group>
             </a-form-item>
             <a-form-item
@@ -91,7 +91,7 @@
                 >
                     <Upload
                         v-model:defaultFiles="formState.topographicMapFile"
-                        :fileTypes="'zip,rar'"
+                        :fileTypes="'dwg,dxf'"
                         :fileSize="500"
                         :dataObj="dataObj"
                         :maxCount="1"
@@ -101,7 +101,7 @@
                     >
                         <template #tip>
                             <div class="tip">
-                                目前支持 tif（tif需包括.tif/.tfw/.prj3个文件）、dwg 格式，需压缩成zip、rar格式，<br />最多上传1个zip或rar文件，文件最大500M。如有更大文件请联系客服处理
+                                目前支持 dwg、dxf 格式，<br />最多上传1个文件，文件最大500M。如有更大文件请联系客服处理
                                 <!-- 目前支持 tif、dwg 压缩的zip格式，<br />
                                 最多上传一个文件，文件最大500M。如有更大文件请联系客服处理 -->
                             </div>
@@ -423,7 +423,7 @@
                 <a-button class="next-step" @click="nexThreetStep('next')" type="primary">下一步</a-button> -->
                 <a-button
                     :disabled="disabled"
-                    v-softDog="{ callback: nexThreetStep, params: 'draft', packageType:PACKAGE_TYPE.default}"
+                    v-softDog="{ callback: nexThreetStep, params: 'draft', packageType:PACKAGE_TYPE.lightDefault}"
                     class="save-btn"
                     html-type="submit"
                     v-if="isEditOrAdd"
@@ -432,7 +432,7 @@
                 <a-button
                     :disabled="disabled"
                     class="next-step"
-                    v-softDog="{ callback: nexThreetStep, params: 'next', packageType:PACKAGE_TYPE.default}"
+                    v-softDog="{ callback: nexThreetStep, params: 'next', packageType:PACKAGE_TYPE.lightDefault}"
                     type="primary"
                     >下一步</a-button
                 >
@@ -526,7 +526,7 @@
     };
     //form表单字段
     const formState = ref({
-        substationRatedVoltage: 1,
+        substationRatedVoltage: 110,
         isGeologicalSurveyReport: 0,
         geologicalReportType: 1,
         geologicalReportFile: [],
@@ -942,10 +942,10 @@
             } = result.data.pvProjectInfoRespDTO;
             formState.value = {
                 substationRatedVoltage: !substationRatedVoltage
-                    ? 1
+                    ? 110
                     : substationRatedVoltage == 110
-                      ? 1
-                      : 2,
+                      ? 110
+                      : 220,
                 isGeologicalSurveyReport: isGeologicalSurveyReport || 0,
                 geologicalReportType: geologicalReportType || 1,
                 isTopographicMap: isTopographicMap || 0,
@@ -1134,7 +1134,7 @@
                 if (sessionStorage.getItem('currentProjectCapacity')) {
                     currentProjectCapacity.value = sessionStorage.getItem('currentProjectCapacity');
                     formState.value.substationRatedVoltage =
-                        currentProjectCapacity.value > 140 ? 2 : 1;
+                        currentProjectCapacity.value > 140 ? 220 : 110;
                 }
                 if (route.query.type) {
                     getProjectInfo();
@@ -1193,7 +1193,7 @@
                 ]),
                 okText: '知道了',
                 onOk: () => {
-                    formState.value.substationRatedVoltage = val.target.value == 1 ? 2 : 1;
+                    formState.value.substationRatedVoltage = val.target.value == 110 ? 220 : 110;
                 },
             });
         }

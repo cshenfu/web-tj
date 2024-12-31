@@ -124,15 +124,6 @@ const STYLEAI_ROUTES = [
                 },
             },
             {
-                path: '/reportResultNew',
-                name: 'reportResultNew',
-                component: () => import('@/pages/resultReport/ReportResultNew.vue'),
-                meta: {
-                    title: '项目结果页',
-                    parentActiveKey: 'wind',
-                },
-            },
-            {
                 path: '/autoResult',
                 name: 'autoResult',
                 component: () => import('@/pages/resultReport/AutoResult.vue'),
@@ -247,7 +238,7 @@ const PHOTOVOLTAICAI_ROUTES = [
             },
         },
         {
-            path: '/reportResultNew',
+            path: '/light/reportResultNew',
             name: 'reportResultNew',
             component: () => import('@/pages/resultReport/ReportResultNew.vue'),
             meta: {
