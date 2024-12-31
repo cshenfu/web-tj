@@ -155,6 +155,9 @@
             <template #correctionCoefficient="record">
                 <div>{{ record.correctionCoefficient ? record.correctionCoefficient : '--' }}</div>
             </template>
+            <template #firstYearPower="record">
+                <div>{{ record.firstYearPower ? record.firstYearPower : '--' }}</div>
+            </template>
             <template #historyCount="record">
                 <div @click="goToHistory(record)" class="history-num">
                     {{ record.historyCount }}

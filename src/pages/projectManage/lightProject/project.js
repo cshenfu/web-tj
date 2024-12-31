@@ -1,5 +1,5 @@
 import {getProvince} from '@/api/modules/base';
-// 风电一键可研表头-我的项目
+// 光御一键可研表头-我的项目
 const MY_TABLE_LIST_CLOUMN = [
     {
         title: '项目编号',
@@ -37,10 +37,16 @@ const MY_TABLE_LIST_CLOUMN = [
         scopedSlots: 'installedCapacity',
     },
     {
-        title: '机型/台数|MW/台',
+        title: '组件/数量|Wp/台',
         scopedSlots: 'deviceCapacity',
         width: 150,
         selfHeader: 'selfName',
+    },
+    {
+        title: '等效满发小时数h',
+        scopedSlots: 'fullLoadHours',
+        width: 150,
+        selfHeader: 'selfName3',
     },
     {
         title: '年上网电量|万kW·h',
@@ -49,14 +55,14 @@ const MY_TABLE_LIST_CLOUMN = [
         selfHeader: 'selfName2',
     },
     {
-        title: '等效满负荷h',
-        scopedSlots: 'fullLoadHours',
+        title: '系统总效率',
+        scopedSlots: 'correctionCoefficient',
         width: 150,
-        selfHeader: 'selfName3',
+        selfHeader: 'selfName4',
     },
     {
-        title: '综合折减系数%',
-        scopedSlots: 'correctionCoefficient',
+        title: '首年发电量|kW·h',
+        scopedSlots: 'firstYearPower',
         width: 150,
         selfHeader: 'selfName4',
     },
@@ -66,7 +72,7 @@ const MY_TABLE_LIST_CLOUMN = [
         scopedSlots: 'totalInvestmentAmount',
     },
     {
-        title: '项目资金比例(%)',
+        title: '项目资本金比例(%)',
         width: 150,
         scopedSlots: 'fundingRatio',
     },
