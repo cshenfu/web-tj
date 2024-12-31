@@ -264,8 +264,8 @@
         } catch (error) {}
     };
     onBeforeMount(() => {
-        getProjectStatusData();
-        getProjectInfoById();
+        // getProjectStatusData();
+        // getProjectInfoById();
         // 用户行为日志--项目状态查看
         gtag('event', 'view_project_states', {
             user_info_id: sessionStorage.getItem('userId'),
