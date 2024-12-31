@@ -562,7 +562,6 @@
     };
     // 验证经度坐标
     let validateCheckLng = async (_rule, value) => {
-        console.log(value);
         if (value) {
             if (
                 (value <= 135.05 && value >= 73.33) ||
@@ -1147,6 +1146,8 @@
         const originData = [];
         if (formState.value.boosterStationLocations.length) {
             formState.value.boosterStationLocations.forEach((item) => {
+                item.lng && (item.lng = (item.lng * 1).toFixed(6));
+                item.lat && (item.lat = (item.lat * 1).toFixed(6));
                 if (item.lng && item.lat) {
                     originData.push({
                         lng: item.lng * 1,
