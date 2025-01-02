@@ -287,7 +287,6 @@
     import { useDebounceFn } from '@vueuse/core';
     import { reactive, ref, onMounted, watch, h, nextTick, onBeforeMount } from 'vue';
     import { useRoute } from 'vue-router';
-    import fanClassify from '@/components/steps/components/fanClassify/fanClassify.vue';
     import uploadImg from '@/components/steps/components/uploadImg/uploadImg.vue';
     import { message, Modal } from 'ant-design-vue';
     import eventBus from '@/utils/eventBus';
