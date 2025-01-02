@@ -160,14 +160,21 @@
     const updateLoginResult = (result) => {
         btnDisabled.value = false;
     }
+    // 禁用浏览器后退功能，防止加密狗拦截用户回退操作卡位情况
+    const stopBackEvent = () => {
+        history.pushState(null, document.title, location.href);
+    }
     onMounted(async () => {
         sessionStorage.setItem('dogKey', dogKey);
         window.addEventListener('resize', handleResize);
         eventBus.on('loginResult', updateLoginResult);
+        history.pushState(null, document.title, location.href);
+        window.addEventListener('popstate', stopBackEvent);
         //console.log('3.-组件挂载到页面之后执行-------onMounted')
     });
     onBeforeUnmount(() => {
         eventBus.off('loginResult', updateLoginResult);
+        window.removeEventListener('popstate', stopBackEvent);
     })
     watchEffect(() => {});
 
