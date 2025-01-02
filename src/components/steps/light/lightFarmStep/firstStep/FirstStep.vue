@@ -295,6 +295,8 @@
         saveFormData, // 保存更新提交表单（新增）
         updateFormData, // 调整保存或者更新表单（调整）
         selectProjectInfoById, //根据项目ID进行信息回显
+        getChooseModule, // 获取可选择的光伏组件模块
+        getChooseInverter, // 获取可选择的倾向逆变器
     } from '@/api/modules/light/firstStep';
     import { PACKAGE_TYPE } from '@/assets/js/static.js';
     import { coverPoints, getDictionary } from '@/api/modules/base.js';
@@ -353,33 +355,9 @@
         value: 4,
     }]);
     // 倾向光伏组件数据
-    const preferPvModuleGroupOptions = ref([{
-        label: '540Wp',
-        value: 540
-    }, {
-        label: '555Wp',
-        value: 555
-    }, {
-        label: '620Wp',
-        value: 620
-    }, {
-        label: '640Wp',
-        value: 640
-    }]);
+    const preferPvModuleGroupOptions = ref([]);
     // 倾向逆变器数据
-    const preferTendInverterGroupOptions = ref([{
-        label: '300kW',
-        value: 300
-    }, {
-        label: '320kW',
-        value: 320
-    }, {
-        label: '350kW',
-        value: 350
-    }, {
-        label: '400kW',
-        value: 400
-    }]);
+    const preferTendInverterGroupOptions = ref([]);
     // 验证表单的loading
     const checkFormLoading = ref(false);
     // obs文件存储路径变量
@@ -432,12 +410,54 @@
     onBeforeMount(() => {
         getPayDictionary();
     });
+    // 获取光伏组件列表
+    const getChooseModuleEvent = async() => {
+        const result = await getChooseModule({
+            "manufacturer": "",
+            "moduleModel": ""
+        });
+        if (result.code == 200) {
+            if (result.data && result.data.length > 0) {
+                const datas = result.data.sort((a, b) => a - b);
+                const formatResult = [];
+                datas.map(ele => {
+                    formatResult.push({
+                        label: ele + 'Wp',
+                        value: ele
+                    });
+                });
+                preferPvModuleGroupOptions.value = [...formatResult];
+            }
+        }
+    }
+    // 获取逆变器列表
+    const getChooseInverterEvent = async() => {
+        const result = await getChooseInverter({
+        "inverterType": "",
+        "manufacturer": ""
+        });
+        if (result.code == 200) {
+            if (result.data && result.data.length > 0) {
+                const datas = result.data.sort((a, b) => a - b);
+                const formatResult = [];
+                datas.map(ele => {
+                    formatResult.push({
+                        label: ele + 'kW',
+                        value: ele
+                    });
+                });
+                preferTendInverterGroupOptions.value = [...formatResult];
+            }
+        }
+    }
     // 客服信息
     const customInfos = ref();
-    onMounted(() => {
+    onMounted(async() => {
         if (sessionStorage.getItem('customerInfo')) {
             customInfos.value = JSON.parse(sessionStorage.getItem('customerInfo'));
         }
+        await getChooseModuleEvent();
+        await getChooseInverterEvent();
         if (!!route.query.type) {
             // 项目回显
             getProjectInfoByID(sessionStorage.getItem('projectID'));

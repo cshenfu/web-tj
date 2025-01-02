@@ -28,3 +28,11 @@ export async function updateFormData(data) {
 export async function getSimpleCapacityList() {
     return await publicService.get('/web/device/simple-capacity-list');
 }
+// 获取所有倾向光伏组件
+export async function getChooseModule(data) {
+    return await publicService.post('/web/pv/project/chooseModule', data);
+}
+// 获取所有倾向逆变器
+export async function getChooseInverter(data) {
+    return await publicService.post('/web/pv/project/chooseInverter', data);
+}
