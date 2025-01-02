@@ -141,10 +141,10 @@
                 <div>{{ record.installedCapacity ? record.installedCapacity : '--' }}</div>
             </template>
             <template #deviceCapacity="record">
-                <div
-                    >{{ record.deviceCapacity ? record.deviceCapacity : '--' }} /
-                    {{ record.deviceNum ? record.deviceNum : '--' }}</div
-                >
+                <div>
+                    {{ record.deviceCapacity ? record.deviceCapacity : '--' }} /
+                    {{ record.deviceNum ? record.deviceNum : '--' }}
+                </div>
             </template>
             <template #yearPower="record">
                 <div>{{ record.yearPower ? record.yearPower : '--' }}</div>
@@ -154,6 +154,9 @@
             </template>
             <template #correctionCoefficient="record">
                 <div>{{ record.correctionCoefficient ? record.correctionCoefficient : '--' }}</div>
+            </template>
+            <template #firstYearPower="record">
+                <div>{{ record.firstYearPower ? record.firstYearPower : '--' }}</div>
             </template>
             <template #historyCount="record">
                 <div @click="goToHistory(record)" class="history-num">

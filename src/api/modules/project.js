@@ -20,6 +20,10 @@ export async function optimize(data) {
 export async function detaleProject (data) {
     return await publicService.del(`/web/project/delete/${data}`);
 } 
+// 删除项目（光伏）
+export async function detaleLightProject (data) {
+    return await publicService.del(`/web/pv/project/deleteByProjectId/${data}`);
+}
 // 获取一键优化项目参数
 export async function getYieldByProjectId(data) {
     return await publicService.get(`/web/project/optimize/getYieldByProjectId/`, data);

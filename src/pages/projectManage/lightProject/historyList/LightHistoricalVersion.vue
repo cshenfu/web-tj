@@ -122,6 +122,9 @@
             <template #correctionCoefficient="record">
                 <div>{{record.correctionCoefficient? record.correctionCoefficient: '--'}}</div>
             </template>
+            <template #firstYearPower="record">
+                <div>{{ record.firstYearPower ? record.firstYearPower : '--' }}</div>
+            </template>
             <template #operation="record">
                 <div
                     class="operation-btn"

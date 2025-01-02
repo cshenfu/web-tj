@@ -13,8 +13,10 @@
     import { ref, reactive, toRefs, onBeforeMount, onMounted, watch } from 'vue';
     import { message, Modal } from 'ant-design-vue';
     import TipsModal from './TipsModal.vue';
-    import { detaleProject } from '@/api/modules/project';
+    import { detaleProject, detaleLightProject } from '@/api/modules/project';
     import eventBus from '@/utils/eventBus';
+    import usePublicDataStore from '@/pinia/modules/public';
+    const publicDataStore = usePublicDataStore();
     const props = defineProps({
         msg: {
             type: String,
@@ -28,22 +30,26 @@
         openDeleteModal.value = true;
     };
     const openDeleteModal = ref(false);
-    const handleDeleteFileModal = (val) => {
+    const handleDeleteFileModal = async (val) => {
         if (val) {
-            detaleProject(chooseListDetil.value.id).then((res) => {
-                if (res.code === 200) {
-                    message.success('删除成功');
-                    openDeleteModal.value = false;
-                    if (chooseListDetil.value.projectStatus == 1) {
-                        // 删除后刷新草稿列表数量
-                        eventBus.emit('updateDraftCount', true);
-                    } else {
-                        // 删除后刷新项目列表数量
-                        eventBus.emit('updateProjectCount', true);
-                    }
-                    emits('updateList', val);
+            let res = null;
+            if (publicDataStore.headActiveKey == 'light') {
+                res = await detaleLightProject(chooseListDetil.value.id);
+            } else {
+                res = await detaleProject(chooseListDetil.value.id);
+            }
+            if (res && res.code === 200) {
+                message.success('删除成功');
+                openDeleteModal.value = false;
+                if (chooseListDetil.value.projectStatus == 1) {
+                    // 删除后刷新草稿列表数量
+                    eventBus.emit('updateDraftCount', true);
+                } else {
+                    // 删除后刷新项目列表数量
+                    eventBus.emit('updateProjectCount', true);
                 }
-            });
+                emits('updateList', val);
+            }
         } else {
             openDeleteModal.value = false;
             emits('updateList', val);
