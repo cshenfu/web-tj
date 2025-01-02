@@ -35,7 +35,7 @@
                     </span>
                 </div>
             </div>
-        <div class="upload-error" v-if="absent.errorMsg" style="color:red;">
+        <div class="upload-error" v-if="absent.errorMsg" style="color:#ff4d4f;font-size: 12px;margin: 5px 0;">
                     <iconpark-icon
                         name="jinggao"
                         size="14px"
@@ -134,6 +134,12 @@ const emits = defineEmits(['checkValue'])
         absentData.value = data;
     }
     const changeAbsentPower= async(e,index)=> {
+        if (absentData.value.length) {
+            for (let index = 0; index < absentData.value.length; index++) {
+                const ele = absentData.value[index];
+                ele.power && (ele.power = (ele.power * 1).toFixed(2));
+            }
+        }
         if(simpleCapacityList.value < 1) {
             await getCapacityList()
         }
