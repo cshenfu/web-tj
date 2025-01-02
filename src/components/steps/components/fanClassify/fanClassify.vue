@@ -24,7 +24,7 @@
                 </span>
                 <span class="float-left">
                     <label>额定功率</label>
-                    <a-input-number  autocomplete="off" style="width: 120px;" :controls="false" placeholder="如：6.25" v-model:value="absent.power" @blur="(e)=>changeAbsentPower(e,absentIndex)"/>
+                    <a-input-number :min="5" autocomplete="off" style="width: 120px;" :controls="false" placeholder="如：6.25" v-model:value="absent.power" @blur="(e)=>changeAbsentPower(e,absentIndex)"/>
                 </span>
                 <div class="cursor-point-components">
                     <span class="cursor-point" v-show="absentData.length > 1">
