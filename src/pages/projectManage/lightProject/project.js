@@ -12,14 +12,14 @@ const MY_TABLE_LIST_CLOUMN = [
         scopedSlots: 'projectName',
     },
     {
-        title: '项目版本',
-        width: 100,
-        scopedSlots: 'historyCount',
-    },
-    {
         title: '项目区域',
         width: 200,
         scopedSlots: 'areaCode',
+    },
+    {
+        title: '项目版本',
+        width: 120,
+        scopedSlots: 'historyCount',
     },
     {
         title: '状态',
@@ -55,7 +55,7 @@ const MY_TABLE_LIST_CLOUMN = [
         selfHeader: 'selfName2',
     },
     {
-        title: '系统总效率',
+        title: '系统总效率%',
         scopedSlots: 'correctionCoefficient',
         width: 150,
         selfHeader: 'selfName4',
@@ -73,7 +73,7 @@ const MY_TABLE_LIST_CLOUMN = [
     },
     {
         title: '项目资本金比例(%)',
-        width: 150,
+        width: 180,
         scopedSlots: 'fundingRatio',
     },
     {
@@ -83,13 +83,14 @@ const MY_TABLE_LIST_CLOUMN = [
         scopedSlots: 'yieldRate'
     },
     {
-        title: '项目投资财务内部收益率(%)(所得税前)',
-        width: 200,
+        title: '项目投资财务内部收益率(%)|(所得税前)',
+        width: 220,
+        selfHeader: 'selfName4',
         scopedSlots: 'internalRateReturnBeforeTax',
     },
     {
         title: '版本说明',
-        width: 200,
+        width: 180,
         scopedSlots: 'version',
     },
     {
@@ -109,7 +110,7 @@ const MY_TABLE_LIST_CLOUMN = [
         fixed: 'right',
     },
 ];
-// 风电一键可研表头-草稿
+// 光御一键可研表头-草稿
 const DRAFT_TABLE_LIST_CLOUMN = [
     {
         title: '项目编号',
@@ -175,27 +176,27 @@ const DRAFT_AUTO_TABLE_LIST_CLOUMN = [
         fixed: 'right',
     },
 ];
-// 风电一键可研表头-历史版本
+// 光御一键可研表头-历史版本
 const HISTORY_TABLE_LIST_CLOUMN = [
     {
         title: '项目编号',
-        width: 150,
         dataIndex: 'projectCode',
+        width: 150,
     },
     {
         title: '项目名称',
         width: 250,
-        dataIndex: 'projectName',
+        scopedSlots: 'projectName',
     },
     {
         title: '项目区域',
+        width: 200,
         scopedSlots: 'areaCode',
-        width: 180
     },
     {
         title: '状态',
+        width: 160,
         scopedSlots: 'projectStatus',
-        width: 160
     },
     {
         title: '总容量/本期容量(MW)',
@@ -208,58 +209,71 @@ const HISTORY_TABLE_LIST_CLOUMN = [
         scopedSlots: 'installedCapacity',
     },
     {
-        title: '机型/台数|MW/台',
+        title: '组件/数量|Wp/台',
         scopedSlots: 'deviceCapacity',
         width: 150,
-        selfHeader: 'deviceCapacity',
+        selfHeader: 'selfName',
+    },
+    {
+        title: '等效满发小时数h',
+        scopedSlots: 'fullLoadHours',
+        width: 150,
+        selfHeader: 'selfName3',
     },
     {
         title: '年上网电量|万kW·h',
         scopedSlots: 'yearPower',
         width: 150,
-        selfHeader: 'yearPower',
+        selfHeader: 'selfName2',
     },
     {
-        title: '等效满负荷h',
-        scopedSlots: 'fullLoadHours',
-        width: 150,
-        selfHeader: 'fullLoadHours',
-    },
-    {
-        title: '综合折减系数%',
+        title: '系统总效率%',
         scopedSlots: 'correctionCoefficient',
         width: 150,
-        selfHeader: 'correctionCoefficient',
+        selfHeader: 'selfName4',
+    },
+    {
+        title: '首年发电量|kW·h',
+        scopedSlots: 'firstYearPower',
+        width: 150,
+        selfHeader: 'selfName4',
     },
     {
         title: '总投资金额(万元)',
+        width: 150,
         scopedSlots: 'totalInvestmentAmount',
-        width: 180
     },
     {
-        title: '项目资金比例(%)',
+        title: '项目资本金比例(%)',
+        width: 180,
         scopedSlots: 'fundingRatio',
-        width: 160,
     },
     {
         title: '资金本财务内部收益率(%)',
         width: 200,
-        scopedSlots: 'internalRateReturnAfterTax',
+        // scopedSlots: 'internalRateReturnAfterTax',
+        scopedSlots: 'yieldRate'
     },
     {
-        title: '项目投资财务内部收益率(%)(所得税前)',
-        width: 200,
+        title: '项目投资财务内部收益率(%)|(所得税前)',
+        width: 220,
+        selfHeader: 'selfName4',
         scopedSlots: 'internalRateReturnBeforeTax',
     },
     {
         title: '版本说明',
-        width: 200,
+        width: 180,
         scopedSlots: 'version',
     },
     {
+        title: '计算完成',
+        width: 170,
+        scopedSlots: 'reportFinishTime',
+    },
+    {
         title: '创建时间',
+        width: 170,
         scopedSlots: 'createTime',
-        width: 200
     },
     {
         title: '操作',
