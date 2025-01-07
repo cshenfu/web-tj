@@ -76,10 +76,22 @@
         }
         fanPointLoading.value = true;
         const formData = new FormData();
+        console.log(fieldFanDataStore.pointData, '存储信息情况');
         formData.append('file', file);
         formData.append('coordinates', JSON.stringify(fieldFanDataStore.pointData));
         formData.append('uniqueIdentification', fieldFanDataStore.uniqueIdentificationUUID);
-
+        // if (fieldFanDataStore.pointData.length == 1) {
+        //     // 手动录入一个点情况，需要给后台传半径参数
+        //     // (50MW以内 半径5K，50~100MW 半径10K，100~200MW 半径15K)
+        //     let radius = 5;
+        //     if (sessionStorage.getItem('currentProjectCapacity') >= 50 && sessionStorage.getItem('currentProjectCapacity') < 100) {
+        //         radius = 10;
+        //     } else if (sessionStorage.getItem('currentProjectCapacity') >= 100 && sessionStorage.getItem('currentProjectCapacity') < 200) {
+        //         radius = 15;
+        //     }
+        //     formData.append('radius', radius);
+        //     console.log(formData, 'formData');
+        // }
         try {
             const data = await checkPointInArea(formData);
             fanPointFileData.value = '[]';

@@ -684,12 +684,14 @@
     const echoData = async () => {
         const userData = await getUserThreeStepParam(sessionStorage.getItem('projectID'));
         const data = await selectProjectInfoById({ id: sessionStorage.getItem('projectID') });
+        console.log(userData, data, '=======');
         if (data && data.code == 200) {
             const projectDetail = userData.data
                 ? JSON.parse(JSON.stringify(userData.data))
                 : data.data.projectDetailDTO
                   ? JSON.parse(JSON.stringify(data.data.projectDetailDTO))
                   : {};
+            console.log(projectDetail);
             dataSource.value.map((ele) => {
                 ele.price = projectDetail[ele.dataIndex];
                 // 草稿状态下还要把默认和调整值一致的去除掉
@@ -822,7 +824,6 @@
             });
         }
         const formateResult = {
-            id: sessionStorage.getItem('projectID'),
             projectId: sessionStorage.getItem('projectID'),
         };
         editTableRef.value.dataList.map((ele) => {
@@ -847,6 +848,7 @@
         params.obsPath = sessionStorage.getItem('obsFilePath');
         console.log(params);
         // debugger;
+        // return false;
         if (route.query.type == 'edit') {
             if (isDeductTimes.value) {
                 Modal.confirm({
