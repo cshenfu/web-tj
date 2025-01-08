@@ -640,7 +640,10 @@
                         },
                     })
                 } else {
-                    router.push({ path: '/light/reportResultNew' });
+                    // router.push({ path: '/light/reportResultNew' });
+                    router.push({
+                        path: '/light/reportResult'
+                    });
                 }
             } else {
                 formLoading.value = false;

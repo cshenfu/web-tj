@@ -139,90 +139,94 @@
                         :options="fanLocationOptions"
                     />
                     <div class="handle-point-component" v-if="formState.boosterLocation == 1">
-                        <p class="handle-point-content">
-                            <span class="handle-point-control-other">
-                                <i
-                                    :class="handlePointCount == 1 ? 'active' : ''"
-                                    @click="changePointCount(1)"
-                                    >1</i
-                                >
-                                <i
-                                    :class="handlePointCount == 2 ? 'active' : ''"
-                                    @click="changePointCount(2)"
-                                    >2</i
-                                >
-                            </span>
-                            <span>个升压站点位</span>
-                        </p>
-                        <a-flex
-                            justify="flex-start"
-                            class="booster-list"
-                            v-for="(item, itemIndex) in formState.boosterStationLocations"
-                        >
-                            <a-form-item
-                                :rules="[
-                                    {
-                                        required: true,
-                                        trigger: 'blur',
-                                        validator: validateCheckLng,
-                                    },
-                                ]"
-                                has-feedback
-                                label=""
-                                :name="['boosterStationLocations', itemIndex, 'lng']"
-                                class="booster-list-item"
-                            >
-                                <a-input-number
-                                    :step="0.000001"
-                                    :controls="false"
-                                    placeholder="请输入经度坐标"
-                                    v-model:value="item.lng"
-                                    autocomplete="off"
-                                    @blur="checkStationLocations"
-                                />
-                            </a-form-item>
-                            <a-form-item
-                                :rules="[
-                                    {
-                                        required: true,
-                                        trigger: 'blur',
-                                        validator: validateCheckLat,
-                                    },
-                                ]"
-                                has-feedback
-                                label=""
-                                :name="['boosterStationLocations', itemIndex, 'lat']"
-                                class="booster-list-item"
-                            >
-                                <a-input-number
-                                    :step="0.000001"
-                                    :controls="false"
-                                    placeholder="请输入纬度坐标"
-                                    v-model:value="item.lat"
-                                    autocomplete="off"
-                                    @blur="checkStationLocations"
-                                />
-                            </a-form-item>
-                            <a-form-item
-                                :rules="[{ required: true, validator: validateCheckBestIsSelect }]"
-                                has-feedback
-                                label=""
-                                :name="['boosterStationLocations', itemIndex, 'isBest']"
-                                class="booster-list-item"
-                            >
-                                <a-select
-                                    class="booster-select"
-                                    v-model:value="item.isBest"
-                                    placeholder="是否最优"
-                                >
-                                    <a-select-option
-                                        v-for="item in selectbestRatio"
-                                        :value="item['value']"
-                                        >{{ item['label'] }}</a-select-option
+                        <template>
+                            <p class="handle-point-content">
+                                <span class="handle-point-control-other">
+                                    <i
+                                        :class="handlePointCount == 1 ? 'active' : ''"
+                                        @click="changePointCount(1)"
+                                        >1</i
                                     >
-                                </a-select>
-                            </a-form-item>
-                        </a-flex>
+                                    <i
+                                        :class="handlePointCount == 2 ? 'active' : ''"
+                                        @click="changePointCount(2)"
+                                        >2</i
+                                    >
+                                </span>
+                                <span>个升压站点位</span>
+                            </p>
+                            <a-flex
+                                justify="flex-start"
+                                class="booster-list"
+                                v-for="(item, itemIndex) in formState.boosterStationLocations"
+                            >
+                                <a-form-item
+                                    :rules="[
+                                        {
+                                            required: true,
+                                            trigger: 'blur',
+                                            validator: validateCheckLng,
+                                        },
+                                    ]"
+                                    has-feedback
+                                    label=""
+                                    :name="['boosterStationLocations', itemIndex, 'lng']"
+                                    class="booster-list-item"
+                                >
+                                    <a-input-number
+                                        :step="0.000001"
+                                        :controls="false"
+                                        placeholder="请输入经度坐标"
+                                        v-model:value="item.lng"
+                                        autocomplete="off"
+                                        @blur="checkStationLocations"
+                                    />
+                                </a-form-item>
+                                <a-form-item
+                                    :rules="[
+                                        {
+                                            required: true,
+                                            trigger: 'blur',
+                                            validator: validateCheckLat,
+                                        },
+                                    ]"
+                                    has-feedback
+                                    label=""
+                                    :name="['boosterStationLocations', itemIndex, 'lat']"
+                                    class="booster-list-item"
+                                >
+                                    <a-input-number
+                                        :step="0.000001"
+                                        :controls="false"
+                                        placeholder="请输入纬度坐标"
+                                        v-model:value="item.lat"
+                                        autocomplete="off"
+                                        @blur="checkStationLocations"
+                                    />
+                                </a-form-item>
+                                <a-form-item
+                                    :rules="[
+                                        { required: true, validator: validateCheckBestIsSelect },
+                                    ]"
+                                    has-feedback
+                                    label=""
+                                    :name="['boosterStationLocations', itemIndex, 'isBest']"
+                                    class="booster-list-item"
+                                >
+                                    <a-select
+                                        class="booster-select"
+                                        v-model:value="item.isBest"
+                                        placeholder="是否最优"
+                                    >
+                                        <a-select-option
+                                            v-for="item in selectbestRatio"
+                                            :value="item['value']"
+                                            >{{ item['label'] }}</a-select-option
+                                        >
+                                    </a-select>
+                                </a-form-item>
+                            </a-flex>
+                        </template>
                     </div>
                 </a-form-item>
                 <a-form-item label="地形现场照片">
@@ -495,7 +499,10 @@
     };
     let validateEnergyStorage = async (_rule, value) => {
         if (formState.value.currentProjectCapacity) {
-            if (formState.value.currentProjectCapacity <= 40 && formState.value.energyStorage == 1) {
+            if (
+                formState.value.currentProjectCapacity <= 40 &&
+                formState.value.energyStorage == 1
+            ) {
                 return Promise.reject('暂不支持小于等于40MW自建储能，如有问题可联系平台客服');
             } else {
                 return Promise.resolve();
@@ -1469,7 +1476,9 @@
                         if (JSON.parse(infos.devicePoints).length) {
                             eventBus.emit('uploadFan', JSON.parse(infos.devicePoints));
                             fanPointRef.value &&
-                                (fanPointRef.value.fanPointFileData = JSON.parse(infos.devicePoints));
+                                (fanPointRef.value.fanPointFileData = JSON.parse(
+                                    infos.devicePoints,
+                                ));
                         } else {
                             eventBus.emit('uploadFan', []);
                         }
@@ -1567,6 +1576,7 @@
                 }
             }
         }
+
     };
     const getPayDictionary = async () => {
         try {
