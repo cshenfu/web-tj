@@ -182,6 +182,26 @@
             max: 3,
             type: '预备费',
         },
+        {
+            name: '上网电价（含税）',
+            dataIndex: 'basicContingencyRate',
+            unit: '元/kWh',
+            default: '系统自动取费',
+            price: null,
+            min: 1,
+            max: 3,
+            type: '发电上网',
+        },
+        {
+            name: '限电比例',
+            dataIndex: 'basicContingencyRate',
+            unit: '%',
+            default: 0,
+            price: null,
+            min: 1,
+            max: 3,
+            type: '发电上网',
+        },
 
         {
             name: '工程前期费',
