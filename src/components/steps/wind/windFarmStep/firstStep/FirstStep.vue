@@ -548,12 +548,12 @@
             return Promise.reject('请输入本期装机容量');
         } else {
             if (
-                formateValue < (isDistributed ? 5 : 30) ||
-                formateValue > (isDistributed ? 40 : 200)
+                formateValue < (isDistributed.value ? 5 : 30) ||
+                formateValue > (isDistributed.value ? 40 : 200)
             ) {
                 return Promise.reject(
-                    `本期装机容量范围为${isDistributed ? 5 : 30}~${
-                        isDistributed ? 40 : 200
+                    `本期装机容量范围为${isDistributed.value ? 5 : 30}~${
+                        isDistributed.value ? 40 : 200
                     },若您有需要可联系平台客服处理`,
                 );
             } else {

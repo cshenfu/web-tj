@@ -130,7 +130,7 @@
             mode: 1
         },
         {
-            params: 1,
+            params: 4,
             title: '一键风电可研(分散式)',
             subTitle: '支持35kV、10kV接入方案',
             type: 'default',
@@ -155,7 +155,7 @@
             btn: proposalBtnIcon,
         },
         {
-            params: 4,
+            params: 5,
             title: '现场踏勘服务',
             subTitle: '全国陆上风电场，1万元/人 · 次（5日以内）',
             type: 'exploration',
@@ -164,7 +164,7 @@
         },
     ]);
     const reporting = useDebounceFn(async (type, mode) => {
-        if (type == 4) {
+        if (type == 5) {
             // 现场踏勘服务弹出提示
             Modal.info({
                 width: 400,

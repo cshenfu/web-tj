@@ -188,9 +188,10 @@
             unit: '元/kWh',
             default: '系统自动取费',
             price: null,
-            min: 1,
-            max: 3,
+            min: 0.001,
+            max: 2,
             type: '发电上网',
+            isParseFloat: 3
         },
         {
             name: '限电比例',
@@ -198,9 +199,10 @@
             unit: '%',
             default: 0,
             price: null,
-            min: 1,
-            max: 3,
+            min: 0,
+            max: 50,
             type: '发电上网',
+            isParseFloat: 1
         },
 
         {

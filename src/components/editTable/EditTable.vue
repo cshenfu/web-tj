@@ -15,7 +15,6 @@
                         v-model:value="record[column.dataIndex]"
                         :controls="false"
                         style="margin: -5px 0"
-                        :parser="(value) => (record.isParseInt ? parseInt(value) : value)"
                         @blur="checkRangeType(column, record)"
                     />
                     <a-input
@@ -91,9 +90,18 @@
     });
     const dataList = ref([]);
     const checkRangeType = (type, value) => {
+        console.log(type, value);
         // 如果是光伏组件质保期，需要更新
         if (value.dataIndex == 'deviceWarranty') {
             emits('updateRangeYear', value.price);
+        }
+        // 如果要求整数类型
+        if (value.isParseInt) {
+            value.price = parseInt(value.price);
+        }
+        // 如果要求小数类型
+        if (value.isParseFloat) {
+            value.price = (value.price * 1).toFixed(value.isParseFloat);
         }
     };
     watch(

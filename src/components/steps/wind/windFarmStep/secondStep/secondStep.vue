@@ -777,10 +777,11 @@
         if (value) {
             minValue = values[formState.value.substationRatedVoltage]['minValue'];
             maxValue = values[formState.value.substationRatedVoltage]['maxValue'];
-            if (formState.value.sendOutAccessMode == 1) {
+            if (formState.value.sendOutAccessMode == 0) {
                 minValue = values[formState.value.substationRatedVoltage]['minOtherValue'];
                 maxValue = values[formState.value.substationRatedVoltage]['maxOtherValue'];
             }
+            console.log(minValue, maxValue);
             if (value >= minValue && value <= maxValue) {
                 return Promise.resolve();
             } else {
