@@ -70,7 +70,7 @@
     const emits = defineEmits(['updateRangeYear']);
     const route = useRoute();
     const showMoreKey = ref(false);
-    const filterTypes = ['设备相关', '资金及费率', '预备费']; // 只适用于一键风电可研
+    const filterTypes = ['设备相关', '资金及费率', '预备费', '发电上网']; // 只适用于一键风电可研
     const props = defineProps({
         columns: {
             type: Array,
