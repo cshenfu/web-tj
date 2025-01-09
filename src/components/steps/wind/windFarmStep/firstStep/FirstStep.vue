@@ -18,7 +18,11 @@
                     show-count
                 />
             </a-form-item>
-            <a-form-item label="项目总规划装机容量" name="totalProjectCapacity">
+            <a-form-item
+                label="项目总规划装机容量"
+                name="totalProjectCapacity"
+                v-if="!isDistributed"
+            >
                 <a-input
                     autocomplete="off"
                     placeholder="请输入总装机容量"
@@ -132,101 +136,157 @@
                     @checkFormValidateFields="checkFormValidateFieldsFan"
                     @clearValidateFan="clearValidateFan"
                 ></fanPoint>
-                <a-form-item label="升压站点位" name="boosterLocation">
+                <a-form-item label="升压站点位" name="boosterLocation" v-if="!isDistributed">
                     <a-radio-group
                         :class="formState.boosterLocation == 1 ? 'position-margin' : ''"
                         v-model:value="formState.boosterLocation"
-                        :options="fanLocationOptions"
+                        :options="boosterLocationOptions"
                     />
                     <div class="handle-point-component" v-if="formState.boosterLocation == 1">
-                        <template>
-                            <p class="handle-point-content">
-                                <span class="handle-point-control-other">
-                                    <i
-                                        :class="handlePointCount == 1 ? 'active' : ''"
-                                        @click="changePointCount(1)"
-                                        >1</i
-                                    >
-                                    <i
-                                        :class="handlePointCount == 2 ? 'active' : ''"
-                                        @click="changePointCount(2)"
-                                        >2</i
-                                    >
-                                </span>
-                                <span>个升压站点位</span>
-                            </p>
-                            <a-flex
-                                justify="flex-start"
-                                class="booster-list"
-                                v-for="(item, itemIndex) in formState.boosterStationLocations"
+                        <p class="handle-point-content">
+                            <span class="handle-point-control-other">
+                                <i
+                                    :class="handlePointCount == 1 ? 'active' : ''"
+                                    @click="changePointCount(1)"
+                                    >1</i
+                                >
+                                <i
+                                    :class="handlePointCount == 2 ? 'active' : ''"
+                                    @click="changePointCount(2)"
+                                    >2</i
+                                >
+                            </span>
+                            <span>个升压站点位</span>
+                        </p>
+                        <a-flex
+                            justify="flex-start"
+                            class="booster-list"
+                            v-for="(item, itemIndex) in formState.boosterStationLocations"
+                        >
+                            <a-form-item
+                                :rules="[
+                                    {
+                                        required: true,
+                                        trigger: 'blur',
+                                        validator: validateCheckLng,
+                                    },
+                                ]"
+                                has-feedback
+                                label=""
+                                :name="['boosterStationLocations', itemIndex, 'lng']"
+                                class="booster-list-item"
                             >
-                                <a-form-item
-                                    :rules="[
-                                        {
-                                            required: true,
-                                            trigger: 'blur',
-                                            validator: validateCheckLng,
-                                        },
-                                    ]"
-                                    has-feedback
-                                    label=""
-                                    :name="['boosterStationLocations', itemIndex, 'lng']"
-                                    class="booster-list-item"
+                                <a-input-number
+                                    :step="0.000001"
+                                    :controls="false"
+                                    placeholder="请输入经度坐标"
+                                    v-model:value="item.lng"
+                                    autocomplete="off"
+                                    @blur="checkStationLocations"
+                                />
+                            </a-form-item>
+                            <a-form-item
+                                :rules="[
+                                    {
+                                        required: true,
+                                        trigger: 'blur',
+                                        validator: validateCheckLat,
+                                    },
+                                ]"
+                                has-feedback
+                                label=""
+                                :name="['boosterStationLocations', itemIndex, 'lat']"
+                                class="booster-list-item"
+                            >
+                                <a-input-number
+                                    :step="0.000001"
+                                    :controls="false"
+                                    placeholder="请输入纬度坐标"
+                                    v-model:value="item.lat"
+                                    autocomplete="off"
+                                    @blur="checkStationLocations"
+                                />
+                            </a-form-item>
+                            <a-form-item
+                                :rules="[{ required: true, validator: validateCheckBestIsSelect }]"
+                                has-feedback
+                                label=""
+                                :name="['boosterStationLocations', itemIndex, 'isBest']"
+                                class="booster-list-item"
+                            >
+                                <a-select
+                                    class="booster-select"
+                                    v-model:value="item.isBest"
+                                    placeholder="是否最优"
                                 >
-                                    <a-input-number
-                                        :step="0.000001"
-                                        :controls="false"
-                                        placeholder="请输入经度坐标"
-                                        v-model:value="item.lng"
-                                        autocomplete="off"
-                                        @blur="checkStationLocations"
-                                    />
-                                </a-form-item>
-                                <a-form-item
-                                    :rules="[
-                                        {
-                                            required: true,
-                                            trigger: 'blur',
-                                            validator: validateCheckLat,
-                                        },
-                                    ]"
-                                    has-feedback
-                                    label=""
-                                    :name="['boosterStationLocations', itemIndex, 'lat']"
-                                    class="booster-list-item"
-                                >
-                                    <a-input-number
-                                        :step="0.000001"
-                                        :controls="false"
-                                        placeholder="请输入纬度坐标"
-                                        v-model:value="item.lat"
-                                        autocomplete="off"
-                                        @blur="checkStationLocations"
-                                    />
-                                </a-form-item>
-                                <a-form-item
-                                    :rules="[
-                                        { required: true, validator: validateCheckBestIsSelect },
-                                    ]"
-                                    has-feedback
-                                    label=""
-                                    :name="['boosterStationLocations', itemIndex, 'isBest']"
-                                    class="booster-list-item"
-                                >
-                                    <a-select
-                                        class="booster-select"
-                                        v-model:value="item.isBest"
-                                        placeholder="是否最优"
+                                    <a-select-option
+                                        v-for="item in selectbestRatio"
+                                        :value="item['value']"
+                                        >{{ item['label'] }}</a-select-option
                                     >
-                                        <a-select-option
-                                            v-for="item in selectbestRatio"
-                                            :value="item['value']"
-                                            >{{ item['label'] }}</a-select-option
-                                        >
-                                    </a-select>
-                                </a-form-item>
-                            </a-flex>
-                        </template>
+                                </a-select>
+                            </a-form-item>
+                        </a-flex>
+                    </div>
+                </a-form-item>
+                <a-form-item label="开关站点位" name="boosterLocation" v-else>
+                    <a-radio-group
+                        :class="formState.boosterLocation == 1 ? 'position-margin' : ''"
+                        v-model:value="formState.boosterLocation"
+                        :options="boosterLocationOptions"
+                    />
+                    <div class="handle-point-component" v-if="formState.boosterLocation == 1">
+                        <a-flex
+                            justify="flex-start"
+                            class="booster-list"
+                            v-for="(item, itemIndex) in formState.boosterStationLocations"
+                        >
+                            <a-form-item
+                                :rules="[
+                                    {
+                                        required: true,
+                                        trigger: 'blur',
+                                        validator: validateCheckLng,
+                                    },
+                                ]"
+                                has-feedback
+                                label=""
+                                :name="['boosterStationLocations', itemIndex, 'lng']"
+                                class="booster-list-item"
+                            >
+                                <a-input-number
+                                    :step="0.000001"
+                                    :controls="false"
+                                    placeholder="请输入经度坐标"
+                                    v-model:value="item.lng"
+                                    autocomplete="off"
+                                    @blur="checkStationLocations"
+                                />
+                            </a-form-item>
+                            <a-form-item
+                                :rules="[
+                                    {
+                                        required: true,
+                                        trigger: 'blur',
+                                        validator: validateCheckLat,
+                                    },
+                                ]"
+                                has-feedback
+                                label=""
+                                :name="['boosterStationLocations', itemIndex, 'lat']"
+                                class="booster-list-item"
+                            >
+                                <a-input-number
+                                    :step="0.000001"
+                                    :controls="false"
+                                    placeholder="请输入纬度坐标"
+                                    v-model:value="item.lat"
+                                    autocomplete="off"
+                                    @blur="checkStationLocations"
+                                />
+                            </a-form-item>
+                            <span style="flex: none;width: 180px"></span>
+                        </a-flex>
                     </div>
                 </a-form-item>
                 <a-form-item label="地形现场照片">
@@ -306,6 +366,7 @@
     const fieldPointRef = ref(null);
     const fanPointRef = ref(null);
     const route = useRoute();
+    const isDistributed = ref(false);
     // 表单REF
     const formRef = ref(); // 整体表单
     const handlePointRef = ref(null); // 手动填写场区坐标点组件
@@ -414,6 +475,7 @@
         }
     };
     onBeforeMount(() => {
+        isDistributed.value = publicDataStore.createProjectMode == 2; // 1是集中式 2是分散式
         console.log(publicDataStore.createProjectMode); // 1是集中式 2是分散式
         getPayDictionary();
     });
@@ -485,8 +547,15 @@
             formState.value.currentProjectCapacity = '';
             return Promise.reject('请输入本期装机容量');
         } else {
-            if (formateValue < 5 || formateValue > 200) {
-                return Promise.reject('本期装机容量范围为5~200,若您有需要可联系平台客服处理');
+            if (
+                formateValue < (isDistributed ? 5 : 30) ||
+                formateValue > (isDistributed ? 40 : 200)
+            ) {
+                return Promise.reject(
+                    `本期装机容量范围为${isDistributed ? 5 : 30}~${
+                        isDistributed ? 40 : 200
+                    },若您有需要可联系平台客服处理`,
+                );
             } else {
                 if (
                     formState.value.totalProjectCapacity &&
@@ -814,7 +883,18 @@
             value: 1,
         },
         {
-            label: '暂无',
+            label: '系统自动布机',
+            value: 0,
+        },
+    ];
+    // 升压站点位常量
+    const boosterLocationOptions = [
+        {
+            label: '有',
+            value: 1,
+        },
+        {
+            label: '系统自动选址',
             value: 0,
         },
     ];
@@ -1195,6 +1275,7 @@
     ];
     // 升压站坐标点数据变量
     const handlePointCount = ref(1);
+    const handleOpenPointCount = ref(1);
     // 切换拐点类型事const
     const changePointCount = (count) => {
         handlePointCount.value = count;
@@ -1579,7 +1660,6 @@
                 }
             }
         }
-
     };
     const getPayDictionary = async () => {
         try {

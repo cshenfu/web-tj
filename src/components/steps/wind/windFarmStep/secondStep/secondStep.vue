@@ -19,10 +19,14 @@
                     @change="checkCurrentProjectCapacity"
                     v-model:value="formState.substationRatedVoltage"
                 >
+                <template v-if="!isDistributed">
                     <a-radio :value="220">220kV</a-radio>
                     <a-radio :value="110">110kV</a-radio>
+                </template>
+                <template v-else>
                     <a-radio :value="35">35kV</a-radio>
                     <a-radio :value="10">10kV</a-radio>
+                </template>
                 </a-radio-group>
             </a-form-item>
             <a-form-item label="测风塔数据" name="isAnemometerTowerData" class="form-item-margin">
@@ -201,6 +205,16 @@
                             @blur="checkStationLngLat"
                         />
                     </a-input-group>
+                </a-form-item>
+                <a-form-item label="送出工程接入方式" name="accessSubstationName">
+                    <a-radio-group
+                        v-model:value="formState.isSystemReport"
+                        class="position-margin position-margin-bottom"
+                        @change="changeEmptyData('systemReportFile')"
+                    >
+                        <a-radio :value="1">架空线路</a-radio>
+                        <a-radio :value="0" v-if="isDistributed">电缆铺设</a-radio>
+                    </a-radio-group>
                 </a-form-item>
                 <a-form-item
                     name="sendOutUnitPrice"
@@ -547,7 +561,9 @@
     import {templatePath,PACKAGE_TYPE} from '@/assets/js/static.js';
     import { coverPoints } from '@/api/modules/base.js';
     import usefieldFanDataStore from '@/pinia/modules/fieldFanData.js';
+    import usePublicDataStore from '@/pinia/modules/public.js';
     const fieldFanDataStore = usefieldFanDataStore();
+    const publicDataStore = usePublicDataStore();
     const route = useRoute();
     const router = useRouter();
     const props = defineProps({
@@ -555,6 +571,7 @@
             type: Number,
         },
     });
+    const isDistributed = ref(false);
     const anemometerTowerFileRef = ref(null);
     const weatherStationFileRef = ref(null);
     const pointList = ref([]);
@@ -1607,6 +1624,7 @@
         showContent.value = result ? true : false;
     };
     onMounted(() => {
+        isDistributed.value = publicDataStore.createProjectMode == 2; // 1是集中式 2是分散式
         if (sessionStorage.getItem('customerInfo')) {
             customInfos.value = JSON.parse(sessionStorage.getItem('customerInfo'));
         }

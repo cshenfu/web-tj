@@ -11,13 +11,17 @@
         <a-row :gutter="[18, 18]">
             <template v-for="(item, itemIndex) in paramsList">
                 <a-col :span="paramsList.length == 2 || paramsList.length == 4 ? 12 : 8">
-                    <div v-if="item.params !== 4"
+                    <!-- <div v-if="item.params !== 4"
                         class="style-home"
                         v-softDog="{
                             callback: reporting,
                             params: item.params,
                             packageType: PACKAGE_TYPE[item.type],
                         }"
+                    > -->
+                    <div v-if="item.params !== 4"
+                        class="style-home"
+                        @click="reporting(item.params, item.mode)"
                     >
                         <div class="style-home-left">
                             <img :src="item.bg" alt="" />
@@ -45,7 +49,7 @@
                     </div>
                     <div v-else
                         class="style-home"
-                        @click="reporting(item.params)"
+                        @click="reporting(item.params, item.mode)"
                     >
                         <div class="style-home-left">
                             <img :src="item.bg" alt="" />
@@ -123,6 +127,7 @@
             type: 'default',
             bg: concentrateBg,
             btn: windBtnIcon,
+            mode: 1
         },
         {
             params: 1,
@@ -131,6 +136,7 @@
             type: 'default',
             bg: windBg,
             btn: windBtnIcon,
+            mode: 2
         },
         {
             params: 2,
@@ -157,7 +163,7 @@
             btn: exploreBtnIcon,
         },
     ]);
-    const reporting = useDebounceFn(async (type) => {
+    const reporting = useDebounceFn(async (type, mode) => {
         if (type == 4) {
             // 现场踏勘服务弹出提示
             Modal.info({
@@ -196,6 +202,9 @@
             });
             return;
         }
+        if (mode) {
+            publicDataStore.createProjectMode = mode; // 1集中式 2分散式
+        }
         // 用户行为日志--创建项目
         gtag('event', 'create_project', {
             user_info_id: sessionStorage.getItem('userId'),
@@ -217,7 +226,6 @@
                     switch (type) {
                         case 1:
                             path = '/styleAI/create';
-                            publicDataStore.createProjectMode = 1; // 集中式
                             break;
                         case 2:
                             path = '/styleAI/createAuto';
