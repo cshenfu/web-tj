@@ -95,6 +95,7 @@
     import { Modal } from 'ant-design-vue';
 
     import windBg from '@/assets/img/index/wind-bg.png';
+    import concentrateBg from '@/assets/img/index/concentrate-bg.png';
     import windBtnIcon from '@/assets/img/index/wind-btn.png';
 
     import autoBg from '@/assets/img/index/wind-auto-bg.png';
@@ -117,8 +118,16 @@
     const paramsList = ref([
         {
             params: 1,
-            title: '一键生成风电场可行性研究报告',
-            subTitle: '集中式、分散式陆上风电场',
+            title: '一键风电可研(集中式)',
+            subTitle: '支持220kV、110kV接入方案',
+            type: 'default',
+            bg: concentrateBg,
+            btn: windBtnIcon,
+        },
+        {
+            params: 1,
+            title: '一键风电可研(分散式)',
+            subTitle: '支持35kV、10kV接入方案',
             type: 'default',
             bg: windBg,
             btn: windBtnIcon,
@@ -208,12 +217,17 @@
                     switch (type) {
                         case 1:
                             path = '/styleAI/create';
+                            publicDataStore.createProjectMode = 1; // 集中式
                             break;
                         case 2:
                             path = '/styleAI/createAuto';
                             break;
                         case 3:
                             path = '/styleAI/createProposal';
+                            break;
+                        case 5:
+                            path = '/styleAI/create';
+                            publicDataStore.createProjectMode = 2; // 分撒式
                             break;
                         default:
                             break;
