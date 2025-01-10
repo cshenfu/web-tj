@@ -337,6 +337,7 @@
             if (res.code === 200) {
                 originVersion.value = version.value;
                 message.success('版本说明提交成功');
+                disabledTips.value = true;
             }
         } catch (error) {}
     };
