@@ -1215,6 +1215,7 @@
                 iceThickness,
                 dirtyLevel,
                 sendOutUnitPrice,
+                sendOutAccessMode
             } = result.data;
             formState.value = {
                 substationRatedVoltage: substationRatedVoltage,
@@ -1234,6 +1235,7 @@
                 dirtyLevel: dirtyLevel || 0,
                 id,
                 sendOutUnitPrice: sendOutUnitPrice,
+                sendOutAccessMode: sendOutAccessMode || 1,
             };
             // 没有额定电压，选取默认
             if (!formState.value.substationRatedVoltage) {

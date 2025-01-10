@@ -60,7 +60,8 @@
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     import { PACKAGE_TYPE } from '@/assets/js/static.js';
     import { Modal } from 'ant-design-vue';
-    const showMoreKey = ref(false);
+    import usePublicDataStore from '@/pinia/modules/public.js';
+    const publicDataStore = usePublicDataStore();
     const editTableRef = ref(null);
     // 提交loading
     const formLoading = ref(false);
@@ -74,7 +75,7 @@
             name: '风机单价',
             dataIndex: 'windTurbineUnitPrice',
             unit: '元/kW',
-            default: 1300,
+            default: publicDataStore.createProjectMode == 2 ? 1500 : 1300, // 1是集中式 2是分散式,
             price: null,
             min: 1000,
             max: 2000,
@@ -84,7 +85,7 @@
             name: '塔筒单价',
             dataIndex: 'towerBarrelUnitPrice',
             unit: '元/t',
-            default: 8500,
+            default: publicDataStore.createProjectMode == 2 ? 11000 : 8500,
             price: null,
             min: 5000,
             max: 15000,

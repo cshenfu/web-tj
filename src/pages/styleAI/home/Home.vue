@@ -233,9 +233,8 @@
                         case 3:
                             path = '/styleAI/createProposal';
                             break;
-                        case 5:
+                        case 4:
                             path = '/styleAI/create';
-                            publicDataStore.createProjectMode = 2; // 分撒式
                             break;
                         default:
                             break;
