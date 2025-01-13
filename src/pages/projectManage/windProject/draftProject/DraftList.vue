@@ -8,7 +8,14 @@
                         class="project-tabs-li"
                         @click="chooseTabs(1)"
                         :class="activeKey == 1 ? 'active' : ''"
-                        >一键可研({{ windTypeDraftNum }})</li
+                        >一键风电可研-集中式({{ windTypeDraftNum }})</li
+                    >
+                    <li
+                        v-if="windTypeDistributedDraftNum"
+                        class="project-tabs-li"
+                        @click="chooseTabs(4)"
+                        :class="activeKey == 4 ? 'active' : ''"
+                        >一键风电可研-分散式({{ windTypeDistributedDraftNum }})</li
                     >
                     <li
                         v-if="autoTypeDraftNum"
@@ -27,7 +34,7 @@
                 </ul>
             </div>
             <div class="project-content">
-                <draft-project-list v-if="activeKey == 1"></draft-project-list>
+                <draft-project-list :itemType="activeKey" v-if="activeKey == 1 || activeKey == 4"></draft-project-list>
                 <draft-auto-project-list v-if="activeKey == 2"></draft-auto-project-list>
                 <draft-proposal-project-list v-if="activeKey == 3"></draft-proposal-project-list>
             </div>
@@ -65,12 +72,13 @@
         activeKey.value = index;
         sessionStorage.setItem('activeIndex', activeKey.value);
     };
-    const windTypeDraftNum = ref(0);
+    const windTypeDraftNum = ref(0); // 一键风电可研-集中式
+    const windTypeDistributedDraftNum = ref(0); //一键可研-分散式
     const autoTypeDraftNum = ref(0); // AI找风资源
     const proposalTypeDraftNum = ref(0); // 项目建议书
     const activeKey = ref(0); // 默认显示一键可研
     const isShowList = computed(() => {
-        return windTypeDraftNum.value || autoTypeDraftNum.value || proposalTypeDraftNum.value;
+        return windTypeDraftNum.value || windTypeDistributedDraftNum.value || autoTypeDraftNum.value || proposalTypeDraftNum.value;
     });
     const route = useRoute();
     /**
@@ -93,11 +101,14 @@
             if (res.code === 200 && res.data) {
                 areaDataStore.allDataCount  =res.data
                 windTypeDraftNum.value = res.data?.windTypeProjectCount?.windTypeDraftNum;
+                windTypeDistributedDraftNum.value = res.data?.windTypeProjectCount?.windTypeDistributedDraftNum;
                 autoTypeDraftNum.value = res.data?.autoTypeProjectCount?.autoTypeDraftNum;
                 proposalTypeDraftNum.value = res.data?.proposalTypeProjectCount?.proposalTypeDraftNum;
                 // activeKey.value = windTypeDraftNum.value ? 1 : 2;
                 if (windTypeDraftNum.value) {
                     activeKey.value = 1;
+                } else if (windTypeDistributedDraftNum.value) {
+                    activeKey.value = 4;
                 } else if (autoTypeDraftNum.value) {
                     activeKey.value = 2;
                 } else if (proposalTypeDraftNum.value) {
@@ -110,6 +121,7 @@
                 }
             } else {
                 windTypeDraftNum.value = 0;
+                windTypeDistributedDraftNum.value = 0;
                 autoTypeDraftNum.value = 0;
                 proposalTypeDraftNum.value = 0;
             }

@@ -1,6 +1,6 @@
 <template>
     <div class="my-project-list">
-        <project-search-bar @search="handleSearch"></project-search-bar>
+        <project-search-bar ref="projectSearchBarRef" @search="handleSearch"></project-search-bar>
         <table-list
             class="project-table"
             id="projectTable"
@@ -299,7 +299,12 @@
         activeKey: {
             type: Number,
         },
+        itemType: {
+            type: Number,
+            default: 1,
+        }
     });
+    const projectSearchBarRef = ref(null);
     const emits = defineEmits([]);
     const router = useRouter();
     const TipsDialogVisible = ref(false);
@@ -374,7 +379,7 @@
             'internalRateReturnAfterTax',
             'internalRateReturnBeforeTax'
         ];
-        await initDataList(searchCont.value, page, 1).then((res) => {
+        await initDataList(searchCont.value, page, props.itemType).then((res) => {
             dataList.value = res.dataLists.value.map((item) => {
                 return applyConditionalStatus(item, fieldsToCheck, item.projectStatus == 5)
             });
@@ -613,6 +618,9 @@
     onBeforeMount(() => {
     });
     onMounted(async () => {});
+    watch(() => props.itemType, () => {
+        projectSearchBarRef.value.resetSearch();
+    })
 </script>
 <style scoped lang="scss">
     @import '../../project.scss';

@@ -109,6 +109,9 @@ onBeforeMount(() => {
 })
 onMounted(() => {
 })
+defineExpose({
+    resetSearch
+})
 
 
 </script>

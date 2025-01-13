@@ -1419,6 +1419,7 @@
             weatherStationImageFile: JSON.stringify(checkweatherImg),
             obsPath: obsFilePath.value,
             cftPointList: JSON.stringify(pointList.value),
+            svg: formState.substationRatedVoltage == 10 ? 0 : 1, // 是否配置svg，10kV无，其他有
         };
         let anemometerTowerFile = data.anemometerTowerFile.map((item) => {
             return {
@@ -1444,8 +1445,10 @@
         );
         data.avoidAreasDataJson = JSON.stringify(avoidAreasDataJson);
         data.canDeployableAreaDataJson = JSON.stringify(canDeployableAreaDataJson);
-        // 变电站位置经纬度数据转换
-
+        // 存在变电站位置经纬度数据和风机点位数据，需要验证直线距离
+        if (stationLocationData.length && fieldFanDataStore.fanData.length) {
+            // 如果超过10km拦截，超过5km提示用户确认，小于5放行
+        }
         if (isEdit === 'edit') {
             data.projectId = sessionStorage.getItem('projectID');
             delete data.id;
@@ -1529,6 +1532,7 @@
                 if (route.query.type) {
                     getProjectInfo();
                 }
+                console.log(fieldFanDataStore, '存储的风机场区数据');
             }
         },
         { immediate: true },

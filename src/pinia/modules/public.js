@@ -7,5 +7,6 @@ const usePublicDataStore = defineStore('publicData', {
     }),
   
     // persist: piniaPersistConfig('publicData', ['headActiveKey'])
+    persist: piniaPersistConfig('publicData', ['createProjectMode'])
 })
 export default usePublicDataStore

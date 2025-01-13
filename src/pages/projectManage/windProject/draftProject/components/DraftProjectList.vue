@@ -1,6 +1,6 @@
 <template>
     <div class="my-draft-list">
-        <draft-project-search-bar @search="handleSearch"></draft-project-search-bar>
+        <draft-project-search-bar ref="draftSearchBarRef" @search="handleSearch"></draft-project-search-bar>
         <table-list
             class="project-table"
             :loading="loading"
@@ -99,9 +99,14 @@
             type: Number,
             default: 0,
         },
+        itemType: {
+            type: Number,
+            default: 1,
+        },
     });
     const emits = defineEmits([]);
     const router = useRouter();
+    const draftSearchBarRef = ref(null);
     const messageType = ref(4);
     const TipsDialogVisible = ref(false);
     const searchCont = ref({});
@@ -124,7 +129,7 @@
         searchCont.value.projectStatus = 1;
         searchCont.value.itemType = PACKAGE_TYPE.default;
         let { initDataList } = await useProjectHandle();
-        await initDataList(searchCont.value, page, 1).then((res) => {
+        await initDataList(searchCont.value, page, props.itemType).then((res) => {
             dataList.value = res.dataLists.value;
             page.value.totalNum = res.total.value;
             loading.value = res.loading.value;
@@ -163,6 +168,9 @@
         page.value.pageSize = pageSize;
         handleSearch({searchKey:searchCont.value, page:pageNo});
     };
+    watch(()=> props.itemType, () => {
+        draftSearchBarRef.value.resetSearch();
+    })
     onBeforeMount(async() => {
     });
     onMounted(() => {

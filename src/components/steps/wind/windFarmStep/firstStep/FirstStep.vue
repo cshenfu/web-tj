@@ -235,7 +235,7 @@
                         v-model:value="formState.boosterLocation"
                         :options="boosterLocationOptions"
                     />
-                    <div class="handle-point-component" v-if="formState.boosterLocation == 1">
+                    <div class="handle-point-component" style="margin: 24px 0 -16px 0" v-if="formState.boosterLocation == 1">
                         <a-flex
                             justify="flex-start"
                             class="booster-list"
@@ -475,6 +475,7 @@
         }
     };
     onBeforeMount(() => {
+        sessionStorage.getItem('createProjectMode')
         isDistributed.value = publicDataStore.createProjectMode == 2; // 1是集中式 2是分散式
         console.log(publicDataStore.createProjectMode); // 1是集中式 2是分散式
         getPayDictionary();
@@ -719,7 +720,7 @@
                 return Promise.reject('经度坐标格式错误，请重新填写！');
             }
         } else {
-            return Promise.reject('请录入升压站经度坐标！');
+            return Promise.reject(`请录入${publicDataStore.createProjectMode == 2 ? '开关站': '升压站'}经度坐标！`);
         }
     };
     // 验证纬度坐标
@@ -731,7 +732,7 @@
                 return Promise.reject('纬度坐标格式错误，请重新填写！');
             }
         } else {
-            return Promise.reject('请录入升压站纬度坐标！');
+            return Promise.reject(`请录入${publicDataStore.createProjectMode == 2 ? '开关站': '升压站'}纬度坐标！`);
         }
     };
     const rules = reactive({
@@ -912,7 +913,7 @@
         // 手动触发自己封装组件的验证情况，不通过会显示报错信息
         fanClassifyRef.value.getData();
         uploadImgLandformRef.value.getData();
-
+        // 场区坐标导入类型
         if (formState.value.pointType == 1) {
             if (
                 !fieldPointRef.value.handlePointRef.getData() ||
@@ -1105,6 +1106,12 @@
                 return name + '工程';
             }
         };
+        // 风机数据处理
+        const fanPoint = fanPointRef.value
+                ? typeof fanPointRef.value.fanPointFileData === 'string'
+                    ? fanPointRef.value.fanPointFileData
+                    : JSON.stringify(fanPointRef.value.fanPointFileData)
+                : '[]';
         // 如果有升压站数据,需要转坐标
         let formatBoosterLocationData = [];
         if (formState.value.boosterLocation) {
@@ -1116,6 +1123,11 @@
                     ele['lat'] = ele['lat'] * 1;
                     ele['isBest'] = formState.value.boosterStationLocations[eleIndex]['isBest'];
                 });
+                if (JSON.parse(fanPoint).length) {
+                    fieldFanDataStore.fanData = JSON.parse(fanPoint);  // 存储风机点位数据，用于第二步逻辑处理
+                    console.log(JSON.parse(fanPoint), formatBoosterLocationData , '风机点位数据+升压站数据');
+                    // 同时存在升压站点位和风机点位，则判断升压站点位与风机点位直线距离
+                }
         }
         // 基础没有高级参数设置情况下
         const params = {
@@ -1124,7 +1136,7 @@
             projectAdjustFlag: !!route.query.type, // 项目调整标识
             uniqueIdentification: fieldFanDataStore.uniqueIdentificationUUID, // 用于绑定场区和风机文件关联性的唯一标识
             projectName: checkProjectName(formState.value.projectName), // 项目名称
-            totalProjectCapacity: formState.value.totalProjectCapacity, // 总规划装机容量
+            totalProjectCapacity: publicDataStore.createProjectMode == 2 ? formState.value.currentProjectCapacity : formState.value.totalProjectCapacity, // 总规划装机容量(分散式需要把本期规划容量填充进去)
             currentProjectCapacity: formState.value.currentProjectCapacity, // 本期装机容量
             energyStorage: formState.value.energyStorage, // 储能系统
             rentalUnitPrice:
@@ -1135,11 +1147,7 @@
             isTerrainImage: uploadImgLandformRef.value.getData().length ? 1 : 0, // 是否存在地形现场图片 0不存在 1存在
             terrainImageFile: JSON.stringify(uploadImgLandformRef.value.getData()), // 地形现场图片文件
             isHaveDevicePoints: 0, // 是否存在风机点位文件 0不存在 1存在
-            devicePoints: fanPointRef.value
-                ? typeof fanPointRef.value.fanPointFileData === 'string'
-                    ? fanPointRef.value.fanPointFileData
-                    : JSON.stringify(fanPointRef.value.fanPointFileData)
-                : '[]', // 风机点位数据
+            devicePoints: fanPoint, // 风机点位数据
             deviceWindFilePath: fanPointRef.value
                 ? typeof fanPointRef.value.fanFile === 'string'
                     ? fanPointRef.value.fanFile
