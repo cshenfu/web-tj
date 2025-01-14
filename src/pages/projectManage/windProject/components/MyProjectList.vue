@@ -480,9 +480,10 @@
             return false;
         }
         console.log(file);
-        checkPackage(1).then((res) => {
+        checkPackage(props.itemType).then((res) => {
             if (res.isEffective) {
                 sessionStorage.setItem('projectID', file.id);
+                publicDataStore.createProjectMode = props.itemType;
                 router.push({
                     path: publicDataStore.headActiveKey == 'light' ? '/light/create' : '/styleAI/create',
                     query: {
@@ -513,7 +514,7 @@
         // nextTick(() => {
         //     openTuningModalRef.value.openTuningModalFn(file);
         // });
-        checkPackage().then((res) => {
+        checkPackage(props.itemType).then((res) => {
             if (res.isEffective) {
                 openTuningModal.value = true;
                 nextTick(()=> {

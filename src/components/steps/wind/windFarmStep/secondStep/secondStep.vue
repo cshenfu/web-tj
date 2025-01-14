@@ -1445,21 +1445,38 @@
         );
         data.avoidAreasDataJson = JSON.stringify(avoidAreasDataJson);
         data.canDeployableAreaDataJson = JSON.stringify(canDeployableAreaDataJson);
-        // 存在变电站位置经纬度数据和风机点位数据，需要验证直线距离
-        if (stationLocationData.length && fieldFanDataStore.fanData.length) {
-            // 如果超过10km拦截，超过5km提示用户确认，小于5放行
+
+        const submitEvent = () => {
+            if (isEdit === 'edit') {
+                data.projectId = sessionStorage.getItem('projectID');
+                delete data.id;
+            }
+            console.log(formState.value.weatherStationFile, '提交数据', data);
+            // return
+            if (type === 'next') {
+                isEdit == 'edit' ? updateFormDataSubmit(data, 'next') : submitFormData(data, 'next');
+            } else {
+                submitFormData(data, 'draft');
+            }
         }
-        if (isEdit === 'edit') {
-            data.projectId = sessionStorage.getItem('projectID');
-            delete data.id;
-        }
-        console.log(formState.value.weatherStationFile, '提交数据', data);
-        // return
-        if (type === 'next') {
-            isEdit == 'edit' ? updateFormDataSubmit(data, 'next') : submitFormData(data, 'next');
+
+        // 存在变电站位置，需要验证直线距离
+        if (stationLocationData.length) {
+            // 如果超过10km拦截，超过5km提示用户确认，小于5放行;如果有开关站数据先验证开关站，没有就验证风机数据
+            // fieldFanDataStore.switchStationData 开关站数据对比
+            // fieldFanDataStore.fanData 风机数据对比
+            if (fieldFanDataStore.switchStationData?.length) {
+
+            } else if (fieldFanDataStore.fanData?.length) {
+
+            } else {
+                submitEvent();
+            }
         } else {
-            submitFormData(data, 'draft');
+            submitEvent();
         }
+
+        
     });
     // 获取变电站额定电压默认值
     const setDefaultsubstationRatedVoltage = () => {

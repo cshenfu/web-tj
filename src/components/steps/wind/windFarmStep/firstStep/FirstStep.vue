@@ -1162,6 +1162,12 @@
             obsPath: obsFilePath.value,
             preferHubHeight: formState.value.preferHubHeight, // 倾向轮毂高度
         };
+        if (publicDataStore.createProjectMode == 2) {
+            // 分散式需要把升压站数据转成开关站数据
+            params.switchingStationLocations = params.boosterStationLocations;
+            params.boosterStationLocations = '[]';
+            fieldFanDataStore.switchStationData = JSON.parse(params.switchingStationLocations); // 存储开关站数据，用于第二步逻辑处理
+        }
         // 场区坐标数据格式处理
         if (formState.value.pointType == 0) {
             // 批量导入情况
@@ -1350,11 +1356,9 @@
     };
     // 手动触发表单场区验证\风机验证
     const checkFormValidateFields = () => {
-        console.log('表单场区验证');
         formRef.value.validateFields(['pointType']);
     };
     const checkFormValidateFieldsFan = () => {
-        console.log('表单风机验证');
         formRef.value.validateFields(['fanLocation']);
     };
     // 清除风机表单验证
@@ -1380,8 +1384,8 @@
                     storageHours: infos.storageHours,
                     isTerrainImage: infos.isTerrainImage, // 是否存在地形现场图片 0不存在 1存在
                     fanLocation: JSON.parse(infos.devicePoints).length ? 1 : 0, // 风机点位单选
-                    boosterLocation: JSON.parse(infos.boosterStationLocations).length ? 1 : 0, // 升压站点位单选
-                    boosterStationLocations: JSON.parse(infos.boosterStationLocations), // 升压站点位数据
+                    boosterLocation: publicDataStore.createProjectMode == 1 ? (JSON.parse(infos.boosterStationLocations).length ? 1 : 0 ) : (JSON.parse(infos.switchingStationLocations).length ? 1 : 0 ), // 升压站点位(开关站点位)单选
+                    boosterStationLocations: publicDataStore.createProjectMode == 1 ? JSON.parse(infos.boosterStationLocations) : JSON.parse(infos.switchingStationLocations), // 升压站点位数据
                     preferHubHeight: infos.preferHubHeight || 120, // 轮毂高度
                     rentalPayType: infos.rentalPayType ? `${infos.rentalPayType}` : null, // 支付方式
                 },
