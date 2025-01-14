@@ -317,7 +317,7 @@
                     v-softDog="{
                         callback: onSubmitForm,
                         params: 1,
-                        packageType: PACKAGE_TYPE.default,
+                        packageType: publicDataStore.createProjectMode == 1 ? PACKAGE_TYPE.default : PACKAGE_TYPE.distributedDefault,
                     }"
                     v-if="route.query.type !== 'edit'"
                     >保存草稿</a-button
@@ -326,7 +326,7 @@
                     v-softDog="{
                         callback: onSubmitForm,
                         params: 2,
-                        packageType: PACKAGE_TYPE.default,
+                        packageType: publicDataStore.createProjectMode == 1 ? PACKAGE_TYPE.default : PACKAGE_TYPE.distributedDefault,
                     }"
                     class="step-next"
                     >下一步</a-button

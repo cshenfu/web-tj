@@ -18,7 +18,7 @@
                 v-softDog="{
                     callback: onBeforeSubmitForm,
                     params: 1,
-                    packageType: PACKAGE_TYPE.default,
+                    packageType: publicDataStore.createProjectMode == 1 ? PACKAGE_TYPE.default : PACKAGE_TYPE.distributedDefault,
                 }"
                 >保存草稿</a-button
             >
@@ -27,7 +27,7 @@
                 v-softDog="{
                     callback: onBeforeSubmitForm,
                     params: 2,
-                    packageType: PACKAGE_TYPE.default,
+                    packageType: publicDataStore.createProjectMode == 1 ? PACKAGE_TYPE.default : PACKAGE_TYPE.distributedDefault,
                 }"
                 >一键生成报告</a-button
             >

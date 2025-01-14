@@ -517,7 +517,7 @@
                     v-softDog="{
                         callback: nexThreetStep,
                         params: 'draft',
-                        packageType: PACKAGE_TYPE.default,
+                        packageType: publicDataStore.createProjectMode == 1 ? PACKAGE_TYPE.default : PACKAGE_TYPE.distributedDefault,
                     }"
                     class="save-btn"
                     html-type="submit"
@@ -530,7 +530,7 @@
                     v-softDog="{
                         callback: nexThreetStep,
                         params: 'next',
-                        packageType: PACKAGE_TYPE.default,
+                        packageType: publicDataStore.createProjectMode == 1 ? PACKAGE_TYPE.default : PACKAGE_TYPE.distributedDefault,
                     }"
                     type="primary"
                     >下一步</a-button
