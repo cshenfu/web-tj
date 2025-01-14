@@ -120,16 +120,14 @@
 <script setup>
     import {
         ref,
-        reactive,
-        toRefs,
         onBeforeMount,
         onBeforeUnmount,
         computed,
     } from 'vue';
     import { useRouter } from 'vue-router';
     import { message } from 'ant-design-vue';
-    import { submitPhone, getProjectStatus, submitVersion } from '@/api/modules/wind/threeStep';
-    import { selectProjectInfoById } from '@/api/modules/wind/firstStep';
+    import { submitPhone, getProjectStatus, submitVersion } from '@/api/modules/light/threeStep';
+    import { selectProjectInfoById } from '@/api/modules/light/firstStep';
     const router = useRouter();
     const percentage = ref(0);
     const projectStatusIsError = ref(false);

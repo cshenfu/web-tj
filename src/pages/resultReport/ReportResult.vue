@@ -219,6 +219,7 @@
 </template>
 
 <script setup>
+    const publicDataStore = usePublicDataStore()
     import { ref, onBeforeMount, onBeforeUnmount, computed } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import { message } from 'ant-design-vue';
@@ -228,7 +229,8 @@
     import usePublicDataStore from '@/pinia/modules/public';
     import selectIcon from '@/assets/img/select-icon.png';
     import lightSelectIcon from '@/assets/img/light-select-icon.png';
-    const publicDataStore = usePublicDataStore()
+    import {PACKAGE_TYPE} from '@/assets/js/static.js';
+    
     const router = useRouter();
     const percentage = ref(0);
     const projectStatusIsError = ref(false);
@@ -336,6 +338,7 @@
             if (res.code === 200) {
                 originVersion.value = version.value;
                 message.success('版本说明提交成功');
+                disabledTips.value = true;
             }
         } catch (error) {}
     };
@@ -382,7 +385,9 @@
     };
     // 获取封面列表
     const getCoverListEvent = () => {
-        getCoverList().then((res) => {
+        getCoverList({
+            itemType: 2, // 风范传2
+        }).then((res) => {
             if (res.code === 200) {
                 console.log(res);
                 coverList.value = res.data;

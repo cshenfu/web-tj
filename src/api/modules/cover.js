@@ -1,7 +1,7 @@
 import { publicService } from '@/api/base';
 // 获取报告封面列表
-export async function getCoverList() {
-    return await publicService.get(`/web/cover/list`);
+export async function getCoverList(data) {
+    return await publicService.get(`/web/cover/list`, data);
 }
 // 获取项目的默认封面
 export async function getDefaultCover(data) {
