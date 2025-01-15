@@ -139,7 +139,6 @@
                         :options="fanLocationOptions"
                     />
                     <div class="handle-point-component" v-if="formState.boosterLocation == 1">
-                        <template>
                             <p class="handle-point-content">
                                 <span class="handle-point-control-other">
                                     <i
@@ -226,7 +225,6 @@
                                     </a-select>
                                 </a-form-item>
                             </a-flex>
-                        </template>
                     </div>
                 </a-form-item>
                 <a-form-item label="地形现场照片">
