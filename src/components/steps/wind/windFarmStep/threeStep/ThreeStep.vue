@@ -185,7 +185,7 @@
         },
         {
             name: '上网电价（含税）',
-            dataIndex: 'basicContingencyRate',
+            dataIndex: 'feedInTariff',
             unit: '元/kWh',
             default: '系统自动取费',
             price: null,
@@ -196,7 +196,7 @@
         },
         {
             name: '限电比例',
-            dataIndex: 'basicContingencyRate',
+            dataIndex: 'powerRationingRatio',
             unit: '%',
             default: 0,
             price: null,
@@ -847,6 +847,7 @@
             });
         }
         const formateResult = {
+            itemType: publicDataStore.createProjectMode == 1 ? 1 : 4,
             projectId: sessionStorage.getItem('projectID'),
         };
         editTableRef.value.dataList.map((ele) => {

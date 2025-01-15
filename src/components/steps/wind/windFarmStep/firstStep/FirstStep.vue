@@ -349,6 +349,7 @@
         saveFormData, // 保存更新提交表单（新增）
         updateFormData, // 调整保存或者更新表单（调整）
         selectProjectInfoById, //根据项目ID进行信息回显
+        checkBoosterAndDevicePoints, // 验证升压站/开关站点位和风机点位的距离
     } from '@/api/modules/wind/firstStep';
     import { PACKAGE_TYPE } from '@/assets/js/static.js';
     import { coverPoints, getDictionary } from '@/api/modules/base.js';
@@ -1127,10 +1128,23 @@
                     fieldFanDataStore.fanData = JSON.parse(fanPoint);  // 存储风机点位数据，用于第二步逻辑处理
                     console.log(JSON.parse(fanPoint), formatBoosterLocationData , '风机点位数据+升压站数据');
                     // 同时存在升压站点位和风机点位，则判断升压站点位与风机点位直线距离
+                    const checkResultData = await checkBoosterAndDevicePoints({
+                        boosterStationLocations: formState.value.boosterLocation
+                        ? JSON.stringify(formatBoosterLocationData)
+                        : '[]',
+                        itemType: publicDataStore.createProjectMode == 2 ? 4 : 1,
+                        devicePoints: fanPoint
+                    })
+                    if (checkResultData.code == 200) {
+                        console.log(checkResultData);
+                    } else  {
+                        return false;
+                    }
                 }
         }
         // 基础没有高级参数设置情况下
         const params = {
+            itemType: publicDataStore.createProjectMode == 2 ? 4 : 1, // 1集中式 4分散式
             step: 1, // 当前步骤
             projectAdjustOneStepFlag: true, // 是否是第一步
             projectAdjustFlag: !!route.query.type, // 项目调整标识

@@ -560,6 +560,7 @@
         checkWindTowerFileData,
         checkRadius,
         checkClimateFile,
+        checkAccessAndBooster,
     } from '@/api/modules/wind/secondStep';
     import {
         saveFormData,
@@ -1411,6 +1412,7 @@
                       )
                     : '',
             step: 2,
+            itemType: publicDataStore.createProjectMode == 2 ? 4 : 1,
             id: sessionStorage.getItem('projectID'),
             weatherStationFile:
                 formState.value.isWeatherStationData == 1
@@ -1460,23 +1462,27 @@
             }
         }
 
-        // 存在变电站位置，需要验证直线距离
-        if (stationLocationData.length) {
+        // 分散式存在变电站位置，需要验证直线距离
+        if (stationLocationData.length && publicDataStore.createProjectMode == 2) {
             // 如果超过10km拦截，超过5km提示用户确认，小于5放行;如果有开关站数据先验证开关站，没有就验证风机数据
             // fieldFanDataStore.switchStationData 开关站数据对比
             // fieldFanDataStore.fanData 风机数据对比
-            if (fieldFanDataStore.switchStationData?.length) {
-
-            } else if (fieldFanDataStore.fanData?.length) {
-
+            if (fieldFanDataStore.switchStationData?.length || fieldFanDataStore.fanData?.length) {
+                const checkResultData = await checkAccessAndBooster({
+                    accessSubstationPoints: JSON.stringify(stationLocationData),
+                    projectId: sessionStorage.getItem('projectID'),
+                })
+                if (checkResultData.code == 200) {
+                    submitEvent();
+                }
             } else {
+                // 只有接入站，功能放行
                 submitEvent();
             }
         } else {
+            // 没有接入站，功能放行
             submitEvent();
         }
-
-        
     });
     // 获取变电站额定电压默认值
     const setDefaultsubstationRatedVoltage = () => {
