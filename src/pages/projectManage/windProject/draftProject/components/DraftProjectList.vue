@@ -47,7 +47,7 @@
                         v-softDog="{
                             callback: editFile,
                             params: record,
-                            packageType: PACKAGE_TYPE.default,
+                            packageType: props.itemType,
                         }"
                         >编辑</span
                     >
@@ -138,7 +138,8 @@
     // 编辑
     const editFile = (file) => {
         sessionStorage.setItem('projectID', file.id);
-        publicDataStore.createProjectMode = props.itemType;
+        publicDataStore.createProjectMode = props.itemType == 4 ? 2 : 1;
+        console.log(props.itemType);
         router.push({
             path: publicDataStore.headActiveKey=='light' ? '/light/create' : '/styleAI/create',
             query: {

@@ -1398,8 +1398,8 @@
                     storageHours: infos.storageHours,
                     isTerrainImage: infos.isTerrainImage, // 是否存在地形现场图片 0不存在 1存在
                     fanLocation: JSON.parse(infos.devicePoints).length ? 1 : 0, // 风机点位单选
-                    boosterLocation: publicDataStore.createProjectMode == 1 ? (JSON.parse(infos.boosterStationLocations).length ? 1 : 0 ) : (JSON.parse(infos.switchingStationLocations).length ? 1 : 0 ), // 升压站点位(开关站点位)单选
-                    boosterStationLocations: publicDataStore.createProjectMode == 1 ? JSON.parse(infos.boosterStationLocations) : JSON.parse(infos.switchingStationLocations), // 升压站点位数据
+                    boosterLocation: JSON.parse(infos.boosterStationLocations).length ? 1 : 0, // 升压站点位(开关站点位)单选
+                    boosterStationLocations: JSON.parse(infos.boosterStationLocations), // 升压站点位数据
                     preferHubHeight: infos.preferHubHeight || 120, // 轮毂高度
                     rentalPayType: infos.rentalPayType ? `${infos.rentalPayType}` : null, // 支付方式
                 },

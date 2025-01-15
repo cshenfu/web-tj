@@ -99,9 +99,9 @@
             let data = sessionStorage.getItem('userId');
             const res = await getDataStatistics(data);
             if (res.code === 200 && res.data) {
-                areaDataStore.allDataCount  =res.data
+                areaDataStore.allDataCount  = res.data;
                 windTypeDraftNum.value = res.data?.windTypeProjectCount?.windTypeDraftNum;
-                windTypeDistributedDraftNum.value = res.data?.windTypeProjectCount?.windTypeDistributedDraftNum;
+                windTypeDistributedDraftNum.value = res.data?.item4ProjectCount?.windTypeDraftNum;
                 autoTypeDraftNum.value = res.data?.autoTypeProjectCount?.autoTypeDraftNum;
                 proposalTypeDraftNum.value = res.data?.proposalTypeProjectCount?.proposalTypeDraftNum;
                 // activeKey.value = windTypeDraftNum.value ? 1 : 2;

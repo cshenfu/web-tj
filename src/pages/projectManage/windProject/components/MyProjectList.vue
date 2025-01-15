@@ -483,7 +483,7 @@
         checkPackage(props.itemType).then((res) => {
             if (res.isEffective) {
                 sessionStorage.setItem('projectID', file.id);
-                publicDataStore.createProjectMode = props.itemType;
+                publicDataStore.createProjectMode = props.itemType == 4 ? 2 : 1;
                 router.push({
                     path: publicDataStore.headActiveKey == 'light' ? '/light/create' : '/styleAI/create',
                     query: {

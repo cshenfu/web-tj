@@ -19,7 +19,7 @@
                     @change="checkCurrentProjectCapacity"
                     v-model:value="formState.substationRatedVoltage"
                 >
-                    <template v-if="!isDistributed">
+                    <template v-if="publicDataStore.createProjectMode == 1">
                         <a-radio :value="220">220kV</a-radio>
                         <a-radio :value="110">110kV</a-radio>
                     </template>
@@ -206,14 +206,14 @@
                         />
                     </a-input-group>
                 </a-form-item>
-                <a-form-item label="送出工程接入方式" name="sendOutAccessMode" style="margin: 24px 0 -16px 0">
+                <a-form-item label="送出工程接入方式" name="sendOutType" style="margin: 24px 0 -16px 0">
                     <a-radio-group
-                        v-model:value="formState.sendOutAccessMode"
+                        v-model:value="formState.sendOutType"
                         class="position-margin position-margin-bottom"
-                        @change="changeEmptyData('sendOutAccessMode')"
+                        @change="changeSendOutType"
                     >
                         <a-radio :value="1">架空线路</a-radio>
-                        <a-radio :value="0" v-if="isDistributed">电缆铺设</a-radio>
+                        <a-radio :value="2" v-if="publicDataStore.createProjectMode == 2">电缆铺设</a-radio>
                     </a-radio-group>
                 </a-form-item>
                 <a-form-item
@@ -584,7 +584,6 @@
             type: Number,
         },
     });
-    const isDistributed = ref(false);
     const anemometerTowerFileRef = ref(null);
     const weatherStationFileRef = ref(null);
     const pointList = ref([]);
@@ -672,7 +671,7 @@
         iceThickness: 999, //覆冰厚度
         dirtyLevel: 0, //电网污秽等级
         sendOutUnitPrice: '', // 送出工程单价
-        sendOutAccessMode: 1, // 送出工程接入方式 1架空线路 0电缆铺设
+        sendOutType: 1, // 送出工程接入方式 1架空线路 2电缆铺设
     });
     const waitHandle = [
         // 'anemometerTowerFile',
@@ -778,7 +777,7 @@
         if (value) {
             minValue = values[formState.value.substationRatedVoltage]['minValue'];
             maxValue = values[formState.value.substationRatedVoltage]['maxValue'];
-            if (formState.value.sendOutAccessMode == 0) {
+            if (formState.value.sendOutType == 2) {
                 minValue = values[formState.value.substationRatedVoltage]['minOtherValue'];
                 maxValue = values[formState.value.substationRatedVoltage]['maxOtherValue'];
             }
@@ -1010,6 +1009,16 @@
             weatherStationFileIsPass.value = false;
         }
     };
+    // 切换送出工程接入方式会更改送出工程单价
+    const changeSendOutType = (e) => {
+        // 只有分散式会出现切换接入方式的情况，切换后需要重置送出工程单价的默认值
+        console.log('change事件改变的接入方式值', e.target.value);
+        // if (e.target.value == 1) {
+        //     formState.value.sendOutUnitPrice = formState.value.substationRatedVoltage == 10 ? 15 : 35;
+        // }
+        formState.value.sendOutType = e.target.value;
+        setDefaultSendOutUnitPrice(formState.value.substationRatedVoltage);
+    }
     // 获取上传文件
     const getUploadFile = async (val, type) => {
         console.log('val', val);
@@ -1216,7 +1225,7 @@
                 iceThickness,
                 dirtyLevel,
                 sendOutUnitPrice,
-                sendOutAccessMode
+                sendOutType
             } = result.data;
             formState.value = {
                 substationRatedVoltage: substationRatedVoltage,
@@ -1236,7 +1245,7 @@
                 dirtyLevel: dirtyLevel || 0,
                 id,
                 sendOutUnitPrice: sendOutUnitPrice,
-                sendOutAccessMode: sendOutAccessMode || 1,
+                sendOutType: sendOutType || 1,
             };
             // 没有额定电压，选取默认
             if (!formState.value.substationRatedVoltage) {
@@ -1249,10 +1258,11 @@
             // 如果第一步本期规划有了更改，需要重新渲染默认额定电压和工程单价
             if (
                 sessionStorage.getItem('oldCurrentProjectCapacity') &&
-                sessionStorage.getItem('oldCurrentProjectCapacity') !==
-                    sessionStorage.getItem('currentProjectCapacity')
+                (sessionStorage.getItem('oldCurrentProjectCapacity') * 1 !==
+                    sessionStorage.getItem('currentProjectCapacity') * 1)
             ) {
                 setDefaultsubstationRatedVoltage();
+                console.log('进这里面了？')
                 setDefaultSendOutUnitPrice(formState.value.substationRatedVoltage);
             }
             // formState.value.sendOutUnitPrice = sendOutUnitPrice || setDefaultSendOutUnitPrice(formState.value.substationRatedVoltage);
@@ -1423,6 +1433,7 @@
             cftPointList: JSON.stringify(pointList.value),
             svg: formState.substationRatedVoltage == 10 ? 0 : 1, // 是否配置svg，10kV无，其他有
         };
+        data.sendOutUnitPrice = data.sendOutUnitPrice * 1;
         let anemometerTowerFile = data.anemometerTowerFile.map((item) => {
             return {
                 fileName: item.fileName,
@@ -1485,7 +1496,7 @@
         }
     });
     // 获取变电站额定电压默认值
-    const setDefaultsubstationRatedVoltage = () => {
+    const setDefaultsubstationRatedVoltage = async() => {
         if (sessionStorage.getItem('currentProjectCapacity')) {
             let value = 110;
             currentProjectCapacity.value = sessionStorage.getItem('currentProjectCapacity');
@@ -1499,14 +1510,11 @@
                 value = 220;
             }
             formState.value.substationRatedVoltage = value;
-            console.log(
-                'formState.value.substationRatedVoltage',
-                typeof formState.value.substationRatedVoltage,
-            );
         }
     };
     // 获取送出工程单价默认值
     const setDefaultSendOutUnitPrice = (substationRatedVoltage) => {
+        console.log('substationRatedVoltage的值，', substationRatedVoltage, formState.value.sendOutType);
         switch (substationRatedVoltage) {
             case 110:
                 // 110kv 默认 110
@@ -1518,7 +1526,7 @@
                 break;
             case 35:
                 // 35kv 默认 80
-                if (formState.value.sendOutAccessMode == 1) {
+                if (formState.value.sendOutType == 1) {
                     // 架空线路 默认 80
                     formState.value.sendOutUnitPrice = 80;
                 } else {
@@ -1528,9 +1536,10 @@
                 break;
             case 10:
                 // 10kv 默认 15
-                if (formState.value.sendOutAccessMode == 1) {
+                if (formState.value.sendOutType == 1) {
                     // 架空线路 默认 15
                     formState.value.sendOutUnitPrice = 15;
+                } else {
                     // 电缆铺设 默认 35
                     formState.value.sendOutUnitPrice = 35;
                 }
@@ -1541,14 +1550,14 @@
     };
     watch(
         () => props.stepProps,
-        (val) => {
+        async(val) => {
             if (val === 1) {
                 obsFilePath.value = sessionStorage.getItem('obsFilePath');
                 if (sessionStorage.getItem('currentProjectCapacity')) {
                     currentProjectCapacity.value = sessionStorage.getItem('currentProjectCapacity');
                     if (!route.query.type) {
-                        formState.value.sendOutAccessMode = isDistributed.value ? 0 : 1;
-                        setDefaultsubstationRatedVoltage();
+                        formState.value.sendOutType = publicDataStore.createProjectMode == 1 ? 1 : 2;
+                        await setDefaultsubstationRatedVoltage();
                         setDefaultSendOutUnitPrice(formState.value.substationRatedVoltage);
                     }
                 }
@@ -1703,7 +1712,6 @@
         showContent.value = result ? true : false;
     };
     onMounted(() => {
-        isDistributed.value = publicDataStore.createProjectMode == 2; // 1是集中式 2是分散式
         if (sessionStorage.getItem('customerInfo')) {
             customInfos.value = JSON.parse(sessionStorage.getItem('customerInfo'));
         }

@@ -853,10 +853,10 @@
         editTableRef.value.dataList.map((ele) => {
             formateResult[ele.dataIndex] =
                 ele.price || ele.price == 0
-                    ? ele.price
+                    ? ele.price * 1
                     : typeof ele.default == 'string'
                       ? null
-                      : ele.default;
+                      : ele.default * 1;
         });
         const params = formateResult;
         // 如果是草稿传特殊字段

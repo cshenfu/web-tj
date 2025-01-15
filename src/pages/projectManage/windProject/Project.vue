@@ -107,7 +107,7 @@
             if (res.code === 200 && res.data) {
                 areaDataStore.allDataCount  =res.data
                 windTypeNum.value = res.data?.windTypeProjectCount?.windTypeNum;
-                windTypeDistributedNum.value = res.data?.windTypeProjectCount?.windTypeDistributedNum;
+                windTypeDistributedNum.value = res.data?.item4ProjectCount?.windTypeNum;
                 autoTypeNum.value = res.data?.autoTypeProjectCount?.autoTypeNum;
                 proposalTypeNum.value = res.data?.proposalTypeProjectCount?.proposalTypeNum;
                 if (windTypeNum.value) {
