@@ -1499,8 +1499,8 @@
             if (fieldFanDataStore.switchStationData?.length || fieldFanDataStore.fanData?.length) {
                 const checkResultData = await checkAccessAndBooster({
                     accessSubstationPoints: JSON.stringify([
-                        stationLocationData[0]['lng'],
-                        stationLocationData[0]['lat'],
+                        stationLocationData[0]['lng'] * 1,
+                        stationLocationData[0]['lat'] * 1,
                     ]),
                     projectId: sessionStorage.getItem('projectID'),
                 });
