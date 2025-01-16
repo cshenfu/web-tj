@@ -1176,12 +1176,12 @@
             obsPath: obsFilePath.value,
             preferHubHeight: formState.value.preferHubHeight, // 倾向轮毂高度
         };
-        if (publicDataStore.createProjectMode == 2) {
-            // 分散式需要把升压站数据转成开关站数据
-            params.switchingStationLocations = params.boosterStationLocations;
-            params.boosterStationLocations = '[]';
-            fieldFanDataStore.switchStationData = JSON.parse(params.switchingStationLocations); // 存储开关站数据，用于第二步逻辑处理
-        }
+        // if (publicDataStore.createProjectMode == 2) {
+        //     // 分散式需要把升压站数据转成开关站数据
+        //     params.switchingStationLocations = params.boosterStationLocations;
+        //     params.boosterStationLocations = '[]';
+        //     fieldFanDataStore.switchStationData = JSON.parse(params.switchingStationLocations); // 存储开关站数据，用于第二步逻辑处理
+        // }
         // 场区坐标数据格式处理
         if (formState.value.pointType == 0) {
             // 批量导入情况
