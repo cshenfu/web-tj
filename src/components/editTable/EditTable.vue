@@ -15,7 +15,6 @@
                         v-model:value="record[column.dataIndex]"
                         :controls="false"
                         style="margin: -5px 0"
-                        :parser="(value) => (record.isParseInt ? parseInt(value) : value)"
                         @blur="checkRangeType(column, record)"
                     />
                     <a-input
@@ -70,7 +69,7 @@
     const emits = defineEmits(['updateRangeYear']);
     const route = useRoute();
     const showMoreKey = ref(false);
-    const filterTypes = ['设备相关', '资金及费率', '预备费']; // 只适用于一键风电可研
+    const filterTypes = ['设备相关', '资金及费率', '预备费', '发电上网']; // 只适用于一键风电可研
     const props = defineProps({
         columns: {
             type: Array,
@@ -91,9 +90,18 @@
     });
     const dataList = ref([]);
     const checkRangeType = (type, value) => {
+        // console.log(type, value);
         // 如果是光伏组件质保期，需要更新
         if (value.dataIndex == 'deviceWarranty') {
             emits('updateRangeYear', value.price);
+        }
+        // 如果要求整数类型
+        if (value.isParseInt) {
+            value.price = parseInt(value.price);
+        }
+        // 如果要求小数类型
+        if (value.isParseFloat) {
+            value.price = (value.price * 1).toFixed(value.isParseFloat);
         }
     };
     watch(
@@ -122,7 +130,7 @@
     watch(
         () => props.isShowMore,
         (newValue, oldValue) => {
-            console.log(dataList.value);
+            // console.log(dataList.value);
             // debugger
         },
         {

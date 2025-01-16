@@ -28,3 +28,7 @@ export async function updateFormData(data) {
 export async function getSimpleCapacityList() {
     return await publicService.get('/web/device/simple-capacity-list');
 }
+// 第一步验证升压站/开关站和风机点位直线距离
+export async function checkBoosterAndDevicePoints(data) {
+    return await publicService.post('/web/project/checkStepOne', data);
+}

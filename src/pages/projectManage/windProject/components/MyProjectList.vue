@@ -1,6 +1,6 @@
 <template>
     <div class="my-project-list">
-        <project-search-bar @search="handleSearch"></project-search-bar>
+        <project-search-bar ref="projectSearchBarRef" @search="handleSearch"></project-search-bar>
         <table-list
             class="project-table"
             id="projectTable"
@@ -299,7 +299,12 @@
         activeKey: {
             type: Number,
         },
+        itemType: {
+            type: Number,
+            default: 1,
+        }
     });
+    const projectSearchBarRef = ref(null);
     const emits = defineEmits([]);
     const router = useRouter();
     const TipsDialogVisible = ref(false);
@@ -374,7 +379,7 @@
             'internalRateReturnAfterTax',
             'internalRateReturnBeforeTax'
         ];
-        await initDataList(searchCont.value, page, 1).then((res) => {
+        await initDataList(searchCont.value, page, props.itemType).then((res) => {
             dataList.value = res.dataLists.value.map((item) => {
                 return applyConditionalStatus(item, fieldsToCheck, item.projectStatus == 5)
             });
@@ -475,9 +480,10 @@
             return false;
         }
         console.log(file);
-        checkPackage(1).then((res) => {
+        checkPackage(props.itemType).then((res) => {
             if (res.isEffective) {
                 sessionStorage.setItem('projectID', file.id);
+                publicDataStore.createProjectMode = props.itemType == 4 ? 2 : 1;
                 router.push({
                     path: publicDataStore.headActiveKey == 'light' ? '/light/create' : '/styleAI/create',
                     query: {
@@ -508,7 +514,7 @@
         // nextTick(() => {
         //     openTuningModalRef.value.openTuningModalFn(file);
         // });
-        checkPackage().then((res) => {
+        checkPackage(props.itemType).then((res) => {
             if (res.isEffective) {
                 openTuningModal.value = true;
                 nextTick(()=> {
@@ -613,6 +619,9 @@
     onBeforeMount(() => {
     });
     onMounted(async () => {});
+    watch(() => props.itemType, () => {
+        projectSearchBarRef.value.resetSearch();
+    })
 </script>
 <style scoped lang="scss">
     @import '../../project.scss';

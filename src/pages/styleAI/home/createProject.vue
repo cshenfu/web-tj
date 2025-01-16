@@ -10,7 +10,7 @@
                 size="24"
                 @click="goHome"
             ></iconpark-icon>
-            <div class="report-title">《风电电站项目》一键生成可行性研究报告</div>
+            <div class="report-title"> 一键生成风电场可行性研究报告（{{publicDataStore?.createProjectMode == 2 ? '分散式' : '集中式'}}）</div>
             <steps>
                 <template #header="slotProps">
                     <FirstStep v-show="slotProps.stepCount == 0"></FirstStep>
@@ -60,7 +60,7 @@
                 <a-divider type="vertical" />
                 <span>
                     <iconpark-icon size="14" name="shengyazhan"></iconpark-icon>
-                    升压站
+                    {{publicDataStore?.createProjectMode == 2 ? '开关站' : '升压站'}}
                 </span>
                 <a-divider type="vertical" />
                 <span>
@@ -92,6 +92,8 @@
     import { useRouter } from 'vue-router';
     import useUserStore from '@/pinia/modules/login';
     import tdMapNew from '@/components/polyMap/tdMapNew.vue';
+    import usePublicDataStore from '@/pinia/modules/public.js';
+    const publicDataStore = usePublicDataStore();
     const tdMapNewRef = ref(null);
     const isFull = ref(false);
     const isMouseOver = ref(false);
@@ -101,7 +103,9 @@
     const goHome = () => {
         router.go(-1);
     };
-    onBeforeMount(async () => {});
+    onBeforeMount(async () => {
+        console.log(publicDataStore.createProjectMode);
+    });
     watchEffect(() => {});
     const handleBeforeUnload = (event) => {
         // 阻止默认行为，以防止页面刷新或跳转

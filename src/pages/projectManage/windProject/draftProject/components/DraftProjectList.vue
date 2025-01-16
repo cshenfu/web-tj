@@ -1,6 +1,6 @@
 <template>
     <div class="my-draft-list">
-        <draft-project-search-bar @search="handleSearch"></draft-project-search-bar>
+        <draft-project-search-bar ref="draftSearchBarRef" @search="handleSearch"></draft-project-search-bar>
         <table-list
             class="project-table"
             :loading="loading"
@@ -33,7 +33,7 @@
                 <!-- <div>{{record.areaName}}</div> -->
             </template>
             <template #capacity="record">
-                <div>{{ record.totalProjectCapacity }} /{{ record.currentProjectCapacity }}</div>
+                <div>{{ record.totalProjectCapacity }} / {{ record.currentProjectCapacity }}</div>
             </template>
             <template #createTime="record">
                 <div>{{
@@ -47,7 +47,7 @@
                         v-softDog="{
                             callback: editFile,
                             params: record,
-                            packageType: PACKAGE_TYPE.default,
+                            packageType: props.itemType,
                         }"
                         >编辑</span
                     >
@@ -99,9 +99,14 @@
             type: Number,
             default: 0,
         },
+        itemType: {
+            type: Number,
+            default: 1,
+        },
     });
     const emits = defineEmits([]);
     const router = useRouter();
+    const draftSearchBarRef = ref(null);
     const messageType = ref(4);
     const TipsDialogVisible = ref(false);
     const searchCont = ref({});
@@ -124,7 +129,7 @@
         searchCont.value.projectStatus = 1;
         searchCont.value.itemType = PACKAGE_TYPE.default;
         let { initDataList } = await useProjectHandle();
-        await initDataList(searchCont.value, page, 1).then((res) => {
+        await initDataList(searchCont.value, page, props.itemType).then((res) => {
             dataList.value = res.dataLists.value;
             page.value.totalNum = res.total.value;
             loading.value = res.loading.value;
@@ -133,6 +138,8 @@
     // 编辑
     const editFile = (file) => {
         sessionStorage.setItem('projectID', file.id);
+        publicDataStore.createProjectMode = props.itemType == 4 ? 2 : 1;
+        console.log(props.itemType);
         router.push({
             path: publicDataStore.headActiveKey=='light' ? '/light/create' : '/styleAI/create',
             query: {
@@ -163,6 +170,9 @@
         page.value.pageSize = pageSize;
         handleSearch({searchKey:searchCont.value, page:pageNo});
     };
+    watch(()=> props.itemType, () => {
+        draftSearchBarRef.value.resetSearch();
+    })
     onBeforeMount(async() => {
     });
     onMounted(() => {

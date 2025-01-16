@@ -91,6 +91,7 @@ const choosePackageTabs = (index) => {
 }
 const valueToDataMap = new Map([
   [PACKAGE_TYPE.default, MEMO_LIST.default],
+  [PACKAGE_TYPE.distributedDefault, MEMO_LIST.default],
   [PACKAGE_TYPE.auto, MEMO_LIST.default],
   [PACKAGE_TYPE.proposal, MEMO_LIST.proposal],
   [PACKAGE_TYPE.lightDefault, MEMO_LIST.lightDefault]
@@ -102,6 +103,7 @@ const getAllPackageEvent = async() => {
   try {
     let res = await getAllPackage()
     if(res.data && res.data.length) {
+      console.log(res.data);
       tabLists.value = allPackageData.value.filter(item => res.data.includes(item.value));
       tabIndex.value = tabLists.value[0]['value']
       memoList.value = valueToDataMap.get(tabIndex.value)
@@ -147,6 +149,7 @@ const getAllPackageData = async ()=> {
           dictType: publicDataStore.headActiveKey == 'light' ? 'pv_item_type' : 'item_type',
       }
       let res = await getDictionary(params);
+      console.log(res);
       if((res.code === 200) && (res.data && res.data.length)){
         allPackageData.value = res.data.map(item => {
           return {
@@ -157,7 +160,7 @@ const getAllPackageData = async ()=> {
         console.log('--sssss--',allPackageData.value);
       }
   } catch (error) {
-      
+
   }
 }
 onBeforeMount(async() => {
