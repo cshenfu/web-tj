@@ -1122,7 +1122,7 @@
                 formatBoosterLocationData.map((ele, eleIndex) => {
                     ele['lng'] = ele['lng'] * 1;
                     ele['lat'] = ele['lat'] * 1;
-                    ele['isBest'] = formState.value.boosterStationLocations[eleIndex]['isBest'];
+                    ele['isBest'] = publicDataStore.createProjectMode == 1 ? formState.value.boosterStationLocations[eleIndex]['isBest'] : 1;
                 });
                 if (JSON.parse(fanPoint).length) {
                     fieldFanDataStore.fanData = JSON.parse(fanPoint);  // 存储风机点位数据，用于第二步逻辑处理
