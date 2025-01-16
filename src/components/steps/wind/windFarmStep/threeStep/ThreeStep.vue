@@ -182,6 +182,7 @@
             min: 1,
             max: 3,
             type: '预备费',
+            isParseFloat: 2
         },
         {
             name: '上网电价（含税）',

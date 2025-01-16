@@ -90,7 +90,7 @@
     });
     const dataList = ref([]);
     const checkRangeType = (type, value) => {
-        console.log(type, value);
+        // console.log(type, value);
         // 如果是光伏组件质保期，需要更新
         if (value.dataIndex == 'deviceWarranty') {
             emits('updateRangeYear', value.price);

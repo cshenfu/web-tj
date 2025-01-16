@@ -206,14 +206,20 @@
                         />
                     </a-input-group>
                 </a-form-item>
-                <a-form-item label="送出工程接入方式" name="sendOutType" style="margin: 24px 0 -16px 0">
+                <a-form-item
+                    label="送出工程接入方式"
+                    name="sendOutType"
+                    style="margin: 24px 0 -16px 0"
+                >
                     <a-radio-group
                         v-model:value="formState.sendOutType"
                         class="position-margin position-margin-bottom"
                         @change="changeSendOutType"
                     >
                         <a-radio :value="1">架空线路</a-radio>
-                        <a-radio :value="2" v-if="publicDataStore.createProjectMode == 2">电缆铺设</a-radio>
+                        <a-radio :value="2" v-if="publicDataStore.createProjectMode == 2"
+                            >电缆铺设</a-radio
+                        >
                     </a-radio-group>
                 </a-form-item>
                 <a-form-item
@@ -517,7 +523,10 @@
                     v-softDog="{
                         callback: nexThreetStep,
                         params: 'draft',
-                        packageType: publicDataStore.createProjectMode == 1 ? PACKAGE_TYPE.default : PACKAGE_TYPE.distributedDefault,
+                        packageType:
+                            publicDataStore.createProjectMode == 1
+                                ? PACKAGE_TYPE.default
+                                : PACKAGE_TYPE.distributedDefault,
                     }"
                     class="save-btn"
                     html-type="submit"
@@ -530,7 +539,10 @@
                     v-softDog="{
                         callback: nexThreetStep,
                         params: 'next',
-                        packageType: publicDataStore.createProjectMode == 1 ? PACKAGE_TYPE.default : PACKAGE_TYPE.distributedDefault,
+                        packageType:
+                            publicDataStore.createProjectMode == 1
+                                ? PACKAGE_TYPE.default
+                                : PACKAGE_TYPE.distributedDefault,
                     }"
                     type="primary"
                     >下一步</a-button
@@ -542,7 +554,7 @@
 
 <script setup>
     import { useDebounceFn } from '@vueuse/core';
-    import { reactive, ref, toRaw, nextTick, onMounted, watch, h } from 'vue';
+    import { reactive, ref, toRaw, nextTick, onMounted, watch, h, createVNode } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import eventBus from '@/utils/eventBus';
     import {
@@ -1018,7 +1030,7 @@
         // }
         formState.value.sendOutType = e.target.value;
         setDefaultSendOutUnitPrice(formState.value.substationRatedVoltage);
-    }
+    };
     // 获取上传文件
     const getUploadFile = async (val, type) => {
         console.log('val', val);
@@ -1163,6 +1175,8 @@
                             project_info_id: sessionStorage.getItem('projectID'),
                         });
                     }
+                } else {
+                    message.error(res.msg);
                 }
             })
             .catch((err) => {
@@ -1225,7 +1239,7 @@
                 iceThickness,
                 dirtyLevel,
                 sendOutUnitPrice,
-                sendOutType
+                sendOutType,
             } = result.data;
             formState.value = {
                 substationRatedVoltage: substationRatedVoltage,
@@ -1258,11 +1272,11 @@
             // 如果第一步本期规划有了更改，需要重新渲染默认额定电压和工程单价
             if (
                 sessionStorage.getItem('oldCurrentProjectCapacity') &&
-                (sessionStorage.getItem('oldCurrentProjectCapacity') * 1 !==
-                    sessionStorage.getItem('currentProjectCapacity') * 1)
+                sessionStorage.getItem('oldCurrentProjectCapacity') * 1 !==
+                    sessionStorage.getItem('currentProjectCapacity') * 1
             ) {
                 setDefaultsubstationRatedVoltage();
-                console.log('进这里面了？')
+                console.log('进这里面了？');
                 setDefaultSendOutUnitPrice(formState.value.substationRatedVoltage);
             }
             // formState.value.sendOutUnitPrice = sendOutUnitPrice || setDefaultSendOutUnitPrice(formState.value.substationRatedVoltage);
@@ -1467,24 +1481,51 @@
             console.log(formState.value.weatherStationFile, '提交数据', data);
             // return
             if (type === 'next') {
-                isEdit == 'edit' ? updateFormDataSubmit(data, 'next') : submitFormData(data, 'next');
+                isEdit == 'edit'
+                    ? updateFormDataSubmit(data, 'next')
+                    : submitFormData(data, 'next');
             } else {
                 submitFormData(data, 'draft');
             }
-        }
+        };
 
         // 分散式存在变电站位置，需要验证直线距离
         if (stationLocationData.length && publicDataStore.createProjectMode == 2) {
             // 如果超过10km拦截，超过5km提示用户确认，小于5放行;如果有开关站数据先验证开关站，没有就验证风机数据
             // fieldFanDataStore.switchStationData 开关站数据对比
             // fieldFanDataStore.fanData 风机数据对比
+            // 变电站数据格式单独处理
+            console.log(stationLocationData, '变电站数据');
             if (fieldFanDataStore.switchStationData?.length || fieldFanDataStore.fanData?.length) {
                 const checkResultData = await checkAccessAndBooster({
-                    accessSubstationPoints: JSON.stringify(stationLocationData),
+                    accessSubstationPoints: JSON.stringify([
+                        stationLocationData[0]['lng'],
+                        stationLocationData[0]['lat'],
+                    ]),
                     projectId: sessionStorage.getItem('projectID'),
-                })
+                });
                 if (checkResultData.code == 200) {
                     submitEvent();
+                } else if (checkResultData.code == 400) {
+                    Modal.confirm({
+                        title: '温馨提醒',
+                        // icon: createVNode(ExclamationCircleOutlined),
+                        content: createVNode(
+                            'div',
+                            {
+                                style: '',
+                            },
+                            checkResultData.msg,
+                        ),
+                        cancelText: '再考虑下',
+                        okText: '确定',
+                        onOk() {
+                            submitEvent();
+                        },
+                        onCancel() {
+                            console.log('Cancel');
+                        },
+                    });
                 }
             } else {
                 // 只有接入站，功能放行
@@ -1496,7 +1537,7 @@
         }
     });
     // 获取变电站额定电压默认值
-    const setDefaultsubstationRatedVoltage = async() => {
+    const setDefaultsubstationRatedVoltage = async () => {
         if (sessionStorage.getItem('currentProjectCapacity')) {
             let value = 110;
             currentProjectCapacity.value = sessionStorage.getItem('currentProjectCapacity');
@@ -1514,7 +1555,11 @@
     };
     // 获取送出工程单价默认值
     const setDefaultSendOutUnitPrice = (substationRatedVoltage) => {
-        console.log('substationRatedVoltage的值，', substationRatedVoltage, formState.value.sendOutType);
+        console.log(
+            'substationRatedVoltage的值，',
+            substationRatedVoltage,
+            formState.value.sendOutType,
+        );
         switch (substationRatedVoltage) {
             case 110:
                 // 110kv 默认 110
@@ -1550,13 +1595,14 @@
     };
     watch(
         () => props.stepProps,
-        async(val) => {
+        async (val) => {
             if (val === 1) {
                 obsFilePath.value = sessionStorage.getItem('obsFilePath');
                 if (sessionStorage.getItem('currentProjectCapacity')) {
                     currentProjectCapacity.value = sessionStorage.getItem('currentProjectCapacity');
                     if (!route.query.type) {
-                        formState.value.sendOutType = publicDataStore.createProjectMode == 1 ? 1 : 2;
+                        formState.value.sendOutType =
+                            publicDataStore.createProjectMode == 1 ? 1 : 2;
                         await setDefaultsubstationRatedVoltage();
                         setDefaultSendOutUnitPrice(formState.value.substationRatedVoltage);
                     }
