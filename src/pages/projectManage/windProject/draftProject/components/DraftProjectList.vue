@@ -56,7 +56,7 @@
                         v-softDog="{
                             callback: handleDeleteFile,
                             params: record,
-                            packageType: PACKAGE_TYPE.default,
+                            packageType: props.itemType,
                         }"
                         >删除</span
                     >
@@ -127,7 +127,7 @@
     const initData = async () => {
         dataList.value = [];
         searchCont.value.projectStatus = 1;
-        searchCont.value.itemType = PACKAGE_TYPE.default;
+        searchCont.value.itemType = props.itemType;
         let { initDataList } = await useProjectHandle();
         await initDataList(searchCont.value, page, props.itemType).then((res) => {
             dataList.value = res.dataLists.value;
