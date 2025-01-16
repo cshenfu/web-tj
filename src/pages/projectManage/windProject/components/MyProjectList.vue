@@ -206,7 +206,7 @@
                         v-softDog="{
                             callback: handleDeleteFile,
                             params: record,
-                            packageType: PACKAGE_TYPE.default,
+                            packageType: props.itemType,
                         }"
                         v-if="record.projectStatus !== 5"
                     >
@@ -241,7 +241,7 @@
                                     v-softDog="{
                                         callback: handleDeleteFile,
                                         params: record,
-                                        packageType: PACKAGE_TYPE.default,
+                                        packageType: props.itemType,
                                     }"
                                     >删除</li
                                 >
