@@ -610,7 +610,8 @@
     };
     // 查看历史版本
     const goToHistory = (record) => {
-        publicDataStore.createProjectMode == props.itemType == 1 ? 1 : 2;
+        console.log(props.itemType);
+        publicDataStore.createProjectMode = props.itemType == 1 ? 1 : 2;
         router.push({
             path: publicDataStore.headActiveKey == 'light' ? '/light/historical' : '/styleAI/historical',
             query: {
