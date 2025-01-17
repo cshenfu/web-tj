@@ -81,6 +81,9 @@
             <template #capacity="record">
                 <div>{{ record.totalProjectCapacity }} / {{ record.currentProjectCapacity }}</div>
             </template>
+            <template #onlyCapacity="record">
+                <div>{{ record.currentProjectCapacity }}</div>
+            </template>
             <template #totalInvestmentAmount="record">
                 <div>{{ record.totalInvestmentAmount }}</div>
                 <span v-if="!record.totalInvestmentAmount">--</span>
