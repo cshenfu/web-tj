@@ -563,7 +563,10 @@
                     formState.value.totalProjectCapacity &&
                     formState.value.totalProjectCapacity < formateValue
                 ) {
-                    return Promise.reject('本期装机容量不能大于总装机容量');
+                    // 只有在集中式情况下才验证本期与总装机之间关系
+                    if (publicDataStore.createProjectMode == 1) {
+                        return Promise.reject('本期装机容量不能大于总装机容量');
+                    }
                 }
                 formState.value.currentProjectCapacity = formateValue.toFixed(2);
                 formRef.value.validateFields(['energyStorage']);
