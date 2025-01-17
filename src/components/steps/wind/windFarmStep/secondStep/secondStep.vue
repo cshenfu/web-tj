@@ -1024,12 +1024,10 @@
     // 切换送出工程接入方式会更改送出工程单价
     const changeSendOutType = (e) => {
         // 只有分散式会出现切换接入方式的情况，切换后需要重置送出工程单价的默认值
-        console.log('change事件改变的接入方式值', e.target.value);
-        // if (e.target.value == 1) {
-        //     formState.value.sendOutUnitPrice = formState.value.substationRatedVoltage == 10 ? 15 : 35;
-        // }
         formState.value.sendOutType = e.target.value;
         setDefaultSendOutUnitPrice(formState.value.substationRatedVoltage);
+        // 手动触发送出工程单价验证
+        formRef.value.validateFields(['sendOutUnitPrice']);
     };
     // 获取上传文件
     const getUploadFile = async (val, type) => {
@@ -1555,11 +1553,6 @@
     };
     // 获取送出工程单价默认值
     const setDefaultSendOutUnitPrice = (substationRatedVoltage) => {
-        console.log(
-            'substationRatedVoltage的值，',
-            substationRatedVoltage,
-            formState.value.sendOutType,
-        );
         switch (substationRatedVoltage) {
             case 110:
                 // 110kv 默认 110
