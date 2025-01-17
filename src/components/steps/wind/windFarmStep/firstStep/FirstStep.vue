@@ -525,8 +525,8 @@
             formState.value.totalProjectCapacity = '';
             return Promise.reject('请输入总装机容量');
         } else {
-            if (formateValue < 5 || formateValue > 1000) {
-                return Promise.reject('总装机容量范围为5~1000,可输入2位小数点');
+            if (formateValue < 5 || formateValue > 200) {
+                return Promise.reject('总装机容量范围为5~200,可输入2位小数点');
             } else {
                 // if (
                 //     formState.value.currentProjectCapacity &&
