@@ -90,7 +90,10 @@
     });
     const dataList = ref([]);
     const checkRangeType = (type, value) => {
-        // console.log(type, value);
+        // 如果不是数字，则不更新数据
+        if (isNaN(value.price * 1)) {
+            return false;
+        }
         // 如果是光伏组件质保期，需要更新
         if (value.dataIndex == 'deviceWarranty') {
             emits('updateRangeYear', value.price);
