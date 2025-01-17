@@ -122,7 +122,7 @@
     const paramsList = ref([
         {
             params: 1,
-            title: '一键风电可研(集中式)',
+            title: '一键风电可研（集中式）',
             subTitle: '支持220kV、110kV接入方案',
             type: 'default',
             bg: concentrateBg,
@@ -131,7 +131,7 @@
         },
         {
             params: 4,
-            title: '一键风电可研(分散式)',
+            title: '一键风电可研（分散式）',
             subTitle: '支持35kV、10kV接入方案',
             type: 'default',
             bg: windBg,
