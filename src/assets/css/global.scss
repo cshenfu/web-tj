@@ -343,3 +343,7 @@ $primary-light-color: var(--themeLight);
 .ant-menu-light.ant-menu-root.ant-menu-inline{
   border-inline-end: none !important;
 }
+// 弹窗确认按钮背景样式
+.ant-modal-confirm-btns button {
+  background-color: $primary-color !important;
+}
