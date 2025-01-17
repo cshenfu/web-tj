@@ -1,11 +1,14 @@
 <template>
     <div class="my-draft-list">
-        <draft-project-search-bar ref="draftSearchBarRef" @search="handleSearch"></draft-project-search-bar>
+        <draft-project-search-bar
+            ref="draftSearchBarRef"
+            @search="handleSearch"
+        ></draft-project-search-bar>
         <table-list
             class="project-table"
             :loading="loading"
             :tableData="dataList"
-            :tableColumn="DRAFT_TABLE_LIST_CLOUMN"
+            :tableColumn="props.itemType == 1 ? DRAFT_TABLE_LIST_CLOUMN : DRAFT_TABLE_LIST_DISTRIBUTED_CLOUMN"
             :page="page"
             @changePage="changePage"
         >
@@ -33,7 +36,12 @@
                 <!-- <div>{{record.areaName}}</div> -->
             </template>
             <template #capacity="record">
-                <div>{{ record.totalProjectCapacity }} / {{ record.currentProjectCapacity }}</div>
+                <div> {{ record.totalProjectCapacity }} / {{ record.currentProjectCapacity }} </div>
+            </template>
+            <template #onlyCapacity="record">
+                <div>
+                    {{ record.currentProjectCapacity }}
+                </div>
             </template>
             <template #createTime="record">
                 <div>{{
@@ -84,16 +92,14 @@
     import DraftProjectSearchBar from './DraftProjectSearchBar.vue';
     import TableList from '@/components/tableList/TableList.vue';
     import DeleteModalProject from '../../../components/DeleteModalProject.vue';
-    import {
-        DRAFT_TABLE_LIST_CLOUMN
-    } from '../../project';
+    import { DRAFT_TABLE_LIST_CLOUMN, DRAFT_TABLE_LIST_DISTRIBUTED_CLOUMN } from '../../project';
     import dayjs from 'dayjs';
     import { useRouter } from 'vue-router';
-    import {useProjectHandle} from '../../useProject.js';
-    import {PACKAGE_TYPE,} from '@/assets/js/static.js';
+    import { useProjectHandle } from '../../useProject.js';
+    import { PACKAGE_TYPE } from '@/assets/js/static.js';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
     import usePublicDataStore from '@/pinia/modules/public';
-    const publicDataStore = usePublicDataStore()
+    const publicDataStore = usePublicDataStore();
     const props = defineProps({
         draftListTotal: {
             type: Number,
@@ -141,7 +147,7 @@
         publicDataStore.createProjectMode = props.itemType == 4 ? 2 : 1;
         console.log(props.itemType);
         router.push({
-            path: publicDataStore.headActiveKey=='light' ? '/light/create' : '/styleAI/create',
+            path: publicDataStore.headActiveKey == 'light' ? '/light/create' : '/styleAI/create',
             query: {
                 type: 'draft',
             },
@@ -168,15 +174,16 @@
         let { pageNo, pageSize } = val;
         page.value.pageNo = pageNo;
         page.value.pageSize = pageSize;
-        handleSearch({searchKey:searchCont.value, page:pageNo});
+        handleSearch({ searchKey: searchCont.value, page: pageNo });
     };
-    watch(()=> props.itemType, () => {
-        draftSearchBarRef.value.resetSearch();
-    })
-    onBeforeMount(async() => {
-    });
-    onMounted(() => {
-    });
+    watch(
+        () => props.itemType,
+        () => {
+            draftSearchBarRef.value.resetSearch();
+        },
+    );
+    onBeforeMount(async () => {});
+    onMounted(() => {});
     onMounted(() => {});
 </script>
 <style scoped lang="scss">

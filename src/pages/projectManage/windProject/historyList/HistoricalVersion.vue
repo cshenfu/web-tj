@@ -1,14 +1,14 @@
 <template>
     <div class="project-list history-list">
         <div class="my-project-header">
-            <span class="static-title" @click="goBackList">一键风电可研 / </span>
+            <span class="static-title" @click="goBackList">一键风电可研-{{ publicDataStore.createProjectMode == 1 ? '集中式' : '分散式' }} / </span>
             <span class="auto-title">{{ projectTitle }}</span>
         </div>
         <table-list
             class="project-table"
             :loading="loading"
             :tableData="dataList"
-            :tableColumn="HISTORY_TABLE_LIST_CLOUMN"
+            :tableColumn="publicDataStore.createProjectMode == 1 ? HISTORY_TABLE_LIST_CLOUMN : HISTORY_TABLE_LIST_DISTRIBUTED_CLOUMN"
             :page="page"
             @changePage="changePage"
         >
@@ -63,6 +63,9 @@
             </template>
             <template #capacity="record">
                 <div>{{ record.totalProjectCapacity }} / {{ record.currentProjectCapacity }}</div>
+            </template>
+            <template #onlyCapacity="record">
+                <div>{{ record.currentProjectCapacity }}</div>
             </template>
             <template #totalInvestmentAmount="record">
                 <div>{{ record.totalInvestmentAmount }}</div>
@@ -200,6 +203,7 @@
     import OptimizationModal from  '../../components/OptimizationModal.vue';
     import {
         HISTORY_TABLE_LIST_CLOUMN,
+        HISTORY_TABLE_LIST_DISTRIBUTED_CLOUMN,
         getAreaData,
         removeEmpty,
         getProjectState,

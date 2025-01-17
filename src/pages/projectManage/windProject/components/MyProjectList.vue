@@ -6,7 +6,7 @@
             id="projectTable"
             :loading="loading"
             :tableData="dataList"
-            :tableColumn="MY_TABLE_LIST_CLOUMN"
+            :tableColumn="props.itemType == 1 ? MY_TABLE_LIST_CLOUMN : MY_TABLE_LIST_DISTRIBUTED_CLOUMN"
             :page="page"
             @changePage="changePage"
         >
@@ -280,7 +280,7 @@
     import DropDownList from '@/components/tableList/components/DropDownList.vue';
     import DeleteModalProject from '../../components/DeleteModalProject.vue';
     import OptimizationModal from '../../components/OptimizationModal.vue';
-    import { MY_TABLE_LIST_CLOUMN, PROJECT_STATUS,applyConditionalStatus } from '../project';
+    import { MY_TABLE_LIST_CLOUMN, MY_TABLE_LIST_DISTRIBUTED_CLOUMN, PROJECT_STATUS,applyConditionalStatus } from '../project';
     import { message, Modal } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import printJS from 'print-js';
@@ -607,6 +607,7 @@
     };
     // 查看历史版本
     const goToHistory = (record) => {
+        publicDataStore.createProjectMode == props.itemType == 1 ? 1 : 2;
         router.push({
             path: publicDataStore.headActiveKey == 'light' ? '/light/historical' : '/styleAI/historical',
             query: {
