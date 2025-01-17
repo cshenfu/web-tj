@@ -164,6 +164,10 @@
         });
     };
     const getUpdateList = (val) => {
+        if (dataList.value.length !== 1) {
+            // 生最后一条数据，删除后需要重置tab的index
+            sessionStorage.setItem('activeIndex', props.itemType);
+        }
         openDraftDeleteModal.value = !openDraftDeleteModal.value;
         if (val) {
             initData();
