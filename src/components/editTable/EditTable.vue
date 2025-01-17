@@ -90,8 +90,10 @@
     });
     const dataList = ref([]);
     const checkRangeType = (type, value) => {
+        console.log(value);
         // 如果不是数字，则不更新数据
-        if (isNaN(value.price * 1)) {
+        if (isNaN(value.price * 1) || value.price == null) {
+            value.price = null;
             return false;
         }
         // 如果是光伏组件质保期，需要更新
@@ -104,7 +106,13 @@
         }
         // 如果要求小数类型
         if (value.isParseFloat) {
-            value.price = (value.price * 1).toFixed(value.isParseFloat);
+            const formatResult = (value.price * 1).toFixed(value.isParseFloat);
+            // 用于用户删除调整值操作
+            if (formatResult * 1 < value.min) {
+                value.price = null;
+            } else {
+                value.price = formatResult;
+            }
         }
     };
     watch(
