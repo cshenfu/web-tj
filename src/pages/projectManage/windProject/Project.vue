@@ -8,14 +8,14 @@
                         class="project-tabs-li"
                         @click="chooseTabs(1)"
                         :class="activeKey == 1 ? 'active' : ''"
-                        >一键风电可研-集中式({{ windTypeNum }})</li
+                        >一键可研-集中式({{ windTypeNum }})</li
                     >
                     <li
                         v-if="windTypeDistributedNum"
                         class="project-tabs-li"
                         @click="chooseTabs(4)"
                         :class="activeKey == 4 ? 'active' : ''"
-                        >一键风电可研-分散式({{ windTypeDistributedNum }})</li
+                        >一键可研-分散式({{ windTypeDistributedNum }})</li
                     >
                     <li
                         v-if="autoTypeNum"
