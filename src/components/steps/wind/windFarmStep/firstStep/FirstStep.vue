@@ -506,6 +506,9 @@
             // 新增情况下，直接生成一个新的唯一标识
             fieldFanDataStore.uniqueIdentificationUUID = uniqueIdentification();
         }
+        // setTimeout(() => {
+        //     eventBus.emit('uploadLine', true);
+        // }, 800);
     });
     // 验证反馈
     let validateName = async (_rult, value) => {
