@@ -11,3 +11,7 @@ export async function checkRadius(data) {
 export async function checkClimateFile(data) {
     return await publicService.post('/web/project/file/check-weather', data);
 }
+// 校验开关站和接入站和风机点位的直线距离接口
+export async function checkAccessAndBooster(data) {
+    return await publicService.post('/web/project/checkStepTwo', data);
+}

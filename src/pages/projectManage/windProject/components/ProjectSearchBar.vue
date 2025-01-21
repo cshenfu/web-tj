@@ -175,6 +175,10 @@ onBeforeMount(() => {
 onMounted(() => {
 })
 
+defineExpose({
+    resetSearch
+})
+
 
 </script>
 <style scoped lang='scss'>

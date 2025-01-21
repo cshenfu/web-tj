@@ -87,6 +87,7 @@
     import softDog from '../../directive/softDog';
     import eventBus from '../../utils/eventBus';
     import useAreaDataStore from '@/pinia/modules/areaData';
+    import {setThemeVariables,themes} from '@/utils/theme.js';
     let areaDataStore = useAreaDataStore();
     const btnDisabled = ref(false);
     // let CPU = 1;
@@ -147,7 +148,8 @@
     const data = reactive({});
     onBeforeMount(() => {
         //console.log('2.组件挂载页面之前执行----onBeforeMount')
-        areaDataStore.allDataCount= {}
+        areaDataStore.allDataCount= {};
+        setThemeVariables(themes.dark);
     });
     
     const loginBgLeft = ref(0);
@@ -171,6 +173,7 @@
         history.pushState(null, document.title, location.href);
         window.addEventListener('popstate', stopBackEvent);
         //console.log('3.-组件挂载到页面之后执行-------onMounted')
+        
     });
     onBeforeUnmount(() => {
         eventBus.off('loginResult', updateLoginResult);

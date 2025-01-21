@@ -8,7 +8,7 @@
                         class="project-tabs-li"
                         @click="chooseTabs(1)"
                         :class="activeKey == 1 ? 'active' : ''"
-                        >一键可研({{ pvTypeNum }})</li
+                        >一键光伏可研({{ pvTypeNum }})</li
                     >
                     <!-- <li
                         v-if="autoTypeNum"

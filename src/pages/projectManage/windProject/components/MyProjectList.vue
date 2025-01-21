@@ -1,12 +1,12 @@
 <template>
     <div class="my-project-list">
-        <project-search-bar @search="handleSearch"></project-search-bar>
+        <project-search-bar ref="projectSearchBarRef" @search="handleSearch"></project-search-bar>
         <table-list
             class="project-table"
             id="projectTable"
             :loading="loading"
             :tableData="dataList"
-            :tableColumn="MY_TABLE_LIST_CLOUMN"
+            :tableColumn="props.itemType == 1 ? MY_TABLE_LIST_CLOUMN : MY_TABLE_LIST_DISTRIBUTED_CLOUMN"
             :page="page"
             @changePage="changePage"
         >
@@ -80,6 +80,9 @@
             </template>
             <template #capacity="record">
                 <div>{{ record.totalProjectCapacity }} / {{ record.currentProjectCapacity }}</div>
+            </template>
+            <template #onlyCapacity="record">
+                <div>{{ record.currentProjectCapacity }}</div>
             </template>
             <template #totalInvestmentAmount="record">
                 <div>{{ record.totalInvestmentAmount }}</div>
@@ -206,7 +209,7 @@
                         v-softDog="{
                             callback: handleDeleteFile,
                             params: record,
-                            packageType: PACKAGE_TYPE.default,
+                            packageType: props.itemType,
                         }"
                         v-if="record.projectStatus !== 5"
                     >
@@ -241,7 +244,7 @@
                                     v-softDog="{
                                         callback: handleDeleteFile,
                                         params: record,
-                                        packageType: PACKAGE_TYPE.default,
+                                        packageType: props.itemType,
                                     }"
                                     >删除</li
                                 >
@@ -280,7 +283,7 @@
     import DropDownList from '@/components/tableList/components/DropDownList.vue';
     import DeleteModalProject from '../../components/DeleteModalProject.vue';
     import OptimizationModal from '../../components/OptimizationModal.vue';
-    import { MY_TABLE_LIST_CLOUMN, PROJECT_STATUS,applyConditionalStatus } from '../project';
+    import { MY_TABLE_LIST_CLOUMN, MY_TABLE_LIST_DISTRIBUTED_CLOUMN, PROJECT_STATUS,applyConditionalStatus } from '../project';
     import { message, Modal } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import printJS from 'print-js';
@@ -299,7 +302,12 @@
         activeKey: {
             type: Number,
         },
+        itemType: {
+            type: Number,
+            default: 1,
+        }
     });
+    const projectSearchBarRef = ref(null);
     const emits = defineEmits([]);
     const router = useRouter();
     const TipsDialogVisible = ref(false);
@@ -374,7 +382,7 @@
             'internalRateReturnAfterTax',
             'internalRateReturnBeforeTax'
         ];
-        await initDataList(searchCont.value, page, 1).then((res) => {
+        await initDataList(searchCont.value, page, props.itemType).then((res) => {
             dataList.value = res.dataLists.value.map((item) => {
                 return applyConditionalStatus(item, fieldsToCheck, item.projectStatus == 5)
             });
@@ -475,9 +483,10 @@
             return false;
         }
         console.log(file);
-        checkPackage(1).then((res) => {
+        checkPackage(props.itemType).then((res) => {
             if (res.isEffective) {
                 sessionStorage.setItem('projectID', file.id);
+                publicDataStore.createProjectMode = props.itemType == 4 ? 2 : 1;
                 router.push({
                     path: publicDataStore.headActiveKey == 'light' ? '/light/create' : '/styleAI/create',
                     query: {
@@ -508,7 +517,7 @@
         // nextTick(() => {
         //     openTuningModalRef.value.openTuningModalFn(file);
         // });
-        checkPackage().then((res) => {
+        checkPackage(props.itemType).then((res) => {
             if (res.isEffective) {
                 openTuningModal.value = true;
                 nextTick(()=> {
@@ -601,6 +610,8 @@
     };
     // 查看历史版本
     const goToHistory = (record) => {
+        console.log(props.itemType);
+        publicDataStore.createProjectMode = props.itemType == 1 ? 1 : 2;
         router.push({
             path: publicDataStore.headActiveKey == 'light' ? '/light/historical' : '/styleAI/historical',
             query: {
@@ -613,6 +624,9 @@
     onBeforeMount(() => {
     });
     onMounted(async () => {});
+    watch(() => props.itemType, () => {
+        projectSearchBarRef.value.resetSearch();
+    })
 </script>
 <style scoped lang="scss">
     @import '../../project.scss';

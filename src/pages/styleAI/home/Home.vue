@@ -11,13 +11,17 @@
         <a-row :gutter="[18, 18]">
             <template v-for="(item, itemIndex) in paramsList">
                 <a-col :span="paramsList.length == 2 || paramsList.length == 4 ? 12 : 8">
-                    <div v-if="item.params !== 4"
+                    <!-- <div v-if="item.params !== 4"
                         class="style-home"
                         v-softDog="{
                             callback: reporting,
                             params: item.params,
                             packageType: PACKAGE_TYPE[item.type],
                         }"
+                    > -->
+                    <div v-if="item.params !== 4"
+                        class="style-home"
+                        @click="reporting(item.params, item.mode)"
                     >
                         <div class="style-home-left">
                             <img :src="item.bg" alt="" />
@@ -45,7 +49,7 @@
                     </div>
                     <div v-else
                         class="style-home"
-                        @click="reporting(item.params)"
+                        @click="reporting(item.params, item.mode)"
                     >
                         <div class="style-home-left">
                             <img :src="item.bg" alt="" />
@@ -95,6 +99,7 @@
     import { Modal } from 'ant-design-vue';
 
     import windBg from '@/assets/img/index/wind-bg.png';
+    import concentrateBg from '@/assets/img/index/concentrate-bg.png';
     import windBtnIcon from '@/assets/img/index/wind-btn.png';
 
     import autoBg from '@/assets/img/index/wind-auto-bg.png';
@@ -117,11 +122,21 @@
     const paramsList = ref([
         {
             params: 1,
-            title: '一键生成风电场可行性研究报告',
-            subTitle: '集中式、分散式陆上风电场',
+            title: '一键风电可研（集中式）',
+            subTitle: '支持220kV、110kV接入方案',
+            type: 'default',
+            bg: concentrateBg,
+            btn: windBtnIcon,
+            mode: 1
+        },
+        {
+            params: 4,
+            title: '一键风电可研（分散式）',
+            subTitle: '支持35kV、10kV接入方案',
             type: 'default',
             bg: windBg,
             btn: windBtnIcon,
+            mode: 2
         },
         {
             params: 2,
@@ -140,7 +155,7 @@
             btn: proposalBtnIcon,
         },
         {
-            params: 4,
+            params: 5,
             title: '现场踏勘服务',
             subTitle: '全国陆上风电场，1万元/人 · 次（5日以内）',
             type: 'exploration',
@@ -148,8 +163,8 @@
             btn: exploreBtnIcon,
         },
     ]);
-    const reporting = useDebounceFn(async (type) => {
-        if (type == 4) {
+    const reporting = useDebounceFn(async (type, mode) => {
+        if (type == 5) {
             // 现场踏勘服务弹出提示
             Modal.info({
                 width: 400,
@@ -187,6 +202,9 @@
             });
             return;
         }
+        if (mode) {
+            publicDataStore.createProjectMode = mode; // 1集中式 2分散式
+        }
         // 用户行为日志--创建项目
         gtag('event', 'create_project', {
             user_info_id: sessionStorage.getItem('userId'),
@@ -214,6 +232,9 @@
                             break;
                         case 3:
                             path = '/styleAI/createProposal';
+                            break;
+                        case 4:
+                            path = '/styleAI/create';
                             break;
                         default:
                             break;

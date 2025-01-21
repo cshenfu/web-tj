@@ -33,6 +33,7 @@ const fileIconList = {
   // 校验套餐 1.一键可研 2AI找风资源 3项目建议书
   const PACKAGE_TYPE = {
     'default':  1,
+    'distributedDefault':  4,
     'auto': 2,
     'proposal': 3,
     'lightDefault': 10,

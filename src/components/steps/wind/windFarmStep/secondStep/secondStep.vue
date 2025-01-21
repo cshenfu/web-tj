@@ -19,10 +19,14 @@
                     @change="checkCurrentProjectCapacity"
                     v-model:value="formState.substationRatedVoltage"
                 >
-                    <a-radio :value="220">220kV</a-radio>
-                    <a-radio :value="110">110kV</a-radio>
-                    <a-radio :value="35">35kV</a-radio>
-                    <a-radio :value="10">10kV</a-radio>
+                    <template v-if="publicDataStore.createProjectMode == 1">
+                        <a-radio :value="220">220kV</a-radio>
+                        <a-radio :value="110">110kV</a-radio>
+                    </template>
+                    <template v-else>
+                        <a-radio :value="35">35kV</a-radio>
+                        <a-radio :value="10">10kV</a-radio>
+                    </template>
                 </a-radio-group>
             </a-form-item>
             <a-form-item label="测风塔数据" name="isAnemometerTowerData" class="form-item-margin">
@@ -203,9 +207,25 @@
                     </a-input-group>
                 </a-form-item>
                 <a-form-item
+                    label="送出工程接入方式"
+                    name="sendOutType"
+                    style="margin: 24px 0 -16px 0"
+                >
+                    <a-radio-group
+                        v-model:value="formState.sendOutType"
+                        class="position-margin position-margin-bottom"
+                        @change="changeSendOutType"
+                    >
+                        <a-radio :value="1">架空线路</a-radio>
+                        <a-radio :value="2" v-if="publicDataStore.createProjectMode == 2"
+                            >电缆铺设</a-radio
+                        >
+                    </a-radio-group>
+                </a-form-item>
+                <a-form-item
                     name="sendOutUnitPrice"
                     label="送出工程单价&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"
-                    style="margin-top: 24px;"
+                    style="margin-top: 24px"
                     class="form-item-margin-zero"
                 >
                     <a-input-group compact>
@@ -500,7 +520,14 @@
                 <a-button class="next-step" @click="nexThreetStep('next')" type="primary">下一步</a-button> -->
                 <a-button
                     :disabled="disabled"
-                    v-softDog="{ callback: nexThreetStep, params: 'draft', packageType:PACKAGE_TYPE.default}"
+                    v-softDog="{
+                        callback: nexThreetStep,
+                        params: 'draft',
+                        packageType:
+                            publicDataStore.createProjectMode == 1
+                                ? PACKAGE_TYPE.default
+                                : PACKAGE_TYPE.distributedDefault,
+                    }"
                     class="save-btn"
                     html-type="submit"
                     v-if="isEditOrAdd"
@@ -509,7 +536,14 @@
                 <a-button
                     :disabled="disabled"
                     class="next-step"
-                    v-softDog="{ callback: nexThreetStep, params: 'next', packageType:PACKAGE_TYPE.default}"
+                    v-softDog="{
+                        callback: nexThreetStep,
+                        params: 'next',
+                        packageType:
+                            publicDataStore.createProjectMode == 1
+                                ? PACKAGE_TYPE.default
+                                : PACKAGE_TYPE.distributedDefault,
+                    }"
                     type="primary"
                     >下一步</a-button
                 >
@@ -520,7 +554,7 @@
 
 <script setup>
     import { useDebounceFn } from '@vueuse/core';
-    import { reactive, ref, toRaw, nextTick, onMounted, watch, h } from 'vue';
+    import { reactive, ref, toRaw, nextTick, onMounted, watch, h, createVNode } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import eventBus from '@/utils/eventBus';
     import {
@@ -538,16 +572,23 @@
         checkWindTowerFileData,
         checkRadius,
         checkClimateFile,
+        checkAccessAndBooster,
     } from '@/api/modules/wind/secondStep';
-    import { saveFormData, updateFormData,selectProjectInfoById } from '@/api/modules/wind/firstStep';
+    import {
+        saveFormData,
+        updateFormData,
+        selectProjectInfoById,
+    } from '@/api/modules/wind/firstStep';
     import { useObsUpload } from '@/components/obsClient/obsUpload';
     const { imgShowBtnIndex, showImgDelteBtn, hideImgDelteBtn } = useShowBtn();
     import { cloneDeep } from 'lodash-es';
     import uploadFolder from '@/components/steps/components/UploadFolder.vue';
-    import {templatePath,PACKAGE_TYPE} from '@/assets/js/static.js';
+    import { templatePath, PACKAGE_TYPE } from '@/assets/js/static.js';
     import { coverPoints } from '@/api/modules/base.js';
     import usefieldFanDataStore from '@/pinia/modules/fieldFanData.js';
+    import usePublicDataStore from '@/pinia/modules/public.js';
     const fieldFanDataStore = usefieldFanDataStore();
+    const publicDataStore = usePublicDataStore();
     const route = useRoute();
     const router = useRouter();
     const props = defineProps({
@@ -610,7 +651,6 @@
                 }
             });
         }
-        console.log('战术数据', formState.value);
     };
     //form表单字段
     const formState = ref({
@@ -643,6 +683,7 @@
         iceThickness: 999, //覆冰厚度
         dirtyLevel: 0, //电网污秽等级
         sendOutUnitPrice: '', // 送出工程单价
+        sendOutType: 1, // 送出工程接入方式 1架空线路 2电缆铺设
     });
     const waitHandle = [
         // 'anemometerTowerFile',
@@ -726,24 +767,33 @@
         const values = {
             110: {
                 minValue: 80,
-                maxValue: 130
+                maxValue: 130,
             },
             220: {
                 minValue: 170,
-                maxValue: 250
+                maxValue: 250,
             },
             35: {
                 minValue: 60,
-                maxValue: 110
+                maxValue: 110,
+                minOtherValue: 40,
+                maxOtherValue: 55,
             },
             10: {
                 minValue: 13,
-                maxValue: 18
-            }
-        }
+                maxValue: 18,
+                minOtherValue: 30,
+                maxOtherValue: 45,
+            },
+        };
         if (value) {
             minValue = values[formState.value.substationRatedVoltage]['minValue'];
             maxValue = values[formState.value.substationRatedVoltage]['maxValue'];
+            if (formState.value.sendOutType == 2) {
+                minValue = values[formState.value.substationRatedVoltage]['minOtherValue'];
+                maxValue = values[formState.value.substationRatedVoltage]['maxOtherValue'];
+            }
+            console.log(minValue, maxValue);
             if (value >= minValue && value <= maxValue) {
                 return Promise.resolve();
             } else {
@@ -752,7 +802,7 @@
         } else {
             return Promise.reject(`请输入送出工程单价`);
         }
-    }
+    };
     // 表单校验规则
     const rules = {
         substationRatedVoltage: [
@@ -831,7 +881,7 @@
             {
                 trigger: ['change'],
                 validator: checkAccessSubstationPrice,
-            }
+            },
         ],
         accessSubstationLat: [
             {
@@ -958,8 +1008,8 @@
         formState.value.anemometerTowerFile = val.file;
         pointList.value = val.pointList;
         eventBus.emit('uploadTower', pointList.value);
-        let isAllHasMsg=  val.file.every((item) => !item.msg);
-        if(isAllHasMsg){
+        let isAllHasMsg = val.file.every((item) => !item.msg);
+        if (isAllHasMsg) {
             formRef.value.validateFields(['anemometerTowerFile']);
         }
     };
@@ -970,6 +1020,14 @@
             formState.value.weatherStationImageFile = [];
             weatherStationFileIsPass.value = false;
         }
+    };
+    // 切换送出工程接入方式会更改送出工程单价
+    const changeSendOutType = (e) => {
+        // 只有分散式会出现切换接入方式的情况，切换后需要重置送出工程单价的默认值
+        formState.value.sendOutType = e.target.value;
+        setDefaultSendOutUnitPrice(formState.value.substationRatedVoltage);
+        // 手动触发送出工程单价验证
+        formRef.value.validateFields(['sendOutUnitPrice']);
     };
     // 获取上传文件
     const getUploadFile = async (val, type) => {
@@ -1002,18 +1060,27 @@
         formRef.value.validateFields([type]);
     };
     // 验证变电站位置经纬度（渲染到地图）
-    const checkStationLngLat = async() => {
+    const checkStationLngLat = async () => {
         if (formState.value.accessSubstationLng && formState.value.accessSubstationLat) {
-            const res = await formatLatLng([{
-                lng: formState.value.accessSubstationLng,
-                lat: formState.value.accessSubstationLat,
-            }], 'lng', 'lat')
+            const res = await formatLatLng(
+                [
+                    {
+                        lng: formState.value.accessSubstationLng,
+                        lat: formState.value.accessSubstationLat,
+                    },
+                ],
+                'lng',
+                'lat',
+            );
             console.log(res);
-            res.length && eventBus.emit('uploadSubStation', [{'longitude':res[0]['lng'],'latitude':res[0]['lat']}]);
+            res.length &&
+                eventBus.emit('uploadSubStation', [
+                    { longitude: res[0]['lng'], latitude: res[0]['lat'] },
+                ]);
         } else {
             eventBus.emit('uploadSubStation', []);
         }
-    }
+    };
     // 校验测风塔文件
     const checkWindTowerFileIsPass = async () => {
         let result = false;
@@ -1025,7 +1092,7 @@
                 cftPointList: pointList.value,
                 projectId: sessionStorage.getItem('projectID'),
             };
-            let res = await checkRadius(params);            
+            let res = await checkRadius(params);
             if (res.code == 200) {
                 if (res.data && res.data.length > 0) {
                     // 根据数组里面的下标值，拼接字符串
@@ -1046,11 +1113,7 @@
                                 { class: 'modal-content-desc' },
                                 `您的客户经理：${customInfos.value?.name} ${customInfos.value?.phone}`,
                             ),
-                            h(
-                                'p',
-                                { class: 'modal-content-desc' },
-                                `平台客服：155-6259-8617`,
-                            ),
+                            h('p', { class: 'modal-content-desc' }, `平台客服：155-6259-8617`),
                         ]),
                         okText: '去查看测风塔',
                         onOk: () => {
@@ -1075,11 +1138,11 @@
         return formRef.value
             .validate()
             .then(async () => {
-                if(formState.value.isAnemometerTowerData ==1){
+                if (formState.value.isAnemometerTowerData == 1) {
                     let result = await checkWindTowerFileIsPass();
                     result ? (flag = true) : (flag = false);
-                }else{
-                    flag = true
+                } else {
+                    flag = true;
                 }
                 return flag;
             })
@@ -1110,6 +1173,8 @@
                             project_info_id: sessionStorage.getItem('projectID'),
                         });
                     }
+                } else {
+                    message.error(res.msg);
                 }
             })
             .catch((err) => {
@@ -1171,7 +1236,8 @@
                 cableLayingMethod,
                 iceThickness,
                 dirtyLevel,
-                sendOutUnitPrice
+                sendOutUnitPrice,
+                sendOutType,
             } = result.data;
             formState.value = {
                 substationRatedVoltage: substationRatedVoltage,
@@ -1190,19 +1256,25 @@
                 iceThickness: iceThickness || 999,
                 dirtyLevel: dirtyLevel || 0,
                 id,
-                sendOutUnitPrice: sendOutUnitPrice
+                sendOutUnitPrice: sendOutUnitPrice,
+                sendOutType: sendOutType || 1,
             };
             // 没有额定电压，选取默认
             if (!formState.value.substationRatedVoltage) {
-                setDefaultsubstationRatedVoltage()
+                setDefaultsubstationRatedVoltage();
             }
             // 没有送出工程单价，根据额定电压渲染默认值
             if (!formState.value.sendOutUnitPrice) {
                 setDefaultSendOutUnitPrice(formState.value.substationRatedVoltage);
             }
             // 如果第一步本期规划有了更改，需要重新渲染默认额定电压和工程单价
-            if (sessionStorage.getItem('oldCurrentProjectCapacity') && sessionStorage.getItem('oldCurrentProjectCapacity') !== sessionStorage.getItem('currentProjectCapacity')) {
+            if (
+                sessionStorage.getItem('oldCurrentProjectCapacity') &&
+                sessionStorage.getItem('oldCurrentProjectCapacity') * 1 !==
+                    sessionStorage.getItem('currentProjectCapacity') * 1
+            ) {
                 setDefaultsubstationRatedVoltage();
+                console.log('进这里面了？');
                 setDefaultSendOutUnitPrice(formState.value.substationRatedVoltage);
             }
             // formState.value.sendOutUnitPrice = sendOutUnitPrice || setDefaultSendOutUnitPrice(formState.value.substationRatedVoltage);
@@ -1249,7 +1321,11 @@
             if (formState.value.isAnemometerTowerData) {
                 nextTick(() => {
                     anemometerTowerFileRef.value.recordData(formState.value.anemometerTowerFile);
-                    anemometerTowerFileRef.value.recordPointList(formState.value.cftPointList ? JSON.parse(formState.value.cftPointList) : []);
+                    anemometerTowerFileRef.value.recordPointList(
+                        formState.value.cftPointList
+                            ? JSON.parse(formState.value.cftPointList)
+                            : [],
+                    );
                 });
             }
             formState.value.avoidAreasDataJson = result.data.avoidAreaFileGroupList
@@ -1350,11 +1426,15 @@
                 formState.value.accessSubstationLat && formState.value.accessSubstationLng
                     ? JSON.stringify(
                           stationLocationData.length
-                              ? [stationLocationData[0]['lng'] * 1, stationLocationData[0]['lat'] * 1]
+                              ? [
+                                    stationLocationData[0]['lng'] * 1,
+                                    stationLocationData[0]['lat'] * 1,
+                                ]
                               : [],
                       )
                     : '',
             step: 2,
+            itemType: publicDataStore.createProjectMode == 2 ? 4 : 1,
             id: sessionStorage.getItem('projectID'),
             weatherStationFile:
                 formState.value.isWeatherStationData == 1
@@ -1363,7 +1443,9 @@
             weatherStationImageFile: JSON.stringify(checkweatherImg),
             obsPath: obsFilePath.value,
             cftPointList: JSON.stringify(pointList.value),
+            svg: formState.substationRatedVoltage == 10 ? 0 : 1, // 是否配置svg，10kV无，其他有
         };
+        data.sendOutUnitPrice = data.sendOutUnitPrice * 1;
         let anemometerTowerFile = data.anemometerTowerFile.map((item) => {
             return {
                 fileName: item.fileName,
@@ -1388,22 +1470,72 @@
         );
         data.avoidAreasDataJson = JSON.stringify(avoidAreasDataJson);
         data.canDeployableAreaDataJson = JSON.stringify(canDeployableAreaDataJson);
-        // 变电站位置经纬度数据转换
 
-        if (isEdit === 'edit') {
-            data.projectId = sessionStorage.getItem('projectID');
-            delete data.id;
-        }
-        console.log(formState.value.weatherStationFile, '提交数据', data);
-        // return
-        if (type === 'next') {
-            isEdit == 'edit' ? updateFormDataSubmit(data, 'next') : submitFormData(data, 'next');
+        const submitEvent = () => {
+            if (isEdit === 'edit') {
+                data.projectId = sessionStorage.getItem('projectID');
+                delete data.id;
+            }
+            console.log(formState.value.weatherStationFile, '提交数据', data);
+            // return
+            if (type === 'next') {
+                isEdit == 'edit'
+                    ? updateFormDataSubmit(data, 'next')
+                    : submitFormData(data, 'next');
+            } else {
+                submitFormData(data, 'draft');
+            }
+        };
+
+        // 分散式存在变电站位置，需要验证直线距离
+        if (stationLocationData.length && publicDataStore.createProjectMode == 2) {
+            // 如果超过10km拦截，超过5km提示用户确认，小于5放行;如果有开关站数据先验证开关站，没有就验证风机数据
+            // fieldFanDataStore.switchStationData 开关站数据对比
+            // fieldFanDataStore.fanData 风机数据对比
+            // 变电站数据格式单独处理
+            console.log(stationLocationData, '变电站数据');
+            if (fieldFanDataStore.switchStationData?.length || fieldFanDataStore.fanData?.length) {
+                const checkResultData = await checkAccessAndBooster({
+                    accessSubstationPoints: JSON.stringify([
+                        stationLocationData[0]['lng'] * 1,
+                        stationLocationData[0]['lat'] * 1,
+                    ]),
+                    projectId: sessionStorage.getItem('projectID'),
+                });
+                if (checkResultData.code == 200) {
+                    submitEvent();
+                } else if (checkResultData.code == 400) {
+                    Modal.confirm({
+                        title: '温馨提醒',
+                        // icon: createVNode(ExclamationCircleOutlined),
+                        content: createVNode(
+                            'div',
+                            {
+                                style: '',
+                            },
+                            checkResultData.msg,
+                        ),
+                        cancelText: '再考虑下',
+                        okText: '确定',
+                        onOk() {
+                            submitEvent();
+                        },
+                        onCancel() {
+                            console.log('Cancel');
+                        },
+                    });
+                }
+            } else {
+                // 只有接入站，功能放行
+                submitEvent();
+            }
         } else {
-            submitFormData(data, 'draft');
+            // 没有接入站，功能放行
+            submitEvent();
         }
     });
     // 获取变电站额定电压默认值
-    const setDefaultsubstationRatedVoltage = () => {
+    const setDefaultsubstationRatedVoltage = async () => {
         if (sessionStorage.getItem('currentProjectCapacity')) {
             let value = 110;
             currentProjectCapacity.value = sessionStorage.getItem('currentProjectCapacity');
@@ -1417,9 +1549,8 @@
                 value = 220;
             }
             formState.value.substationRatedVoltage = value;
-            console.log('formState.value.substationRatedVoltage',typeof formState.value.substationRatedVoltage)
         }
-    }
+    };
     // 获取送出工程单价默认值
     const setDefaultSendOutUnitPrice = (substationRatedVoltage) => {
         switch (substationRatedVoltage) {
@@ -1427,37 +1558,52 @@
                 // 110kv 默认 110
                 formState.value.sendOutUnitPrice = 110;
                 break;
-                case 220:
+            case 220:
                 // 220kv 默认 220
                 formState.value.sendOutUnitPrice = 220;
                 break;
-                case 35:
+            case 35:
                 // 35kv 默认 80
-                formState.value.sendOutUnitPrice = 80;
+                if (formState.value.sendOutType == 1) {
+                    // 架空线路 默认 80
+                    formState.value.sendOutUnitPrice = 80;
+                } else {
+                    // 电缆铺设 默认 45
+                    formState.value.sendOutUnitPrice = 45;
+                }
                 break;
-                case 10:
+            case 10:
                 // 10kv 默认 15
-                formState.value.sendOutUnitPrice = 15;
+                if (formState.value.sendOutType == 1) {
+                    // 架空线路 默认 15
+                    formState.value.sendOutUnitPrice = 15;
+                } else {
+                    // 电缆铺设 默认 35
+                    formState.value.sendOutUnitPrice = 35;
+                }
                 break;
             default:
                 break;
         }
-    }
+    };
     watch(
         () => props.stepProps,
-        (val) => {
+        async (val) => {
             if (val === 1) {
                 obsFilePath.value = sessionStorage.getItem('obsFilePath');
                 if (sessionStorage.getItem('currentProjectCapacity')) {
                     currentProjectCapacity.value = sessionStorage.getItem('currentProjectCapacity');
                     if (!route.query.type) {
-                        setDefaultsubstationRatedVoltage();
+                        formState.value.sendOutType =
+                            publicDataStore.createProjectMode == 1 ? 1 : 2;
+                        await setDefaultsubstationRatedVoltage();
                         setDefaultSendOutUnitPrice(formState.value.substationRatedVoltage);
                     }
                 }
                 if (route.query.type) {
                     getProjectInfo();
                 }
+                console.log(fieldFanDataStore, '存储的风机场区数据');
             }
         },
         { immediate: true },
@@ -1518,8 +1664,8 @@
             },
             10: {
                 msg: '10kV',
-                logic: currentProjectCapacity.value >= 5 && currentProjectCapacity.value < 12.5 // 10kv逻辑
-            }
+                logic: currentProjectCapacity.value >= 5 && currentProjectCapacity.value < 12.5, // 10kv逻辑
+            },
         };
         if (!logicObj[val.target.value]['logic']) {
             Modal.warning({
@@ -1527,13 +1673,11 @@
                 content: h('div', { class: 'modal-content-div' }, [
                     h(
                         'p',
-                        `目前系统${logicObj[val.target.value]['msg']}暂不支持本期规划${currentProjectCapacity.value}MW方案，如有问题可联系平台客服处理`,
+                        `目前系统${logicObj[val.target.value]['msg']}暂不支持本期规划${
+                            currentProjectCapacity.value
+                        }MW方案，如有问题可联系平台客服处理`,
                     ),
-                    h(
-                        'p',
-                        { class: 'modal-content-desc' },
-                        `平台客服：155-6259-8617`,
-                    ),
+                    h('p', { class: 'modal-content-desc' }, `平台客服：155-6259-8617`),
                 ]),
                 okText: '知道了',
                 onOk: () => {

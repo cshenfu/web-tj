@@ -107,7 +107,6 @@
                         eventBus.emit('uploadFan', fanPointFileData.value);
                     fanFile.value.push(file);
                     fieldFanDataStore.fanFile.push(file);
-                    
                     // 上传至华为云获取文件线上路径
                     let uploadResult = await obsUpload.uploadFile(file, sessionStorage.getItem('obsFilePath'));
                     console.log('+++++++++++++++++');

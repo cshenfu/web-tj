@@ -1,11 +1,14 @@
 <template>
     <div class="my-draft-list">
-        <draft-project-search-bar @search="handleSearch"></draft-project-search-bar>
+        <draft-project-search-bar
+            ref="draftSearchBarRef"
+            @search="handleSearch"
+        ></draft-project-search-bar>
         <table-list
             class="project-table"
             :loading="loading"
             :tableData="dataList"
-            :tableColumn="DRAFT_TABLE_LIST_CLOUMN"
+            :tableColumn="props.itemType == 1 ? DRAFT_TABLE_LIST_CLOUMN : DRAFT_TABLE_LIST_DISTRIBUTED_CLOUMN"
             :page="page"
             @changePage="changePage"
         >
@@ -33,7 +36,12 @@
                 <!-- <div>{{record.areaName}}</div> -->
             </template>
             <template #capacity="record">
-                <div>{{ record.totalProjectCapacity }} /{{ record.currentProjectCapacity }}</div>
+                <div> {{ record.totalProjectCapacity }} / {{ record.currentProjectCapacity }} </div>
+            </template>
+            <template #onlyCapacity="record">
+                <div>
+                    {{ record.currentProjectCapacity }}
+                </div>
             </template>
             <template #createTime="record">
                 <div>{{
@@ -47,7 +55,7 @@
                         v-softDog="{
                             callback: editFile,
                             params: record,
-                            packageType: PACKAGE_TYPE.default,
+                            packageType: props.itemType,
                         }"
                         >编辑</span
                     >
@@ -56,7 +64,7 @@
                         v-softDog="{
                             callback: handleDeleteFile,
                             params: record,
-                            packageType: PACKAGE_TYPE.default,
+                            packageType: props.itemType,
                         }"
                         >删除</span
                     >
@@ -84,24 +92,27 @@
     import DraftProjectSearchBar from './DraftProjectSearchBar.vue';
     import TableList from '@/components/tableList/TableList.vue';
     import DeleteModalProject from '../../../components/DeleteModalProject.vue';
-    import {
-        DRAFT_TABLE_LIST_CLOUMN
-    } from '../../project';
+    import { DRAFT_TABLE_LIST_CLOUMN, DRAFT_TABLE_LIST_DISTRIBUTED_CLOUMN } from '../../project';
     import dayjs from 'dayjs';
     import { useRouter } from 'vue-router';
-    import {useProjectHandle} from '../../useProject.js';
-    import {PACKAGE_TYPE,} from '@/assets/js/static.js';
+    import { useProjectHandle } from '../../useProject.js';
+    import { PACKAGE_TYPE } from '@/assets/js/static.js';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
     import usePublicDataStore from '@/pinia/modules/public';
-    const publicDataStore = usePublicDataStore()
+    const publicDataStore = usePublicDataStore();
     const props = defineProps({
         draftListTotal: {
             type: Number,
             default: 0,
         },
+        itemType: {
+            type: Number,
+            default: 1,
+        },
     });
     const emits = defineEmits([]);
     const router = useRouter();
+    const draftSearchBarRef = ref(null);
     const messageType = ref(4);
     const TipsDialogVisible = ref(false);
     const searchCont = ref({});
@@ -122,9 +133,9 @@
     const initData = async () => {
         dataList.value = [];
         searchCont.value.projectStatus = 1;
-        searchCont.value.itemType = PACKAGE_TYPE.default;
+        searchCont.value.itemType = props.itemType;
         let { initDataList } = await useProjectHandle();
-        await initDataList(searchCont.value, page, 1).then((res) => {
+        await initDataList(searchCont.value, page, props.itemType).then((res) => {
             dataList.value = res.dataLists.value;
             page.value.totalNum = res.total.value;
             loading.value = res.loading.value;
@@ -133,8 +144,10 @@
     // 编辑
     const editFile = (file) => {
         sessionStorage.setItem('projectID', file.id);
+        publicDataStore.createProjectMode = props.itemType == 4 ? 2 : 1;
+        console.log(props.itemType);
         router.push({
-            path: publicDataStore.headActiveKey=='light' ? '/light/create' : '/styleAI/create',
+            path: publicDataStore.headActiveKey == 'light' ? '/light/create' : '/styleAI/create',
             query: {
                 type: 'draft',
             },
@@ -151,6 +164,10 @@
         });
     };
     const getUpdateList = (val) => {
+        if (dataList.value.length !== 1) {
+            // 生最后一条数据，删除后需要重置tab的index
+            sessionStorage.setItem('activeIndex', props.itemType);
+        }
         openDraftDeleteModal.value = !openDraftDeleteModal.value;
         if (val) {
             initData();
@@ -161,12 +178,16 @@
         let { pageNo, pageSize } = val;
         page.value.pageNo = pageNo;
         page.value.pageSize = pageSize;
-        handleSearch({searchKey:searchCont.value, page:pageNo});
+        handleSearch({ searchKey: searchCont.value, page: pageNo });
     };
-    onBeforeMount(async() => {
-    });
-    onMounted(() => {
-    });
+    watch(
+        () => props.itemType,
+        () => {
+            draftSearchBarRef.value.resetSearch();
+        },
+    );
+    onBeforeMount(async () => {});
+    onMounted(() => {});
     onMounted(() => {});
 </script>
 <style scoped lang="scss">

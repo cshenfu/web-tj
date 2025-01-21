@@ -320,6 +320,47 @@
         }
     };
 
+    // 添加线(要求二维数据)
+    const addLine = async (lineData) => {
+        console.log('slfdkjdskjf')
+        const data = [
+    [
+        {
+            "longitude": "112.8608620000",
+            "latitude": "30.3393530000"
+        },
+        {
+            "longitude": "112.9732820000",
+            "latitude": "30.3402840000"
+        },
+        {
+            "longitude": "112.9746940000",
+            "latitude": "30.2045080000"
+        },
+        {
+            "longitude": "112.8624290000",
+            "latitude": "30.2035820000"
+        },
+        {
+            "longitude": "112.8608620000",
+            "latitude": "30.3393530000"
+        }
+    ]
+];
+        for (let i = 0; i < data.length; i++) {
+            const subLinePoints = [];
+            const element = data[i];
+            for (let j = 0; j < element.length; j++) {
+                const element2 = element[j];
+                let sublnglat = new T.LngLat(element2.longitude, element2.latitude);
+                subLinePoints.push(sublnglat);
+            }
+            console.log(subLinePoints, 'subLinePoints');
+            let line = new T.Polyline(subLinePoints);
+            map.addOverLay(line);
+        }
+    };
+
     const onInitMap = async () => {
         map = new T.Map('tianditu');
         map.centerAndZoom(new T.LngLat(104.40769, 37.19945), zoom.value);
@@ -423,7 +464,11 @@
             eventBus.on('updateShowHidden', ({type, isShow}) => {
                 console.log('事件传过来更新显示隐藏装填type', type);
                 type && controlShowHidden({type, isShow});
-            })
+            });
+            eventBus.on('uploadLine', (data) => {
+                console.log('事件传过来的line数据');
+                data && addLine(data);
+            });
         });
     });
     onBeforeUnmount(() => {
@@ -451,6 +496,7 @@
         eventBus.off('uploadAvoid');
         eventBus.off('setFanInfo');
         eventBus.off('updateShowHidden'); 
+        eventBus.off('uploadLine');
     });
     defineExpose({
         resizeMapView,

@@ -18,7 +18,7 @@
                 v-softDog="{
                     callback: onBeforeSubmitForm,
                     params: 1,
-                    packageType: PACKAGE_TYPE.default,
+                    packageType: publicDataStore.createProjectMode == 1 ? PACKAGE_TYPE.default : PACKAGE_TYPE.distributedDefault,
                 }"
                 >保存草稿</a-button
             >
@@ -27,7 +27,7 @@
                 v-softDog="{
                     callback: onBeforeSubmitForm,
                     params: 2,
-                    packageType: PACKAGE_TYPE.default,
+                    packageType: publicDataStore.createProjectMode == 1 ? PACKAGE_TYPE.default : PACKAGE_TYPE.distributedDefault,
                 }"
                 >一键生成报告</a-button
             >
@@ -60,7 +60,8 @@
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     import { PACKAGE_TYPE } from '@/assets/js/static.js';
     import { Modal } from 'ant-design-vue';
-    const showMoreKey = ref(false);
+    import usePublicDataStore from '@/pinia/modules/public.js';
+    const publicDataStore = usePublicDataStore();
     const editTableRef = ref(null);
     // 提交loading
     const formLoading = ref(false);
@@ -74,7 +75,7 @@
             name: '风机单价',
             dataIndex: 'windTurbineUnitPrice',
             unit: '元/kW',
-            default: 1300,
+            default: publicDataStore.createProjectMode == 2 ? 1500 : 1300, // 1是集中式 2是分散式,
             price: null,
             min: 1000,
             max: 2000,
@@ -84,7 +85,7 @@
             name: '塔筒单价',
             dataIndex: 'towerBarrelUnitPrice',
             unit: '元/t',
-            default: 8500,
+            default: publicDataStore.createProjectMode == 2 ? 11000 : 8500,
             price: null,
             min: 5000,
             max: 15000,
@@ -126,7 +127,7 @@
             unit: '万元',
             default: 0,
             price: null,
-            min: 100,
+            min: 0,
             max: 10000,
             type: '设备相关',
             desc: '说明：系统确认升压站位置后自动计算。若调整价格，则以您调整的价格为准',
@@ -181,6 +182,29 @@
             min: 1,
             max: 3,
             type: '预备费',
+            isParseFloat: 2
+        },
+        {
+            name: '上网电价（含税）',
+            dataIndex: 'feedInTariff',
+            unit: '元/kWh',
+            default: '系统自动取费',
+            price: null,
+            min: 0.001,
+            max: 2,
+            type: '发电上网',
+            isParseFloat: 3
+        },
+        {
+            name: '限电比例',
+            dataIndex: 'powerRationingRatio',
+            unit: '%',
+            default: 0,
+            price: null,
+            min: 0,
+            max: 50,
+            type: '发电上网',
+            isParseFloat: 1
         },
 
         {
@@ -699,16 +723,9 @@
                     if (projectDetail[ele.dataIndex] == ele.default) {
                         ele.price = null;
                         // 送出工程总费用字段特殊处理 后台返回-1需要渲染成特殊文字
-                        if (ele.dataIndex == 'sendOutTotalPrice') {
-                            ele.price =
-                                projectDetail[ele.dataIndex] == -1
-                                    ? null
-                                    : projectDetail[ele.dataIndex];
+                        if (ele.dataIndex == 'sendOutTotalPrice' && projectDetail[ele.dataIndex] == -1) {
+                            ele.price = null;
                         }
-                    }
-                    // 送出工程总费用字段特殊处理 后台返回-1需要渲染成特殊文字
-                    if (ele.dataIndex == 'sendOutTotalPrice') {
-                        ele.price = projectDetail[ele.dataIndex] == -1 ? null : projectDetail[ele.dataIndex];
                     }
                 }
             });
@@ -824,15 +841,16 @@
             });
         }
         const formateResult = {
+            itemType: publicDataStore.createProjectMode == 1 ? 1 : 4,
             projectId: sessionStorage.getItem('projectID'),
         };
         editTableRef.value.dataList.map((ele) => {
             formateResult[ele.dataIndex] =
                 ele.price || ele.price == 0
-                    ? ele.price
+                    ? ele.price * 1
                     : typeof ele.default == 'string'
                       ? null
-                      : ele.default;
+                      : ele.default * 1;
         });
         const params = formateResult;
         // 如果是草稿传特殊字段
