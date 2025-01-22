@@ -1538,15 +1538,30 @@
     const setDefaultsubstationRatedVoltage = async () => {
         if (sessionStorage.getItem('currentProjectCapacity')) {
             let value = 110;
-            currentProjectCapacity.value = sessionStorage.getItem('currentProjectCapacity');
-            if (currentProjectCapacity.value >= 5 && currentProjectCapacity.value < 12.5) {
-                value = 10;
-            } else if (currentProjectCapacity.value >= 12.5 && currentProjectCapacity.value < 30) {
-                value = 35;
-            } else if (currentProjectCapacity.value >= 30 && currentProjectCapacity.value < 140) {
-                value = 110;
-            } else if (currentProjectCapacity.value >= 140 && currentProjectCapacity.value <= 500) {
-                value = 220;
+            // currentProjectCapacity.value = sessionStorage.getItem('currentProjectCapacity');
+            // if (currentProjectCapacity.value >= 5 && currentProjectCapacity.value < 12.5) {
+            //     value = 10;
+            // } else if (currentProjectCapacity.value >= 12.5 && currentProjectCapacity.value < 30) {
+            //     value = 35;
+            // } else if (currentProjectCapacity.value >= 30 && currentProjectCapacity.value < 140) {
+            //     value = 110;
+            // } else if (currentProjectCapacity.value >= 140 && currentProjectCapacity.value <= 500) {
+            //     value = 220;
+            // }
+            if (publicDataStore.createProjectMode == 2) {
+                // 分散式
+                if (currentProjectCapacity.value >= 5 && currentProjectCapacity.value < 12.5) {
+                    value = 10;
+                } else if (currentProjectCapacity.value >= 12.5 && currentProjectCapacity.value <= 40) {
+                    value = 35;
+                }
+            } else {
+                // 集中式
+                if (currentProjectCapacity.value >= 30 && currentProjectCapacity.value < 140) {
+                    value = 110;
+                } else if (currentProjectCapacity.value >= 140 && currentProjectCapacity.value <= 500) {
+                    value = 220;
+                }
             }
             formState.value.substationRatedVoltage = value;
         }
