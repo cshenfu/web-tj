@@ -13,13 +13,18 @@
     import iconImg3 from '@/assets/img/mapIcon/jieruzhan.png';
     import iconImg4 from '@/assets/img/customer-icon.png';
     import iconImg5 from '@/assets/img/mapIcon/fan.png';
-    import {tdKey} from '@/assets/js/static';
+    import { tdKey } from '@/assets/js/static';
     import geoJsonData from './JBNT.json';
     import { useGeoJsonData } from './useGeoJsonData';
     import usePublicDataStore from '@/pinia/modules/public';
     import axios from 'axios';
-    const publicDataStore = usePublicDataStore()
-    const { geoJsonMapFormat, customGetGeoJsonData, geoJsonToMapAdaptiveAlgorithm, resetGeoJsonData } = useGeoJsonData()
+    const publicDataStore = usePublicDataStore();
+    const {
+        geoJsonMapFormat,
+        customGetGeoJsonData,
+        geoJsonToMapAdaptiveAlgorithm,
+        resetGeoJsonData,
+    } = useGeoJsonData();
     // import geoJsonData from './aaa.json';
     // import geoJsonData from './STHX.json';
     const areaPolygon = ref(0);
@@ -109,12 +114,10 @@
     const addGeoJsonData1 = (geoData, type) => {
         customGetGeoJsonData(geoData).then((res) => {
             if (res) {
-                geoJsonMapFormat.point?.forEach(point => {
-                    
-                })
+                geoJsonMapFormat.point?.forEach((point) => {});
             }
         });
-    }
+    };
     // 添加多边形拐点
     const addPolygon = async (pointData, type) => {
         areaPolygon.value = 0;
@@ -186,13 +189,13 @@
                 zoom.value = 10.5;
                 map.centerAndZoom(new T.LngLat(pointData[0][0][1], pointData[0][0][0]), zoom.value);
             }
-            
+
             console.log('总面积(平方千米)，', areaPolygon.value / 1000000);
             sessionStorage.setItem('areaPolygon', areaPolygon.value / 1000000);
         } else {
             sessionStorage.setItem('areaPolygon', 0);
         }
-        console.log('坐标点',points);
+        console.log('坐标点', points);
         try {
             //根据坐标点天地图接口返回的地址信息
             // if (points[0]) {
@@ -200,7 +203,7 @@
             //     const reopt = {
             //         method : 'GET',
             //         url : url,
-            //         withCredentials: false, 
+            //         withCredentials: false,
             //         headers : {},
             //         validateStatus: function(status){
             //                 return status >= 200;
@@ -222,10 +225,8 @@
             //         console.log(error);
             //     })
             // }
-        } catch (error) {
-            
-        }
-        
+        } catch (error) {}
+
         // console.log(zoom.value);
     };
     const setWinInfo = (target, marker) => {
@@ -244,14 +245,15 @@
     // 发电量表传过来的信息，对应的风机显示label
     const getSelectFanToWinInfo = (label) => {
         const allMarkers = map.getOverlays();
-        allMarkers.length && allMarkers.map(ele => {
-            if (ele.options) {
-                if (ele.options.info === label) {
-                    setWinInfo(ele, ele);
+        allMarkers.length &&
+            allMarkers.map((ele) => {
+                if (ele.options) {
+                    if (ele.options.info === label) {
+                        setWinInfo(ele, ele);
+                    }
                 }
-            }
-        })
-    }
+            });
+    };
     // 添加风机标注点
     const addMarkerFan = async (fanData, type) => {
         if (!map) {
@@ -322,43 +324,36 @@
 
     // 添加线(要求二维数据)
     const addLine = async (lineData) => {
-        console.log('slfdkjdskjf')
-        const data = [
-    [
-        {
-            "longitude": "112.8608620000",
-            "latitude": "30.3393530000"
-        },
-        {
-            "longitude": "112.9732820000",
-            "latitude": "30.3402840000"
-        },
-        {
-            "longitude": "112.9746940000",
-            "latitude": "30.2045080000"
-        },
-        {
-            "longitude": "112.8624290000",
-            "latitude": "30.2035820000"
-        },
-        {
-            "longitude": "112.8608620000",
-            "latitude": "30.3393530000"
-        }
-    ]
-];
-        for (let i = 0; i < data.length; i++) {
+        const allMarkers = map.getOverlays();
+        console.log(allMarkers, '获取所有的拐点');
+        allMarkers.length &&
+            allMarkers.forEach((item) => {
+                if (item.options && item.options.type === 'line') {
+                    map.removeOverLay(item);
+                }
+            });
+        console.log('slfdkjdskjf', lineData);
+        for (let i = 0; i < lineData.length; i++) {
             const subLinePoints = [];
-            const element = data[i];
+            const element = lineData[i];
             for (let j = 0; j < element.length; j++) {
                 const element2 = element[j];
-                let sublnglat = new T.LngLat(element2.longitude, element2.latitude);
+                let sublnglat = new T.LngLat(element2[0], element2[1]);
                 subLinePoints.push(sublnglat);
             }
             console.log(subLinePoints, 'subLinePoints');
-            let line = new T.Polyline(subLinePoints);
+            let line = new T.Polyline(subLinePoints, {
+                color: publicDataStore.headActiveKey == 'light' ? '#FF8411' : '#24D28F',
+                weight: 2,
+                opacity: 1,
+                fillColor: publicDataStore.headActiveKey == 'light' ? '#FF8411' : '#24D28F',
+                fillOpacity: 0.1,
+                type: 'line',
+            });
             map.addOverLay(line);
         }
+        zoom.value = 15;
+        map.centerAndZoom(new T.LngLat(lineData[0][0][0], lineData[0][0][1]), zoom.value);
     };
 
     const onInitMap = async () => {
@@ -367,11 +362,13 @@
         map.enableScrollWheelZoom();
         // 矢量地形底图
         let imageURL1 =
-            'https://t0.tianditu.gov.cn/img_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=img&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=' + tdKey;
+            'https://t0.tianditu.gov.cn/img_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=img&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=' +
+            tdKey;
         let lay1 = new T.TileLayer(imageURL1, { minZoom: 1, maxZoom: 30 });
         // 矢量标注图
         let imageURL2 =
-            'https://t0.tianditu.gov.cn/cia_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=cia&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=' + tdKey;
+            'https://t0.tianditu.gov.cn/cia_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=cia&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=' +
+            tdKey;
         let lay2 = new T.TileLayer.TDT(imageURL2, { minZoom: 1, maxZoom: 30 });
         map.addLayer(lay1);
         map.addLayer(lay2);
@@ -414,7 +411,7 @@
         }
     };
     // 显示隐藏坐标点
-    const controlShowHidden = ({type, isShow}) => {
+    const controlShowHidden = ({ type, isShow }) => {
         const allMarkers = map.getOverlays();
         const formatMarkers = [];
         allMarkers.length &&
@@ -424,7 +421,7 @@
                     isShow ? item.show() : item.hide();
                 }
             });
-    }
+    };
     onMounted(() => {
         nextTick(() => {
             onInitMap();
@@ -461,9 +458,9 @@
             eventBus.on('setFanInfo', (label) => {
                 label && getSelectFanToWinInfo(label);
             });
-            eventBus.on('updateShowHidden', ({type, isShow}) => {
+            eventBus.on('updateShowHidden', ({ type, isShow }) => {
                 console.log('事件传过来更新显示隐藏装填type', type);
-                type && controlShowHidden({type, isShow});
+                type && controlShowHidden({ type, isShow });
             });
             eventBus.on('uploadLine', (data) => {
                 console.log('事件传过来的line数据');
@@ -495,7 +492,7 @@
         eventBus.off('uploadSubStation');
         eventBus.off('uploadAvoid');
         eventBus.off('setFanInfo');
-        eventBus.off('updateShowHidden'); 
+        eventBus.off('updateShowHidden');
         eventBus.off('uploadLine');
     });
     defineExpose({
