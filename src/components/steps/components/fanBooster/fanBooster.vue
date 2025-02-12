@@ -1,0 +1,406 @@
+<template>
+    <div v-loading="[boosterPointLoading, true]">
+        <p class="line-download">
+            <span>说明：支持xlsx/kmz/kml/ovkml格式数据，xlsx数据需</span>
+            <a href="javascript:;" @click.stop="downLoadFile(templatePath['fan'])"
+                >下载数据模板.xlsx
+            </a>
+        </p>
+        <Upload
+            ref="boosterLocationRef"
+            :fileTypes="'xlsx,kmz,kml,ovkml'"
+            v-model:defaultFiles="boosterFile"
+            :fileTypeMessage="'请上传模板数据文件'"
+            :isImmediatelyUpload="false"
+            @upFileList="upFileList"
+            :disabled="fanDisabled"
+        >
+            <template v-slot:tip>
+                <span class="illustrate">上传已填写的模板数据</span>
+            </template>
+        </Upload>
+        <template v-if="boosterLocationErrorInfos.length">
+            <p class="error-info-title">
+                <InfoCircleOutlined style="color: #fe830f" />
+                导入数据存在以下异常，请修正后重新上传
+            </p>
+            <ul class="error-info-list">
+                <template v-for="item in boosterLocationErrorInfos" :key="index">
+                    <li v-if="item">
+                        {{ item }}
+                    </li>
+                </template>
+            </ul>
+        </template>
+    </div>
+</template>
+<script setup>
+    import { ref, watch, onBeforeMount, onBeforeUnmount } from 'vue';
+    import { templatePath } from '@/assets/js/static.js';
+    import Upload from '@/components/steps/components/upload/Upload.vue';
+    import eventBus from '@/utils/eventBus';
+    import { useObsUpload } from '@/components/obsClient/obsUpload';
+    import { InfoCircleOutlined } from '@ant-design/icons-vue';
+    import {
+        checkPointInArea, // 检测升压站/开关站点位文件
+    } from '@/api/modules/wind/firstStep';
+    import usefieldFanDataStore from '@/pinia/modules/fieldFanData';
+    import JSZip from 'jszip';
+    import { formatKMLFileEvent } from '@/utils/formatKMLFile';
+    import { getPolygonCenterPoint } from '@/utils/getPolygonCenterPoint';
+    import { checkPointInAreaUtils } from '@/utils/checkPointInAreaUtils';
+    import { message } from 'ant-design-vue';
+    let fieldFanDataStore = usefieldFanDataStore();
+    const props = defineProps({
+        pointType: {
+            type: Number,
+            default: 1,
+        },
+        handleDisabled: {
+            type: Boolean,
+            default: false,
+        },
+        boosterLocationHandleForm: {
+            type: Number,
+            default: 0, // 0是中心点，1是封闭区域
+        },
+        mapKey: {
+            type: String,
+            default: '', // 用户渲染多个地图时候，数据之间不会相互影响
+        },
+    });
+    const emits = defineEmits(['checkFormValidateFields']);
+    const fanDisabled = ref(true);
+    const boosterLocationRef = ref(null);
+    const obsUpload = useObsUpload('fd/');
+    const boosterPointLoading = ref(false);
+    const boosterLocationErrorInfos = ref([]);
+    const boosterFile = ref([]);
+    const boosterPointFileList = ref([]);
+    const boosterPointFileInfo = ref([]);
+    const boosterPointFileData = ref([]); // 升压站/开关站点位（中心点）数据
+    const boosterPointPolygonFileData = ref([]); // 升压站封闭区域多边形数据
+    // 拿到文件数据后进行相应的处理
+    const getFileDataToHandle = async (file, data, isPoint) => {
+        // console.log(data, '场区数据', fieldFanDataStore.pointData);
+        const polygonPointData = []; // 场区数据
+        for (let index = 0; index < fieldFanDataStore.pointData.length; index++) {
+            const polygonPointDataItem = [
+                fieldFanDataStore.pointData[index]['longitude'] * 1,
+                fieldFanDataStore.pointData[index]['latitude'] * 1,
+            ];
+            polygonPointData.push(polygonPointDataItem);
+        }
+        // console.log(polygonPointData, '场区数据');
+        // 封闭区域中心点数据集
+        const centerPointArr = [];
+        if (!isPoint) {
+            // 找到封闭区域的中心点
+            const polygonData = JSON.parse(JSON.stringify(data));
+            for (let index = 0; index < polygonData.length; index++) {
+                const ele = polygonData[index];
+                centerPointArr.push(getPolygonCenterPoint(ele));
+            }
+        }
+        // 验证升压站/开关站点位是否在场区范围内
+        let isAllInArea = true;
+        if (isPoint) {
+            for (let index = 0; index < data.length; index++) {
+                const pointEle = data[index];
+                const result = checkPointInAreaUtils(
+                    [pointEle['longitude'], pointEle['latitude']],
+                    polygonPointData,
+                );
+                if (!result) {
+                    isAllInArea = false;
+                    break;
+                }
+            }
+        } else {
+            // console.log(centerPointArr, '----中心点');
+            for (let index = 0; index < centerPointArr.length; index++) {
+                const pointEle = centerPointArr[index];
+                const result = checkPointInAreaUtils(
+                    [pointEle['longitude'], pointEle['latitude']],
+                    polygonPointData,
+                );
+                if (!result) {
+                    isAllInArea = false;
+                    break;
+                }
+            }
+        }
+        if (!isAllInArea) {
+            // 如果存在不在场区的点，需要拦截后续操作，并且给出提示信息
+            message.error('升压站/开关站点位不在场区范围内，请重新上传');
+            boosterPointLoading.value = false;
+            return false;
+        }
+        if (isPoint) {
+            // 如果有文件数据了，出现了替换的情况
+            // if (boosterFile.value.length) {
+            //     eventBus.emit('uploadBoosterPolygon', {data: [], key: props.mapKey});
+            // }
+            eventBus.emit('uploadBooster', { data: data, key: props.mapKey });
+        } else {
+            boosterPointPolygonFileData.value = data;
+            // console.log(data, '风机多边形区域数据');
+            eventBus.emit('uploadBoosterPolygon', { data: data, key: props.mapKey });
+            // eventBus.emit('uploadBooster', centerPointArr);
+            // eventBus.emit('uploadBooster', {data: [], key: props.mapKey});
+        }
+
+        boosterFile.value.push(file);
+        fieldFanDataStore.boosterFile.push(file);
+        // 上传至华为云获取文件线上路径
+        let uploadResult = await obsUpload.uploadFile(file, sessionStorage.getItem('obsFilePath'));
+        console.log('+++++++++++++++++');
+        boosterPointFileInfo.value.push({
+            fileName: file.name,
+            filePath: uploadResult.obsPath,
+            suffix: '.' + file.name.split('.')[file.name.split('.').length - 1],
+        });
+        boosterPointFileData.value = data;
+        console.log('最后的升压站数据', boosterPointFileData.value);
+   
+        emits('checkFormValidateFields');
+        boosterPointLoading.value = false;
+    };
+    // kml文件预处理
+    const proFormatKMLFile = async (file) => {
+        let kmlResultData = null;
+        const handleKmlFileData = (kmlResultData) => {
+            // 文件存在有效数据，进行下面特殊格式处理
+            const isPoint = kmlResultData.pointData.length > 0;
+            let originData = [];
+            let datas = [];
+            originData = isPoint ? kmlResultData.pointData : kmlResultData.polygonData;
+            if (!originData.length) {
+                message.error(`导入数据需为单个${props.boosterLocationHandleForm == 0 ? '点' : '封闭区域'}数据，请重新上传！`);
+                return false;
+            }
+            if (originData.length) {
+                for (let index = 0; index < originData.length; index++) {
+                    const ele = originData[index];
+                    if (isPoint) {
+                        // 如果是点文件数据
+                        datas.push({
+                            longitude: ele.longitude,
+                            latitude: ele.latitude,
+                        });
+                    } else {
+                        datas = originData;
+                    }
+                }
+                // console.log(datas);
+                getFileDataToHandle(file, datas, isPoint);
+            }
+        };
+        // kmz格式文件处理，解压出kml文件
+        const kmzFileEvent = async (fileParams) => {
+            const jszip = new JSZip();
+            const jszipResult = await jszip.loadAsync(fileParams);
+            // console.log(jszipResult);
+            // 找到kmz中kml文件索引值
+            const kmlFileIndex = Object.keys(jszipResult.files).findIndex(
+                (ele) => ele.indexOf('.kml') > -1,
+            );
+            // console.log(kmlFileIndex);
+            if (kmlFileIndex == -1) {
+                message.error(`导入数据需为单个${props.boosterLocationHandleForm == 0 ? '点' : '封闭区域'}数据，请重新上传！`);
+                boosterLocationRef.value.deleteItem();
+                return false;
+            }
+            const kmlFile = Object.values(jszipResult.files)[kmlFileIndex];
+            if (kmlFile) {
+                const kmlText = await kmlFile.async('text');
+                kmlResultData = formatKMLFileEvent(kmlText);
+                if (kmlResultData.polygonData.length || kmlResultData.pointData.length) {
+                    handleKmlFileData(kmlResultData);
+                } else {
+                    message.error(`导入数据需为单个${props.boosterLocationHandleForm == 0 ? '点' : '封闭区域'}数据，请重新上传！`);
+                    boosterLocationRef.value.deleteItem();
+                }
+            }
+        };
+
+        if (file.name.toLocaleLowerCase().indexOf('.kmz') > -1) {
+            await kmzFileEvent(file);
+            return false;
+        } else if (
+            file.name.toLocaleLowerCase().indexOf('.kml') > -1 ||
+            file.name.toLocaleLowerCase().indexOf('.ovkml') > -1
+        ) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const kmlText = e.target.result;
+                kmlResultData = formatKMLFileEvent(kmlText);
+                // console.log(kmlResultData);
+                if (props.boosterLocationHandleForm == 0) {
+                    // 代表应该传中心点文件
+                    if (kmlResultData.pointData && kmlResultData.pointData.length == 1) {
+                        handleKmlFileData(kmlResultData);
+                    } else {
+                        message.error(`导入数据需为单个${props.boosterLocationHandleForm == 0 ? '点' : '封闭区域'}数据，请重新上传！`);
+                        // boosterPointLoading.value = false;
+                        // boosterLocationRef.value.deleteItem();
+                        handleKmlFileData(kmlResultData);
+                    }
+                } else {
+                    // 代表应该传封闭区域文件
+                    if (kmlResultData.polygonData && kmlResultData.polygonData.length == 1) {
+                        handleKmlFileData(kmlResultData);
+                    } else {
+                        message.error(`导入数据需为单个${props.boosterLocationHandleForm == 0 ? '点' : '封闭区域'}数据，请重新上传！`);
+                        boosterPointLoading.value = false;
+                        boosterLocationRef.value.deleteItem();
+                    }
+                }
+                // if (
+                //     (kmlResultData.polygonData && kmlResultData.polygonData.length) ||
+                //     (kmlResultData.pointData && kmlResultData.pointData.length)
+                // ) {
+                //     handleKmlFileData(kmlResultData);
+                // } else {
+                //     message.error('导入数据需为单个或多个封闭区域(点)数据，请重新上传！');
+                //     boosterLocationRef.value.deleteItem();
+                // }
+            };
+            reader.readAsText(file);
+        }
+    };
+    // xlsx文件预处理
+    const proFormatExcelFile = async (file) => {
+        const formData = new FormData();
+        // console.log(fieldFanDataStore.pointData, '存储信息情况');
+        formData.append('file', file);
+        formData.append('coordinates', JSON.stringify(fieldFanDataStore.pointData));
+        formData.append('uniqueIdentification', fieldFanDataStore.uniqueIdentificationUUID);
+        try {
+            const data = await checkPointInArea(formData);
+            boosterPointFileData.value = '[]';
+            boosterPointPolygonFileData.value = '[]';
+            boosterLocationErrorInfos.value = [];
+            boosterFile.value = [];
+            fieldFanDataStore.boosterFile = [];
+            if (data && data.code === 200) {
+                boosterPointLoading.value = false;
+                // 校验成功！
+                if (data.data) {
+                    boosterPointFileData.value =
+                        typeof data.data === 'string' ? JSON.parse(data.data) : data.data;
+                    getFileDataToHandle(
+                        file,
+                        boosterPointFileData.value,
+                        boosterPointFileData.value.length,
+                    );
+                }
+            } else {
+                boosterPointLoading.value = false;
+                // 接口失败情况，存在校验信息情况下
+                boosterPointFileList.value = [];
+                boosterPointFileData.value = [];
+                boosterPointPolygonFileData.value = [];
+                boosterLocationRef.value.deleteItem();
+                fieldFanDataStore.boosterFile = [];
+                if (data.data) {
+                    boosterLocationErrorInfos.value = data.data.split('/n');
+                }
+            }
+        } catch (error) {
+            boosterPointLoading.value = false;
+            boosterPointFileList.value = [];
+            boosterPointFileData.value = [];
+            boosterPointPolygonFileData.value = [];
+            boosterLocationRef.value.deleteItem();
+        }
+    };
+    // 升压站/开关站点位文件上传
+    const upFileList = async (file) => {
+        console.log('删除时候是否请求这个');
+        boosterPointFileList.value = [file];
+        boosterPointFileInfo.value = [];
+        if (!fieldFanDataStore.pointData.length) {
+            message.error('请先上传场区坐标文件');
+            return false;
+        }
+        boosterPointLoading.value = true;
+        if (file.name.toLocaleLowerCase().indexOf('.xlsx') > -1) {
+            proFormatExcelFile(file);
+        } else {
+            const result = await proFormatKMLFile(file);
+            // console.log(result, '除excel文件外的数据情况');
+        }
+
+        // (通知校验表单风机)
+    };
+    const getFanDisabled = (value) => {
+        // console.log(value);
+        // 场区组件删除文件，需要关闭风机上传按钮功能
+        clearBoosterDataEvent();
+        fanDisabled.value = value;
+    };
+    // 下载模板文件
+    const downLoadFile = (path) => {
+        window.open(path);
+    };
+    // 风机数据清空
+    const clearBoosterDataEvent = () => {
+        console.log('进来了吗？');
+        boosterFile.value = [];
+        boosterPointFileList.value = [];
+        boosterPointFileInfo.value = [];
+        boosterPointFileData.value = [];
+        boosterPointPolygonFileData.value = [];
+        boosterLocationErrorInfos.value = [];
+        fieldFanDataStore.boosterFile = [];
+        try {
+            boosterLocationRef.value.deleteItem(0);
+        } catch (error) {}
+        eventBus.emit('uploadBooster', { data: [], key: props.mapKey });
+        emits('clearValidateFan');
+    };
+    watch(
+        () => boosterFile.value.length,
+        () => {
+            if (!boosterFile.value.length) {
+                // 用户删除风机文件，对应的风机坐标数据也要删除
+                boosterPointFileData.value = [];
+                boosterPointPolygonFileData.value = [];
+                fieldFanDataStore.boosterFile = [];
+                // fanDisabled.value = false;
+                eventBus.emit('uploadBooster', { data: [], key: props.mapKey });
+                eventBus.emit('uploadBoosterPolygon', { data: [], key: props.mapKey });
+            }
+        },
+    );
+    watch(
+        () => fieldFanDataStore.pointData,
+        () => {
+            fanDisabled.value = !fieldFanDataStore.pointData.length;
+        },
+        {
+            deep: true,
+            immediate: true,
+        },
+    );
+    onBeforeMount(() => {
+        // 场区为文件传入，并且有拐点数据，开放上传按钮
+        eventBus.on('fanDisabled', getFanDisabled);
+        // 监听场区文件删除，需要清除风机数据
+        eventBus.on('clearFanData', clearBoosterDataEvent);
+    });
+    onBeforeUnmount(() => {
+        eventBus.off('fanDisabled', getFanDisabled);
+    });
+    defineExpose({
+        boosterPointFileData,
+        boosterPointPolygonFileData,
+        boosterPointFileInfo,
+        boosterFile,
+        boosterLocationRef,
+    });
+</script>
+<style scoped lang="scss">
+    @import '../fieldPoint/fieldPoint.scss';
+</style>

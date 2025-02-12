@@ -119,36 +119,51 @@
         });
     };
     // 添加多边形拐点
-    const addPolygon = async (pointData, type) => {
+    const addPolygon = async (pointData, type, key) => {
+        console.log(key);
         areaPolygon.value = 0;
         points = formatPolygonData(pointData);
-        // console.log(points);
         if (!map) {
             await onInitMap();
         }
         const allMarkers = map.getOverlays();
-        // console.log(allMarkers, '获取所有的拐点');
         allMarkers.length &&
             allMarkers.forEach((item) => {
-                if (item.options && item.options.type === 'point') {
-                    map.removeOverLay(item);
+                if (key) {
+                    if (item.options.customKey === key) {
+                        map.removeOverLay(item);
+                    }
+                } else {
+                    if (item.options && item.options.type === type) {
+                        map.removeOverLay(item);
+                    }
                 }
             });
         if (points[0]) {
             if (points[0].length > 1) {
                 points.map((ele) => {
-                    // console.log(ele);
-                    const polygon = new T.Polygon([ele], {
+                    const styleObj = {
                         color: publicDataStore.headActiveKey == 'light' ? '#FF8411' : '#24D28F',
                         weight: 2,
                         opacity: 1,
                         fillColor: publicDataStore.headActiveKey == 'light' ? '#FF8411' : '#24D28F',
                         fillOpacity: 0.1,
                         type: 'point',
-                    });
+                    };
+                    if (type == 'fanPolygon') {
+                        // 如果是风机的封闭区域，需要把多边形处理成其他颜色
+                        styleObj.color = '#fcba5f';
+                        styleObj.fillColor = '#fcba5f';
+                        styleObj.type = 'fanPolygon';
+                    } else if (type == 'boosterPolygon') {
+                        styleObj.color = '#7df9ff';
+                        styleObj.fillColor = '#7df9ff';
+                        styleObj.type = 'boosterPolygon';
+                        styleObj.customKey = key;
+                    }
+                    const polygon = new T.Polygon([ele], styleObj);
                     const handler = new T.PolygonTool(map, {});
                     areaPolygon.value += handler.getArea(polygon.getLngLats()[0]);
-                    console.log(handler.getArea(polygon.getLngLats()[0]), '场区拐点面积');
                     map.addOverLay(polygon);
                 });
                 // 多维数组情况下需要转换成一维数组
@@ -255,7 +270,7 @@
             });
     };
     // 添加风机标注点
-    const addMarkerFan = async (fanData, type) => {
+    const addMarkerFan = async (fanData, type, key) => {
         if (!map) {
             await onInitMap();
         }
@@ -265,12 +280,26 @@
             iconSize: markTypeOptions[type]['iconSize'],
         });
         const allMarkers = map.getOverlays();
-        // console.log(allMarkers, '获取所有的风机');
+        console.log(allMarkers, '获取所有的风机', key);
         allMarkers.length &&
             allMarkers.forEach((item) => {
-                if (item.options && item.options.type === type) {
-                    map.removeOverLay(item);
+                if (key) {
+                    console.log(item.options.customKey, key)
+                    if (item.options && item.options.customKey === key) {
+                        map.removeOverLay(item);
+                    }
+                } else {
+                    if (item.options && item.options.type === type) {
+                        map.removeOverLay(item);
+                    }
                 }
+                // if (item.options && item.options.type === type) {
+                //     if (key && item.options.customKey === key) {
+                //         map.removeOverLay(item);
+                //     } else {
+                //         map.removeOverLay(item);
+                //     }
+                // }
             });
         if (props.showWinInfo) {
             fanData.forEach((ele, eleIndex) => {
@@ -301,6 +330,7 @@
                 icon: icon,
                 // zIndexOffset: 100,
                 info: fanData[i].info ? fanData[i].info : '',
+                customKey: key,
             });
             marker.on('click', function ({ type, target, lnglat, containerPoint }) {
                 console.log(
@@ -325,14 +355,12 @@
     // 添加线(要求二维数据)
     const addLine = async (lineData) => {
         const allMarkers = map.getOverlays();
-        console.log(allMarkers, '获取所有的拐点');
         allMarkers.length &&
             allMarkers.forEach((item) => {
                 if (item.options && item.options.type === 'line') {
                     map.removeOverLay(item);
                 }
             });
-        console.log('slfdkjdskjf', lineData);
         for (let i = 0; i < lineData.length; i++) {
             const subLinePoints = [];
             const element = lineData[i];
@@ -341,7 +369,6 @@
                 let sublnglat = new T.LngLat(element2[0], element2[1]);
                 subLinePoints.push(sublnglat);
             }
-            console.log(subLinePoints, 'subLinePoints');
             let line = new T.Polyline(subLinePoints, {
                 color: publicDataStore.headActiveKey == 'light' ? '#FF8411' : '#24D28F',
                 weight: 2,
@@ -353,7 +380,8 @@
             map.addOverLay(line);
         }
         zoom.value = 15;
-        map.centerAndZoom(new T.LngLat(lineData[0][0][0], lineData[0][0][1]), zoom.value);
+        lineData.length &&
+            map.centerAndZoom(new T.LngLat(lineData[0][0][0], lineData[0][0][1]), zoom.value);
     };
 
     const onInitMap = async () => {
@@ -439,10 +467,7 @@
                 console.log(data, '事件传过来的备选风机data');
                 data && addMarkerFan(data, 'fan1');
             });
-            eventBus.on('uploadBooster', (data) => {
-                console.log(data, '事件传过来的升压站data');
-                data && addMarkerFan(data, 'booster');
-            });
+            
             eventBus.on('uploadTower', (data) => {
                 console.log(data, '事件传过来的测风塔data');
                 data && addMarkerFan(data, 'tower');
@@ -465,6 +490,18 @@
             eventBus.on('uploadLine', (data) => {
                 console.log('事件传过来的line数据');
                 data && addLine(data);
+            });
+            eventBus.on('uploadFanPolygon', (data) => {
+                console.log(data, '事件传过来的风机多边形data');
+                data && addPolygon(data, 'fanPolygon');
+            });
+            eventBus.on('uploadBooster', (data) => {
+                console.log(data, '事件传过来的升压站data');
+                data && addMarkerFan(data.data, 'booster', data.key);
+            });
+            eventBus.on('uploadBoosterPolygon', (data) => {
+                console.log(data, '事件传过来的升压站多边形data', data.key);
+                data && addPolygon(data.data, 'boosterPolygon', data.key);
             });
         });
     });
@@ -494,6 +531,8 @@
         eventBus.off('setFanInfo');
         eventBus.off('updateShowHidden');
         eventBus.off('uploadLine');
+        eventBus.off('uploadFanPolygon');
+        eventBus.off('uploadBoosterPolygon');
     });
     defineExpose({
         resizeMapView,

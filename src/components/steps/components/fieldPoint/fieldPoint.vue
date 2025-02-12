@@ -2,14 +2,14 @@
     <!-- 批量导入逻辑 -->
     <div class="left-indent" v-show="props.pointType == 0" v-loading="[pointAreaLoading, true]">
         <p class="line-download">
-            <span>点击这里先</span>
+            <span>说明：支持xlsx/kmz/kml/ovkml格式数据，xlsx数据需</span>
             <a href="javascript:;" @click.stop="downLoadFile(templatePath['point'])"
-                >下载导入模板.xlsx</a
+                >下载数据模板.xlsx</a
             >
         </p>
         <Upload
             ref="pointLocationRef"
-            :fileTypes="'xlsx,kml,kmz'"
+            :fileTypes="'xlsx,kml,kmz,ovkml'"
             v-model:defaultFiles="pointFile"
             :fileSizeMessage="'每个文件最大限制为5M'"
             :fileTypeMessage="'请上传.xlsx格式模板数据文件'"
@@ -67,6 +67,8 @@
     import { coverPoints } from '@/api/modules/base.js';
     import usefieldFanDataStore from '@/pinia/modules/fieldFanData';
     import JSZip from 'jszip';
+    import { formatKMLFileEvent } from '@/utils/formatKMLFile';
+    import { message } from 'ant-design-vue';
     let fieldFanDataStore = usefieldFanDataStore();
     const handlePointRef = ref(null);
     const pointLocationRef = ref(null);
@@ -128,75 +130,80 @@
             return [];
         }
     };
-    // 场区坐标文件上传
-    const upPointFileList = async (file) => {
-        console.log(file, 'files-------------');
-        if (file.name.indexOf('.kmz') > -1) {
-            kmzFileEvent(file);
+
+    // 场区坐标文件预处理
+    const proFormatKMLFile = async (file) => {
+        let kmlResultData = null;
+        const handleKmlFileData = (kmlResultData) => {
+            // 文件存在有效数据，进行下面特殊格式处理
+            const datas = [];
+            kmlResultData.polygonData.map((ele, eleIndex) => {
+                ele.length &&
+                    ele.map((subEle) => {
+                        datas.push({
+                            regionCode: eleIndex + 1,
+                            longitude: subEle[1],
+                            latitude: subEle[0],
+                        });
+                    });
+            });
+            getFileDataToHandle(file, {
+                data: datas,
+            });
+        };
+        // kmz格式文件处理，解压出kml文件
+        const kmzFileEvent = async (fileParams) => {
+            const jszip = new JSZip();
+            const jszipResult = await jszip.loadAsync(fileParams);
+            // 找到kmz中kml文件索引值
+            const kmlFileIndex = Object.keys(jszipResult.files).findIndex(
+                (ele) => ele.indexOf('.kml') > -1
+            );
+            if (kmlFileIndex == -1) {
+                message.error('导入数据需为单个或多个封闭区域数据，请重新上传！');
+                pointLocationRef.value.deleteItem();
+                return false;
+            }
+            const kmlFile = Object.values(jszipResult.files)[kmlFileIndex];
+            if (kmlFile) {
+                const kmlText = await kmlFile.async('text');
+                kmlResultData = formatKMLFileEvent(kmlText);
+                if (kmlResultData.polygonData && kmlResultData.polygonData.length) {
+                    handleKmlFileData(kmlResultData);
+                } else {
+                    message.error('导入数据需为单个或多个封闭区域数据，请重新上传！');
+                    pointLocationRef.value.deleteItem();
+                }
+            }
+        };
+
+        if (file.name.toLocaleLowerCase().indexOf('.kmz') > -1) {
+            await kmzFileEvent(file);
             return false;
-        } else if (file.name.indexOf('.kml') > -1) {
+        } else if (file.name.toLocaleLowerCase().indexOf('.kml') > -1 || file.name.toLocaleLowerCase().indexOf('.ovkml') > -1) {
             const reader = new FileReader();
             reader.onload = function (e) {
                 const kmlText = e.target.result;
-                formatKML(kmlText);
+                kmlResultData = formatKMLFileEvent(kmlText);
+                if (kmlResultData.polygonData && kmlResultData.polygonData.length) {
+                    handleKmlFileData(kmlResultData);
+                } else {
+                    message.error('导入数据需为单个或多个封闭区域数据，请重新上传！');
+                    pointLocationRef.value.deleteItem();
+                }
             };
             reader.readAsText(file);
-            return false;
         }
-        // pointAreaLoading.value = true;
-        // 腾讯地图数据重置
-        tdMapPointData.value = [];
-        // 场区坐标文件重置
-        pointFileList.value = [];
-        // 场区坐标文件解析数据重置
-        pointFileData.value = [];
-        // 场区坐标文件信息重置
-        pointFileInfo.value = [];
-        pointFile.value = [];
-        fieldFanDataStore.pointFile = [];
-        eventBus.emit('clearFanData');
-        // fanPointFileData.value = []; // 风机点位数据置空 (通知风机组件数据清空)
-        pointErrorInfos.value = []; // 风机点位错误信息重置
+    };
+    const proFormatExcelFile = async (file) => {
         const formData = new FormData();
         formData.append('file', file);
         formData.append('uniqueIdentification', fieldFanDataStore.uniqueIdentificationUUID);
         try {
             const data = await checkAreaPointData(formData);
             if (data && (data.code === 200 || data.code === 10030006)) {
-                pointFileList.value = [file];
-                pointErrorInfos.value = [];
-                pointAreaLoading.value = false;
-                // 天地图经纬度数据格式处理
-                if (data.data && data.data.length) {
-                    pointFileData.value = data.data;
-                    const pointDataObj = {};
-                    data.data.map((ele) => {
-                        if (!pointDataObj[ele.regionCode]) {
-                            pointDataObj[ele.regionCode] = [];
-                        }
-                        pointDataObj[ele.regionCode].push([ele.latitude, ele.longitude]);
-                    });
-                    fieldFanDataStore.pointData = data.data;
-
-                    tdMapPointData.value = Object.values(pointDataObj);
-                    pointFile.value.push(file);
-                    fieldFanDataStore.pointFile.push(file);
-                    // 上传至华为云获取文件线上路径
-                    let uploadResult = await obsUpload.uploadFile(
-                        file,
-                        sessionStorage.getItem('obsFilePath'),
-                    );
-                    console.log(uploadResult);
-                    console.log('----------------');
-
-                    pointFileInfo.value.push({
-                        fileName: file.name,
-                        filePath: uploadResult.obsPath,
-                        suffix: '.' + file.name.split('.')[file.name.split('.').length - 1],
-                    });
-                    emits('checkFormValidateFields');
-                    eventBus.emit('uploadPoint', tdMapPointData.value);
-                }
+                // 后台解析成功后拿到数据进行后续处理
+                getFileDataToHandle(file, data);
                 // 存在校验信息情况下
                 if (data.msg) {
                     pointErrorInfos.value = data.msg.split('/n');
@@ -214,9 +221,66 @@
         } catch (error) {
             pointAreaLoading.value = false;
         }
+    };
+    // 拿到文件的数据进行相应的处理
+    const getFileDataToHandle = async (file, data) => {
+        pointFileList.value = [file];
+        pointErrorInfos.value = [];
+        pointAreaLoading.value = false;
+        // 天地图经纬度数据格式处理
+        if (data.data && data.data.length) {
+            pointFileData.value = data.data;
+            console.log(data.data, '后台解析出来的数据结果！');
+            const pointDataObj = {};
+            data.data.map((ele) => {
+                if (!pointDataObj[ele.regionCode]) {
+                    pointDataObj[ele.regionCode] = [];
+                }
+                pointDataObj[ele.regionCode].push([ele.latitude, ele.longitude]);
+            });
+            fieldFanDataStore.pointData = data.data;
+
+            tdMapPointData.value = Object.values(pointDataObj);
+            pointFile.value.push(file);
+            fieldFanDataStore.pointFile.push(file);
+            // 上传至华为云获取文件线上路径
+            let uploadResult = await obsUpload.uploadFile(
+                file,
+                sessionStorage.getItem('obsFilePath'),
+            );
+            console.log('----------------', uploadResult);
+
+            pointFileInfo.value.push({
+                fileName: file.name,
+                filePath: uploadResult.obsPath,
+                suffix: '.' + file.name.split('.')[file.name.split('.').length - 1],
+            });
+            eventBus.emit('uploadPoint', tdMapPointData.value);
+        }
         emits('checkFormValidateFields');
-        // formRef.value.validateFields(['pointType']);
-        // （手动验证表单场区）
+    };
+    // 场区坐标文件上传
+    const upPointFileList = async (file) => {
+        // 腾讯地图数据重置
+        tdMapPointData.value = [];
+        // 场区坐标文件重置
+        pointFileList.value = [];
+        // 场区坐标文件解析数据重置
+        pointFileData.value = [];
+        // 场区坐标文件信息重置
+        pointFileInfo.value = [];
+        pointFile.value = [];
+        fieldFanDataStore.pointFile = [];
+        eventBus.emit('clearFanData');
+        // fanPointFileData.value = []; // 风机点位数据置空 (通知风机组件数据清空)
+        pointErrorInfos.value = []; // 风机点位错误信息重置
+
+        if (file.name.indexOf('.xlsx') == -1) {
+            const result = await proFormatKMLFile(file);
+            console.log(result, '除excel文件外的数据情况');
+        } else {
+            proFormatExcelFile(file);
+        }
     };
     // 手动输入
     const updatePointData = async (data) => {
@@ -251,18 +315,6 @@
             eventBus.emit('fanDisabled', true);
         }
     };
-    // kml、kmz文件解析
-    const kmzFileEvent = (file) => {
-        const jszip = new JSZip();
-        jszip.loadAsync(file).then(async (zip) => {
-            const file = Object.values(zip.files)[0];
-            if (file) {
-                file.async('text').then(function (text) {
-                    formatKML(text);
-                });
-            }
-        });
-    };
     const formatKML = (kmlText) => {
         const parser = new DOMParser();
         const kmlDom = parser.parseFromString(kmlText, 'text/xml');
@@ -295,8 +347,9 @@
                 // 需要过滤横向纵向参考线数据
                 if (
                     (parentEleDescTag &&
-                    parentEleDescTag.textContent !== 'Grid Line' &&
-                    parentEleDescTag.textContent !== 'Grid Line - Minor') || !parentEleDescTag
+                        parentEleDescTag.textContent !== 'Grid Line' &&
+                        parentEleDescTag.textContent !== 'Grid Line - Minor') ||
+                    !parentEleDescTag
                 ) {
                     const coordinates = lineMark.getElementsByTagName('coordinates')[0].textContent;
                     const lineDataArr = coordinates.split(' ').filter((ele) => ele && ele !== '\n');
@@ -315,15 +368,18 @@
                     const element1 = element[i];
                     const [longitude, latitude] = element1.split(',');
                     if (longitude * 1 > 0 && latitude * 1 > 0) {
-                        subFormatLineData.push([longitude * 1, latitude*1]);
+                        subFormatLineData.push([longitude * 1, latitude * 1]);
                     }
                 }
                 if (subFormatLineData.length) {
-                    if (subFormatLineData[0][0] == subFormatLineData.at(-1)[0] && subFormatLineData[0][1] == subFormatLineData.at(-1)[1]) {
+                    if (
+                        subFormatLineData[0][0] == subFormatLineData.at(-1)[0] &&
+                        subFormatLineData[0][1] == subFormatLineData.at(-1)[1]
+                    ) {
                         // 代表是一个封闭面，可以渲染成多边形，数据的经纬度位置调换
-                        subFormatLineData.forEach(subArray => {
+                        subFormatLineData.forEach((subArray) => {
                             [subArray[0], subArray[1]] = [subArray[1], subArray[0]];
-                        })
+                        });
                         formatAreaData.push(subFormatLineData);
                     } else {
                         // 代表线段数据
@@ -336,7 +392,7 @@
             console.log(formatLineData, '处理完的线数据');
             formatLineData.length && eventBus.emit('uploadLine', formatLineData);
         } else if (polygonMarks.length) {
-            console.log(polygonMarks)
+            console.log(polygonMarks);
             // 代表面数据
             for (let i = 0; i < polygonMarks.length; i++) {
                 const polygonMark = polygonMarks[i];
@@ -353,7 +409,7 @@
                         let element = polygonDataArr[index];
                         element = element.split(',').filter((ele) => ele && ele !== '\n');
                         console.log(element);
-                        subPolygonDataArr.push([element[1],element[0]]);
+                        subPolygonDataArr.push([element[1], element[0]]);
                     }
                     console.log(subPolygonDataArr);
                 }
@@ -361,7 +417,6 @@
             }
             console.log(polygonData);
             polygonData.length && eventBus.emit('uploadPoint', polygonData);
-
         }
     };
     watch(

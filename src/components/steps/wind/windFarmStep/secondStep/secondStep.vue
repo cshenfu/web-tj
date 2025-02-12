@@ -440,6 +440,12 @@
                         >
                     </a-select>
                 </a-form-item>
+                <a-form-item label="进站道路占地" name="landAcquisitionType" class="form-item-margin">
+                    <a-radio-group v-model:value="formState.landAcquisitionType">
+                        <a-radio :value="0">永久征地</a-radio>
+                        <a-radio :value="1">长期征地</a-radio>
+                    </a-radio-group>
+                </a-form-item>
                 <a-form-item label="环评报告" name="isEiaReport" class="form-item-margin">
                     <a-radio-group
                         v-model:value="formState.isEiaReport"
@@ -684,6 +690,7 @@
         dirtyLevel: 0, //电网污秽等级
         sendOutUnitPrice: '', // 送出工程单价
         sendOutType: 1, // 送出工程接入方式 1架空线路 2电缆铺设
+        landAcquisitionType: 0, // 进站道路占地 0永久征地 1长期征地
     });
     const waitHandle = [
         // 'anemometerTowerFile',
@@ -994,6 +1001,13 @@
                 message: '请选择电网污秽等级',
             },
         ],
+        landAcquisitionType: [
+            {
+                required: true,
+                trigger: ['change'],
+                message: '请选择进站道路占地',
+            },
+        ]
     };
     // 避让区域文件上传Ref
     const avoidAreasReportRef = ref(null);
@@ -1238,6 +1252,7 @@
                 dirtyLevel,
                 sendOutUnitPrice,
                 sendOutType,
+                landAcquisitionType
             } = result.data;
             formState.value = {
                 substationRatedVoltage: substationRatedVoltage,
@@ -1258,6 +1273,7 @@
                 id,
                 sendOutUnitPrice: sendOutUnitPrice,
                 sendOutType: sendOutType || 1,
+                landAcquisitionType: landAcquisitionType || 0,
             };
             // 没有额定电压，选取默认
             if (!formState.value.substationRatedVoltage) {
@@ -1538,16 +1554,6 @@
     const setDefaultsubstationRatedVoltage = async () => {
         if (sessionStorage.getItem('currentProjectCapacity')) {
             let value = 110;
-            // currentProjectCapacity.value = sessionStorage.getItem('currentProjectCapacity');
-            // if (currentProjectCapacity.value >= 5 && currentProjectCapacity.value < 12.5) {
-            //     value = 10;
-            // } else if (currentProjectCapacity.value >= 12.5 && currentProjectCapacity.value < 30) {
-            //     value = 35;
-            // } else if (currentProjectCapacity.value >= 30 && currentProjectCapacity.value < 140) {
-            //     value = 110;
-            // } else if (currentProjectCapacity.value >= 140 && currentProjectCapacity.value <= 500) {
-            //     value = 220;
-            // }
             if (publicDataStore.createProjectMode == 2) {
                 // 分散式
                 if (currentProjectCapacity.value >= 5 && currentProjectCapacity.value < 12.5) {

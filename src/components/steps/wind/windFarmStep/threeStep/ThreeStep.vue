@@ -47,6 +47,7 @@
         getThreeStepParam,
         getUserThreeStepParam,
         submitThreeStepParam, // 获取第三步骤默认值
+        getThreeStepDynamicParam, // 获取第三步骤动态参数
     } from '@/api/modules/wind/threeStep';
     import {
         saveFormData,
@@ -80,6 +81,7 @@
             min: 1000,
             max: 2000,
             type: '设备相关',
+            codeNum: publicDataStore.createProjectMode == 2 ? '000007' : '000005'
         },
         {
             name: '塔筒单价',
@@ -90,6 +92,7 @@
             min: 5000,
             max: 15000,
             type: '设备相关',
+            codeNum: publicDataStore.createProjectMode == 2 ? '000008' : '000006'
         },
         {
             name: '主变单价',
@@ -100,6 +103,7 @@
             min: 47000,
             max: 55000,
             type: '设备相关',
+            codeNum: '000009',
         },
         {
             name: '箱变单价',
@@ -110,6 +114,7 @@
             min: 90,
             max: 110,
             type: '设备相关',
+            codeNum: '000010',
         },
         {
             name: '无功率补偿装置SVG单价',
@@ -120,6 +125,7 @@
             min: 66000,
             max: 77000,
             type: '设备相关',
+            codeNum: '000011',
         },
         {
             name: '送出工程总费用',
@@ -142,6 +148,7 @@
             max: 80,
             type: '设备相关',
             show: sessionStorage.getItem('energyStorage') == 1, // 只有储能系统为自建情况下才显示
+            codeNum: '000012',
         },
         {
             name: '项目资金比例',
@@ -152,6 +159,7 @@
             min: 20,
             max: 100,
             type: '资金及费率',
+            codeNum: '000001',
         },
         {
             name: '长期贷款利率',
@@ -162,6 +170,7 @@
             min: 0,
             max: 20,
             type: '资金及费率',
+            codeNum: '000002',
         },
         {
             name: '短期贷款利率',
@@ -172,6 +181,7 @@
             min: 0,
             max: 20,
             type: '资金及费率',
+            codeNum: '000003',
         },
         {
             name: '基本预备费费率',
@@ -182,7 +192,8 @@
             min: 1,
             max: 3,
             type: '预备费',
-            isParseFloat: 2
+            isParseFloat: 2,
+            codeNum: '000004',
         },
         {
             name: '上网电价（含税）',
@@ -404,6 +415,7 @@
             min: 25000,
             max: 800000,
             type: '用地',
+            codeNum: '000013',
         },
         {
             name: '长期征地费',
@@ -414,6 +426,7 @@
             min: 10500,
             max: 200000,
             type: '用地',
+            codeNum: '000014',
         },
         {
             name: '永久征地补偿费',
@@ -424,6 +437,7 @@
             min: 105000,
             max: 300000,
             type: '用地',
+            codeNum: '000015',
         },
         {
             name: '临时用地租用费',
@@ -434,6 +448,7 @@
             min: 500,
             max: 8000,
             type: '用地',
+            codeNum: '000016',
         },
         {
             name: '土地使用税',
@@ -444,6 +459,7 @@
             min: 3000,
             max: 15000,
             type: '用地',
+            codeNum: '000017',
         },
         {
             name: '土地复垦费',
@@ -454,6 +470,7 @@
             min: 40000,
             max: 180000,
             type: '用地',
+            codeNum: '000018',
         },
         {
             name: '青苗补偿费',
@@ -464,6 +481,7 @@
             min: 12000,
             max: 35000,
             type: '用地',
+            codeNum: '000019',
         },
         {
             name: '青苗补偿占用面积',
@@ -485,6 +503,7 @@
             min: 8000,
             max: 20000,
             type: '用地',
+            codeNum: '000020',
         },
         {
             name: '林地林木占用面积',
@@ -506,6 +525,7 @@
             min: 2500,
             max: 66700,
             type: '用地',
+            codeNum: '000021',
         },
         {
             name: '耕地占用面积',
@@ -634,15 +654,33 @@
     };
     // 第三步参数默认值显示
     const onInitParam = async () => {
-        const data = await getThreeStepParam(sessionStorage.getItem('projectID'));
+        const data = await getThreeStepDynamicParam(publicDataStore.createProjectMode == 1 ? 1 : 4 ,sessionStorage.getItem('projectID'));
         console.log(data);
         if (data && data.code == 200) {
-            const requiredData = data.data;
+            const requiredData = data.data.projectDetailRespDTO;
+            const requiredDynamicData = data.data.projectCostRespDTOList;
+            console.log(requiredDynamicData);
             dataSource.value.map((ele, eleIndex) => {
-                ele.default =
+                const indexFromCodeNum = requiredDynamicData.findIndex(
+                    (item) => item.code == ele.codeNum,
+                );
+                if (indexFromCodeNum != -1) {
+                    console.log('动态', ele.dataIndex, ele.name);
+                    // 代表是动态参数
+                    ele.default = requiredDynamicData[indexFromCodeNum].defaultValue;
+                    ele.min = requiredDynamicData[indexFromCodeNum].minValue;
+                    ele.max = requiredDynamicData[indexFromCodeNum].maxValue;
+                    ele.name = requiredDynamicData[indexFromCodeNum].name;
+                } else {
+                    ele.default =
                     requiredData[ele.dataIndex] == null
                         ? '系统自动计算'
                         : requiredData[ele.dataIndex];
+                }
+                // ele.default =
+                //     requiredData[ele.dataIndex] == null
+                //         ? '系统自动计算'
+                //         : requiredData[ele.dataIndex];
                 // 送出工程总费用字段特殊处理 后台返回-1需要渲染成特殊文字
                 // if (ele.dataIndex == 'sendOutTotalPrice') {
                 //     ele.default =
