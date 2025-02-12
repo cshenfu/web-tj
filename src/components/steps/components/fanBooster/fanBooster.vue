@@ -50,6 +50,8 @@
     import { getPolygonCenterPoint } from '@/utils/getPolygonCenterPoint';
     import { checkPointInAreaUtils } from '@/utils/checkPointInAreaUtils';
     import { message } from 'ant-design-vue';
+    import { coverPoints } from '@/api/modules/base.js';
+import { contentQuotesLinter } from 'ant-design-vue/es/_util/cssinjs/linters';
     let fieldFanDataStore = usefieldFanDataStore();
     const props = defineProps({
         pointType: {
@@ -65,8 +67,8 @@
             default: 0, // 0是中心点，1是封闭区域
         },
         mapKey: {
-            type: String,
-            default: '', // 用户渲染多个地图时候，数据之间不会相互影响
+            type: Number,
+            default: 0, // 用户渲染多个地图时候，数据之间不会相互影响
         },
     });
     const emits = defineEmits(['checkFormValidateFields']);
@@ -82,7 +84,7 @@
     const boosterPointPolygonFileData = ref([]); // 升压站封闭区域多边形数据
     // 拿到文件数据后进行相应的处理
     const getFileDataToHandle = async (file, data, isPoint) => {
-        // console.log(data, '场区数据', fieldFanDataStore.pointData);
+        console.log(fieldFanDataStore.pointData, data, '场区数据', isPoint);
         const polygonPointData = []; // 场区数据
         for (let index = 0; index < fieldFanDataStore.pointData.length; index++) {
             const polygonPointDataItem = [
@@ -141,17 +143,17 @@
             // if (boosterFile.value.length) {
             //     eventBus.emit('uploadBoosterPolygon', {data: [], key: props.mapKey});
             // }
-            eventBus.emit('uploadBooster', { data: data, key: props.mapKey });
+            eventBus.emit('uploadBooster', { data: data, key: 'boosterMap' + props.mapKey });
         } else {
             boosterPointPolygonFileData.value = data;
             // console.log(data, '风机多边形区域数据');
-            eventBus.emit('uploadBoosterPolygon', { data: data, key: props.mapKey });
+            eventBus.emit('uploadBoosterPolygon', { data: data, key: 'boosterMap' + props.mapKey });
             // eventBus.emit('uploadBooster', centerPointArr);
             // eventBus.emit('uploadBooster', {data: [], key: props.mapKey});
         }
 
         boosterFile.value.push(file);
-        fieldFanDataStore.boosterFile.push(file);
+        fieldFanDataStore.boosterFile[props.mapKey] = file;
         // 上传至华为云获取文件线上路径
         let uploadResult = await obsUpload.uploadFile(file, sessionStorage.getItem('obsFilePath'));
         console.log('+++++++++++++++++');
@@ -171,12 +173,16 @@
         let kmlResultData = null;
         const handleKmlFileData = (kmlResultData) => {
             // 文件存在有效数据，进行下面特殊格式处理
-            const isPoint = kmlResultData.pointData.length > 0;
+            const isPoint = props.boosterLocationHandleForm == 0;
             let originData = [];
             let datas = [];
             originData = isPoint ? kmlResultData.pointData : kmlResultData.polygonData;
-            if (!originData.length) {
+            console.log(isPoint, kmlResultData, originData);
+            if ((isPoint && kmlResultData.polygonData.length) || (!isPoint && kmlResultData.pointData.length) || isPoint && kmlResultData.pointData.length > 1 || !isPoint && kmlResultData.polygonData.length > 1) {
                 message.error(`导入数据需为单个${props.boosterLocationHandleForm == 0 ? '点' : '封闭区域'}数据，请重新上传！`);
+                boosterPointLoading.value = false;
+                clearBoosterDataEvent();
+                console.log(fieldFanDataStore);
                 return false;
             }
             if (originData.length) {
@@ -194,6 +200,8 @@
                 }
                 // console.log(datas);
                 getFileDataToHandle(file, datas, isPoint);
+            } else {
+                
             }
         };
         // kmz格式文件处理，解压出kml文件
@@ -220,6 +228,7 @@
                 } else {
                     message.error(`导入数据需为单个${props.boosterLocationHandleForm == 0 ? '点' : '封闭区域'}数据，请重新上传！`);
                     boosterLocationRef.value.deleteItem();
+                    return false;
                 }
             }
         };
@@ -242,9 +251,9 @@
                         handleKmlFileData(kmlResultData);
                     } else {
                         message.error(`导入数据需为单个${props.boosterLocationHandleForm == 0 ? '点' : '封闭区域'}数据，请重新上传！`);
-                        // boosterPointLoading.value = false;
-                        // boosterLocationRef.value.deleteItem();
-                        handleKmlFileData(kmlResultData);
+                        boosterPointLoading.value = false;
+                        boosterLocationRef.value.deleteItem();
+                        // handleKmlFileData(kmlResultData);
                     }
                 } else {
                     // 代表应该传封闭区域文件
@@ -282,17 +291,43 @@
             boosterPointPolygonFileData.value = '[]';
             boosterLocationErrorInfos.value = [];
             boosterFile.value = [];
-            fieldFanDataStore.boosterFile = [];
+            fieldFanDataStore.boosterFile[props.mapKey] = null;
             if (data && data.code === 200) {
                 boosterPointLoading.value = false;
                 // 校验成功！
                 if (data.data) {
-                    boosterPointFileData.value =
+                    console.log(data.data);
+                    let resultData  =
                         typeof data.data === 'string' ? JSON.parse(data.data) : data.data;
-                    getFileDataToHandle(
+                    let resultPolygonData = [];
+                        if (props.boosterLocationHandleForm == 0) {
+                        // 代表中心点形式，文件内数据只能有一个点位
+                        if (resultData.length !== 1) {
+                            // 需要拦截后续操作，并且给用户提示
+                            message.error('导入数据需为单个点数据，请重新上传！');
+                            return false;
+                        }
+                    } else {
+                        // 代表封闭区域形式，文件内数据至少有三个点位
+                        if (resultData.length < 3) {
+                            // 需要拦截后续操作，并且给用户提示
+                            message.error('导入数据需至少为三个点数据，请重新上传！');
+                            return false;
+                        } else {
+                            // resultData数据需要改造
+                            console.log(resultData);
+                            for (let index = 0; index < resultData.length; index++) {
+                                const element = resultData[index];
+                                resultPolygonData.push([element.latitude * 1, element.longitude * 1])
+                            }
+                        }
+                    }
+                    boosterPointFileData.value = resultPolygonData.length ? [resultPolygonData] : resultData;
+                    console.log(boosterPointFileData.value);
+                        getFileDataToHandle(
                         file,
                         boosterPointFileData.value,
-                        boosterPointFileData.value.length,
+                        resultData.length == 1,
                     );
                 }
             } else {
@@ -302,7 +337,7 @@
                 boosterPointFileData.value = [];
                 boosterPointPolygonFileData.value = [];
                 boosterLocationRef.value.deleteItem();
-                fieldFanDataStore.boosterFile = [];
+                fieldFanDataStore.boosterFile[props.mapKey] = null;
                 if (data.data) {
                     boosterLocationErrorInfos.value = data.data.split('/n');
                 }
@@ -353,11 +388,14 @@
         boosterPointFileData.value = [];
         boosterPointPolygonFileData.value = [];
         boosterLocationErrorInfos.value = [];
-        fieldFanDataStore.boosterFile = [];
+        // fieldFanDataStore.boosterFile = [];
+        fieldFanDataStore.boosterFile[props.mapKey] = null;
+        console.log(fieldFanDataStore.boosterFile);
         try {
             boosterLocationRef.value.deleteItem(0);
         } catch (error) {}
-        eventBus.emit('uploadBooster', { data: [], key: props.mapKey });
+        eventBus.emit('uploadBooster', { data: [], key:'boosterMap' + props.mapKey });
+        eventBus.emit('uploadBoosterPolygon', { data: [], key:'boosterMap' + props.mapKey });
         emits('clearValidateFan');
     };
     watch(
@@ -367,10 +405,12 @@
                 // 用户删除风机文件，对应的风机坐标数据也要删除
                 boosterPointFileData.value = [];
                 boosterPointPolygonFileData.value = [];
-                fieldFanDataStore.boosterFile = [];
+                // fieldFanDataStore.boosterFile = [];
+                fieldFanDataStore.boosterFile[props.mapKey] = null;
+                console.log(fieldFanDataStore.boosterFile);
                 // fanDisabled.value = false;
-                eventBus.emit('uploadBooster', { data: [], key: props.mapKey });
-                eventBus.emit('uploadBoosterPolygon', { data: [], key: props.mapKey });
+                eventBus.emit('uploadBooster', { data: [], key:'boosterMap' + props.mapKey });
+                eventBus.emit('uploadBoosterPolygon', { data: [], key:'boosterMap' + props.mapKey });
             }
         },
     );
@@ -387,8 +427,8 @@
     onBeforeMount(() => {
         // 场区为文件传入，并且有拐点数据，开放上传按钮
         eventBus.on('fanDisabled', getFanDisabled);
-        // 监听场区文件删除，需要清除风机数据
-        eventBus.on('clearFanData', clearBoosterDataEvent);
+        // 监听场区文件删除，需要清除升压站数据
+        eventBus.on('clearBoosterData', clearBoosterDataEvent);
     });
     onBeforeUnmount(() => {
         eventBus.off('fanDisabled', getFanDisabled);

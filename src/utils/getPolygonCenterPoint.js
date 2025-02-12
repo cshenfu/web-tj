@@ -1,4 +1,4 @@
-export function getPolygonCenterPoint(polygonData) {
+export function getPolygonCenterPoint (polygonData) {
     let point = {};
     let maxLongitude, maxLatitude, minLongitude, minLatitude;
     maxLongitude = polygonData[0][1];

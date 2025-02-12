@@ -295,8 +295,8 @@
                                             :boosterLocationHandleForm="
                                                 formState.boosterLocationHandleForm
                                             "
-                                            :mapKey="'boosterMap' + itemIndex"
-                                            @checkFormValidateFields="checkFormValidateFieldsFan"
+                                            :mapKey="itemIndex"
+                                            @checkFormValidateFields="checkFormValidateFieldsBooster"
                                             @clearValidateFan="clearValidateFan"
                                         ></fanBooster>
                                         <a-select
@@ -541,7 +541,7 @@
 <script setup>
     import dayjs from 'dayjs';
     import { useDebounceFn } from '@vueuse/core';
-    import { reactive, ref, onMounted, watch, h, nextTick, onBeforeMount } from 'vue';
+    import { reactive, ref, onMounted, watch, h, nextTick, onBeforeMount, createVNode } from 'vue';
     import { useRoute } from 'vue-router';
     import fanClassify from '../../../components/fanClassify/fanClassify.vue';
     import uploadImg from '../../../components/uploadImg/uploadImg.vue';
@@ -825,6 +825,7 @@
         }
     };
     let validateCheckBestIsSelect = async (_rule, value) => {
+        console.log('手动触发进来了吗？');
         // 检查formState.boosterStationLocations中best为1的，返回数组
         const bestValue = formState.value.boosterStationLocations.filter(
             (item) => item.isBest === 1,
@@ -836,7 +837,23 @@
             if (bestValue.length > 1) {
                 return Promise.reject('最优只能选择一个');
             } else {
-                return Promise.resolve();
+                // 如果是导入数据模式，需要检查文件是否上传
+                let keyResult = true;
+                if (fanBoosterRef.value) {
+                    for (let index = 0; index < fanBoosterRef.value.length; index++) {
+                        const fanBoosterRefElement = fanBoosterRef.value[index];
+                        console.log(fanBoosterRefElement);
+                        if (!fanBoosterRefElement.boosterPointFileData.length) {
+                            keyResult = false;
+                        }
+                    }
+                }
+                if (keyResult) {
+                    return Promise.resolve();
+                } else {
+                    return Promise.reject('请完整上传所需文件');
+                }
+                
             }
         }
     };
@@ -1162,11 +1179,25 @@
             }
         }
         if (formState.value.boosterLocation && fieldFanDataStore.pointData.length >= 1) {
-            const result = await checkPointInAreaEvent();
-            if (!result) {
-                message.error('升压站点位不在场区范围内，请重新录入');
-                return false;
+            console.log(fanBoosterRef.value);
+            if (fanBoosterRef.value) {
+                for (let index = 0; index < fanBoosterRef.value.length; index++) {
+                    const fanBoosterRefEle = fanBoosterRef.value[index];
+                    // boosterPointFileData,
+                    // boosterPointPolygonFileData,
+                    // boosterPointFileInfo,
+                    // boosterFile,
+                    // boosterLocationRef,
+                    console.log(fanBoosterRefEle.boosterPointFileData);
+                }
+            } else {
+                const result = await checkPointInAreaEvent();
+                if (!result) {
+                    message.error('升压站点位不在场区范围内，请重新录入');
+                    return false;
+                }
             }
+            
         }
         // 本期规划小于30，若勾选自建需要提示：暂不支持小于30MW自建储能，如有问题可联系平台客服
         // if (formState.value.currentProjectCapacity < 30 && formState.value.energyStorage == 1) {
@@ -1473,7 +1504,7 @@
         }
         // 将整理好的入参，通过接口传给后台
         console.log(params);
-        // return false;
+        return false;
         checkFormLoading.value = true;
         // 临时缓存 存储类型(用于第三步控制储能设备费是否显示)
         sessionStorage.setItem('energyStorage', formState.value.energyStorage);
@@ -1669,6 +1700,10 @@
     const checkFormValidateFieldsFan = () => {
         formRef.value.validateFields(['fanLocation']);
     };
+    const checkFormValidateFieldsBooster = () => {
+        console.log('尽量');
+        formRef.value.validateFields();
+    }
     // 清除风机表单验证
     const clearValidateFan = () => {
         formRef.value.clearValidate('fanLocation');
@@ -2008,8 +2043,8 @@
     };
     // 升压站数据格式事件切换（中心点还是封闭区域）
     const changeBoosterLocationHandleForm = (value) => {
-        console.log(value);
-        if (fieldFanDataStore.boosterFile.length) {
+        const fieldFanDataStoreBoosterFiles = fieldFanDataStore.boosterFile.filter(ele => !!ele)
+        if (fieldFanDataStoreBoosterFiles.length) {
             // 代表原来已经传过文件了，切换后需要重新上传文件，需要提醒用户
             Modal.confirm({
                 title: '温馨提醒',
@@ -2021,11 +2056,14 @@
                     '切换后，需要重新上传文件，确定切换吗？',
                 ),
                 cancelText: '再考虑下',
+                cancelButtonProps: { style: 'background: #fff !important'},
                 okText: '确定',
                 onOk() {
-                    submitEvent();
+                    // 需要清空所有升压站数据
+                    eventBus.emit('clearBoosterData');
                 },
                 onCancel() {
+                    formState.value.boosterLocationHandleForm = value.target.value == 0 ? 1 : 0;
                     console.log('Cancel');
                 },
             });

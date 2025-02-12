@@ -2,7 +2,9 @@ $primary-color: var(--theme);
 $primary-light-color: var(--themeLight);
 $primary-gradation-color: var(--themeGradation);
 $illustrate-color: #7C8294;
-
+:deep(.ant-modal-confirm-btns button) {
+    background-color: #fff !important;
+}
 .frist-step-form {
     width: 820px;
     margin: 0 auto;
@@ -27,6 +29,10 @@ $illustrate-color: #7C8294;
     :deep(.handle-point-control-left .ant-select-item) {
         font-size: 12px;
     }
+    :deep(.ant-input-number-disabled) {
+        background: transparent;
+    }
+    
     
     .flex-horizontal {
         display: flex;
