@@ -139,6 +139,9 @@
             eventBus.emit('uploadFanPolygon', data);
             eventBus.emit('uploadFan', centerPointArr);
         }
+        console.log(data, polygonPointData, centerPointArr, '给后台的数据格式');
+        // 封闭区域给中心点数据，反之给点数据
+        fanPointFileData.value = centerPointArr.length ? centerPointArr : data;
         
         fanFile.value.push(file);
         fieldFanDataStore.fanFile.push(file);

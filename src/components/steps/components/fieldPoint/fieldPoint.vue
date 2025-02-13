@@ -426,6 +426,8 @@
             if (!pointFile.value.length) {
                 fieldFanDataStore.pointFile = [];
                 fieldFanDataStore.pointData = [];
+                fieldFanDataStore.pointPolygonFileData = [];
+                fieldFanDataStore.pointPolygonData = [];
                 eventBus.emit('uploadPoint', []);
                 eventBus.emit('uploadFan', []);
                 eventBus.emit('uploadLine', []);

@@ -177,7 +177,7 @@
                             <span>个升压站点位</span>
                             <a-radio-group
                                 class="handle-point-control-right"
-                                style="top: 38px"
+                                style="top: 38px; z-index: 0"
                                 button-style="solid"
                                 v-model:value="formState.boosterLocationHandleForm"
                                 @change="changeBoosterLocationHandleForm"
@@ -194,7 +194,7 @@
                         <!-- 手动录入形式——升压站 -->
                         <div
                             class="boosterStationLocations-group boosterStationLocations-group-dark"
-                            v-if="formState.boosterLocationHandleType == 0"
+                            v-show="formState.boosterLocationHandleType == 0"
                         >
                             <a-flex
                                 justify="flex-start"
@@ -221,7 +221,7 @@
                                         placeholder="请输入经度坐标"
                                         v-model:value="item.lng"
                                         autocomplete="off"
-                                        @blur="checkStationLocations"
+                                        @blur="checkStationLocations(itemIndex)"
                                     />
                                 </a-form-item>
                                 <a-form-item
@@ -244,7 +244,7 @@
                                         placeholder="请输入纬度坐标"
                                         v-model:value="item.lat"
                                         autocomplete="off"
-                                        @blur="checkStationLocations"
+                                        @blur="checkStationLocations(itemIndex)"
                                     />
                                 </a-form-item>
                                 <a-form-item
@@ -276,7 +276,7 @@
                         </div>
 
                         <!-- 文件导入形式——升压站 -->
-                        <div class="boosterStationLocations-group" v-else>
+                        <div class="boosterStationLocations-group" v-show="formState.boosterLocationHandleType == 1">
                             <div v-for="(item, itemIndex) in formState.boosterStationLocations">
                                 <a-form-item
                                     :rules="[
@@ -296,8 +296,11 @@
                                                 formState.boosterLocationHandleForm
                                             "
                                             :mapKey="itemIndex"
-                                            @checkFormValidateFields="checkFormValidateFieldsBooster"
+                                            @checkFormValidateFields="
+                                                checkFormValidateFieldsBooster
+                                            "
                                             @clearValidateFan="clearValidateFan"
+                                            @clearBooster="clearBoosterDataEvent"
                                         ></fanBooster>
                                         <a-select
                                             class="booster-select"
@@ -399,10 +402,11 @@
                                     <a-input-number
                                         :step="0.000001"
                                         :controls="false"
+                                        :disabled="!fieldFanDataStore.pointData.length"
                                         placeholder="请输入经度坐标"
                                         v-model:value="item.lng"
                                         autocomplete="off"
-                                        @blur="checkStationLocations"
+                                        @blur="checkStationLocations(itemIndex)"
                                     />
                                 </a-form-item>
                                 <a-form-item
@@ -421,10 +425,11 @@
                                     <a-input-number
                                         :step="0.000001"
                                         :controls="false"
+                                        :disabled="!fieldFanDataStore.pointData.length"
                                         placeholder="请输入纬度坐标"
                                         v-model:value="item.lat"
                                         autocomplete="off"
-                                        @blur="checkStationLocations"
+                                        @blur="checkStationLocations(itemIndex)"
                                     />
                                 </a-form-item>
                                 <a-form-item
@@ -468,6 +473,7 @@
                                             :handleDisabled="handleDisabled"
                                             @checkFormValidateFields="checkFormValidateFieldsFan"
                                             @clearValidateFan="clearValidateFan"
+                                            @clearBooster="clearBoosterDataEvent"
                                         ></fanBooster>
                                         <!-- <a-select
                                             class="booster-select"
@@ -831,7 +837,11 @@
             (item) => item.isBest === 1,
         );
         if (!value && value !== 0) {
-            return Promise.reject('请选择是否最优');
+            if (publicDataStore.createProjectMode == 1) {
+                return Promise.reject('请选择是否最优');
+            } else {
+                return Promise.resolve();
+            }
         } else {
             // 检查
             if (bestValue.length > 1) {
@@ -851,9 +861,12 @@
                 if (keyResult) {
                     return Promise.resolve();
                 } else {
-                    return Promise.reject('请完整上传所需文件');
+                    if (formState.value.boosterLocationHandleType == 0) {
+                        return Promise.resolve();
+                    } else {
+                        return Promise.reject('请完整上传所需文件');
+                    }
                 }
-                
             }
         }
     };
@@ -1197,7 +1210,6 @@
                     return false;
                 }
             }
-            
         }
         // 本期规划小于30，若勾选自建需要提示：暂不支持小于30MW自建储能，如有问题可联系平台客服
         // if (formState.value.currentProjectCapacity < 30 && formState.value.energyStorage == 1) {
@@ -1368,11 +1380,14 @@
             }
         };
         // 风机数据处理
+        // (点或中心点数据)
         const fanPoint = fanPointRef.value
             ? typeof fanPointRef.value.fanPointFileData === 'string'
                 ? fanPointRef.value.fanPointFileData
                 : JSON.stringify(fanPointRef.value.fanPointFileData)
             : '[]';
+        // (多边形封闭区域数据)
+        const fanPolygon = fanPointRef.value ? fanPointRef.value.fanPolygonFileData : '[]';
         // 如果有升压站数据,需要转坐标
         let formatBoosterLocationData = [];
         if (formState.value.boosterLocation) {
@@ -1577,98 +1592,177 @@
     // 切换拐点类型事const
     const changePointCount = (count) => {
         handlePointCount.value = count;
-        formState.value.boosterStationLocations = [{}];
-        for (let i = 1; i < count; i++) {
-            formState.value.boosterStationLocations.push({});
-        }
         boosterErrorMsg.value = '';
         if (count == 1) {
             // 升压站个数为1时候需要把后面的文件数据在地图上清空
             eventBus.emit('uploadBooster', { data: [], key: 'boosterMap1' });
             eventBus.emit('uploadBoosterPolygon', { data: [], key: 'boosterMap1' });
+            formState.value.boosterStationLocations.splice(1, 1);
+        } else {
+            formState.value.boosterStationLocations[1] = {};
         }
     };
     // 验证升压站坐标点数据(为了渲染给地图)
-    const checkStationLocations = async () => {
-        console.log(formState.value.boosterStationLocations);
-        const originBoosterData = [];
+    const checkStationLocations = async (itemIndex) => {
+        console.log(formState.value.boosterStationLocations, itemIndex);
+        const originBoosterData = [...formState.value.boosterStationLocations];
         const originData = [];
-        // 判断有效点位是否存在，存在再进行后续点位逻辑判断
-        const countNumPoint = formState.value.boosterStationLocations.filter(
-            (ele) => ele.lng && ele.lat,
-        );
-        if (!countNumPoint.length) {
-            eventBus.emit('uploadBooster', { data: [], key: 'boosterMap0' });
-            return false;
-        } else {
-            // 先把坐标转成经纬度形式
-            const resFormat = await formatLatLng(countNumPoint, 'lng', 'lat');
-            resFormat.length &&
-                resFormat.map((ele) => {
-                    const obj = {};
-                    obj['lng'] = ele['lng'] * 1;
-                    obj['lat'] = ele['lat'] * 1;
-                    originBoosterData.push(obj);
-                });
-            originBoosterData.forEach(async (item) => {
-                item.lng && (item.lng = (item.lng * 1).toFixed(6));
-                item.lat && (item.lat = (item.lat * 1).toFixed(6));
-                if (item.lng && item.lat) {
-                    originData.push({
-                        lng: item.lng * 1,
-                        lat: item.lat * 1,
-                    });
-                }
-            });
-            // 验证升压站点位、开关站点位是否在场区范围内
-            if (originData.length) {
-                let isAllInArea = true;
-                const polygonAreaData = [];
-                let errorPointIndex = 0;
-                if (fieldFanDataStore.pointData.length) {
-                    for (let index = 0; index < fieldFanDataStore.pointData.length; index++) {
-                        const ele = fieldFanDataStore.pointData[index];
-                        const polygonAreaSubData = [ele.longitude * 1, ele.latitude * 1];
-                        polygonAreaData.push(polygonAreaSubData);
-                    }
-                    for (let index = 0; index < originData.length; index++) {
-                        const pointEle = originData[index];
-                        const result = checkPointInAreaUtils(
-                            [pointEle['lng'], pointEle['lat']],
-                            polygonAreaData,
-                        );
-                        console.log(pointEle, '------', result);
-                        if (!result) {
-                            isAllInArea = false;
-                            errorPointIndex = index + 1;
-                            break;
-                        }
-                    }
-                }
-                if (!isAllInArea) {
-                    // 如果存在不在场区的点，需要拦截后续操作，并且给出提示信息
-                    boosterErrorMsg.value = `第${errorPointIndex}个点位不在场区范围内，请重新调整点位坐标`;
-                    // return false;
-                } else {
-                    boosterErrorMsg.value = '';
-                }
+        const effectiveArr = [];
 
-                console.log(fieldFanDataStore.pointData, '---------场区数据', originData);
-                const res = await formatLatLng(originData, 'lng', 'lat');
-                const resultData = [];
-                if (res.length) {
-                    res.map((ele) => {
-                        resultData.push({
+        const checkBoosterInArea = async (point) => {
+            let isAllInArea = true;
+            const polygonAreaData = [];
+            if (fieldFanDataStore.pointData.length) {
+                for (let index = 0; index < fieldFanDataStore.pointData.length; index++) {
+                    const ele = fieldFanDataStore.pointData[index];
+                    const polygonAreaSubData = [ele.longitude * 1, ele.latitude * 1];
+                    polygonAreaData.push(polygonAreaSubData);
+                }
+                const result = await checkPointInAreaUtils(
+                    [point['lng'], point['lat']],
+                    polygonAreaData,
+                );
+                console.log('------', result);
+                if (!result) {
+                    isAllInArea = false;
+                }
+            }
+            return isAllInArea;
+        };
+
+        for (let index = 0; index < originBoosterData.length; index++) {
+            let ele = originBoosterData[index];
+            if (ele.lng && ele.lat) {
+                // 坐标转换成经纬度形式
+                const resFormat = await formatLatLng([ele], 'lng', 'lat');
+                console.log(resFormat);
+                if (resFormat.length) {
+                    ele = {
+                        lng: resFormat[0]['lng'] * 1,
+                        lat: resFormat[0]['lat'] * 1,
+                    };
+                    // 验证是否在场区范围内
+                    const isInAreaResult = await checkBoosterInArea(ele, index);
+                    console.log(isInAreaResult, '是否在场区范围内结果');
+                    if (!isInAreaResult) {
+                        boosterErrorMsg.value = `第${
+                            index + 1
+                        }个点位不在场区范围内，请重新调整点位坐标`;
+                        eventBus.emit('uploadBooster', { data: [], key: 'boosterMap' + index });
+                        break;
+                    } else {
+                        boosterErrorMsg.value = '';
+                        console.log(formState.value.boosterStationLocations[index]);
+                        const obj = {
                             longitude: ele.lng * 1,
                             latitude: ele.lat * 1,
-                        });
-                    });
-                    eventBus.emit('uploadBooster', { data: resultData, key: 'boosterMap0' });
+                        };
+                        // 代表是有效升压站点位数据，需要渲染到地图上
+                        eventBus.emit('uploadBooster', { data: [obj], key: 'boosterMap' + index });
+                    }
                 }
             } else {
-                eventBus.emit('uploadBooster', { data: [], key: 'boosterMap0' });
+                // 不是有效数据，需要在地图上清除对应位置数据
+                eventBus.emit('uploadBooster', { data: [], key: 'boosterMap' + index });
             }
         }
+        // // 判断有效点位是否存在，存在再进行后续点位逻辑判断
+        // for (let index = 0; index < formState.value.boosterStationLocations.length; index++) {
+        //     const ele = formState.value.boosterStationLocations[index];
+        //     if (ele.lng && ele.lat) {
+        //         effectiveArr.push(index);
+        //     }
+        // }
+        // const countNumPoint = formState.value.boosterStationLocations.filter(
+        //     (ele) => ele.lng && ele.lat,
+        // );
+        // console.log(countNumPoint);
+        // if (!effectiveArr.length) {
+        //     eventBus.emit('uploadBooster', { data: [], key: 'boosterMap0' });
+        //     return false;
+        // } else {
+        //     // 先把坐标转成经纬度形式
+        //     // const resFormat = await formatLatLng(countNumPoint, 'lng', 'lat');
+        //     // resFormat.length &&
+        //     //     resFormat.map((ele) => {
+        //     //         const obj = {};
+        //     //         obj['lng'] = ele['lng'] * 1;
+        //     //         obj['lat'] = ele['lat'] * 1;
+        //     //         originBoosterData.push(obj);
+        //     //     });
+        //     // originBoosterData.forEach(async (item) => {
+        //     //     item.lng && (item.lng = (item.lng * 1).toFixed(6));
+        //     //     item.lat && (item.lat = (item.lat * 1).toFixed(6));
+        //     //     if (item.lng && item.lat) {
+        //     //         originData.push({
+        //     //             lng: item.lng * 1,
+        //     //             lat: item.lat * 1,
+        //     //         });
+        //     //     }
+        //     // });
+        //     // 验证升压站点位、开关站点位是否在场区范围内
+        //     if (originData.length) {
+        //         let isAllInArea = true;
+        //         const polygonAreaData = [];
+        //         let errorPointIndex = 0;
+        //         // if (fieldFanDataStore.pointData.length) {
+        //         //     for (let index = 0; index < fieldFanDataStore.pointData.length; index++) {
+        //         //         const ele = fieldFanDataStore.pointData[index];
+        //         //         const polygonAreaSubData = [ele.longitude * 1, ele.latitude * 1];
+        //         //         polygonAreaData.push(polygonAreaSubData);
+        //         //     }
+        //         //     for (let index = 0; index < originData.length; index++) {
+        //         //         const pointEle = originData[index];
+        //         //         const result = checkPointInAreaUtils(
+        //         //             [pointEle['lng'], pointEle['lat']],
+        //         //             polygonAreaData,
+        //         //         );
+        //         //         console.log(pointEle, '------', result);
+        //         //         if (!result) {
+        //         //             isAllInArea = false;
+        //         //             errorPointIndex = index + 1;
+        //         //             break;
+        //         //         }
+        //         //     }
+        //         // }
+        //         // if (!isAllInArea) {
+        //         //     // 如果存在不在场区的点，需要拦截后续操作，并且给出提示信息
+        //         //     boosterErrorMsg.value = `第${errorPointIndex}个点位不在场区范围内，请重新调整点位坐标`;
+        //         //     // return false;
+        //         // } else {
+        //         //     boosterErrorMsg.value = '';
+        //         // }
+
+        //         // console.log(fieldFanDataStore.pointData, '---------场区数据', originData);
+        //         // const res = await formatLatLng(originData, 'lng', 'lat');
+
+        //         // if (res.length) {
+        //         //     console.log(res);
+        //         //     res.map((ele, eleIndex) => {
+        //         //         const resultData = [{
+        //         //             longitude: ele.lng * 1,
+        //         //             latitude: ele.lat * 1,
+        //         //         }];
+        //         //         if (res.length < handlePointCount.value) {
+        //         //             // 代表有效升压站点位数少于升压站点数，需要传索引
+        //         //             console.log(effectiveArr);
+        //         //             // 先把所有升压站点位在地图清空
+        //         //             for (let index = 0; index < handlePointCount; index++) {
+        //         //                 eventBus.emit('uploadBooster', { data: [], key: 'boosterMap'+ index });
+        //         //             }
+        //         //             for (let index = 0; index < effectiveArr.length; index++) {
+        //         //                 const element = effectiveArr[index];
+        //         //                 eventBus.emit('uploadBooster', { data: resultData, key: 'boosterMap'+ element });
+        //         //             }
+        //         //         } else {
+        //         //             eventBus.emit('uploadBooster', { data: resultData, key: 'boosterMap'+ eleIndex });
+        //         //         }
+        //         //     });
+        //         // }
+        //     } else {
+        //         eventBus.emit('uploadBooster', { data: [], key: 'boosterMap0' });
+        //     }
+        // }
     };
     // 切换配置容量占本期比例事件
     const onChangeSelectStorageRatio = () => {
@@ -1703,7 +1797,7 @@
     const checkFormValidateFieldsBooster = () => {
         console.log('尽量');
         formRef.value.validateFields();
-    }
+    };
     // 清除风机表单验证
     const clearValidateFan = () => {
         formRef.value.clearValidate('fanLocation');
@@ -2030,20 +2124,68 @@
 
     //升压站数据录入方式事件切换（手动录入还是导入数据）
     const changeBoosterLocationHandleType = (value) => {
-        if (value == 0 && formState.value.boosterLocationHandleForm == 1) {
-            // 手动录入方式需要把封闭区域置灰，手动切换到中心点
-            formState.value.boosterLocationHandleForm = 0;
+        let key = true;
+        if (value == 1) {
+            // 代表切换到导入数据，需要判断原来是否手动录入过点位
+            console.log(formState.value.boosterStationLocations);
+            const effectiveData = formState.value.boosterStationLocations.filter((ele) => ele && ele.lng && ele.lat);
+            console.log(effectiveData);
+            if (effectiveData.length) {
+                key = false;
+            }
+        } else {
+            // 代表切换到手动录入，需要判断原来是否导入过点位
+            if (fanBoosterRef.value && fanBoosterRef.value.length) {
+                for (let index = 0; index < fanBoosterRef.value.length; index++) {
+                    const fanBoosterRefEle = fanBoosterRef.value[index];
+                    console.log(fanBoosterRefEle.boosterPointFileData);
+                    if (fanBoosterRefEle.boosterPointFileData && fanBoosterRefEle.boosterPointFileData.length) {
+                        key = false;
+                    }
+                }
+            }
         }
-        // 需要把升压站数据进行重置
-        console.log(formState.value.boosterStationLocations);
-        formState.value.boosterStationLocations.length &&
-            formState.value.boosterStationLocations.forEach((item) => {
-                item = {};
-            });
+        console.log(value);
+        // 切换前先判断是否已经有数据，如果有需要提醒用户。
+        !key && Modal.confirm({
+            title: '温馨提醒',
+            content: createVNode(
+                'div',
+                {
+                    style: '',
+                },
+                '切换后，已有数据将会置空，确定切换吗？',
+            ),
+            autoFocusButton: null,
+            cancelText: '再考虑下',
+            cancelButtonProps: { style: 'background: #fff !important' },
+            okText: '确定',
+            onOk() {
+                // 需要清空所有升压站数据
+                eventBus.emit('clearBoosterData');
+                formRef.value.validateFields();
+                console.log(formState.value.boosterStationLocations);
+            },
+            onCancel() {
+                formState.value.boosterLocationHandleType = value == 1 ? 0 : 1;
+                // formState.value.boosterLocationHandleForm = value.target.value == 0 ? 1 : 0;
+                console.log('Cancel');
+            },
+        });
+        // if (value == 0 && formState.value.boosterLocationHandleForm == 1) {
+        //     // 手动录入方式需要把封闭区域置灰，手动切换到中心点
+        //     formState.value.boosterLocationHandleForm = 0;
+        // }
+        // // 需要把升压站数据进行重置
+        // console.log(formState.value.boosterStationLocations);
+        // formState.value.boosterStationLocations.length &&
+        //     formState.value.boosterStationLocations.forEach((item) => {
+        //         item = {};
+        //     });
     };
     // 升压站数据格式事件切换（中心点还是封闭区域）
     const changeBoosterLocationHandleForm = (value) => {
-        const fieldFanDataStoreBoosterFiles = fieldFanDataStore.boosterFile.filter(ele => !!ele)
+        const fieldFanDataStoreBoosterFiles = fieldFanDataStore.boosterFile.filter((ele) => !!ele);
         if (fieldFanDataStoreBoosterFiles.length) {
             // 代表原来已经传过文件了，切换后需要重新上传文件，需要提醒用户
             Modal.confirm({
@@ -2056,7 +2198,7 @@
                     '切换后，需要重新上传文件，确定切换吗？',
                 ),
                 cancelText: '再考虑下',
-                cancelButtonProps: { style: 'background: #fff !important'},
+                cancelButtonProps: { style: 'background: #fff !important' },
                 okText: '确定',
                 onOk() {
                     // 需要清空所有升压站数据
@@ -2070,8 +2212,20 @@
             eventBus.emit('uploadBooster', { data: [], key: 'boosterMap0' });
         }
     };
-
+    // 删除场区文件数据，升压站数据需要手动清空
+    const clearBoosterDataEvent = () => {
+        fieldFanDataStore.boosterFile = [];
+        const arrs = JSON.parse(JSON.stringify(formState.value.boosterStationLocations));
+        for (let index = 0; index < arrs.length; index++) {
+            let element = arrs[index];
+            console.log(element);
+            element = {};
+        }
+        formState.value.boosterStationLocations = [...arrs];
+        console.log(formState.value.boosterStationLocations, '处理完的值');
+    }
     watch([() => formState.value.fanLocation], () => {
+        console.log('进来风机验证阶段');
         if (formState.value.fanLocation == 0) {
             // 需要清除风机数据
             eventBus.emit('clearFanData');

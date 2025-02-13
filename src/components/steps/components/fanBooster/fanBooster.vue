@@ -50,8 +50,6 @@
     import { getPolygonCenterPoint } from '@/utils/getPolygonCenterPoint';
     import { checkPointInAreaUtils } from '@/utils/checkPointInAreaUtils';
     import { message } from 'ant-design-vue';
-    import { coverPoints } from '@/api/modules/base.js';
-import { contentQuotesLinter } from 'ant-design-vue/es/_util/cssinjs/linters';
     let fieldFanDataStore = usefieldFanDataStore();
     const props = defineProps({
         pointType: {
@@ -381,7 +379,7 @@ import { contentQuotesLinter } from 'ant-design-vue/es/_util/cssinjs/linters';
     };
     // 风机数据清空
     const clearBoosterDataEvent = () => {
-        console.log('进来了吗？');
+        console.log('进来了吗？通知清除升压站数据信息');
         boosterFile.value = [];
         boosterPointFileList.value = [];
         boosterPointFileInfo.value = [];
@@ -391,6 +389,7 @@ import { contentQuotesLinter } from 'ant-design-vue/es/_util/cssinjs/linters';
         // fieldFanDataStore.boosterFile = [];
         fieldFanDataStore.boosterFile[props.mapKey] = null;
         console.log(fieldFanDataStore.boosterFile);
+        emits('clearBooster');
         try {
             boosterLocationRef.value.deleteItem(0);
         } catch (error) {}
