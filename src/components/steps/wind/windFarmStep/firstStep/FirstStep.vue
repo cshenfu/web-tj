@@ -1519,7 +1519,7 @@
         }
         // 将整理好的入参，通过接口传给后台
         console.log(params);
-        return false;
+        // return false;
         checkFormLoading.value = true;
         // 临时缓存 存储类型(用于第三步控制储能设备费是否显示)
         sessionStorage.setItem('energyStorage', formState.value.energyStorage);
