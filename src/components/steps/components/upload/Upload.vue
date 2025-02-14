@@ -316,7 +316,7 @@
     const updateFileData = (data) => {
         nextTick(() => {
             fileList.value = [];
-            console.log(data);
+            // console.log(data);
             // data && data.length && data.map(ele => {
             //     fileList.value.push({
             //         ...ele,
@@ -328,10 +328,10 @@
             if (data && data.length) {
                 for (let index = 0; index < data.length; index++) {
                     const ele = data[index];
-                    console.log(ele, {
-                        ...ele,
-                        name: ele.fileName,
-                    });
+                    // console.log(ele, {
+                    //     ...ele,
+                    //     name: ele.fileName,
+                    // });
                     fileList.value.push({
                         ...ele,
                         name: ele.fileName,
@@ -340,7 +340,7 @@
                     fileType.value = ele.fileSuffix
                         ? ele.fileSuffix.split('.')[1]
                         : ele.fileName.split('.')[1];
-                    console.log(fileList.value);
+                    // console.log(fileList.value);
                 }
             }
         });

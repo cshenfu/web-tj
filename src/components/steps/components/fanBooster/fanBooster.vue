@@ -144,13 +144,14 @@
             eventBus.emit('uploadBooster', { data: data, key: 'boosterMap' + props.mapKey });
         } else {
             boosterPointPolygonFileData.value = data;
-            // console.log(data, '风机多边形区域数据');
+            console.log(data, '风机多边形区域数据', centerPointArr);
             eventBus.emit('uploadBoosterPolygon', { data: data, key: 'boosterMap' + props.mapKey });
             // eventBus.emit('uploadBooster', centerPointArr);
             // eventBus.emit('uploadBooster', {data: [], key: props.mapKey});
         }
-
+        boosterFile.value = [];
         boosterFile.value.push(file);
+        // boosterFile.value = [file];
         fieldFanDataStore.boosterFile[props.mapKey] = file;
         // 上传至华为云获取文件线上路径
         let uploadResult = await obsUpload.uploadFile(file, sessionStorage.getItem('obsFilePath'));
@@ -160,11 +161,10 @@
             filePath: uploadResult.obsPath,
             suffix: '.' + file.name.split('.')[file.name.split('.').length - 1],
         });
-        boosterPointFileData.value = data;
+        boosterPointFileData.value = isPoint ? data : centerPointArr;
         console.log('最后的升压站数据', boosterPointFileData.value);
-   
-        emits('checkFormValidateFields');
         boosterPointLoading.value = false;
+        emits('checkFormValidateFields');
     };
     // kml文件预处理
     const proFormatKMLFile = async (file) => {
@@ -283,6 +283,15 @@
         formData.append('file', file);
         formData.append('coordinates', JSON.stringify(fieldFanDataStore.pointData));
         formData.append('uniqueIdentification', fieldFanDataStore.uniqueIdentificationUUID);
+        // 数据重置
+        const clearFileAndData = () => {
+            boosterPointLoading.value = false;
+            boosterPointFileList.value = [];
+            boosterPointFileData.value = [];
+            boosterPointPolygonFileData.value = [];
+            boosterLocationRef.value.deleteItem();
+        }
+        
         try {
             const data = await checkPointInArea(formData);
             boosterPointFileData.value = '[]';
@@ -291,7 +300,6 @@
             boosterFile.value = [];
             fieldFanDataStore.boosterFile[props.mapKey] = null;
             if (data && data.code === 200) {
-                boosterPointLoading.value = false;
                 // 校验成功！
                 if (data.data) {
                     console.log(data.data);
@@ -303,6 +311,7 @@
                         if (resultData.length !== 1) {
                             // 需要拦截后续操作，并且给用户提示
                             message.error('导入数据需为单个点数据，请重新上传！');
+                            clearFileAndData();
                             return false;
                         }
                     } else {
@@ -310,6 +319,7 @@
                         if (resultData.length < 3) {
                             // 需要拦截后续操作，并且给用户提示
                             message.error('导入数据需至少为三个点数据，请重新上传！');
+                            clearFileAndData();
                             return false;
                         } else {
                             // resultData数据需要改造
@@ -329,23 +339,14 @@
                     );
                 }
             } else {
-                boosterPointLoading.value = false;
-                // 接口失败情况，存在校验信息情况下
-                boosterPointFileList.value = [];
-                boosterPointFileData.value = [];
-                boosterPointPolygonFileData.value = [];
-                boosterLocationRef.value.deleteItem();
+                clearFileAndData();
                 fieldFanDataStore.boosterFile[props.mapKey] = null;
                 if (data.data) {
                     boosterLocationErrorInfos.value = data.data.split('/n');
                 }
             }
         } catch (error) {
-            boosterPointLoading.value = false;
-            boosterPointFileList.value = [];
-            boosterPointFileData.value = [];
-            boosterPointPolygonFileData.value = [];
-            boosterLocationRef.value.deleteItem();
+            clearFileAndData();
         }
     };
     // 升压站/开关站点位文件上传
@@ -357,7 +358,7 @@
             message.error('请先上传场区坐标文件');
             return false;
         }
-        boosterPointLoading.value = true;
+        // boosterPointLoading.value = true;
         if (file.name.toLocaleLowerCase().indexOf('.xlsx') > -1) {
             proFormatExcelFile(file);
         } else {
@@ -407,6 +408,7 @@
                 // fieldFanDataStore.boosterFile = [];
                 fieldFanDataStore.boosterFile[props.mapKey] = null;
                 console.log(fieldFanDataStore.boosterFile);
+                emits('checkFormValidateFields');
                 // fanDisabled.value = false;
                 eventBus.emit('uploadBooster', { data: [], key:'boosterMap' + props.mapKey });
                 eventBus.emit('uploadBoosterPolygon', { data: [], key:'boosterMap' + props.mapKey });
