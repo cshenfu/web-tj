@@ -1210,12 +1210,6 @@
             if (fanBoosterRef.value) {
                 for (let index = 0; index < fanBoosterRef.value.length; index++) {
                     const fanBoosterRefEle = fanBoosterRef.value[index];
-                    // boosterPointFileData,
-                    // boosterPointPolygonFileData,
-                    // boosterPointFileInfo,
-                    // boosterFile,
-                    // boosterLocationRef,
-                    console.log(fanBoosterRefEle.boosterPointFileData);
                 }
             } else {
                 const result = await checkPointInAreaEvent();
@@ -1225,19 +1219,6 @@
                 }
             }
         }
-        // 本期规划小于30，若勾选自建需要提示：暂不支持小于30MW自建储能，如有问题可联系平台客服
-        // if (formState.value.currentProjectCapacity < 30 && formState.value.energyStorage == 1) {
-        //     Modal.warning({
-        //         title: '温馨提示',
-        //         content: h('div', { class: 'modal-content-div' }, [
-        //             h('p', `暂不支持小于30MW自建储能，如有问题可联系平台客服`),
-        //             h('p', { class: 'modal-content-desc' }, `平台客服：155-6259-8617`),
-        //         ]),
-        //         okText: '知道了',
-        //         onOk: () => {},
-        //     });
-        //     return false;
-        // }
         return true;
     };
     const getDistance = (lng1, lat1, lng2, lat2) => {
@@ -1408,7 +1389,6 @@
         // 如果有升压站数据,需要转坐标
         console.log(formState.value.boosterStationLocations, '升压站点位数据');
         let formatBoosterLocationData = [];
-        let boosterStationPointList = []; // 升压站封闭区域数据
         if (formState.value.boosterLocation) {
             if (formState.value.boosterLocationHandleType == 0) {
                 // 如果是手动录入形式
