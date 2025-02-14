@@ -284,7 +284,6 @@
         allMarkers.length &&
             allMarkers.forEach((item) => {
                 if (key) {
-                    console.log(item.options.customKey, key)
                     if (item.options && item.options.customKey === key) {
                         map.removeOverLay(item);
                     }
@@ -467,7 +466,7 @@
                 console.log(data, '事件传过来的备选风机data');
                 data && addMarkerFan(data, 'fan1');
             });
-            
+
             eventBus.on('uploadTower', (data) => {
                 console.log(data, '事件传过来的测风塔data');
                 data && addMarkerFan(data, 'tower');
