@@ -8,7 +8,7 @@
             <div
                 class="step-item"
                 :class="stepCount >= 1 ? 'step-two-active' : 'step-two'"
-                @click.stop="changeStep(1)"
+                @click.stop="stepCount >= 1 ? changeStep(1) : null"
             >
                 <span>2</span>
                 <span>项目建设信息</span>
@@ -16,7 +16,7 @@
             <div
                 class="step-item"
                 :class="stepCount >= 2 ? 'step-three-active' : 'step-three'"
-                @click.stop="onValidateStep(2)"
+                @click.stop="stepCount >= 2 ? onValidateStep(2) : null"
             >
                 <span>3</span>
                 <span>项目投资设置</span>
