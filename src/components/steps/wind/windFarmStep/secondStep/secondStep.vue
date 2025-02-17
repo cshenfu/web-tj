@@ -520,14 +520,14 @@
                 </div>
             </a-flex>
             <a-form-item class="form-btn-footer" :wrapperCol="{ style: { width: '100%' } }">
-                <!-- <a-button @click="nexThreetStep('draft')" class="save-btn" html-type="submit" v-if="isEditOrAdd"
+                <!-- <a-button @click="nextThreetStep('draft')" class="save-btn" html-type="submit" v-if="isEditOrAdd"
                     >保存草稿</a-button
                 >
-                <a-button class="next-step" @click="nexThreetStep('next')" type="primary">下一步</a-button> -->
+                <a-button class="next-step" @click="nextThreetStep('next')" type="primary">下一步</a-button> -->
                 <a-button
                     :disabled="disabled"
                     v-softDog="{
-                        callback: nexThreetStep,
+                        callback: nextThreetStep,
                         params: 'draft',
                         packageType:
                             publicDataStore.createProjectMode == 1
@@ -543,7 +543,7 @@
                     :disabled="disabled"
                     class="next-step"
                     v-softDog="{
-                        callback: nexThreetStep,
+                        callback: nextThreetStep,
                         params: 'next',
                         packageType:
                             publicDataStore.createProjectMode == 1
@@ -1401,7 +1401,7 @@
         }
     };
     // 进入第三步
-    const nexThreetStep = useDebounceFn(async (type) => {
+    const nextThreetStep = useDebounceFn(async (type) => {
         const regex = /:443\/(.*?)\?/;
         let isEdit = route.query.type;
         let result = await validateForm();
