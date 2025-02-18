@@ -7,11 +7,14 @@
         @mouseleave="mouseLeave"
     >
         <div class="customer">
-            <div class="guide-icon" @mouseenter="checkGuideMouseEnter">
-                <a-popover v-model:open="visibleGuide" :placement="isLeft ? 'rightBottom' : 'leftBottom'">
+            <div class="guide-icon" @mouseenter="checkGuideMouseEnter" v-if="!isLogin">
+                <a-popover
+                    v-model:open="visibleGuide"
+                    :placement="isLeft ? 'rightBottom' : 'leftBottom'"
+                >
                     <template #content>
                         <div class="content-service content-service-guide" @click.stop="goJump">
-                            <img style="width: 140px;" src="@/assets/img/guide-page.jpg" alt="">
+                            <img style="width: 140px" src="@/assets/img/guide-page.jpg" alt="" />
                             <p>点击即可在线查看</p>
                         </div>
                     </template>
@@ -21,8 +24,11 @@
                     </div>
                 </a-popover>
             </div>
-            <div class="customer-icon" @mouseenter="checkMouseEnter">
-                <a-popover v-model:open="visible" :placement="isLeft ? 'rightBottom' : 'leftBottom'">
+            <div  :class="isLogin ? 'customer-icon-forLogin' : 'customer-icon'" @mouseenter="checkMouseEnter">
+                <a-popover
+                    v-model:open="visible"
+                    :placement="isLeft ? 'rightBottom' : 'leftBottom'"
+                >
                     <template #content>
                         <div class="content-service">
                             <h5>平台客服电话</h5>
@@ -44,8 +50,11 @@
     </div>
 </template>
 <script setup>
-    import { ref, onMounted, onUnmounted, onUpdated } from 'vue';
+    import { ref, onMounted, onUnmounted, onUpdated, watch } from 'vue';
     import { getCustomer } from '@/api/modules/base.js';
+    import { useRoute, useRouter } from 'vue-router';
+    const isLogin = ref(false);
+    const router = useRouter();
     // 元素变量
     const customerServiceRef = ref(null);
     // 客服信息显隐变量
@@ -72,8 +81,6 @@
     const serviceEleStyle = ref({
         left: -190,
     });
-    // 是否首次显示内容
-    const isFirstShow = ref(true);
     onMounted(() => {
         resizeStyle();
         window.addEventListener('resize', () => {
@@ -100,8 +107,8 @@
     });
     const resizeStyle = () => {
         customEleStyle.value = {
-            top: window.innerHeight - 174 + 'px',
-            left: window.innerWidth - 74 + 'px',
+            top: window.innerHeight - 144 + 'px',
+            left: 8 + 'px',
         };
         if (customEleStyle.value.left < window.innerWidth / 2) {
             serviceEleStyle.value.left = 180 + 'px';
@@ -130,6 +137,9 @@
         showService.value = false;
     };
     const startDrag = (e) => {
+        if (!isLogin.value) {
+            return false;
+        }
         visible.value = false;
         visibleGuide.value = false;
         // 初始化偏移值和拖拽状态
@@ -208,6 +218,15 @@
         sessionStorage.removeItem('pdfReportObjectKey');
         window.open(location.origin + '/pdfPreview');
     };
+    //监听路由
+    watch(
+        () => router.currentRoute.value.path,
+        (nl) => {
+            console.log(nl);
+            isLogin.value = nl.includes('/login') || nl.includes('/register') || nl.includes('/platformLogin');
+        },
+        { immediate: true, deep: true },
+    );
 </script>
 <style scoped lang="scss">
     $primary-color: #036b64;
@@ -224,8 +243,8 @@
             padding: 0;
         }
         .customer {
-            background: #ffffff;
-            box-shadow: 0px 2px 25px 0px rgba(27, 51, 112, 0.1);
+            // background: #ffffff;
+            // box-shadow: 0px 2px 25px 0px rgba(27, 51, 112, 0.1);
             border-radius: 30px;
             transition: all linear 0.2s;
             cursor: pointer;
@@ -257,12 +276,19 @@
                         z-index: auto;
                     }
                 }
-                &:hover {
-                    background: #dfe9e9;
-                    &:first-child::after {
-                        content: none;
-                    }
+                &.customer-icon-forLogin{
+                    width: 60px;
+                    height: 80px;
+                    background: #fff;
+                    border-radius: 12px;
+                    box-shadow: 0px 2px 25px 0px rgba(27,51,112,0.1);
                 }
+                // &:hover {
+                //     background: #dfe9e9;
+                //     &:first-child::after {
+                //         content: none;
+                //     }
+                // }
                 > span {
                     font-size: 12px;
                     margin-top: 4px;
@@ -287,6 +313,7 @@
         .customer-icon {
             font-size: 24px;
         }
+        
     }
     .popover-content {
         display: flex;
@@ -295,10 +322,16 @@
         align-items: center;
         font-size: 12px;
         width: 100%;
+        color: #7C8294;
+        &:hover{
+            span{
+                color: $primary-color;
+            }
+        }
         > img {
             flex: none;
-            width: 17px;
-            height: 19px;
+            width: 18px;
+            height: 20px;
             margin-bottom: 4px;
             -webkit-user-drag: none;
             -moz-user-drag: none;
@@ -342,34 +375,34 @@
             width: 72px;
         }
     }
-    .content-service-guide{
+    .content-service-guide {
         cursor: pointer;
         text-align: center;
-        img{
+        img {
             margin-bottom: 12px;
             border: 2px solid transparent;
         }
-        p{
+        p {
             font-weight: 400;
-            color: #7C8294;
+            color: #7c8294;
             font-size: 12px;
             margin: 0;
         }
-        &:hover{
-            img{
+        &:hover {
+            img {
                 border-color: #036b64;
                 box-sizing: border-box;
             }
-            p{
+            p {
                 color: #036b64;
                 font-weight: 500;
             }
         }
     }
 </style>
-<style>
-    .ant-popover .ant-popover-inner {
+<style scoped>
+    /* .ant-popover .ant-popover-inner {
         background: linear-gradient(180deg, #f7f7fe 0%, #fefeff 100%) !important;
         box-shadow: 0px 2px 25px 0px rgba(27, 51, 112, 0.1);
-    }
+    } */
 </style>

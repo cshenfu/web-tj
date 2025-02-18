@@ -2,7 +2,8 @@
     position: relative;
     width: 100%;
     height: calc(100vh - 44px);
-    background-color: #ffffff;
+    background: url(../../assets/img/platformLogin/login-bg.jpg) no-repeat;
+    background-size: cover;
     .login-bg{
         position: absolute;
         width: 1143px;
@@ -12,14 +13,22 @@
         transition: all linear 0.02s;
     }
     .login-content {
-        height: 100%;
         display: flex;
         align-items: center;
-        justify-content: center;
-        flex-direction: column;
-        width: 382px;
-        float: right;
-        margin-right: calc(100vw / 1440px * 110px);
+        justify-content: space-between;
+        width: 874px;
+        height: 549px;
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        margin: auto;
+        background-color: #fff;
+        border-radius: 12px;
+        .login-content-image{
+            height: 100%;
+        }
         .title {
             height: 18px;
             font-size: 24px;
@@ -36,11 +45,13 @@
                 margin: 0 12px;
             }
         }
-
+        >div{
+            margin-right: 40px;
+        }
         h2 {
             width: 80px;
             height: 10px;
-            background: #eaefff;
+            background: #D0E2CF;
             margin: 60px 0 46px 0;
             position: relative;
             margin-right: auto;
@@ -49,7 +60,7 @@
                 height: 18px;
                 width: 80px;
                 height: 18px;
-                font-size: 20px;
+                font-size: 18px;
                 font-family:
                     PingFangSC,
                     PingFang SC;
@@ -63,19 +74,31 @@
                 top: -13px;
             }
         }
-
+        .login-form-title{
+            margin-bottom: 10px;
+            color: #666666;
+        }
         .submit-btn {
             border: none;
             width: 380px;
             height: 44px;
-            background: linear-gradient(90deg, #3fafa8 0%, #036b64 100%);
-            box-shadow: 0px 5px 18px 0px #9ac4c1;
+            // background: linear-gradient(90deg, #3fafa8 0%, #036b64 100%);
+            background: #F2F4F7;
+            // box-shadow: 0px 5px 18px 0px #9ac4c1;
+            box-shadow: none;
             border-radius: 4px;
-            margin-top: 60px;
+            margin-top: 50px;
             font-weight: bold;
+            color:#7C8294;
+            font-size: 16px;
+            letter-spacing: 0px;
+            &:hover{
+                color: #ffffff;
+                background: linear-gradient(90deg, #3FAFA8 0%, #036B64 100%);
+            }
         }
         :deep(.ant-input-affix-wrapper) {
-            background: #F2F4F7;
+            // background: #F2F4F7;
             border-color: #F2F4F7;
             border-width: 2px;
             box-shadow: none;

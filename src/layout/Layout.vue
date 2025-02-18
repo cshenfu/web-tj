@@ -26,8 +26,9 @@
 </script>
 
 <style lang="scss" scoped>
+$primary-overall-color: var(--themeOverall);
     .ant-layout {
-        background-color: #F5F6FA;
+        background: $primary-overall-color;
         height: calc(100vh);
         overflow: hidden;
         .fix-top{
@@ -49,8 +50,8 @@
     }
 
     .ant-layout-content {
-        // background-color: transparent;
-        background-color: #F5F6FA;
+        background-color: transparent;
+        // background-color: #F5F6FA;
     }
 
     .custom-dark-layout-content {
