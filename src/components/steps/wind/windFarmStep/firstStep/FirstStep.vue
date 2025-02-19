@@ -384,10 +384,11 @@
                             <span>个升压站点位</span> -->
                             <a-radio-group
                                 class="handle-point-control-right"
-                                style="top: 50px"
+                                style="top: 50px; z-index: 0"
                                 button-style="solid"
                                 v-model:value="formState.boosterLocationHandleForm"
                                 size="small"
+                                @change="changeBoosterLocationHandleForm"
                             >
                                 <a-radio-button :value="0">中心点</a-radio-button>
                                 <a-radio-button
@@ -503,12 +504,26 @@
                                             ]"
                                             class="booster-list-item"
                                         >
-                                            <fanBooster
+                                            <!-- <fanBooster
                                                 ref="fanBoosterRef"
                                                 :pointType="formState.pointType"
                                                 :handleDisabled="handleDisabled"
                                                 @checkFormValidateFields="
                                                     checkFormValidateFieldsFan
+                                                "
+                                                @clearValidateFan="clearValidateFan"
+                                                @clearBooster="clearBoosterDataEvent"
+                                            ></fanBooster> -->
+                                            <fanBooster
+                                                ref="fanBoosterRef"
+                                                :pointType="formState.pointType"
+                                                :handleDisabled="handleDisabled"
+                                                :boosterLocationHandleForm="
+                                                    formState.boosterLocationHandleForm
+                                                "
+                                                :mapKey="0"
+                                                @checkFormValidateFields="
+                                                    checkFormValidateFieldsBooster
                                                 "
                                                 @clearValidateFan="clearValidateFan"
                                                 @clearBooster="clearBoosterDataEvent"
@@ -1258,16 +1273,18 @@
             function checkConsistency(arr) {
                 for (let i = 0; i < arr.length; i++) {
                     for (let j = i + 1; j < arr.length; j++) {
-                    if (arr[i].lng === arr[j].lng && arr[i].lat === arr[j].lat) {
-                        return false;
-                    }
+                        if (arr[i].lng === arr[j].lng && arr[i].lat === arr[j].lat) {
+                            return false;
+                        }
                     }
                 }
                 return true;
             }
             if (formState.value.boosterStationLocations.length > 1) {
                 // 多个升压站情况下，需要验证升压站点位是否存在重复情况
-                const checkPropertiesResult = checkConsistency(formState.value.boosterStationLocations);
+                const checkPropertiesResult = checkConsistency(
+                    formState.value.boosterStationLocations,
+                );
                 if (!checkPropertiesResult) {
                     message.error('升压站点位存在重复情况，请重新录入');
                     return false;
@@ -2052,6 +2069,7 @@
                         const isPolygon =
                             infos.userBoosterStationAreaPoint &&
                             JSON.parse(infos.userBoosterStationAreaPoint).length > 0; // 代表之前用户传的是封闭区域
+                        // console.log(isPolygon, '是否是封闭面', fanBoosterRef.value);
                         handlePointCount.value = JSON.parse(infos.boosterStationLocations).length;
                         const resultData = [];
                         for (
@@ -2065,47 +2083,48 @@
                                 longitude: ele.lng * 1,
                                 latitude: ele.lat * 1,
                             });
-                            if (isPolygon) {
-                                // 给升压站组件回显封闭区域数据
-                                fanBoosterRef.value[eleIndex].boosterPointPolygonFileData =
-                                    JSON.parse(infos.userBoosterStationAreaPoint)[eleIndex][
-                                        'boosterStationPointList'
-                                    ];
-                                console.log(
-                                    fanBoosterRef.value[eleIndex].boosterPointPolygonFileData,
-                                );
-                                const formatPolygonData = [];
-                                for (
-                                    let polygonIndex = 0;
-                                    polygonIndex <
-                                    fanBoosterRef.value[eleIndex].boosterPointPolygonFileData
-                                        .length;
-                                    polygonIndex++
-                                ) {
-                                    const polygonEle =
-                                        fanBoosterRef.value[eleIndex].boosterPointPolygonFileData[
-                                            polygonIndex
+                            nextTick(() => {
+                                if (isPolygon) {
+                                    // 给升压站组件回显封闭区域数据
+                                    fanBoosterRef.value[eleIndex].boosterPointPolygonFileData =
+                                        JSON.parse(infos.userBoosterStationAreaPoint)[eleIndex][
+                                            'boosterStationPointList'
                                         ];
-                                    formatPolygonData.push([polygonEle.lat, polygonEle.lng]);
+                                    console.log(
+                                        fanBoosterRef.value[eleIndex].boosterPointPolygonFileData,
+                                    );
+                                    const formatPolygonData = [];
+                                    for (
+                                        let polygonIndex = 0;
+                                        polygonIndex <
+                                        fanBoosterRef.value[eleIndex].boosterPointPolygonFileData
+                                            .length;
+                                        polygonIndex++
+                                    ) {
+                                        const polygonEle =
+                                            fanBoosterRef.value[eleIndex]
+                                                .boosterPointPolygonFileData[polygonIndex];
+                                        formatPolygonData.push([polygonEle.lat, polygonEle.lng]);
+                                    }
+                                    console.log(formatPolygonData);
+                                    // 天地图回显封闭区域数据
+                                    eventBus.emit('uploadBoosterPolygon', {
+                                        data: [formatPolygonData],
+                                        key: 'boosterMap' + eleIndex,
+                                    });
+                                } else {
+                                    // 天地图回显中心点数据
+                                    eventBus.emit('uploadBooster', {
+                                        data: [
+                                            {
+                                                longitude: ele.lng * 1,
+                                                latitude: ele.lat * 1,
+                                            },
+                                        ],
+                                        key: 'boosterMap' + eleIndex,
+                                    });
                                 }
-                                console.log(formatPolygonData);
-                                // 天地图回显封闭区域数据
-                                eventBus.emit('uploadBoosterPolygon', {
-                                    data: [formatPolygonData],
-                                    key: 'boosterMap' + eleIndex,
-                                });
-                            } else {
-                                // 天地图回显中心点数据
-                                eventBus.emit('uploadBooster', {
-                                    data: [
-                                        {
-                                            longitude: ele.lng * 1,
-                                            latitude: ele.lat * 1,
-                                        },
-                                    ],
-                                    key: 'boosterMap' + eleIndex,
-                                });
-                            }
+                            });
                         }
                     } else {
                         formState.value.boosterStationLocations = [{}];

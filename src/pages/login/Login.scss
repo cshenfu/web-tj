@@ -92,9 +92,11 @@
             color:#7C8294;
             font-size: 16px;
             letter-spacing: 0px;
+            transition: all 0.3s;
             &:hover{
                 color: #ffffff;
-                background: linear-gradient(90deg, #3FAFA8 0%, #036B64 100%);
+                background: linear-gradient( 90deg, #0F9B90 0%, #34B280 100%);
+                box-shadow: 0px 5px 18px 0px #9AC4C1;
             }
         }
         :deep(.ant-input-affix-wrapper) {
