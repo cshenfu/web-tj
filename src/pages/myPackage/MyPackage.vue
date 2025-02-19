@@ -188,6 +188,9 @@ $illustrate-color: #7C8294;
   background: #FFFFFF;
   box-shadow: 0px 0px 6px 6px rgba(235, 235, 235, 0.1);
   padding: 24px 0;
+  margin: 16px 0 0 16px;
+  border-radius: 16px 0 0 0;
+  height: calc(100vh - 70px);
 
   .my-package-tab {
     display: flex;
@@ -221,7 +224,7 @@ $illustrate-color: #7C8294;
     display: flex;
     align-items: flex-start;
     justify-content: flex-start;
-    height: 100%;
+    // height: 100%;
     background: $primary-light-color;
     margin: 0 24px;
 

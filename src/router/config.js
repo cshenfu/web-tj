@@ -19,7 +19,7 @@ const STYLEAI_ROUTES = [
                 name: 'Home',
                 component: () => import('@/pages/styleAI/home/Home.vue'),
                 meta: {
-                    title: '风范首页',
+                    title: '首页',
                     parentActiveKey: 'wind',
                     iconActive: 'shouyexuanzhong',
                     icon: 'shouyemoren',
@@ -64,7 +64,7 @@ const STYLEAI_ROUTES = [
                 name: 'project',
                 component: () => import('@/pages/projectManage/windProject/Project.vue'),
                 meta: {
-                    title: '我的项目',
+                    title: '项目',
                     leftMenu: true,
                     iconActive: 'wodexiangmuxuanzhong',
                     icon: 'wodexiangmumoren',
@@ -76,7 +76,7 @@ const STYLEAI_ROUTES = [
                 name: 'draftLists',
                 component: () => import('@/pages/projectManage/windProject/draftProject/DraftList.vue'),
                 meta: {
-                    title: '项目草稿',
+                    title: '草稿',
                     leftMenu: true,
                     iconActive: 'xiangmucaogaoxuanzhong',
                     icon: 'xiangmucaogaomoren',
@@ -147,7 +147,7 @@ const STYLEAI_ROUTES = [
                 name: 'windPackage',
                 component: () => import('@/pages/myPackage/MyPackage.vue'),
                 meta: {
-                    title: '我的服务',
+                    title: '服务',
                     parentActiveKey: 'wind',
                     iconActive: 'fuwuxuanzhong',
                     icon: 'fuwumoren',
@@ -172,7 +172,7 @@ const PHOTOVOLTAICAI_ROUTES = [
             name: 'lightHome',
             component: () => import('@/pages/photovoltaicAI/home/Home.vue'),
             meta: {
-                title: '光御首页',
+                title: '首页',
                 parentActiveKey: 'light',
                 iconActive: 'shouyexuanzhong',
                 icon: 'shouyemoren',
@@ -196,7 +196,7 @@ const PHOTOVOLTAICAI_ROUTES = [
             name: 'pvProject',
             component: () => import('@/pages/projectManage/lightProject/Project.vue'),
             meta: {
-                title: '我的项目',
+                title: '项目',
                 leftMenu: true,
                 iconActive: 'wodexiangmuxuanzhong',
                 icon: 'wodexiangmumoren',
@@ -209,7 +209,7 @@ const PHOTOVOLTAICAI_ROUTES = [
             name: 'pvDraftLists',
             component: () => import('@/pages/projectManage/lightProject/draftProject/DraftList.vue'),
             meta: {
-                title: '项目草稿',
+                title: '草稿',
                 leftMenu: true,
                 iconActive: 'xiangmucaogaoxuanzhong',
                 icon: 'xiangmucaogaomoren',
@@ -260,7 +260,7 @@ const PHOTOVOLTAICAI_ROUTES = [
             name: 'pvPackage',
             component: () => import('@/pages/myPackage/MyPackage.vue'),
             meta: {
-                title: '我的服务',
+                title: '服务',
                 parentActiveKey: 'light',
                 iconActive: 'fuwuxuanzhong',
                 icon: 'fuwumoren',
@@ -305,6 +305,11 @@ export const routes = [{
         path: '/wh/login',
         name: 'login',
         component: () => import('@/pages/login/Login.vue'),
+    },
+    {
+        path: '/wh/platformLogin',
+        name: 'platformLogin',
+        component: () => import('@/pages/login/PlatformLogin.vue'),
     },
     {
         path: '/guide',

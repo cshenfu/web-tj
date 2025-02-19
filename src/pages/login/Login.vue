@@ -1,16 +1,9 @@
 <template>
     <!-- <div class="login-component" v-loading="[formLoading, true]"> -->
     <div class="login-component">
-        <img
-            :style="{ left: loginBgLeft + 'px' }"
-            src="../../assets/img/login/login-bg.png"
-            alt=""
-            class="login-bg"
-        />
         <div class="logo-box">
             <!-- <img src="@/assets/img/login/login-logo-new.png" alt="" /> -->
             <img src="@/assets/img/login/login-logo.png" alt="" />
-            <!-- <span> 中国大唐集团有限公司 </span> -->
         </div>
         <div class="login-content">
             <!-- <div class="title">
@@ -18,10 +11,13 @@
                 <span>风范AI平台</span>
                 <iconpark-icon name="xitongzhuangshi"></iconpark-icon>
             </div> -->
-            <h2></h2>
-            <a-form ref="loginFormRef" :model="loginForm" :rules="rules">
-                <a-form-item label="" name="username" class="input-mobile">
-                    <!-- <a-input
+            <img class="login-content-image" src="../../assets/img/platformLogin/login-platform.png" alt="">
+            <div>
+                <h2></h2>
+                <a-form ref="loginFormRef" :model="loginForm" :rules="rules">
+                    <p class="login-form-title">账号</p>
+                    <a-form-item label="" name="username" class="input-mobile">
+                        <!-- <a-input
                         :allowClear="true"
                         autocomplete="off"
                         v-model:value="loginForm.username"
@@ -29,44 +25,46 @@
                         placeholder="请输入手机号"
                         size="large"
                     /> -->
-                    <a-input
-                        :allowClear="true"
-                        autocomplete="off"
-                        v-model:value.trim="loginForm.username"
-                        placeholder="请输入用户名"
-                        size="large"
-                    />
-                </a-form-item>
-                <a-form-item label="" name="password">
-                    <a-input
-                        autocomplete="off"
-                        :type="isPassword ? 'password' : 'text'"
-                        size="large"
-                        v-model:value.trim="loginForm.password"
-                        placeholder="请输入密码"
-                    >
-                        <template #suffix>
-                            <iconpark-icon
-                                style="cursor: pointer"
-                                @click="isPassword = !isPassword"
-                                :name="isPassword ? 'yincang' : 'xianshi'"
-                            ></iconpark-icon>
-                        </template>
-                    </a-input>
-                </a-form-item>
-                <a-form-item>
-                    <a-button
-                        :disabled="btnDisabled"
-                        class="submit-btn"
-                        html-type="submit"
-                        size="large"
-                        style="width: 100%"
-                        type="primary"
-                        @click="customLogin()"
-                        >登录
-                    </a-button>
-                </a-form-item>
-            </a-form>
+                        <a-input
+                            :allowClear="true"
+                            autocomplete="off"
+                            v-model:value.trim="loginForm.username"
+                            placeholder="请输入账号"
+                            size="large"
+                        />
+                    </a-form-item>
+                    <p class="login-form-title">密码</p>
+                    <a-form-item label="" name="password">
+                        <a-input
+                            autocomplete="off"
+                            :type="isPassword ? 'password' : 'text'"
+                            size="large"
+                            v-model:value.trim="loginForm.password"
+                            placeholder="请输入密码"
+                        >
+                            <template #suffix>
+                                <iconpark-icon
+                                    style="cursor: pointer"
+                                    @click="isPassword = !isPassword"
+                                    :name="isPassword ? 'yincang' : 'xianshi'"
+                                ></iconpark-icon>
+                            </template>
+                        </a-input>
+                    </a-form-item>
+                    <a-form-item>
+                        <a-button
+                            :disabled="btnDisabled"
+                            class="submit-btn"
+                            html-type="submit"
+                            size="large"
+                            style="width: 100%"
+                            type="primary"
+                            @click="customLogin()"
+                            >登录
+                        </a-button>
+                    </a-form-item>
+                </a-form>
+            </div>
         </div>
     </div>
     <CopyRight></CopyRight>
@@ -74,7 +72,16 @@
 
 <script setup>
     import { useDebounceFn } from '@vueuse/core';
-    import { ref, reactive, toRefs, onBeforeMount, onMounted, onBeforeUnmount, watchEffect, computed } from 'vue';
+    import {
+        ref,
+        reactive,
+        toRefs,
+        onBeforeMount,
+        onMounted,
+        onBeforeUnmount,
+        watchEffect,
+        computed,
+    } from 'vue';
     import { login } from '@/api/modules/login';
     import { getObsToken } from '@/api/modules/base';
 
@@ -87,7 +94,7 @@
     import softDog from '../../directive/softDog';
     import eventBus from '../../utils/eventBus';
     import useAreaDataStore from '@/pinia/modules/areaData';
-    import {setThemeVariables,themes} from '@/utils/theme.js';
+    import { setThemeVariables, themes } from '@/utils/theme.js';
     let areaDataStore = useAreaDataStore();
     const btnDisabled = ref(false);
     // let CPU = 1;
@@ -126,7 +133,7 @@
      */
     const rules = reactive({
         username: [
-            { required: true, message: '用户名不能为空', trigger: 'change' },
+            { required: true, message: '账号不能为空', trigger: 'change' },
             // { required: true, message: '手机号不能为空', trigger: 'change' },
             // { pattern: verifyPhone(), message: '手机号格式错误', trigger: 'change' },
         ],
@@ -148,10 +155,10 @@
     const data = reactive({});
     onBeforeMount(() => {
         //console.log('2.组件挂载页面之前执行----onBeforeMount')
-        areaDataStore.allDataCount= {};
+        areaDataStore.allDataCount = {};
         setThemeVariables(themes.dark);
     });
-    
+
     const loginBgLeft = ref(0);
     const handleResize = () => {
         if (window.innerWidth < 1400) {
@@ -161,11 +168,11 @@
     // 如果加密狗验证失败，需要重新开启登录按钮
     const updateLoginResult = (result) => {
         btnDisabled.value = false;
-    }
+    };
     // 禁用浏览器后退功能，防止加密狗拦截用户回退操作卡位情况
     const stopBackEvent = () => {
         history.pushState(null, document.title, location.href);
-    }
+    };
     onMounted(async () => {
         sessionStorage.setItem('dogKey', dogKey);
         window.addEventListener('resize', handleResize);
@@ -173,12 +180,11 @@
         history.pushState(null, document.title, location.href);
         window.addEventListener('popstate', stopBackEvent);
         //console.log('3.-组件挂载到页面之后执行-------onMounted')
-        
     });
     onBeforeUnmount(() => {
         eventBus.off('loginResult', updateLoginResult);
         window.removeEventListener('popstate', stopBackEvent);
-    })
+    });
     watchEffect(() => {});
 
     const customLogin = useDebounceFn(() => {
@@ -202,7 +208,7 @@
                         if (res.code === 200) {
                             gtag('event', 'user_login', {
                                 user_info_id: res.data?.userId,
-                            })
+                            });
                             // 获取用户OBS的临时token
                             getCertificate().then((res) => {
                                 if (res && res.data) {
@@ -222,7 +228,7 @@
                                     const customerInfo = {
                                         name: res.data.customerManagerName,
                                         phone: res.data.customerManagerPhone,
-                                        companyProfile: res.data.companyProfile
+                                        companyProfile: res.data.companyProfile,
                                     };
                                     sessionStorage.setItem(
                                         'customerInfo',
@@ -230,16 +236,19 @@
                                     );
                                 }
                             });
-                            console.log('登录成功',res);
+                            console.log('登录成功', res);
                             // 加密狗业务逻辑验证
                             softDog.beforeMount(null, {
                                 value: {
                                     callback: () => {
                                         router.push({
-                                            path: process.env.PACK_NAME === 'photovoltaicAI'?'/light': '/styleAI',
+                                            path:
+                                                process.env.PACK_NAME === 'photovoltaicAI'
+                                                    ? '/light'
+                                                    : '/styleAI',
                                         });
                                     },
-                                    isExistPackage: `${res.data?.isExistPackage}`
+                                    isExistPackage: `${res.data?.isExistPackage}`,
                                 },
                             });
                         } else {
