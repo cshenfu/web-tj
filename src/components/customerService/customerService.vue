@@ -110,11 +110,16 @@
             top: window.innerHeight - 144 + 'px',
             left: 8 + 'px',
         };
-        if (customEleStyle.value.left < window.innerWidth / 2) {
-            serviceEleStyle.value.left = 180 + 'px';
+        if (isLogin.value) {
+            if (customEleStyle.value.left < window.innerWidth / 2) {
+                serviceEleStyle.value.left = 180 + 'px';
+            } else {
+                serviceEleStyle.value.left = -190 + 'px';
+            }
         } else {
-            serviceEleStyle.value.left = -190 + 'px';
+            // serviceEleStyle.value.left = -190 + 'px';
         }
+        
     };
     const checkMouseEnter = () => {
         showGuide.value = false;
@@ -137,6 +142,7 @@
         showService.value = false;
     };
     const startDrag = (e) => {
+        console.log('进来事件？', isLogin.value);
         if (!isLogin.value) {
             return false;
         }
@@ -224,6 +230,10 @@
         (nl) => {
             console.log(nl);
             isLogin.value = nl.includes('/login') || nl.includes('/register') || nl.includes('/platformLogin');
+            console.log(isLogin.value);
+            if (!isLogin.value) {
+                resizeStyle();
+            }
         },
         { immediate: true, deep: true },
     );
