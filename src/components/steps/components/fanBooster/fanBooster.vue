@@ -46,10 +46,11 @@
     } from '@/api/modules/wind/firstStep';
     import usefieldFanDataStore from '@/pinia/modules/fieldFanData';
     import JSZip from 'jszip';
-    import { formatKMLFileEvent } from '@/utils/formatKMLFile';
-    import { getPolygonCenterPoint } from '@/utils/getPolygonCenterPoint';
-    import { checkPointInAreaUtils } from '@/utils/checkPointInAreaUtils';
     import { message } from 'ant-design-vue';
+    import { formatKMLFileEvent } from '@/utils/formatKMLFile';
+    import { getPolygonCenterPoint } from '@/utils/getPolygonCenterPoint'; // 获取多边形中心点
+    import { checkPointInAreaUtils } from '@/utils/checkPointInAreaUtils'; // 验证升压站/开关站点位是否在场区范围内
+    import {isPolygonSelfIntersecting} from '@/utils/isPolygonSelfIntersecting'; // 验证封闭区域是否存在自相交
     let fieldFanDataStore = usefieldFanDataStore();
     const props = defineProps({
         pointType: {
@@ -145,6 +146,8 @@
         } else {
             boosterPointPolygonFileData.value = data;
             console.log(data, '风机多边形区域数据', centerPointArr);
+            const isTureOrFalse = isPolygonSelfIntersecting(data);
+            console.log('是否自相交', isTureOrFalse);
             eventBus.emit('uploadBoosterPolygon', { data: data, key: 'boosterMap' + props.mapKey });
             // eventBus.emit('uploadBooster', centerPointArr);
             // eventBus.emit('uploadBooster', {data: [], key: props.mapKey});

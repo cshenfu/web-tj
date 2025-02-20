@@ -49,6 +49,7 @@
     import { formatKMLFileEvent } from '@/utils/formatKMLFile';
     import { getPolygonCenterPoint } from '@/utils/getPolygonCenterPoint';
     import { checkPointInAreaUtils } from '@/utils/checkPointInAreaUtils';
+    import {isPolygonSelfIntersecting} from '@/utils/isPolygonSelfIntersecting'; // 验证封闭区域是否存在自相交
     import { message } from 'ant-design-vue';
     let fieldFanDataStore = usefieldFanDataStore();
     const props = defineProps({
@@ -166,6 +167,7 @@
             let datas = [];
             originData = isPoint ? kmlResultData.pointData : kmlResultData.polygonData;
             if (!originData.length) {
+                fanPointLoading.value = false;
                 message.error('导入数据需为单个或多个封闭区域(点)数据，请重新上传！');
                 return false;
             }
@@ -197,6 +199,7 @@
             );
             console.log(kmlFileIndex);
             if (kmlFileIndex == -1) {
+                fanPointLoading.value = false;
                 message.error('导入数据需为单个或多个封闭区域数据，请重新上传！');
                 fanLocationRef.value.deleteItem();
                 return false;
@@ -208,6 +211,7 @@
                 if (kmlResultData.polygonData.length || kmlResultData.pointData.length) {
                     handleKmlFileData(kmlResultData);
                 } else {
+                    fanPointLoading.value = false;
                     message.error('导入数据需为单个或多个封闭区域数据，请重新上传！');
                     fanLocationRef.value.deleteItem();
                 }
@@ -232,6 +236,7 @@
                 ) {
                     handleKmlFileData(kmlResultData);
                 } else {
+                    fanPointLoading.value = false;
                     message.error('导入数据需为单个或多个封闭区域(点)数据，请重新上传！');
                     fanLocationRef.value.deleteItem();
                 }

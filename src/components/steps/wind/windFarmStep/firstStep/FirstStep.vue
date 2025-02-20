@@ -2293,6 +2293,7 @@
                 key = false;
             }
         } else {
+            formState.value.boosterLocationHandleForm = 0;
             // 代表切换到手动录入，需要判断原来是否导入过点位
             if (fanBoosterRef.value && fanBoosterRef.value.length) {
                 for (let index = 0; index < fanBoosterRef.value.length; index++) {
