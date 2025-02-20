@@ -2,15 +2,9 @@
     <!-- <div class="login-component" v-loading="[formLoading, true]"> -->
     <div class="login-component">
         <div class="logo-box">
-            <!-- <img src="@/assets/img/login/login-logo-new.png" alt="" /> -->
             <img src="@/assets/img/login/login-logo.png" alt="" />
         </div>
         <div class="login-content">
-            <!-- <div class="title">
-                <iconpark-icon name="xitongzhuangshi"></iconpark-icon>
-                <span>风范AI平台</span>
-                <iconpark-icon name="xitongzhuangshi"></iconpark-icon>
-            </div> -->
             <img class="login-content-image" src="../../assets/img/platformLogin/login-platform.png" alt="">
             <div>
                 <h2></h2>
@@ -62,6 +56,10 @@
                             @click="customLogin()"
                             >登录
                         </a-button>
+                        <!-- <p>
+                            <span>新用户注册</span>
+                            <span>忘记密码</span>
+                        </p> -->
                     </a-form-item>
                 </a-form>
             </div>

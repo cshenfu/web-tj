@@ -1489,6 +1489,14 @@
                 //             // 代表封闭区域形式
                 //         }
                 //     }
+                // console.log(formState.value.boosterStationFilesList);
+                if(formState.value.boosterStationFilesList.length) {
+                    for (let index = 0; index < formState.value.boosterStationFilesList.length; index++ ) {
+                        const fileEle = formState.value.boosterStationFilesList[index];
+                        fileEle.isBest = formState.value.boosterStationLocations[index]['isBest'];
+                    }
+                }
+                console.log(formState.value.boosterStationFilesList);
                 formatBoosterLocationData = formatBoosterLocationData.concat(
                     formState.value.boosterStationLocations,
                 );
