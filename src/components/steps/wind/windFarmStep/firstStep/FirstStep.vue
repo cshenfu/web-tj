@@ -1552,10 +1552,10 @@
             boosterStationLocations: formState.value.boosterLocation
                 ? JSON.stringify(formatBoosterLocationData)
                 : '[]', // 升压站点位数据
-            userBoosterStationAreaPoint: formState.value.userBoosterStationAreaPoint.length
+            userBoosterStationAreaPoint: formState.value.boosterLocation ? (formState.value.userBoosterStationAreaPoint.length
                 ? JSON.stringify(formState.value.userBoosterStationAreaPoint)
-                : null,
-            boosterStationFilePath: JSON.stringify(formState.value.boosterStationFilesList),
+                : null) : null,
+            boosterStationFilePath: formState.value.boosterLocation ? JSON.stringify(formState.value.boosterStationFilesList) : '[]', // 升压站点位文件
             preferDeviceCodes: '',
             obsPath: obsFilePath.value,
             preferHubHeight: formState.value.preferHubHeight, // 倾向轮毂高度
@@ -1836,6 +1836,9 @@
                         lat: '',
                     };
                 }
+                if (publicDataStore.createProjectMode == 2) {
+                    obj.isBest = 1;
+                }
                 // 多边形封闭区域
                 if (fanBoosterRefEle.boosterPointPolygonFileData.length) {
                     const polygonPoints = [];
@@ -1860,7 +1863,7 @@
                         // 代表封闭区域，需要把多边形数据传给后台
                         formState.value.userBoosterStationAreaPoint[index] = {
                             boosterStationPointList: polygonPoints,
-                            isBest: formState.value.boosterStationLocations[index]['isBest'] || 0,
+                            isBest: formState.value.boosterStationLocations[index]['isBest'] || (publicDataStore.createProjectMode == 2 ? 1 : 0) ,
                         };
                     }
                 }
@@ -2135,6 +2138,7 @@
                             fanPointRef.value.fanPointFileInfo = fanFile;
                             fieldFanDataStore.fanFile = fanFile;
                             fanPointRef.value.fanPointFileData = infos.devicePoints;
+                            fanPointRef.value.fanPointPolygonFileData = infos.devicePointsPlane ? JSON.parse(infos.devicePointsPlane) : [];
                             fanPointRef.value.fanLocationRef.updateFileData(fanFile);
                         }
                         // 风机坐标地图回显
