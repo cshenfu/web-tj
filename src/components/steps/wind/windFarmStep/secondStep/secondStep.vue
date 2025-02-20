@@ -1125,7 +1125,6 @@
                             h(
                                 'p',
                                 { class: 'modal-content-desc' },
-                                `您的客户经理：${customInfos.value?.name} ${customInfos.value?.phone}`,
                             ),
                             h('p', { class: 'modal-content-desc' }, `平台客服：155-6259-8617`),
                         ]),
@@ -1188,6 +1187,26 @@
                         });
                     }
                 } else {
+                    if (res.code == 409) {
+                        Modal.warning({
+                            title: '温馨提示',
+                            content: h('div', { class: 'modal-content-div' }, [
+                                h(
+                                    'p',
+                                    res.msg,
+                                ),
+                                h(
+                                    'p',
+                                    { class: 'modal-content-desc' },
+                                ),
+                                h('p', { class: 'modal-content-desc' }, `平台客服：155-6259-8617`),
+                            ]),
+                            okText: '我知道了',
+                            onOk: () => {
+                                console.log('关闭，并回到第一步！');
+                            },
+                        });
+                    }
                     message.error(res.msg);
                 }
             })

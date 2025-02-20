@@ -53,7 +53,7 @@
                     </a-form-item>
                     <a-form-item>
                         <a-button
-                            :disabled="btnDisabled"
+                            :disabled="!(loginForm.password && loginForm.username)"
                             class="submit-btn"
                             html-type="submit"
                             size="large"
@@ -96,7 +96,7 @@
     import useAreaDataStore from '@/pinia/modules/areaData';
     import { setThemeVariables, themes } from '@/utils/theme.js';
     let areaDataStore = useAreaDataStore();
-    const btnDisabled = ref(false);
+    const btnDisabled = ref(true);
     // let CPU = 1;
 
     // const checkCPU = () => {
