@@ -91,7 +91,7 @@
         <!-- <div class="head-menu">
             <img style="height: 24px" src="@/assets/img/head/guoqi.png" alt="" />
         </div> -->
-        <img style="height: 24px;margin-top: 8px;" src="@/assets/img/head/guoqi.png" alt="" />
+        <img style="height: 24px;margin-top: 4px;" src="@/assets/img/head/guoqi.png" alt="" />
         <div class="head-user">
             <a-dropdown :trigger="['click']" placement="bottomRight" @openChange="visibleChange">
                 <div class="ant-dropdown-link" @click.prevent>

@@ -82,21 +82,22 @@
             border: none;
             width: 380px;
             height: 44px;
-            // background: linear-gradient(90deg, #3fafa8 0%, #036b64 100%);
-            background: #F2F4F7;
-            // box-shadow: 0px 5px 18px 0px #9ac4c1;
-            box-shadow: none;
+            background: linear-gradient( 90deg, #0F9B90 0%, #34B280 100%);
+            box-shadow: 0px 5px 18px 0px #9AC4C1;
             border-radius: 4px;
             margin-top: 50px;
             font-weight: bold;
-            color:#7C8294;
+            color:#ffffff;
             font-size: 16px;
             letter-spacing: 0px;
             transition: all 0.3s;
-            &:hover{
-                color: #ffffff;
-                background: linear-gradient( 90deg, #0F9B90 0%, #34B280 100%);
-                box-shadow: 0px 5px 18px 0px #9AC4C1;
+        }
+        :deep(.ant-btn-primary:disabled) {
+            opacity: 1;
+            background: #F2F4F7;
+            box-shadow: none;
+            span{
+                color: #7C8294;
             }
         }
         :deep(.ant-input-affix-wrapper) {

@@ -884,14 +884,11 @@
         let fileIsIntegrityKey = true;
         const fileIsIntegrityKeyIndex = _rule.fullField.split('.')[1];
         console.log(fileIsIntegrityKeyIndex);
+        // 如果是手动录入形式需要直接放行
+        if (formState.value.boosterLocationHandleType == 0) {
+            return Promise.resolve();
+        }
         if (fanBoosterRef.value) {
-            // for (let index = 0; index < fanBoosterRef.value.length; index++) {
-            //     const fanBoosterRefEle = fanBoosterRef.value[index];
-            //     console.log(fanBoosterRefEle);
-            //     if (!fanBoosterRefEle.boosterFile.length) {
-            //         fileIsIntegrityKey = false;
-            //     }
-            // }
             fileIsIntegrityKey = fanBoosterRef.value[fileIsIntegrityKeyIndex].boosterFile.length;
         }
         if (!fileIsIntegrityKey) {
@@ -899,9 +896,6 @@
         } else {
             return Promise.resolve();
         }
-        // const bestValue = formState.value.boosterStationLocations.filter(
-        //     (item) => item.isBest === 1,
-        // );
     };
     let validateCheckBestIsSelect = async (_rule, value) => {
         console.log('手动触发进来了吗？');
