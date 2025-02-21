@@ -15,11 +15,18 @@
                 :model="formState"
                 autocomplete="off"
                 :rules="rules"
+                :label-col="{
+                    style: {
+                        width: '100px',
+                    },
+                }"
                 @finish="onFinish"
             >
+            <template v-if="activeIndex == 1">
                 <a-form-item
                     :name="`enterpriseNature`"
                     label="企业类型"
+                    labelAlign="left"
                     :rules="[{ required: true, trigger: 'change', message: '请选择企业性质' }]"
                 >
                     <a-radio-group
@@ -35,6 +42,7 @@
                     <a-input
                         v-model:value="formState['companyName']"
                         placeholder="企业名称"
+                        size="large"
                     ></a-input>
                 </a-form-item>
                 <a-form-item
@@ -47,78 +55,33 @@
                     <a-input
                         v-model:value="formState['companyName']"
                         placeholder="企业统一社会信用代码"
+                        size="large"
                     ></a-input>
                 </a-form-item>
                 <p class="custom-item-title">请上传营业执照照片或复印件</p>
                 <a-form-item name="logo" label="">
                     <div class="flex-horizontal">
                         <uploadImg ref="uploadImgEle" :maxFileLength="1"></uploadImg>
-                        <span class="illustrate"
-                            >支持JPG、PNG、PDF类型，上限1个，文件最大5M</span
-                        >
+                        <span class="illustrate">支持JPG、PNG、PDF类型，上限1个，文件最大5M</span>
                     </div>
                 </a-form-item>
-
-                <!-- <a-form-item :name="`companyMail`" label="您的企业邮箱">
-                    <a-input
-                        v-model:value="formState['companyMail']"
-                        placeholder="请输入企业邮箱"
-                    ></a-input>
-                </a-form-item> -->
-
-                <!-- <a-form-item :name="`systemContact`" label="您的姓名/手机号">
-                    <a-input-group>
-                        <a-row :gutter="16">
-                            <a-col :span="10">
-                                <a-input
-                                    placeholder="姓名"
-                                    v-model:value="formState['systemContact']['customerName']"
-                                />
-                            </a-col>
-                            <a-form-item-rest>
-                                <a-col :span="14">
-                                    <a-input
-                                        @blur="
-                                            (e) => {
-                                                validateContent(e, 'systemContact');
-                                            }
-                                        "
-                                        maxLength="11"
-                                        style="width: 100%"
-                                        placeholder="联系电话"
-                                        v-model:value="formState['systemContact']['phoneNum']"
-                                    />
-                                </a-col>
-                            </a-form-item-rest>
-                        </a-row>
-                    </a-input-group>
+                <a-form-item
+                    :name="`areaCode`"
+                    label=""
+                    :rules="[
+                        { required: true, trigger: 'blur', message: '请选择企业所在省/市/区' },
+                    ]"
+                >
+                    <a-cascader
+                        v-model:value="formState['areaCode']"
+                        style=""
+                        placeholder="企业所在省/市/区"
+                        allowClear
+                        size="large"
+                        :options="areaCodeOptions"
+                    >
+                    </a-cascader>
                 </a-form-item>
-                <a-form-item :name="`infos`" label="您的所在部门/职务">
-                    <a-input-group>
-                        <a-row :gutter="16">
-                            <a-col :span="10">
-                                <a-input
-                                    v-model:value="formState['infos']['customerDept']"
-                                    placeholder="请输入所在部门"
-                                ></a-input>
-                            </a-col>
-                            <a-form-item-rest>
-                                <a-col :span="14">
-                                    <a-input
-                                        @blur="
-                                            (e) => {
-                                                validateContent(e, 'infos');
-                                            }
-                                        "
-                                        v-model:value="formState['infos']['customerPost']"
-                                        placeholder="请输入职务"
-                                    ></a-input>
-                                </a-col>
-                            </a-form-item-rest>
-                        </a-row>
-                    </a-input-group>
-                </a-form-item> -->
-
                 <a-form-item
                     :name="`companyAddress`"
                     label=""
@@ -127,37 +90,48 @@
                     <a-input
                         v-model:value="formState['companyAddress']"
                         placeholder="企业详细地址"
+                        size="large"
                     ></a-input>
                 </a-form-item>
-                <a-form-item label="" name="phoneNum" class="input-mobile" :rules="[
-                        { required: true, trigger: 'blur', message: '请输入手机号' },
-                    ]">
+            </template>
+                <a-form-item
+                    label=""
+                    name="phoneNum"
+                    class="input-mobile"
+                    :rules="[{ required: true, trigger: 'blur', message: '请输入手机号' }]"
+                >
                     <a-input
                         @blur="
                             (e) => {
-                                validateContent(e, 'systemContact');
+                                validateContent(e, 'phoneNum');
                             }
                         "
                         maxLength="11"
                         style="width: 100%"
+                        size="large"
                         placeholder="手机号"
-                        v-model:value="formState.phoneNum"
+                        v-model:value="formState['phoneNum']"
                     />
                 </a-form-item>
-                <a-form-item label="" name="authCode" class="input-mobile" :rules="[
-                        { required: true, trigger: 'blur', message: '请输入短信验证码' },
-                    ]">
+                <a-form-item
+                    label=""
+                    name="authCode"
+                    class="input-mobile"
+                    :rules="[{ required: true, trigger: 'blur', message: '请输入短信验证码' }]"
+                >
                     <a-input
-                        @blur="
-                            (e) => {
-                                validateContent(e, 'systemContact');
-                            }
-                        "
                         maxLength="11"
                         style="width: 100%"
-                        placeholder="短信验证码"
-                        v-model:value="formState.authCode"
-                    />
+                        size="large"
+                        placeholder="请输入短信验证码"
+                        v-model:value="formState['authCode']"
+                    >
+                        <template #suffix>
+                            <span :class="isCountingDown ? 'custom-suffix-disabled' : 'custom-suffix'" @click.stop="onCaptchaClick">
+                                {{ isCountingDown ? `重新获取(${countdownValue})` : '获取验证码' }}
+                            </span>
+                        </template>
+                    </a-input>
                 </a-form-item>
                 <a-button
                     class="form-button form-button-submit"
@@ -167,25 +141,85 @@
                 >
                     提交
                 </a-button>
+                <span class="flex-right" @click.stop="emits('toLogin')">已有账号，登录</span>
             </a-form>
         </div>
     </div>
+    <Vcode :show="isShowAuthCode" @success="onSuccessAuthCode" @close="onCloseAuthCode"/>
 </template>
 <script setup>
     import { useRoute } from 'vue-router';
-    import { onMounted, onBeforeMount, onUnmounted, reactive, ref, h } from 'vue';
+    import { onMounted, onBeforeMount, onUnmounted, ref, h, computed } from 'vue';
     import uploadImg from '@/components/steps/components/uploadImg/uploadImg.vue';
     import { potentialSave } from '@/api/modules/clue';
     import { Modal } from 'ant-design-vue';
+    import { getProvince } from '@/api/modules/base';
+    import Vcode from "vue3-puzzle-vcode";
+    import { verifyPhone, verifyPwd } from '@/utils/verify';
+    const emits = defineEmits(['toLogin']);
+    const isShowAuthCode = ref(false);
+    const areaCodeOptions = ref([]);
     const activeIndex = ref(1);
     const route = useRoute();
     const uploadImgEle = ref();
     const isMobileKey = ref(false);
-    onBeforeMount(async () => {
-        isMobileKey.value = window.innerWidth <= 1024;
-    }),
-        onMounted(async () => {});
-    onUnmounted(() => {});
+    // 响应式引用，用于控制按钮是否可点击
+    const isCountingDown = ref(false);
+    // 倒计时定时器的引用
+    const countdownTimer = ref(30);
+    // 在模板中使用的倒计时显示值
+    const countdownValue = computed(() => {
+        return isCountingDown.value ? countdownTimer.value : '';
+    });
+    // 验证码按钮的点击事件处理函数
+    const onCaptchaClick = () => {
+        if (isCountingDown.value) return; // 如果正在倒计时，则直接返回，不允许再次点击
+        if (formState.value.phoneNum) {
+            if (reg3.test(formState.value.phoneNum)) {
+                // 执行发送验证码的逻辑...
+                sendCaptcha();
+                // 开始倒计时
+                isCountingDown.value = true;
+                countdown();
+            } else {
+                Modal.warning({
+                    title: '温馨提示',
+                    autoFocusButton: false,
+                    content: '请输入正确的手机号码',
+                });
+                return;
+            }
+        } else {
+            Modal.warning({
+                title: '温馨提示',
+                autoFocusButton: false,
+                content: '请输入手机号码',
+            });
+            return;
+        }
+        
+    };
+    const sendCaptcha = () => {
+        isShowAuthCode.value = true;
+    }
+    const onSuccessAuthCode = () => {
+        isShowAuthCode.value = false;
+    }
+    const onCloseAuthCode = () => {
+        isShowAuthCode.value = false;
+    }
+    // 倒计时函数
+    const countdown = () => {
+        countdownTimer.value = 30; // 倒计时时间，单位秒
+        const intervalId = setInterval(() => {
+            countdownTimer.value--;
+            if (countdownTimer.value <= 0) {
+                clearInterval(intervalId); // 清除定时器
+                isCountingDown.value = false; // 倒计时结束，允许再次点击
+                countdownTimer.value = 30;
+            }
+        }, 1000);
+    };
     // 正则
     // 1.只包含英文字母和中划线
     const reg1 = /^[a-zA-Z-]+$/;
@@ -199,7 +233,6 @@
     const reg5 = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
     // 验证logo文件是否上传
     const validateLogo = async (_rult, value) => {
-        // console.log(uploadImgEle.value.getData());
         if (uploadImgEle.value.getData().length) {
             return Promise.resolve();
         } else {
@@ -379,6 +412,16 @@
         // console.log('formState: ', formState);
         submitData();
     };
+    const getAllAreaData = () => {
+        getProvince().then((res) => {
+            if (res.code === 200) {
+                areaCodeOptions.value = res.data?.subList;
+                console.log(areaCodeOptions.value);
+            } else {
+                areaCodeOptions.value = [];
+            }
+        });
+    };
     // 提交数据
     const submitData = async () => {
         // message.success(`恭喜您，已成功提交我们会尽快联系您！`);
@@ -432,6 +475,13 @@
     const validateContent = (e, type) => {
         formRef.value.validateFields([`${type}`]);
     };
+    onBeforeMount(async () => {
+        isMobileKey.value = window.innerWidth <= 1024;
+    });
+    onMounted(async () => {
+        getAllAreaData();
+    });
+    onUnmounted(() => {});
 </script>
 <style scoped lang="scss">
     @import './Register.scss';

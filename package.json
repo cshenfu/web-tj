@@ -45,6 +45,7 @@
     "vue-cropper": "^1.1.1",
     "vue-router": "^4.2.5",
     "vue3-pdf-app": "^1.0.3",
+    "vue3-puzzle-vcode": "^1.1.7",
     "xlsx": "^0.18.5"
   },
   "devDependencies": {

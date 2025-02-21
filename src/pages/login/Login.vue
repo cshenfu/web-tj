@@ -56,7 +56,7 @@
                 </a-form>
             </div>
         </div>
-        <Register class="register-component" v-else></Register>
+        <Register @toLogin="isLogin = true" class="register-component" v-else></Register>
     </div>
     <CopyRight></CopyRight>
 </template>

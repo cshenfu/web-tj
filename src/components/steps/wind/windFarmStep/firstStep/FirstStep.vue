@@ -2062,7 +2062,30 @@
                     const boosterOriginFile = infos.projectFileList.filter((ele) => {
                         return ele.fileType == 15;
                     });
-                    const boosterFile = boosterOriginFile.length ? JSON.parse(boosterOriginFile[0]['filePath']) : [];
+                    let boosterFile = [];
+                    if (boosterOriginFile.length) {
+                        // console.log(JSON.parse(boosterOriginFile[0]['filePath']));
+                        try {
+                            boosterFile = JSON.parse(boosterOriginFile[0]['filePath']);
+                        } catch (error) {
+                            boosterFile = boosterOriginFile;
+                        }
+                        const isArrayString = (str) => {
+                            try {
+                                const arr = JSON.parse(str);
+                                return Array.isArray(arr);
+                            } catch (error) {
+                                return false;
+                            }
+                        }
+                        if (isArrayString(boosterOriginFile[0]['filePath'])) {
+                            boosterFile = JSON.parse(boosterOriginFile[0]['filePath']);
+                        } else {
+                            boosterFile = boosterOriginFile;
+                        }
+                    }
+                    console.log('boosterFile', boosterFile);
+                    // boosterFile = boosterOriginFile.length ? JSON.parse(boosterOriginFile[0]['filePath']) : [];
                     formState.value.boosterLocationHandleType = boosterFile.length ? 1 : 0; // 回显-手动录入还是导入数据
                     if (JSON.parse(infos.boosterStationLocations).length > 0) {
                         const isPolygon =
