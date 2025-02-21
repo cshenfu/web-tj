@@ -900,7 +900,12 @@
     };
     let validateCheckBestIsSelect = async (_rule, value) => {
         console.log('手动触发进来了吗？', formState.value.boosterStationLocations);
-        // 检查formState.boosterStationLocations中best为1的，返回数组
+        if(formState.value.boosterStationLocations.length && publicDataStore.createProjectMode == 2) {
+            // 开关站手动把best为1
+            formState.value.boosterStationLocations.forEach(item => {
+                item.isBest = 1;
+            });
+        }
         const bestValue = formState.value.boosterStationLocations.filter(
             (item) => item.isBest === 1,
         );
