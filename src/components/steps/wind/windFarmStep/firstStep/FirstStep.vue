@@ -1475,21 +1475,6 @@
                     });
             } else {
                 // 如果是导入数据形式
-                // if (fanBoosterRef.value && fanBoosterRef.value.length) {
-                //     formState.value.boosterStationLocations = [];
-                //     console.log(fanBoosterRef.value);
-                //     for (let index = 0; index < fanBoosterRef.value.length; index++) {
-                //         const fanBoosterRefEle = fanBoosterRef.value[index];
-                //         console.log(fanBoosterRefEle);
-                //         if (formState.value.boosterLocationHandleForm == 0) {
-                //             // 代表中心点形式
-                //             formState.value.boosterStationLocations = formState.value.boosterStationLocations.concat(fanBoosterRefEle.boosterPointFileData);
-
-                //         } else {
-                //             // 代表封闭区域形式
-                //         }
-                //     }
-                // console.log(formState.value.boosterStationFilesList);
                 if(formState.value.boosterStationFilesList.length) {
                     for (let index = 0; index < formState.value.boosterStationFilesList.length; index++ ) {
                         const fileEle = formState.value.boosterStationFilesList[index];
@@ -1560,9 +1545,9 @@
             boosterStationLocations: formState.value.boosterLocation
                 ? JSON.stringify(formatBoosterLocationData)
                 : '[]', // 升压站点位数据
-            userBoosterStationAreaPoint: formState.value.boosterLocation ? (formState.value.userBoosterStationAreaPoint.length
+            userBoosterStationAreaPoint: formState.value.boosterLocation && formState.value.boosterLocationHandleForm == 1 ? (formState.value.userBoosterStationAreaPoint.length
                 ? JSON.stringify(formState.value.userBoosterStationAreaPoint)
-                : null) : null,
+                : '[]') : '[]',
             boosterStationFilePath: formState.value.boosterLocation ? JSON.stringify(formState.value.boosterStationFilesList) : '[]', // 升压站点位文件
             preferDeviceCodes: '',
             obsPath: obsFilePath.value,
@@ -2066,9 +2051,10 @@
                         fieldPointRef.value.pointLocationRef.updateFileData(pointFile);
 
                     // 升压站交互部分回显
-                    const boosterFile = infos.projectFileList.filter((ele) => {
+                    const boosterOriginFile = infos.projectFileList.filter((ele) => {
                         return ele.fileType == 15;
                     });
+                    const boosterFile = boosterOriginFile.length ? JSON.parse(boosterOriginFile[0]['filePath']) : [];
                     formState.value.boosterLocationHandleType = boosterFile.length ? 1 : 0; // 回显-手动录入还是导入数据
                     if (JSON.parse(infos.boosterStationLocations).length > 0) {
                         const isPolygon =
@@ -2149,7 +2135,7 @@
                             fanPointRef.value.fanPointPolygonFileData = infos.devicePointsPlane ? JSON.parse(infos.devicePointsPlane) : [];
                             fanPointRef.value.fanLocationRef.updateFileData(fanFile);
                         }
-                        // 风机坐标地图回显
+                        // 风机坐标点地图回显
                         if (JSON.parse(infos.devicePoints).length) {
                             eventBus.emit('uploadFan', JSON.parse(infos.devicePoints));
                             fanPointRef.value &&
@@ -2158,6 +2144,12 @@
                                 ));
                         } else {
                             eventBus.emit('uploadFan', []);
+                        }
+                        // 风机坐标面地图回显
+                        if (JSON.parse(infos.devicePointsPlane).length) {
+                            eventBus.emit('uploadFanPolygon', JSON.parse(infos.devicePointsPlane));
+                        } else {
+                            eventBus.emit('uploadFanPolygon', []);
                         }
 
                         // 回显文件
@@ -2404,7 +2396,7 @@
             // 需要清除风机数据
             eventBus.emit('clearFanData');
             // 需要清除升压站数据
-            // --------------------
+            eventBus.emit('clearBoosterData');
         }
     });
     watch(

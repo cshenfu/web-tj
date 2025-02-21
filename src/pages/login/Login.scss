@@ -4,6 +4,9 @@
     height: calc(100vh - 44px);
     background: url(../../assets/img/platformLogin/login-bg.jpg) no-repeat;
     background-size: cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     .login-bg{
         position: absolute;
         width: 1143px;
@@ -85,7 +88,7 @@
             background: linear-gradient( 90deg, #0F9B90 0%, #34B280 100%);
             box-shadow: 0px 5px 18px 0px #9AC4C1;
             border-radius: 4px;
-            margin-top: 50px;
+            margin-top: 26px;
             font-weight: bold;
             color:#ffffff;
             font-size: 16px;
@@ -161,6 +164,16 @@
                 left: -10px;
                 margin: auto;
             }
+        }
+    }
+    .login-other{
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: #036b64;
+        margin-top: 16px;
+        span{
+            cursor: pointer;
         }
     }
 }

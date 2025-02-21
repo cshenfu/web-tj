@@ -4,21 +4,13 @@
         <div class="logo-box">
             <img src="@/assets/img/login/login-logo.png" alt="" />
         </div>
-        <div class="login-content">
+        <div class="login-content" v-if="isLogin">
             <img class="login-content-image" src="../../assets/img/platformLogin/login-platform.png" alt="">
             <div>
                 <h2></h2>
                 <a-form ref="loginFormRef" :model="loginForm" :rules="rules">
                     <p class="login-form-title">账号</p>
                     <a-form-item label="" name="username" class="input-mobile">
-                        <!-- <a-input
-                        :allowClear="true"
-                        autocomplete="off"
-                        v-model:value="loginForm.username"
-                        :maxlength="11"
-                        placeholder="请输入手机号"
-                        size="large"
-                    /> -->
                         <a-input
                             :allowClear="true"
                             autocomplete="off"
@@ -56,14 +48,15 @@
                             @click="customLogin()"
                             >登录
                         </a-button>
-                        <!-- <p>
-                            <span>新用户注册</span>
+                        <!-- <p class="login-other">
+                            <span @click="isLogin = false">新用户注册</span>
                             <span>忘记密码</span>
                         </p> -->
                     </a-form-item>
                 </a-form>
             </div>
         </div>
+        <Register class="register-component" v-else></Register>
     </div>
     <CopyRight></CopyRight>
 </template>
@@ -93,8 +86,10 @@
     import eventBus from '../../utils/eventBus';
     import useAreaDataStore from '@/pinia/modules/areaData';
     import { setThemeVariables, themes } from '@/utils/theme.js';
+    import Register from './Register.vue';
     let areaDataStore = useAreaDataStore();
     const btnDisabled = ref(true);
+    const isLogin = ref(true);
     // let CPU = 1;
 
     // const checkCPU = () => {
