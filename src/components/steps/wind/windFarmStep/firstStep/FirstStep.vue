@@ -759,6 +759,7 @@
         fieldFanDataStore.pointData = [];
         fieldFanDataStore.fanFile = [];
         fieldFanDataStore.pointFile = [];
+        fieldFanDataStore.boosterFile = [];
         if (sessionStorage.getItem('customerInfo')) {
             customInfos.value = JSON.parse(sessionStorage.getItem('customerInfo'));
         }
@@ -1482,8 +1483,9 @@
             } else {
                 // 如果是导入数据形式
                 if(formState.value.boosterStationFilesList.length) {
-                    for (let index = 0; index < formState.value.boosterStationFilesList.length; index++ ) {
-                        const fileEle = formState.value.boosterStationFilesList[index];
+                    for (let index = 0; index < formState.value.handlePointCount; index++ ) {
+                        let fileEle = formState.value.boosterStationFilesList[index];
+                        console.log(fileEle,formState.value.boosterStationLocations, formState.value.boosterStationLocations[index]);
                         fileEle.isBest = formState.value.boosterStationLocations[index]['isBest'];
                     }
                 }
@@ -2374,6 +2376,13 @@
                 okText: '确定',
                 onOk() {
                     // 需要清空所有升压站数据
+                    formState.value.boosterStationLocations.forEach((ele) => {
+                        ele = {
+                            lat: '',
+                            lng: '',
+                            isBest: null,
+                        };
+                    });
                     eventBus.emit('clearBoosterData');
                 },
                 onCancel() {
