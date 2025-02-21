@@ -898,25 +898,31 @@
         }
     };
     let validateCheckBestIsSelect = async (_rule, value) => {
-        console.log('手动触发进来了吗？');
+        console.log('手动触发进来了吗？', formState.value.boosterStationLocations);
         // 检查formState.boosterStationLocations中best为1的，返回数组
         const bestValue = formState.value.boosterStationLocations.filter(
             (item) => item.isBest === 1,
         );
+        console.log(value);
         if (!value && value !== 0) {
             if (publicDataStore.createProjectMode == 1) {
                 return Promise.reject('请选择是否最优');
             } else {
+                formRef.value.validateFields(['checkBestIsSelect']);
                 return Promise.resolve();
             }
         } else {
             // 检查
             if (bestValue.length > 1) {
                 return Promise.reject('最优只能选择一个');
+            } else if (bestValue.length == 0) {
+                return Promise.reject('请选择一个最优项');
             } else {
+                formRef.value.validateFields(['checkBestIsSelect']);
                 return Promise.resolve();
             }
         }
+        
     };
     let validateFanClassify = async (_rule, value) => {
         formRef.value.clearValidate(['fanClassify']);
@@ -1611,7 +1617,7 @@
         }
         // 将整理好的入参，通过接口传给后台
         console.log(params);
-        // return false;
+        return false;
         checkFormLoading.value = true;
         // 临时缓存 存储类型(用于第三步控制储能设备费是否显示)
         sessionStorage.setItem('energyStorage', formState.value.energyStorage);
