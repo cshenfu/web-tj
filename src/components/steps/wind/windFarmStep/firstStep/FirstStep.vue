@@ -1295,7 +1295,7 @@
                 // 如果存在升压站文件，需要把isBest放到里面
                 formState.value.boosterStationLocations.map((ele, eleIndex) => {
                     formState.value.boosterStationFilesList[eleIndex].isBest = ele['isBest'];
-                    if (formState.value.userBoosterStationAreaPoint) {
+                    if (formState.value.userBoosterStationAreaPoint.length) {
                         formState.value.userBoosterStationAreaPoint[eleIndex].isBest =
                             ele['isBest'];
                     }
