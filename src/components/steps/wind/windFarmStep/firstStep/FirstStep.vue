@@ -1304,7 +1304,12 @@
                     ele.isBest = formState.value.boosterStationLocations[eleIndex]['isBest'];
                 });
             }
-            console.log(formState.value.boosterStationFilesList);
+            if (formState.value.userBoosterStationAreaPoint) {
+                // 如果存在升压站封闭区域，需要把isBest放到里面
+                formState.value.userBoosterStationAreaPoint.map((ele, eleIndex) => {
+                    ele.isBest = formState.value.boosterStationLocations[eleIndex]['isBest'];
+                });
+            }            
         }
         return true;
     };
