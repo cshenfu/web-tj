@@ -1295,7 +1295,14 @@
                     message.error('升压站点位存在重复情况，请重新录入');
                     return false;
                 }
+                if (formState.value.boosterStationFilesList.length) {
+                    // 如果存在升压站文件，需要把isBest放到里面
+                    formState.value.boosterStationFilesList.map((ele, eleIndex) => {
+                        ele.isBest = formState.value.boosterStationLocations[eleIndex]['isBest'];
+                    });
+                }
             }
+            console.log(formState.value.boosterStationFilesList);
         }
         return true;
     };
@@ -1880,6 +1887,7 @@
                 if (fanBoosterRefEle.boosterPointFileInfo.length) {
                     formState.value.boosterStationFilesList[index] =
                         fanBoosterRefEle.boosterPointFileInfo[0];
+                    
                 }
             }
             console.log(formState.value.userBoosterStationAreaPoint, '用户上传封闭');
