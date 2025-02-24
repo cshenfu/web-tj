@@ -7,7 +7,10 @@ const fileIconList = {
     'xls':'exc',
     'xlsx':'exc',
     'zip':'txt',
-    'rar':'txt'
+    'rar':'txt',
+    'kml': 'txt',
+    'kmz': 'txt',
+    'ovkml': 'txt'
   }
   // const obsClientInfo = {
   //   'ak': 'YGSPIDOSBOOSQOT8HKBV',

@@ -440,6 +440,12 @@
                         >
                     </a-select>
                 </a-form-item>
+                <a-form-item label="进站道路占地" name="landAcquisitionType" class="form-item-margin">
+                    <a-radio-group v-model:value="formState.landAcquisitionType">
+                        <a-radio :value="0">永久征地</a-radio>
+                        <a-radio :value="1">长期征地</a-radio>
+                    </a-radio-group>
+                </a-form-item>
                 <a-form-item label="环评报告" name="isEiaReport" class="form-item-margin">
                     <a-radio-group
                         v-model:value="formState.isEiaReport"
@@ -514,14 +520,14 @@
                 </div>
             </a-flex>
             <a-form-item class="form-btn-footer" :wrapperCol="{ style: { width: '100%' } }">
-                <!-- <a-button @click="nexThreetStep('draft')" class="save-btn" html-type="submit" v-if="isEditOrAdd"
+                <!-- <a-button @click="nextThreetStep('draft')" class="save-btn" html-type="submit" v-if="isEditOrAdd"
                     >保存草稿</a-button
                 >
-                <a-button class="next-step" @click="nexThreetStep('next')" type="primary">下一步</a-button> -->
+                <a-button class="next-step" @click="nextThreetStep('next')" type="primary">下一步</a-button> -->
                 <a-button
                     :disabled="disabled"
                     v-softDog="{
-                        callback: nexThreetStep,
+                        callback: nextThreetStep,
                         params: 'draft',
                         packageType:
                             publicDataStore.createProjectMode == 1
@@ -537,7 +543,7 @@
                     :disabled="disabled"
                     class="next-step"
                     v-softDog="{
-                        callback: nexThreetStep,
+                        callback: nextThreetStep,
                         params: 'next',
                         packageType:
                             publicDataStore.createProjectMode == 1
@@ -684,6 +690,7 @@
         dirtyLevel: 0, //电网污秽等级
         sendOutUnitPrice: '', // 送出工程单价
         sendOutType: 1, // 送出工程接入方式 1架空线路 2电缆铺设
+        landAcquisitionType: 0, // 进站道路占地 0永久征地 1长期征地
     });
     const waitHandle = [
         // 'anemometerTowerFile',
@@ -994,6 +1001,13 @@
                 message: '请选择电网污秽等级',
             },
         ],
+        landAcquisitionType: [
+            {
+                required: true,
+                trigger: ['change'],
+                message: '请选择进站道路占地',
+            },
+        ]
     };
     // 避让区域文件上传Ref
     const avoidAreasReportRef = ref(null);
@@ -1111,7 +1125,6 @@
                             h(
                                 'p',
                                 { class: 'modal-content-desc' },
-                                `您的客户经理：${customInfos.value?.name} ${customInfos.value?.phone}`,
                             ),
                             h('p', { class: 'modal-content-desc' }, `平台客服：155-6259-8617`),
                         ]),
@@ -1174,6 +1187,26 @@
                         });
                     }
                 } else {
+                    if (res.code == 409) {
+                        Modal.warning({
+                            title: '温馨提示',
+                            content: h('div', { class: 'modal-content-div' }, [
+                                h(
+                                    'p',
+                                    res.msg,
+                                ),
+                                h(
+                                    'p',
+                                    { class: 'modal-content-desc' },
+                                ),
+                                h('p', { class: 'modal-content-desc' }, `平台客服：155-6259-8617`),
+                            ]),
+                            okText: '我知道了',
+                            onOk: () => {
+                                console.log('关闭，并回到第一步！');
+                            },
+                        });
+                    }
                     message.error(res.msg);
                 }
             })
@@ -1238,6 +1271,7 @@
                 dirtyLevel,
                 sendOutUnitPrice,
                 sendOutType,
+                landAcquisitionType
             } = result.data;
             formState.value = {
                 substationRatedVoltage: substationRatedVoltage,
@@ -1258,6 +1292,7 @@
                 id,
                 sendOutUnitPrice: sendOutUnitPrice,
                 sendOutType: sendOutType || 1,
+                landAcquisitionType: landAcquisitionType || 0,
             };
             // 没有额定电压，选取默认
             if (!formState.value.substationRatedVoltage) {
@@ -1385,7 +1420,7 @@
         }
     };
     // 进入第三步
-    const nexThreetStep = useDebounceFn(async (type) => {
+    const nextThreetStep = useDebounceFn(async (type) => {
         const regex = /:443\/(.*?)\?/;
         let isEdit = route.query.type;
         let result = await validateForm();
@@ -1538,16 +1573,6 @@
     const setDefaultsubstationRatedVoltage = async () => {
         if (sessionStorage.getItem('currentProjectCapacity')) {
             let value = 110;
-            // currentProjectCapacity.value = sessionStorage.getItem('currentProjectCapacity');
-            // if (currentProjectCapacity.value >= 5 && currentProjectCapacity.value < 12.5) {
-            //     value = 10;
-            // } else if (currentProjectCapacity.value >= 12.5 && currentProjectCapacity.value < 30) {
-            //     value = 35;
-            // } else if (currentProjectCapacity.value >= 30 && currentProjectCapacity.value < 140) {
-            //     value = 110;
-            // } else if (currentProjectCapacity.value >= 140 && currentProjectCapacity.value <= 500) {
-            //     value = 220;
-            // }
             if (publicDataStore.createProjectMode == 2) {
                 // 分散式
                 if (currentProjectCapacity.value >= 5 && currentProjectCapacity.value < 12.5) {

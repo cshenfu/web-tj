@@ -1,40 +1,23 @@
 <template>
     <a-layout-sider
-        width="150"
+        width="50"
         :style="siderStyle"
         collapsible
         v-model:collapsed="collapsed"
         :trigger="null"
-        collapsedWidth="50"
+        collapsedWidth="70"
     >
-        <!-- <ul class="left-menu">
-            <li
-                v-for="item in getLeftMenuData"
-                :key="item.path"
-                :class="item.path === leftMenuActiveIndex ? 'left-menu-active' : ''"
-                @click="goPath(item)"
-            >
-                <iconpark-icon
-                    :name="
-                        item.path === leftMenuActiveIndex ? item.meta.iconActive : item.meta.icon
-                    "
-                    class="left-icon"
-                ></iconpark-icon>
-                <template v-if="!collapsed">
-                    {{ item.meta.title }}
-                </template>
-            </li>
-        </ul> -->
         <a-menu
             @select="onSelectMenuEvent"
             mode="inline"
             v-model:selectedKeys="selectedKeys"
             :collapsed="collapsed"
-            style="margin-top: 12px;"
+            style="margin-top: 32px;"
         >
             <a-menu-item :key="item.path" v-for="item in getLeftMenuData">
                 <template #icon>
                     <iconpark-icon
+                        :size="20"
                         :name="
                             item.path === leftMenuActiveIndex
                                 ? item.meta.iconActive
@@ -46,10 +29,10 @@
                 <span>{{ item.meta.title }}</span>
             </a-menu-item>
         </a-menu>
-        <div class="handle-collapsed" @click="collapsed = !collapsed">
+        <!-- <div class="handle-collapsed" @click="collapsed = !collapsed">
             <iconpark-icon v-if="collapsed" name="caidanzhankai"></iconpark-icon>
             <iconpark-icon v-else name="caidanshouqi"></iconpark-icon>
-        </div>
+        </div> -->
     </a-layout-sider>
 </template>
 
@@ -64,8 +47,8 @@
         height: 'calc(100vh - 50px)',
         textAlign: 'left',
         color: '#363B4D',
-        backgroundColor: '#fff',
-        boxShadow: '0px 0px 6px 6px rgba(235,235,235,0.3)',
+        backgroundColor: 'transparent',
+        // boxShadow: '0px 0px 6px 6px rgba(235,235,235,0.3)',
         overflow: 'auto',
     };
     const publicDataStore = usePublicDataStore();
@@ -137,13 +120,13 @@
         { immediate: true, deep: true },
     );
     onBeforeMount(() => {
-      checkWindowInnerWidth();
+    //   checkWindowInnerWidth();
     });
     onMounted(() => {
-      window.addEventListener('resize', checkWindowInnerWidth)
+    //   window.addEventListener('resize', checkWindowInnerWidth)
     });
     onBeforeUnmount(() => {
-      window.removeEventListener('resize', checkWindowInnerWidth)
+    //   window.removeEventListener('resize', checkWindowInnerWidth)
     })
 </script>
 <style scoped lang="scss">
@@ -194,23 +177,43 @@ $primary-light-color: var(--themeLight);
       border-inline-end: none;
     }
     :deep(.ant-menu-light:not(.ant-menu-horizontal) .ant-menu-item:not(.ant-menu-item-selected):hover) {
-      background-color: $primary-light-color;
+    //   background-color: $primary-light-color;
+      background-color: transparent;
+    }
+    :deep(.ant-menu-light) {
+      background-color: transparent;
     }
     :deep(.ant-menu-item) {
       margin: 0;
       width: 100%;
       border-radius: 0;
       border-left: 3px solid transparent;
-      height: 44px;
-      line-height: 44px;
+      height: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 12px;
+      color: #7C8294;
+    //   height: 44px;
+    //   line-height: 44px;
     }
-    :deep(.ant-menu-item-selected) {
-      background-color: $primary-light-color;
-      border-left-color: $primary-color;
-      font-weight: bold;
-      color: $primary-color;
+    :deep(.ant-menu-inline-collapsed >.ant-menu-item .ant-menu-item-icon +span) {
+        opacity: 1;
+        padding: 0;
+        margin-inline-start: 0;
     }
     :deep(.ant-menu-title-content) {
-      padding-left: 2px;
+      padding-left: 0px;
+      margin-inline-start: 0px !important;
+      font-size: 12px;
+      line-height: 2.5;
+    }
+    :deep(.ant-menu-item-selected) {
+    //   background-color: $primary-light-color;
+      background-color: transparent;
+    //   border-left-color: $primary-color;
+      font-weight: bold;
+      color: $primary-color;
     }
 </style>

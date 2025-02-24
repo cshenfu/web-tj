@@ -44,6 +44,7 @@
     import {
         getThreeStepParam,
         getUserThreeStepParam, // 获取第三步骤默认值
+        getThreeStepDynamicParam, // 获取第三步骤动态参数
     } from '@/api/modules/wind/threeStep';
     import { checkAdjustProjectIsDeductTimes } from '@/api/modules/project';
     import {
@@ -74,6 +75,7 @@
             min: 20,
             max: 100,
             type: '投资设置',
+            codeNum: '0000001'
         },
         {
             name: '长期贷款利率',
@@ -84,6 +86,7 @@
             min: 0,
             max: 20,
             type: '投资设置',
+            codeNum: '000002'
         },
         {
             name: '短期贷款利率',
@@ -94,6 +97,7 @@
             min: 0,
             max: 20,
             type: '投资设置',
+            codeNum: '000003'
         },
         {
             name: '单位千瓦静态投资(不含储能)',
@@ -305,12 +309,29 @@
     };
     // 第三步参数默认值显示
     const onInitParam = async () => {
-        const data = await getThreeStepParam(sessionStorage.getItem('projectID'));
+        const data = await getThreeStepDynamicParam(PACKAGE_TYPE.proposal,sessionStorage.getItem('projectID'));
         console.log(data, '项目建议书第三部默认参数');
         if (data && data.code == 200) {
-            const requiredData = data.data;
+            const requiredData = data.data.projectDetailRespDTO;
+            const requiredDynamicData = data.data.projectCostRespDTOList;
             dataSource.value.map((ele, eleIndex) => {
-                ele.default = requiredData[ele.dataIndex];
+                const indexFromCodeNum = requiredDynamicData.findIndex(
+                    (item) => item.code == ele.codeNum,
+                );
+                if (indexFromCodeNum != -1) {
+                    console.log('动态', ele.dataIndex, ele.name);
+                    // 代表是动态参数
+                    ele.default = requiredDynamicData[indexFromCodeNum].defaultValue;
+                    ele.min = requiredDynamicData[indexFromCodeNum].minValue;
+                    ele.max = requiredDynamicData[indexFromCodeNum].maxValue;
+                    ele.name = requiredDynamicData[indexFromCodeNum].name;
+                } else {
+                    ele.default =
+                    requiredData[ele.dataIndex] == null
+                        ? '系统自动计算'
+                        : requiredData[ele.dataIndex];
+                }
+                // ele.default = requiredData[ele.dataIndex];
                 if (ele.dataIndex == 'investmentEnergyStorageUnits') {
                     ele.show = sessionStorage.getItem('energyStorage') == 1;
                 }

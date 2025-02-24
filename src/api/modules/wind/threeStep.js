@@ -4,6 +4,10 @@ export async function getThreeStepParam(data) {
     // return await publicService.post('/web/project/getThreeStepParam', data);
     return await publicService.get('/web/project/detail/step3-default-param/' + data);
 }
+// 第三步动态参数默认值获取
+export async function getThreeStepDynamicParam(projectType, projectId) {
+    return await publicService.get('/web/project/detail/step3-default-param_v2/' + projectId + '/' + projectType);
+}
 // 第三步用户调整值获取
 export async function getUserThreeStepParam(data) {
     // return await publicService.post('/web/project/getThreeStepParam', data);

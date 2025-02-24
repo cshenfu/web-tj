@@ -2,23 +2,26 @@ $font-weight-color: #293462;
 $font-normal-color: #5C6170;
 $primary-color: var(--theme);
 $primary-gradation-color: var(--themeGradation);
+
 .head-component {
     display: flex;
     align-items: center;
     justify-content: space-between;
     height: 50px;
-    background: #FFFFFF;
-    box-shadow: 0px 2px 8px 0px rgba(201, 201, 201, 0.5);
+    // background: #FFFFFF;
+    // box-shadow: 0px 2px 8px 0px rgba(201, 201, 201, 0.5);
 
     .head-logo {
         flex: 1;
         display: flex;
         align-items: center;
         margin-left: 24px;
-        img{
+
+        img {
             height: 34px;
         }
-        span{
+
+        &>span {
             color: $font-weight-color;
             font-size: 14px;
             font-weight: 600;
@@ -29,7 +32,8 @@ $primary-gradation-color: var(--themeGradation);
             text-overflow: ellipsis;
             white-space: nowrap;
             padding-left: 18px;
-            &::after{
+
+            &::after {
                 content: '';
                 position: absolute;
                 width: 4px;
@@ -42,8 +46,31 @@ $primary-gradation-color: var(--themeGradation);
                 background: $font-weight-color;
             }
         }
+
+        .platform-template {
+            position: relative;
+            margin-left: 12px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            img {
+                &.platform-template-image {
+                    height: 14px;
+                    margin-left: 12px;
+                    margin-right: 8px;
+                }
+            }
+            iconpark-icon{
+                opacity: 0.5;
+                &.platform-template-iconpark-active{
+                    transform: rotate(180deg);
+                }
+            }
+            
+        }
     }
-    .head-menu{
+
+    .head-menu {
         flex: none;
         width: 400px;
         height: 100%;
@@ -51,7 +78,8 @@ $primary-gradation-color: var(--themeGradation);
         display: flex;
         align-items: stretch;
         justify-content: center;
-        span{
+
+        span {
             display: flex;
             align-items: center;
             justify-content: center;
@@ -60,12 +88,15 @@ $primary-gradation-color: var(--themeGradation);
             cursor: pointer;
             color: #5C6170;
             font-weight: bold;
-            &.disabled{
+
+            &.disabled {
                 cursor: not-allowed;
             }
-            &.active{
+
+            &.active {
                 color: $primary-color;
-                &::after{
+
+                &::after {
                     content: '';
                     position: absolute;
                     bottom: 0;
@@ -78,17 +109,24 @@ $primary-gradation-color: var(--themeGradation);
                     background: $primary-gradation-color;
                 }
             }
-            .wind-head,.light-head {
+
+            .wind-head,
+            .light-head {
                 width: 46px;
                 height: 14px;
+
                 img {
-                    width: 100%;
-                    height: 100%;
+                    width: 46px;
+                    height: 14px;
+                    // width: 100%;
+                    // height: 100%;
                 }
             }
+
             .light-head {
                 width: 44px;
                 position: relative;
+
                 .light-pop {
                     display: none;
                     width: 279px;
@@ -97,13 +135,15 @@ $primary-gradation-color: var(--themeGradation);
                     top: 26px;
                     left: 0px;
                 }
+
                 &:hover {
                     .light-pop {
                         display: block;
                     }
                 }
             }
-            .ment-icon{
+
+            .ment-icon {
                 position: absolute;
                 width: 28px !important;
                 height: 12px !important;
@@ -113,16 +153,19 @@ $primary-gradation-color: var(--themeGradation);
             }
         }
     }
-    .head-user{
+
+    .head-user {
         flex: 1;
         display: flex;
         justify-content: flex-end;
         margin-right: 24px;
-        .ant-dropdown-link{
+
+        .ant-dropdown-link {
             display: flex;
             align-items: center;
             cursor: pointer;
-            span{
+
+            span {
                 margin-right: 8px;
                 font-size: 14px;
                 font-weight: bold;
@@ -130,8 +173,9 @@ $primary-gradation-color: var(--themeGradation);
         }
     }
 }
+
 @media screen and (max-width: 1280px) {
-    .head-user{
+    .head-user {
         .name {
             max-width: 80px;
             overflow: hidden;
