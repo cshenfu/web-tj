@@ -173,6 +173,10 @@
         history.pushState(null, document.title, location.href);
         window.addEventListener('popstate', stopBackEvent);
         //console.log('3.-组件挂载到页面之后执行-------onMounted')
+        if (route.query.origin) {
+            console.log('登录来源', route.query.origin);
+            window.opener.postMessage('wh', '*');
+        }
     });
     onBeforeUnmount(() => {
         eventBus.off('loginResult', updateLoginResult);

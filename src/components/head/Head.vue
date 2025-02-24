@@ -217,16 +217,16 @@
         // weather: window.location.origin + '/weather/home',
         weather: 'http://172.16.13.55:3201' + '/wh/login?origin=wh',
     }
-    let targetWindow;
-    // 给新窗口页面发送消息
+    let targetWindow = null;
+    // 给气象精灵页面发送消息
     const postMessageEvent = () => {
         targetWindow.postMessage(JSON.stringify(sessionStorage), '*');
     }
     const getMessageEvent = (e) => {
         console.log('接收到来自气象精灵平台消息', e);
-        if (e.data) {
+        if (e.data == 'weather') {
             // 给气象精灵平台发消息
-            targetWindow && postMessageEvent(e.data);
+            postMessageEvent();
         }
     }
     const goPlatFrom = (item) => {
