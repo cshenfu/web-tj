@@ -718,10 +718,8 @@
             return false;
         }
         sessionStorage.setItem('currentProjectCapacity', formState.value.currentProjectCapacity);
-        console.log(fieldFanDataStore.pointData);
         // 手动录入一个坐标情况下，生成圆的半径与本期规划容量大小有关联
         if (fieldFanDataStore.pointData.length == 1 && formState.value.pointType == 1) {
-            console.log(fieldFanDataStore.pointData);
             const originData = JSON.parse(JSON.stringify(fieldFanDataStore.pointData));
             originData.length &&
                 originData.map((ele) => {
@@ -742,7 +740,6 @@
                         latitude: ele.lat,
                     });
                 });
-            console.log(resultData, 'resultData');
             eventBus.emit('uploadPoint', [resultData]);
             eventBus.emit('fanDisabled', false);
         }
@@ -881,10 +878,8 @@
         }
     };
     let validateCheckFileIsIntegrity = async (_rule, value) => {
-        console.log(111111, fanBoosterRef.value, value, _rule.fullField);
         let fileIsIntegrityKey = true;
         const fileIsIntegrityKeyIndex = _rule.fullField.split('.')[1];
-        console.log(fileIsIntegrityKeyIndex);
         // 如果是手动录入形式需要直接放行
         if (formState.value.boosterLocationHandleType == 0) {
             return Promise.resolve();
@@ -899,7 +894,6 @@
         }
     };
     let validateCheckBestIsSelect = async (_rule, value) => {
-        console.log('手动触发进来了吗？', formState.value.boosterStationLocations);
         if (
             formState.value.boosterStationLocations.length &&
             publicDataStore.createProjectMode == 2
@@ -912,7 +906,6 @@
         const bestValue = formState.value.boosterStationLocations.filter(
             (item) => item.isBest === 1,
         );
-        console.log(value);
         if (!value && value !== 0) {
             if (publicDataStore.createProjectMode == 1) {
                 return Promise.reject('请选择是否最优');
@@ -970,7 +963,6 @@
     // 风机点位文件验证
     let validateFanLocation = async (_rule, value) => {
         if (formState.value.fanLocation) {
-            console.log(fieldFanDataStore);
             if (fieldFanDataStore.fanFile && fieldFanDataStore.fanFile.length > 0) {
                 if (fanPointRef.value.fanPointFileInfo[0]['filePath']) {
                     return Promise.resolve();
@@ -1503,15 +1495,9 @@
                 if (formState.value.boosterStationFilesList.length) {
                     for (let index = 0; index < formState.value.handlePointCount; index++) {
                         let fileEle = formState.value.boosterStationFilesList[index];
-                        console.log(
-                            fileEle,
-                            formState.value.boosterStationLocations,
-                            formState.value.boosterStationLocations[index],
-                        );
                         fileEle.isBest = formState.value.boosterStationLocations[index]['isBest'];
                     }
                 }
-                console.log(formState.value.boosterStationFilesList);
                 formatBoosterLocationData = formatBoosterLocationData.concat(
                     formState.value.boosterStationLocations,
                 );
@@ -1735,8 +1721,6 @@
         } else {
             formState.value.boosterStationLocations[1] = {};
         }
-        console.log(formState.value.userBoosterStationAreaPoint);
-        console.log(fanBoosterRef.value[0]['boosterPointPolygonFileData']);
     };
     // 验证升压站坐标点数据(为了渲染给地图)
     const checkStationLocations = async (itemIndex) => {
@@ -1754,7 +1738,6 @@
                     [point['lng'], point['lat']],
                     polygonAreaData,
                 );
-                console.log('------', result);
                 if (!result) {
                     isAllInArea = false;
                 }
@@ -1767,7 +1750,6 @@
             if (ele.lng && ele.lat) {
                 // 坐标转换成经纬度形式
                 const resFormat = await formatLatLng([ele], 'lng', 'lat');
-                console.log(resFormat);
                 if (resFormat.length) {
                     ele = {
                         lng: resFormat[0]['lng'] * 1,
@@ -1775,7 +1757,6 @@
                     };
                     // 验证是否在场区范围内
                     const isInAreaResult = await checkBoosterInArea(ele, index);
-                    console.log(isInAreaResult, '是否在场区范围内结果');
                     if (!isInAreaResult) {
                         boosterErrorMsg.value = `第${
                             index + 1
@@ -1834,14 +1815,11 @@
         formRef.value.validateFields(['fanLocation']);
     };
     const checkFormValidateFieldsBooster = () => {
-        console.log('验证升压站数据', formState.value.boosterStationLocations);
         formState.value.userBoosterStationAreaPoint = [];
         if (fanBoosterRef.value && fanBoosterRef.value.length) {
             // 拿到数据渲染到 formState.value.boosterStationLocations中
             for (let index = 0; index < fanBoosterRef.value.length; index++) {
                 const fanBoosterRefEle = fanBoosterRef.value[index];
-                console.log('每个升压站组件里面的数据', fanBoosterRefEle);
-                console.log(fieldFanDataStore.boosterFile);
                 if (!formState.value.boosterStationLocations[index]) {
                     formState.value.boosterStationLocations[index] = {};
                 }
@@ -1872,7 +1850,6 @@
                     obj.isBest = 1;
                 }
                 // 多边形封闭区域
-                console.log(fanBoosterRefEle.boosterPointPolygonFileData);
                 if (fanBoosterRefEle.boosterPointPolygonFileData.length) {
                     const polygonPoints = [];
                     for (
@@ -1881,7 +1858,6 @@
                         subIndex++
                     ) {
                         const subElement = fanBoosterRefEle.boosterPointPolygonFileData[subIndex];
-                        console.log(subElement);
                         for (let itemIndex = 0; itemIndex < subElement.length; itemIndex++) {
                             const itemElement = subElement[itemIndex];
                             polygonPoints.push({
@@ -1892,7 +1868,6 @@
                     }
                     // 存放升压站封闭区域数据
                     if (formState.value.boosterLocationHandleForm == 1) {
-                        console.log(formState.value.boosterStationLocations[index]);
                         // 代表封闭区域，需要把多边形数据传给后台
                         formState.value.userBoosterStationAreaPoint[index] = {
                             boosterStationPointList: polygonPoints,
@@ -1990,7 +1965,6 @@
 
             // 场区坐标点存放到pinia
             fieldFanDataStore.pointData = infos.coordinate ? JSON.parse(infos.coordinate) : [];
-            console.log('fieldFanDataStore.pointData', fieldFanDataStore.pointData);
             // 往场区坐标组件里面塞数据
             if (fieldPointRef.value) {
                 fieldPointRef.value.pointFileData = infos.coordinate
@@ -2144,15 +2118,6 @@
                                     const originPolygonData = JSON.parse(
                                         infos.userBoosterStationAreaPoint,
                                     )[eleIndex]['boosterStationPointList'];
-                                    // 给升压站组件回显封闭区域数据
-                                    // fanBoosterRef.value[eleIndex].boosterPointPolygonFileData =
-                                    //     JSON.parse(infos.userBoosterStationAreaPoint)[eleIndex][
-                                    //         'boosterStationPointList'
-                                    //     ];
-                                    // console.log(
-                                    //     fanBoosterRef.value[eleIndex].boosterPointPolygonFileData, eleIndex
-                                    // );
-                                    console.log(originPolygonData);
                                     const formatOriginPolygonData = [];
                                     for (
                                         let polygonIndex = 0;
@@ -2165,10 +2130,6 @@
                                     fanBoosterRef.value[eleIndex].boosterPointPolygonFileData = [
                                         formatOriginPolygonData,
                                     ];
-                                    console.log(
-                                        fanBoosterRef.value[eleIndex].boosterPointPolygonFileData,
-                                        eleIndex,
-                                    );
 
                                     const formatPolygonData = [];
                                     for (
@@ -2179,7 +2140,6 @@
                                         const polygonEle = originPolygonData[polygonIndex];
                                         formatPolygonData.push([polygonEle.lat, polygonEle.lng]);
                                     }
-                                    console.log(formatPolygonData);
                                     // 天地图回显封闭区域数据
                                     eventBus.emit('uploadBoosterPolygon', {
                                         data: [formatPolygonData],
@@ -2293,7 +2253,6 @@
                             'shpCopy/' + element.files[subIndex]['filePath'],
                             obsClientInfo.bucketname + '/' + element.files[subIndex]['filePath'],
                         );
-                        console.log(element.files[subIndex]['filePath']);
                         // const geojson = await shp(
                         //     'https://' +
                         //         obsClientInfo.publicBucketname +
@@ -2328,7 +2287,6 @@
                 const element = infoDatas.canDeployableAreaGroupList[index];
                 const subIndex = element.files.findIndex((ele) => ele.fileSuffix == 'shp');
                 if (subIndex > -1) {
-                    console.log(index);
                     const objectKey = element.files[subIndex]['filePath'].split('?')[0];
                     try {
                         const rew = await obsClient.copyFile(
@@ -2372,11 +2330,9 @@
         let key = true;
         if (value == 1) {
             // 代表切换到导入数据，需要判断原来是否手动录入过点位
-            console.log(formState.value.boosterStationLocations);
             const effectiveData = formState.value.boosterStationLocations.filter(
                 (ele) => ele && ele.lng && ele.lat,
             );
-            console.log(effectiveData);
             if (effectiveData.length) {
                 key = false;
             }
@@ -2386,7 +2342,6 @@
             if (fanBoosterRef.value && fanBoosterRef.value.length) {
                 for (let index = 0; index < fanBoosterRef.value.length; index++) {
                     const fanBoosterRefEle = fanBoosterRef.value[index];
-                    console.log(fanBoosterRefEle.boosterPointFileData);
                     if (
                         fanBoosterRefEle.boosterPointFileData &&
                         fanBoosterRefEle.boosterPointFileData.length
@@ -2396,7 +2351,6 @@
                 }
             }
         }
-        console.log(value);
         // 切换前先判断是否已经有数据，如果有需要提醒用户。
         !key &&
             Modal.confirm({
@@ -2416,7 +2370,6 @@
                     // 需要清空所有升压站数据
                     eventBus.emit('clearBoosterData');
                     formRef.value.validateFields();
-                    console.log(formState.value.boosterStationLocations);
                     formState.value.boosterStationLocations.forEach((ele) => {
                         ele = {
                             lat: '',
@@ -2435,7 +2388,6 @@
     // 升压站数据格式事件切换（中心点还是封闭区域）
     const changeBoosterLocationHandleForm = (value) => {
         const fieldFanDataStoreBoosterFiles = fieldFanDataStore.boosterFile.filter((ele) => !!ele);
-        console.log(fieldFanDataStore.boosterFile);
         if (fieldFanDataStoreBoosterFiles.length) {
             // 代表原来已经传过文件了，切换后需要重新上传文件，需要提醒用户
             Modal.confirm({
@@ -2475,14 +2427,11 @@
         const arrs = JSON.parse(JSON.stringify(formState.value.boosterStationLocations));
         for (let index = 0; index < arrs.length; index++) {
             let element = arrs[index];
-            console.log(element);
             element = {};
         }
         formState.value.boosterStationLocations = [...arrs];
-        console.log(formState.value.boosterStationLocations, '处理完的值');
     };
     watch([() => formState.value.fanLocation], () => {
-        console.log('进来风机验证阶段');
         if (formState.value.fanLocation == 0) {
             // 需要清除风机数据
             eventBus.emit('clearFanData');
