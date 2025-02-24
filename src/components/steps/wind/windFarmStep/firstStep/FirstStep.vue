@@ -1298,18 +1298,17 @@
                     return false;
                 }
             }
+            console.log(formState.value.boosterStationLocations);
             if (formState.value.boosterStationFilesList.length) {
                 // 如果存在升压站文件，需要把isBest放到里面
-                formState.value.boosterStationFilesList.map((ele, eleIndex) => {
-                    ele.isBest = formState.value.boosterStationLocations[eleIndex]['isBest'];
+                formState.value.boosterStationLocations.map((ele, eleIndex) => {
+                    formState.value.boosterStationFilesList[eleIndex].isBest = ele['isBest'];
+                    if (formState.value.userBoosterStationAreaPoint) {
+                        formState.value.userBoosterStationAreaPoint[eleIndex].isBest =
+                            ele['isBest'];
+                    }
                 });
             }
-            if (formState.value.userBoosterStationAreaPoint) {
-                // 如果存在升压站封闭区域，需要把isBest放到里面
-                formState.value.userBoosterStationAreaPoint.map((ele, eleIndex) => {
-                    ele.isBest = formState.value.boosterStationLocations[eleIndex]['isBest'];
-                });
-            }            
         }
         return true;
     };
@@ -1731,9 +1730,13 @@
             eventBus.emit('uploadBooster', { data: [], key: 'boosterMap1' });
             eventBus.emit('uploadBoosterPolygon', { data: [], key: 'boosterMap1' });
             formState.value.boosterStationLocations.splice(1, 1);
+            formState.value.boosterStationFilesList.splice(1, 1);
+            formState.value.userBoosterStationAreaPoint.splice(1, 1);
         } else {
             formState.value.boosterStationLocations[1] = {};
         }
+        console.log(formState.value.userBoosterStationAreaPoint);
+        console.log(fanBoosterRef.value[0]['boosterPointPolygonFileData']);
     };
     // 验证升压站坐标点数据(为了渲染给地图)
     const checkStationLocations = async (itemIndex) => {
@@ -1869,6 +1872,7 @@
                     obj.isBest = 1;
                 }
                 // 多边形封闭区域
+                console.log(fanBoosterRefEle.boosterPointPolygonFileData);
                 if (fanBoosterRefEle.boosterPointPolygonFileData.length) {
                     const polygonPoints = [];
                     for (
@@ -2137,25 +2141,42 @@
                             });
                             nextTick(() => {
                                 if (isPolygon) {
+                                    const originPolygonData = JSON.parse(
+                                        infos.userBoosterStationAreaPoint,
+                                    )[eleIndex]['boosterStationPointList'];
                                     // 给升压站组件回显封闭区域数据
-                                    fanBoosterRef.value[eleIndex].boosterPointPolygonFileData =
-                                        JSON.parse(infos.userBoosterStationAreaPoint)[eleIndex][
-                                            'boosterStationPointList'
-                                        ];
+                                    // fanBoosterRef.value[eleIndex].boosterPointPolygonFileData =
+                                    //     JSON.parse(infos.userBoosterStationAreaPoint)[eleIndex][
+                                    //         'boosterStationPointList'
+                                    //     ];
+                                    // console.log(
+                                    //     fanBoosterRef.value[eleIndex].boosterPointPolygonFileData, eleIndex
+                                    // );
+                                    console.log(originPolygonData);
+                                    const formatOriginPolygonData = [];
+                                    for (
+                                        let polygonIndex = 0;
+                                        polygonIndex < originPolygonData.length;
+                                        polygonIndex++
+                                    ) {
+                                        const element = originPolygonData[polygonIndex];
+                                        formatOriginPolygonData.push([element.lat, element.lng]);
+                                    }
+                                    fanBoosterRef.value[eleIndex].boosterPointPolygonFileData = [
+                                        formatOriginPolygonData,
+                                    ];
                                     console.log(
                                         fanBoosterRef.value[eleIndex].boosterPointPolygonFileData,
+                                        eleIndex,
                                     );
+
                                     const formatPolygonData = [];
                                     for (
                                         let polygonIndex = 0;
-                                        polygonIndex <
-                                        fanBoosterRef.value[eleIndex].boosterPointPolygonFileData
-                                            .length;
+                                        polygonIndex < originPolygonData.length;
                                         polygonIndex++
                                     ) {
-                                        const polygonEle =
-                                            fanBoosterRef.value[eleIndex]
-                                                .boosterPointPolygonFileData[polygonIndex];
+                                        const polygonEle = originPolygonData[polygonIndex];
                                         formatPolygonData.push([polygonEle.lat, polygonEle.lng]);
                                     }
                                     console.log(formatPolygonData);
