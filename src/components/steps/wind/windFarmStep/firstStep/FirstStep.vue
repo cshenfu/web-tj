@@ -900,9 +900,12 @@
     };
     let validateCheckBestIsSelect = async (_rule, value) => {
         console.log('手动触发进来了吗？', formState.value.boosterStationLocations);
-        if(formState.value.boosterStationLocations.length && publicDataStore.createProjectMode == 2) {
+        if (
+            formState.value.boosterStationLocations.length &&
+            publicDataStore.createProjectMode == 2
+        ) {
             // 开关站手动把best为1
-            formState.value.boosterStationLocations.forEach(item => {
+            formState.value.boosterStationLocations.forEach((item) => {
                 item.isBest = 1;
             });
         }
@@ -928,7 +931,6 @@
                 return Promise.resolve();
             }
         }
-        
     };
     let validateFanClassify = async (_rule, value) => {
         formRef.value.clearValidate(['fanClassify']);
@@ -1295,12 +1297,12 @@
                     message.error('升压站点位存在重复情况，请重新录入');
                     return false;
                 }
-                if (formState.value.boosterStationFilesList.length) {
-                    // 如果存在升压站文件，需要把isBest放到里面
-                    formState.value.boosterStationFilesList.map((ele, eleIndex) => {
-                        ele.isBest = formState.value.boosterStationLocations[eleIndex]['isBest'];
-                    });
-                }
+            }
+            if (formState.value.boosterStationFilesList.length) {
+                // 如果存在升压站文件，需要把isBest放到里面
+                formState.value.boosterStationFilesList.map((ele, eleIndex) => {
+                    ele.isBest = formState.value.boosterStationLocations[eleIndex]['isBest'];
+                });
             }
             console.log(formState.value.boosterStationFilesList);
         }
@@ -1494,10 +1496,14 @@
                     });
             } else {
                 // 如果是导入数据形式
-                if(formState.value.boosterStationFilesList.length) {
-                    for (let index = 0; index < formState.value.handlePointCount; index++ ) {
+                if (formState.value.boosterStationFilesList.length) {
+                    for (let index = 0; index < formState.value.handlePointCount; index++) {
                         let fileEle = formState.value.boosterStationFilesList[index];
-                        console.log(fileEle,formState.value.boosterStationLocations, formState.value.boosterStationLocations[index]);
+                        console.log(
+                            fileEle,
+                            formState.value.boosterStationLocations,
+                            formState.value.boosterStationLocations[index],
+                        );
                         fileEle.isBest = formState.value.boosterStationLocations[index]['isBest'];
                     }
                 }
@@ -1565,10 +1571,15 @@
             boosterStationLocations: formState.value.boosterLocation
                 ? JSON.stringify(formatBoosterLocationData)
                 : '[]', // 升压站点位数据
-            userBoosterStationAreaPoint: formState.value.boosterLocation && formState.value.boosterLocationHandleForm == 1 ? (formState.value.userBoosterStationAreaPoint.length
-                ? JSON.stringify(formState.value.userBoosterStationAreaPoint)
-                : '[]') : '[]',
-            boosterStationFilePath: formState.value.boosterLocation ? JSON.stringify(formState.value.boosterStationFilesList) : '[]', // 升压站点位文件
+            userBoosterStationAreaPoint:
+                formState.value.boosterLocation && formState.value.boosterLocationHandleForm == 1
+                    ? formState.value.userBoosterStationAreaPoint.length
+                        ? JSON.stringify(formState.value.userBoosterStationAreaPoint)
+                        : '[]'
+                    : '[]',
+            boosterStationFilePath: formState.value.boosterLocation
+                ? JSON.stringify(formState.value.boosterStationFilesList)
+                : '[]', // 升压站点位文件
             preferDeviceCodes: '',
             obsPath: obsFilePath.value,
             preferHubHeight: formState.value.preferHubHeight, // 倾向轮毂高度
@@ -1876,7 +1887,9 @@
                         // 代表封闭区域，需要把多边形数据传给后台
                         formState.value.userBoosterStationAreaPoint[index] = {
                             boosterStationPointList: polygonPoints,
-                            isBest: formState.value.boosterStationLocations[index]['isBest'] || (publicDataStore.createProjectMode == 2 ? 1 : 0) ,
+                            isBest:
+                                formState.value.boosterStationLocations[index]['isBest'] ||
+                                (publicDataStore.createProjectMode == 2 ? 1 : 0),
                         };
                     }
                 }
@@ -1887,7 +1900,6 @@
                 if (fanBoosterRefEle.boosterPointFileInfo.length) {
                     formState.value.boosterStationFilesList[index] =
                         fanBoosterRefEle.boosterPointFileInfo[0];
-                    
                 }
             }
             console.log(formState.value.userBoosterStationAreaPoint, '用户上传封闭');
@@ -2090,7 +2102,7 @@
                             } catch (error) {
                                 return false;
                             }
-                        }
+                        };
                         if (isArrayString(boosterOriginFile[0]['filePath'])) {
                             boosterFile = JSON.parse(boosterOriginFile[0]['filePath']);
                         } else {
@@ -2176,7 +2188,9 @@
                             fanPointRef.value.fanPointFileInfo = fanFile;
                             fieldFanDataStore.fanFile = fanFile;
                             fanPointRef.value.fanPointFileData = infos.devicePoints;
-                            fanPointRef.value.fanPointPolygonFileData = infos.devicePointsPlane ? JSON.parse(infos.devicePointsPlane) : [];
+                            fanPointRef.value.fanPointPolygonFileData = infos.devicePointsPlane
+                                ? JSON.parse(infos.devicePointsPlane)
+                                : [];
                             fanPointRef.value.fanLocationRef.updateFileData(fanFile);
                         }
                         // 风机坐标点地图回显
