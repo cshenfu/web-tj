@@ -47,9 +47,14 @@
                                             </template>
                                         </span>
                                     </li>
-                                    <!-- <li>
-                                <i>天同平台</i>
-                            </li> -->
+                                    <li v-if="isDevelopment">
+                                        <i>天同平台</i>
+                                        <span @click="goPlatFrom('weather')">
+                                            <div class="weather-head platform-head">
+                                                <img src="@/assets/img/head/weather.png" alt="" />
+                                            </div>
+                                        </span>
+                                    </li>
                                 </ul>
                             </div>
                         </template>
@@ -172,9 +177,6 @@
         }
     }
 </style>
-<style>
-
-</style>
 <script setup>
     import { reactive, ref, onBeforeMount, onMounted, onUnmounted, watch } from 'vue';
     import { message } from 'ant-design-vue';
@@ -209,6 +211,28 @@
             });
         }
     };
+    const platFormPath = {
+        wind: window.location.origin + '/styleAI/home',
+        light:  window.location.origin + '/light/home',
+        // weather: window.location.origin + '/weather/home',
+        weather: 'http://172.16.13.55:3201' + '/wh/login?origin=wh',
+    }
+    let targetWindow;
+    const postMessageEvent = () => {
+        console.log(JSON.stringify(sessionStorage));
+        targetWindow.postMessage(JSON.stringify(sessionStorage), '*');
+    }
+    const getMessageEvent = (e) => {
+        console.log('接收到来自气象精灵平台消息', e);
+        if (e.data == 'setLogin') {
+            console.log(targetWindow);
+            // 给气象精灵平台发消息
+            targetWindow && postMessageEvent();
+        }
+    }
+    const goPlatFrom = (item) => {
+       targetWindow = window.open(platFormPath[item]);
+    }
     const visibleChange = (value) => {
         isShow.value = value;
     };
@@ -243,6 +267,7 @@
         menu.value = routes[0]['children'].filter((item) => !item.meta.isShowHeadMenu);
     });
     onMounted(() => {
+        window.addEventListener('message', getMessageEvent);
         // 判断是否是开发环境
         isDevelopment.value = process.env.NODE_ENV === 'development';
         // 获取用户信息

@@ -307,11 +307,6 @@ export const routes = [{
         component: () => import('@/pages/login/Login.vue'),
     },
     {
-        path: '/wh/platformLogin',
-        name: 'platformLogin',
-        component: () => import('@/pages/login/PlatformLogin.vue'),
-    },
-    {
         path: '/guide',
         name: 'guide',
         component: () => import('@/pages/guide/Guide.vue'),
