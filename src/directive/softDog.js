@@ -177,7 +177,7 @@ export default {
             const isTry = await checkPackage(packageType);
             // 用户没有买这个套餐
             // if (notInitiateType !== 6) {
-            if (notInitiateType == 2) {
+            if (el && notInitiateType == 2) {
                 Modal.error({
                     title: '服务购买提示',
                     content: h('div', {
