@@ -44,10 +44,11 @@ $font-color:#363B4D;
     }
     ul{
         display: flex;
-        justify-content: space-between;
-        flex-wrap: wrap;
+        flex-direction: column;
+        // justify-content: space-between;
+        // flex-wrap: wrap;
         li{
-            width: 48%;
+            width: 88%;
             margin-top: 10px;
             display: flex;
             align-items: center;
@@ -64,7 +65,7 @@ $font-color:#363B4D;
             }
             :deep(.ant-input-number) {
                 flex: none;
-                width: 108px;
+                width: 156px;
                 height: 32px;
                 font-size: 12px;
                 border-radius: 4px 0 0 4px;
