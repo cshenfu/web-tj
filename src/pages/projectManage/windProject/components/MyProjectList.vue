@@ -180,7 +180,7 @@
                         v-softDog="{
                             callback: checkFile,
                             params: record,
-                            packageType: PACKAGE_TYPE.default,
+                            packageType: props.itemType,
                         }"
                         v-if="record.projectStatus == 5"
                         >预览</span
@@ -190,7 +190,7 @@
                         v-softDog="{
                             callback: downloadFile,
                             params: record,
-                            packageType: PACKAGE_TYPE.default,
+                            packageType:  props.itemType,
                         }"
                         v-if="record.projectStatus == 5"
                         >下载</span
@@ -200,7 +200,7 @@
                         v-softDog="{
                             callback: handleChangeFile,
                             params: record,
-                            packageType: PACKAGE_TYPE.default,
+                            packageType: props.itemType,
                         }"
                         >调整</span
                     >
@@ -226,7 +226,7 @@
                                     v-softDog="{
                                         callback: handleChangeAllFile,
                                         params: record,
-                                        packageType: PACKAGE_TYPE.default,
+                                        packageType: props.itemType,
                                     }"
                                     >一键优化</li
                                 >
@@ -235,7 +235,7 @@
                                     v-softDog="{
                                         callback: printFile,
                                         params: record,
-                                        packageType: PACKAGE_TYPE.default,
+                                        packageType: props.itemType,
                                     }"
                                     >打印</li
                                 >
@@ -423,7 +423,7 @@
             return;
         }
         // 试用用户无法使用下载功能
-        checkPackage(1, true).then((res) => {
+        checkPackage(props.itemType, true).then((res) => {
             if (res.isEffective) {
                 file.pdfReportObjectKey &&
                     obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
@@ -447,7 +447,7 @@
             message.error('暂无生成报告');
             return;
         }
-        checkPackage(1, true).then((res) => {
+        checkPackage(props.itemType, true).then((res) => {
             if (res.isEffective) {
                 obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
                     printJS({
