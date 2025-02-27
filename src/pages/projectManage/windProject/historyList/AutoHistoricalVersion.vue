@@ -312,7 +312,7 @@
             return false;
         }
         let { checkPackage } = await useProjectHandle();
-        checkPackage(2).then((res) => {
+        checkPackage(2, true).then((res) => {
             if (res.isEffective) {
                 sessionStorage.setItem('projectID', file.id);
                 router.push({

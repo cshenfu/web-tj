@@ -418,7 +418,7 @@
             return;
         }
         // 试用用户无法使用下载功能
-        checkPackage(1).then((res) => {
+        checkPackage(1, true).then((res) => {
             if (res.isEffective) {
                 file.pdfReportObjectKey &&
                     obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
@@ -442,7 +442,7 @@
             message.error('暂无生成报告');
             return;
         }
-        checkPackage(1).then((res) => {
+        checkPackage(1, true).then((res) => {
             if (res.isEffective) {
                 obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
                     printJS({
@@ -478,7 +478,7 @@
             return false;
         }
         console.log(file);
-        checkPackage(1).then((res) => {
+        checkPackage(1, true).then((res) => {
             if (res.isEffective) {
                 sessionStorage.setItem('projectID', file.id);
                 router.push({
