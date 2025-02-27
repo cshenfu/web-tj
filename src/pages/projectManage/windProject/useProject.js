@@ -43,7 +43,8 @@ export async  function  useProjectHandle() {
         })
     }
     // 验证服务的有效性
-const checkPackage = async (val) => {
+const checkPackage = async (val, noCheckServerCount) => {
+    // noCheckServerCount 不用验证套餐次数
     let obj = {
         isEffective: true,
         messageType:4,
@@ -68,11 +69,23 @@ const checkPackage = async (val) => {
                     obj.isEffective = false;
                 }
             } else {
-                if (res.data.notInitiateType) {
-                    obj.messageType = res.data.notInitiateType;
-                    obj.TipsDialogVisible = true;
+                if (!noCheckServerCount) {
+                    if (res.data.notInitiateType) {
+                        obj.messageType = res.data.notInitiateType;
+                        obj.TipsDialogVisible = true;
+                    }
+                    obj.isEffective = false;
+                } else {
+                    if (res.data.isTry) {
+                        Modal.warning({
+                            title: '操作提示',
+                            content: '该功能暂未对试用服务用户开放，如需使用可联系客服：155-6259-8617',
+                        });
+                        obj.isEffective = false;
+                    } else {
+                        obj.isEffective = true;
+                    }
                 }
-                obj.isEffective = false;
             }
         } else {
             // isShowLoading.value = false;
