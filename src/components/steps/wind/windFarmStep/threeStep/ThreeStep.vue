@@ -76,23 +76,23 @@
             name: '风机单价',
             dataIndex: 'windTurbineUnitPrice',
             unit: '元/kW',
-            default: publicDataStore.createProjectMode == 2 ? 1500 : 1300, // 1是集中式 2是分散式,
+            default: publicDataStore.createProjectMode == PACKAGE_TYPE.distributedDefault ? 1500 : 1300, // 1是集中式 2是分散式,
             price: null,
             min: 1000,
             max: 2000,
             type: '设备相关',
-            codeNum: publicDataStore.createProjectMode == 2 ? '000007' : '000005'
+            codeNum: publicDataStore.createProjectMode == PACKAGE_TYPE.distributedDefault ? '000007' : '000005'
         },
         {
             name: '塔筒单价',
             dataIndex: 'towerBarrelUnitPrice',
             unit: '元/t',
-            default: publicDataStore.createProjectMode == 2 ? 11000 : 8500,
+            default: publicDataStore.createProjectMode == PACKAGE_TYPE.distributedDefault ? 11000 : 8500,
             price: null,
             min: 5000,
             max: 15000,
             type: '设备相关',
-            codeNum: publicDataStore.createProjectMode == 2 ? '000008' : '000006'
+            codeNum: publicDataStore.createProjectMode == PACKAGE_TYPE.distributedDefault ? '000008' : '000006'
         },
         {
             name: '主变单价',
@@ -654,7 +654,7 @@
     };
     // 第三步参数默认值显示
     const onInitParam = async () => {
-        const data = await getThreeStepDynamicParam(publicDataStore.createProjectMode == 1 ? 1 : 4 ,sessionStorage.getItem('projectID'));
+        const data = await getThreeStepDynamicParam(publicDataStore.createProjectMode ,sessionStorage.getItem('projectID'));
         console.log(data);
         if (data && data.code == 200) {
             const requiredData = data.data.projectDetailRespDTO;
@@ -815,7 +815,7 @@
         let isEffective = true;
         await checkPackageEffective({
             companyId: sessionStorage.getItem('userId'),
-            itemType: PACKAGE_TYPE.default, // 字符串类型 1风电可研 2光伏可研
+            itemType: publicDataStore.createProjectMode, // 字符串类型 1风电可研 2光伏可研
         }).then((res) => {
             if (res.code == 200) {
                 sessionStorage.setItem('isInitiate', res.data.isInitiate);
@@ -879,7 +879,7 @@
             });
         }
         const formateResult = {
-            itemType: publicDataStore.createProjectMode == 1 ? 1 : 4,
+            itemType: publicDataStore.createProjectMode,
             projectId: sessionStorage.getItem('projectID'),
         };
         editTableRef.value.dataList.map((ele) => {

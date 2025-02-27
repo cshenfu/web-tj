@@ -10,7 +10,7 @@
                 size="24"
                 @click="goHome"
             ></iconpark-icon>
-            <div class="report-title"> 一键生成风电场可行性研究报告（{{publicDataStore?.createProjectMode == 2 ? '分散式' : '集中式'}}）</div>
+            <div class="report-title"> 一键生成风电场可行性研究报告（{{publicDataStore?.createProjectMode == PACKAGE_TYPE.distributedDefault ? '分散式' : '集中式'}}）</div>
             <steps>
                 <template #header="slotProps">
                     <FirstStep v-show="slotProps.stepCount == 0"></FirstStep>
@@ -93,6 +93,7 @@
     import useUserStore from '@/pinia/modules/login';
     import tdMapNew from '@/components/polyMap/tdMapNew.vue';
     import usePublicDataStore from '@/pinia/modules/public.js';
+import { PACKAGE_TYPE } from '../../../assets/js/static';
     const publicDataStore = usePublicDataStore();
     const tdMapNewRef = ref(null);
     const isFull = ref(false);

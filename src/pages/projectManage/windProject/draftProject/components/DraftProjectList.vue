@@ -144,7 +144,7 @@
     // 编辑
     const editFile = (file) => {
         sessionStorage.setItem('projectID', file.id);
-        publicDataStore.createProjectMode = props.itemType == 4 ? 2 : 1;
+        publicDataStore.createProjectMode = props.itemType;
         console.log(props.itemType);
         router.push({
             path: publicDataStore.headActiveKey == 'light' ? '/light/create' : '/styleAI/create',
