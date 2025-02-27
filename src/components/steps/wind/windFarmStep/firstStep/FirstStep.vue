@@ -21,7 +21,7 @@
             <a-form-item
                 label="项目总规划装机容量"
                 name="totalProjectCapacity"
-                v-if="!isDistributed"
+                v-if="publicDataStore.createProjectMode !== PACKAGE_TYPE.distributedDefault"
             >
                 <a-input
                     autocomplete="off"
@@ -135,7 +135,7 @@
                     @checkFormValidateFields="checkFormValidateFieldsFan"
                     @clearValidateFan="clearValidateFan"
                 ></fanPoint>
-                <a-form-item label="升压站点位" name="boosterLocation" v-if="!isDistributed">
+                <a-form-item label="升压站点位" name="boosterLocation" v-if="publicDataStore.createProjectMode !== PACKAGE_TYPE.distributedDefault">
                     <a-radio-group
                         :class="formState.boosterLocation == 1 ? 'position-margin' : ''"
                         v-model:value="formState.boosterLocation"
@@ -369,19 +369,6 @@
                                     },
                                 ]"
                             ></a-select>
-                            <!-- <span class="handle-point-control-other">
-                                <i
-                                    :class="handlePointCount == 1 ? 'active' : ''"
-                                    @click="changePointCount(1)"
-                                    >1</i
-                                >
-                                <i
-                                    :class="handlePointCount == 2 ? 'active' : ''"
-                                    @click="changePointCount(2)"
-                                    >2</i
-                                >
-                            </span>
-                            <span>个升压站点位</span> -->
                             <a-radio-group
                                 class="handle-point-control-right"
                                 style="top: 50px; z-index: 0"
@@ -575,9 +562,7 @@
                         callback: onSubmitForm,
                         params: 1,
                         packageType:
-                            publicDataStore.createProjectMode == 1
-                                ? PACKAGE_TYPE.default
-                                : PACKAGE_TYPE.distributedDefault,
+                            publicDataStore.createProjectMode,
                     }"
                     v-if="route.query.type !== 'edit'"
                     >保存草稿</a-button
@@ -587,9 +572,7 @@
                         callback: onSubmitForm,
                         params: 2,
                         packageType:
-                            publicDataStore.createProjectMode == 1
-                                ? PACKAGE_TYPE.default
-                                : PACKAGE_TYPE.distributedDefault,
+                            publicDataStore.createProjectMode,
                     }"
                     class="step-next"
                     >下一步</a-button
@@ -634,7 +617,6 @@
     const fanBoosterRef = ref(null);
     const route = useRoute();
     const router = useRouter();
-    const isDistributed = ref(false);
     // 表单REF
     const formRef = ref(); // 整体表单
     const fanClassifyRef = ref(null); // 风机类型填写组件
@@ -746,7 +728,6 @@
     };
     onBeforeMount(() => {
         sessionStorage.getItem('createProjectMode');
-        isDistributed.value = publicDataStore.createProjectMode == 2; // 1是集中式 2是分散式
         console.log(publicDataStore.createProjectMode); // 1是集中式 2是分散式
         getPayDictionary();
     });
@@ -815,14 +796,22 @@
             formState.value.currentProjectCapacity = '';
             return Promise.reject('请输入本期装机容量');
         } else {
+            let minValue = 0;
+            let maxValue = 0;
+            if (publicDataStore.createProjectMode == PACKAGE_TYPE.distributedDefault) {
+                // 代表分散式
+                minValue = 5;
+                maxValue = 40
+            } else {
+                // 代表集中式
+                minValue = 30;
+                maxValue = 200;
+            }
             if (
-                formateValue < (isDistributed.value ? 5 : 30) ||
-                formateValue > (isDistributed.value ? 40 : 200)
+                formateValue < minValue || formateValue > maxValue
             ) {
                 return Promise.reject(
-                    `本期装机容量范围为${isDistributed.value ? 5 : 30}~${
-                        isDistributed.value ? 40 : 200
-                    },若您有需要可联系平台客服处理`,
+                    `本期装机容量范围为${minValue}~${maxValue},若您有需要可联系平台客服处理`,
                 );
             } else {
                 if (
@@ -830,7 +819,7 @@
                     formState.value.totalProjectCapacity < formateValue
                 ) {
                     // 只有在集中式情况下才验证本期与总装机之间关系
-                    if (publicDataStore.createProjectMode == 1) {
+                    if (publicDataStore.createProjectMode == PACKAGE_TYPE.default) {
                         return Promise.reject('本期装机容量不能大于总装机容量');
                     }
                 } else if (formState.value.totalProjectCapacity >= formateValue) {
@@ -896,7 +885,7 @@
     let validateCheckBestIsSelect = async (_rule, value) => {
         if (
             formState.value.boosterStationLocations.length &&
-            publicDataStore.createProjectMode == 2
+            publicDataStore.createProjectMode == PACKAGE_TYPE.distributedDefault
         ) {
             // 开关站手动把best为1
             formState.value.boosterStationLocations.forEach((item) => {
@@ -907,7 +896,7 @@
             (item) => item.isBest === 1,
         );
         if (!value && value !== 0) {
-            if (publicDataStore.createProjectMode == 1) {
+            if (publicDataStore.createProjectMode == PACKAGE_TYPE.default) {
                 return Promise.reject('请选择是否最优');
             } else {
                 formRef.value.validateFields(['checkBestIsSelect']);
@@ -1034,7 +1023,7 @@
                 // 手动录入需要验证坐标是否填写
                 return Promise.reject(
                     `请录入${
-                        publicDataStore.createProjectMode == 2 ? '开关站' : '升压站'
+                        publicDataStore.createProjectMode == PACKAGE_TYPE.distributedDefault ? '开关站' : '升压站'
                     }经度坐标！`,
                 );
             } else {
@@ -1053,7 +1042,7 @@
             }
         } else {
             return Promise.reject(
-                `请录入${publicDataStore.createProjectMode == 2 ? '开关站' : '升压站'}纬度坐标！`,
+                `请录入${publicDataStore.createProjectMode == PACKAGE_TYPE.distributedDefault ? '开关站' : '升压站'}纬度坐标！`,
             );
         }
     };
@@ -1486,7 +1475,7 @@
                         ele['lng'] = ele['lng'] * 1;
                         ele['lat'] = ele['lat'] * 1;
                         ele['isBest'] =
-                            publicDataStore.createProjectMode == 1
+                            publicDataStore.createProjectMode == PACKAGE_TYPE.default
                                 ? formState.value.boosterStationLocations[eleIndex]['isBest']
                                 : 1;
                     });
@@ -1517,7 +1506,7 @@
                     boosterStationLocations: formState.value.boosterLocation
                         ? JSON.stringify(formatBoosterLocationData)
                         : '[]',
-                    itemType: publicDataStore.createProjectMode == 2 ? 4 : 1,
+                    itemType: publicDataStore.createProjectMode,
                     devicePoints: fanPoint,
                 });
                 if (checkResultData.code == 200) {
@@ -1529,14 +1518,14 @@
         }
         // 基础没有高级参数设置情况下
         const params = {
-            itemType: publicDataStore.createProjectMode == 2 ? 4 : 1, // 1集中式 4分散式
+            itemType: publicDataStore.createProjectMode, // 1集中式 4分散式
             step: 1, // 当前步骤
             projectAdjustOneStepFlag: true, // 是否是第一步
             projectAdjustFlag: !!route.query.type, // 项目调整标识
             uniqueIdentification: fieldFanDataStore.uniqueIdentificationUUID, // 用于绑定场区和风机文件关联性的唯一标识
             projectName: checkProjectName(formState.value.projectName), // 项目名称
             totalProjectCapacity:
-                publicDataStore.createProjectMode == 2
+                publicDataStore.createProjectMode == PACKAGE_TYPE.distributedDefault
                     ? formState.value.currentProjectCapacity
                     : formState.value.totalProjectCapacity, // 总规划装机容量(分散式需要把本期规划容量填充进去)
             currentProjectCapacity: formState.value.currentProjectCapacity, // 本期装机容量
@@ -1574,12 +1563,6 @@
             obsPath: obsFilePath.value,
             preferHubHeight: formState.value.preferHubHeight, // 倾向轮毂高度
         };
-        // if (publicDataStore.createProjectMode == 2) {
-        //     // 分散式需要把升压站数据转成开关站数据
-        //     params.switchingStationLocations = params.boosterStationLocations;
-        //     params.boosterStationLocations = '[]';
-        //     fieldFanDataStore.switchStationData = JSON.parse(params.switchingStationLocations); // 存储开关站数据，用于第二步逻辑处理
-        // }
         // 场区坐标数据格式处理
         if (formState.value.pointType == 0) {
             // 批量导入情况
@@ -1846,7 +1829,7 @@
                         lat: '',
                     };
                 }
-                if (publicDataStore.createProjectMode == 2) {
+                if (publicDataStore.createProjectMode == PACKAGE_TYPE.distributedDefault) {
                     obj.isBest = 1;
                 }
                 // 多边形封闭区域
@@ -1873,7 +1856,7 @@
                             boosterStationPointList: polygonPoints,
                             isBest:
                                 formState.value.boosterStationLocations[index]['isBest'] ||
-                                (publicDataStore.createProjectMode == 2 ? 1 : 0),
+                                (publicDataStore.createProjectMode == PACKAGE_TYPE.distributedDefault ? 1 : 0),
                         };
                     }
                 }

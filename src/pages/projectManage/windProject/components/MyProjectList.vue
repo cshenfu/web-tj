@@ -368,7 +368,7 @@
     // 初始化数据
     const initData = async () => {
         dataList.value = [];
-        searchCont.value.itemType = PACKAGE_TYPE.default;
+        searchCont.value.itemType = props.itemType;
         let { initDataList } = await useProjectHandle();
         const fieldsToCheck = [
             'installedCapacity',
@@ -486,7 +486,7 @@
         checkPackage(props.itemType, true).then((res) => {
             if (res.isEffective) {
                 sessionStorage.setItem('projectID', file.id);
-                publicDataStore.createProjectMode = props.itemType == 4 ? 2 : 1;
+                publicDataStore.createProjectMode = props.itemType;
                 router.push({
                     path: publicDataStore.headActiveKey == 'light' ? '/light/create' : '/styleAI/create',
                     query: {
@@ -611,7 +611,7 @@
     // 查看历史版本
     const goToHistory = (record) => {
         console.log(props.itemType);
-        publicDataStore.createProjectMode = props.itemType == 1 ? 1 : 2;
+        publicDataStore.createProjectMode = props.itemType;
         router.push({
             path: publicDataStore.headActiveKey == 'light' ? '/light/historical' : '/styleAI/historical',
             query: {

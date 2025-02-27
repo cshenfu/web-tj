@@ -94,7 +94,6 @@
     import { useRouter } from 'vue-router';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     import projectPackage from '../../../components/projectPackage/projectPackage.vue';
-    import CurrentProject from '@/components/currentProject/CurrentProject.vue';
     import { PACKAGE_TYPE } from '@/assets/js/static.js';
     import { Modal } from 'ant-design-vue';
 
@@ -127,7 +126,7 @@
             type: 'default',
             bg: concentrateBg,
             btn: windBtnIcon,
-            mode: 1
+            mode: PACKAGE_TYPE.default,
         },
         {
             params: 4,
@@ -136,7 +135,7 @@
             type: 'default',
             bg: windBg,
             btn: windBtnIcon,
-            mode: 2
+            mode: PACKAGE_TYPE.distributedDefault
         },
         {
             params: 2,
@@ -155,7 +154,7 @@
             btn: proposalBtnIcon,
         },
         {
-            params: 5,
+            params: 99,
             title: '现场踏勘服务',
             subTitle: '全国陆上风电场，1万元/人 · 次（5日以内）',
             type: 'exploration',
@@ -164,7 +163,7 @@
         },
     ]);
     const reporting = useDebounceFn(async (type, mode) => {
-        if (type == 5) {
+        if (type == 99) {
             // 现场踏勘服务弹出提示
             Modal.info({
                 width: 400,
@@ -203,7 +202,7 @@
             return;
         }
         if (mode) {
-            publicDataStore.createProjectMode = mode; // 1集中式 2分散式
+            publicDataStore.createProjectMode = mode; // 1集中式 4分散式
         }
         // 用户行为日志--创建项目
         gtag('event', 'create_project', {

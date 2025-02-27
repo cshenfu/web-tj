@@ -19,7 +19,7 @@
                     @change="checkCurrentProjectCapacity"
                     v-model:value="formState.substationRatedVoltage"
                 >
-                    <template v-if="publicDataStore.createProjectMode == 1">
+                    <template v-if="publicDataStore.createProjectMode == PACKAGE_TYPE.default">
                         <a-radio :value="220">220kV</a-radio>
                         <a-radio :value="110">110kV</a-radio>
                     </template>
@@ -217,7 +217,7 @@
                         @change="changeSendOutType"
                     >
                         <a-radio :value="1">架空线路</a-radio>
-                        <a-radio :value="2" v-if="publicDataStore.createProjectMode == 2"
+                        <a-radio :value="2" v-if="publicDataStore.createProjectMode == PACKAGE_TYPE.distributedDefault"
                             >电缆铺设</a-radio
                         >
                     </a-radio-group>
@@ -530,9 +530,7 @@
                         callback: nextThreetStep,
                         params: 'draft',
                         packageType:
-                            publicDataStore.createProjectMode == 1
-                                ? PACKAGE_TYPE.default
-                                : PACKAGE_TYPE.distributedDefault,
+                            publicDataStore.createProjectMode,
                     }"
                     class="save-btn"
                     html-type="submit"
@@ -546,9 +544,7 @@
                         callback: nextThreetStep,
                         params: 'next',
                         packageType:
-                            publicDataStore.createProjectMode == 1
-                                ? PACKAGE_TYPE.default
-                                : PACKAGE_TYPE.distributedDefault,
+                            publicDataStore.createProjectMode,
                     }"
                     type="primary"
                     >下一步</a-button
@@ -1469,7 +1465,7 @@
                       )
                     : '',
             step: 2,
-            itemType: publicDataStore.createProjectMode == 2 ? 4 : 1,
+            itemType: publicDataStore.createProjectMode,
             id: sessionStorage.getItem('projectID'),
             weatherStationFile:
                 formState.value.isWeatherStationData == 1
@@ -1523,7 +1519,7 @@
         };
 
         // 分散式存在变电站位置，需要验证直线距离
-        if (stationLocationData.length && publicDataStore.createProjectMode == 2) {
+        if (stationLocationData.length && publicDataStore.createProjectMode == PACKAGE_TYPE.distributedDefault) {
             // 如果超过10km拦截，超过5km提示用户确认，小于5放行;如果有开关站数据先验证开关站，没有就验证风机数据
             // fieldFanDataStore.switchStationData 开关站数据对比
             // fieldFanDataStore.fanData 风机数据对比
@@ -1573,7 +1569,7 @@
     const setDefaultsubstationRatedVoltage = async () => {
         if (sessionStorage.getItem('currentProjectCapacity')) {
             let value = 110;
-            if (publicDataStore.createProjectMode == 2) {
+            if (publicDataStore.createProjectMode == PACKAGE_TYPE.distributedDefault) {
                 // 分散式
                 if (currentProjectCapacity.value >= 5 && currentProjectCapacity.value < 12.5) {
                     value = 10;
@@ -1635,7 +1631,8 @@
                     currentProjectCapacity.value = sessionStorage.getItem('currentProjectCapacity');
                     if (!route.query.type) {
                         formState.value.sendOutType =
-                            publicDataStore.createProjectMode == 1 ? 1 : 2;
+                            publicDataStore.createProjectMode == PACKAGE_TYPE.default ? 1 : 2;
+                        // 集中式默认值给1，分散式默认值给2
                         await setDefaultsubstationRatedVoltage();
                         setDefaultSendOutUnitPrice(formState.value.substationRatedVoltage);
                     }
