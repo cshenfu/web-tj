@@ -99,9 +99,12 @@
         let isAllInArea = true;
         if (isPoint) {
             for (let index = 0; index < data.length; index++) {
+                data[index]['longitude'] = data[index]['longitude'] * 1;
+                data[index]['latitude'] = data[index]['latitude'] * 1;
                 const pointEle = data[index];
+                console.log(pointEle, '------');
                 const result = checkPointInAreaUtils(
-                    [pointEle['longitude'], pointEle['latitude']],
+                    [pointEle['longitude']*1, pointEle['latitude']*1],
                     polygonPointData,
                 );
                 console.log(pointEle, '------', result);
@@ -113,9 +116,11 @@
         } else {
             console.log(centerPointArr, '----中心点');
             for (let index = 0; index < centerPointArr.length; index++) {
+                centerPointArr[index]['longitude'] = centerPointArr[index]['longitude'] * 1;
+                centerPointArr[index]['latitude'] = centerPointArr[index]['latitude'] * 1;
                 const pointEle = centerPointArr[index];
                 const result = checkPointInAreaUtils(
-                    [pointEle['longitude'], pointEle['latitude']],
+                    [pointEle['longitude']*1, pointEle['latitude']*1],
                     polygonPointData,
                 );
                 console.log(pointEle, '------', result);

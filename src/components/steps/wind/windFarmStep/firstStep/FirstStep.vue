@@ -1495,6 +1495,9 @@
             }
 
             if (JSON.parse(fanPoint).length) {
+                JSON.parse(fanPoint).map((ele) => {
+                    console.log(ele, '每一条风机数据');;
+                });
                 fieldFanDataStore.fanData = JSON.parse(fanPoint); // 存储风机点位数据，用于第二步逻辑处理
                 console.log(
                     JSON.parse(fanPoint),
