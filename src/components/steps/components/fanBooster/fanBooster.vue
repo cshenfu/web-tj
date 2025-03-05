@@ -99,14 +99,19 @@
             // 找到封闭区域的中心点
             const polygonData = JSON.parse(JSON.stringify(data));
             for (let index = 0; index < polygonData.length; index++) {
+                polygonData[index]['longitude'] = polygonData[index]['longitude'] * 1;
+                polygonData[index]['latitude'] = polygonData[index]['latitude'] * 1;
                 const ele = polygonData[index];
                 centerPointArr.push(getPolygonCenterPoint(ele));
             }
         }
         // 验证升压站/开关站点位是否在场区范围内
         let isAllInArea = true;
+        
         if (isPoint) {
             for (let index = 0; index < data.length; index++) {
+                data[index]['longitude'] = data[index]['longitude'] * 1;
+                data[index]['latitude'] = data[index]['latitude'] * 1;
                 const pointEle = data[index];
                 const result = checkPointInAreaUtils(
                     [pointEle['longitude'], pointEle['latitude']],
@@ -120,6 +125,8 @@
         } else {
             // console.log(centerPointArr, '----中心点');
             for (let index = 0; index < centerPointArr.length; index++) {
+                centerPointArr[index]['longitude'] = centerPointArr[index]['longitude'] * 1;
+                centerPointArr[index]['latitude'] = centerPointArr[index]['latitude'] * 1;
                 const pointEle = centerPointArr[index];
                 const result = checkPointInAreaUtils(
                     [pointEle['longitude'], pointEle['latitude']],
