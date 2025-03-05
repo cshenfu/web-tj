@@ -135,7 +135,11 @@
                     @checkFormValidateFields="checkFormValidateFieldsFan"
                     @clearValidateFan="clearValidateFan"
                 ></fanPoint>
-                <a-form-item label="升压站点位" name="boosterLocation" v-if="publicDataStore.createProjectMode !== PACKAGE_TYPE.distributedDefault">
+                <a-form-item
+                    label="升压站点位"
+                    name="boosterLocation"
+                    v-if="publicDataStore.createProjectMode !== PACKAGE_TYPE.distributedDefault"
+                >
                     <a-radio-group
                         :class="formState.boosterLocation == 1 ? 'position-margin' : ''"
                         v-model:value="formState.boosterLocation"
@@ -561,8 +565,7 @@
                     v-softDog="{
                         callback: onSubmitForm,
                         params: 1,
-                        packageType:
-                            publicDataStore.createProjectMode,
+                        packageType: publicDataStore.createProjectMode,
                     }"
                     v-if="route.query.type !== 'edit'"
                     >保存草稿</a-button
@@ -571,8 +574,7 @@
                     v-softDog="{
                         callback: onSubmitForm,
                         params: 2,
-                        packageType:
-                            publicDataStore.createProjectMode,
+                        packageType: publicDataStore.createProjectMode,
                     }"
                     class="step-next"
                     >下一步</a-button
@@ -609,6 +611,7 @@
     import { obsClientInfo } from '@/assets/js/static.js';
     import { checkPointInArea } from '@/utils/checkPointInArea.js';
     import { checkPointInAreaUtils } from '@/utils/checkPointInAreaUtils';
+import { min } from 'lodash';
     const obsClient = useObsUpload();
     const publicDataStore = usePublicDataStore();
     const fieldFanDataStore = usefieldFanDataStore();
@@ -779,8 +782,14 @@
             formState.value.totalProjectCapacity = '';
             return Promise.reject('请输入总装机容量');
         } else {
-            if (formateValue < 5 || formateValue > 200) {
-                return Promise.reject('总装机容量范围为5~200,可输入2位小数点');
+            let minValue = 5;
+            let maxValue = 200;
+            if (publicDataStore.createProjectMode == PACKAGE_TYPE.baseDefault) {
+                minValue = 200;
+                maxValue = 500;
+            }
+            if (formateValue < minValue || formateValue > maxValue) {
+                return Promise.reject(`总装机容量范围为${minValue}~${maxValue},可输入2位小数点`);
             } else {
                 formState.value.totalProjectCapacity = formateValue.toFixed(2);
                 formState.value.currentProjectCapacity &&
@@ -801,15 +810,17 @@
             if (publicDataStore.createProjectMode == PACKAGE_TYPE.distributedDefault) {
                 // 代表分散式
                 minValue = 5;
-                maxValue = 40
-            } else {
+                maxValue = 40;
+            } else if (publicDataStore.createProjectMode == PACKAGE_TYPE.default) {
                 // 代表集中式
                 minValue = 30;
                 maxValue = 200;
+            } else if (publicDataStore.createProjectMode == PACKAGE_TYPE.baseDefault) {
+                // 代表基地型
+                minValue = 50;
+                maxValue = 500;
             }
-            if (
-                formateValue < minValue || formateValue > maxValue
-            ) {
+            if (formateValue < minValue || formateValue > maxValue) {
                 return Promise.reject(
                     `本期装机容量范围为${minValue}~${maxValue},若您有需要可联系平台客服处理`,
                 );
@@ -819,7 +830,7 @@
                     formState.value.totalProjectCapacity < formateValue
                 ) {
                     // 只有在集中式情况下才验证本期与总装机之间关系
-                    if (publicDataStore.createProjectMode == PACKAGE_TYPE.default) {
+                    if (publicDataStore.createProjectMode !== PACKAGE_TYPE.distributedDefault) {
                         return Promise.reject('本期装机容量不能大于总装机容量');
                     }
                 } else if (formState.value.totalProjectCapacity >= formateValue) {
@@ -830,7 +841,7 @@
                     if (differenceValue <= 50 && differenceValue !== 0) {
                         return Promise.reject('总规划容量-本期规划容量的值,需等于0或大于50');
                     }
-                }
+                } 
                 formState.value.currentProjectCapacity = formateValue.toFixed(2);
 
                 formRef.value.validateFields(['energyStorage']);
@@ -1023,7 +1034,9 @@
                 // 手动录入需要验证坐标是否填写
                 return Promise.reject(
                     `请录入${
-                        publicDataStore.createProjectMode == PACKAGE_TYPE.distributedDefault ? '开关站' : '升压站'
+                        publicDataStore.createProjectMode == PACKAGE_TYPE.distributedDefault
+                            ? '开关站'
+                            : '升压站'
                     }经度坐标！`,
                 );
             } else {
@@ -1042,7 +1055,11 @@
             }
         } else {
             return Promise.reject(
-                `请录入${publicDataStore.createProjectMode == PACKAGE_TYPE.distributedDefault ? '开关站' : '升压站'}纬度坐标！`,
+                `请录入${
+                    publicDataStore.createProjectMode == PACKAGE_TYPE.distributedDefault
+                        ? '开关站'
+                        : '升压站'
+                }纬度坐标！`,
             );
         }
     };
@@ -1496,7 +1513,7 @@
 
             if (JSON.parse(fanPoint).length) {
                 JSON.parse(fanPoint).map((ele) => {
-                    console.log(ele, '每一条风机数据');;
+                    console.log(ele, '每一条风机数据');
                 });
                 fieldFanDataStore.fanData = JSON.parse(fanPoint); // 存储风机点位数据，用于第二步逻辑处理
                 console.log(
@@ -1859,7 +1876,10 @@
                             boosterStationPointList: polygonPoints,
                             isBest:
                                 formState.value.boosterStationLocations[index]['isBest'] ||
-                                (publicDataStore.createProjectMode == PACKAGE_TYPE.distributedDefault ? 1 : 0),
+                                (publicDataStore.createProjectMode ==
+                                PACKAGE_TYPE.distributedDefault
+                                    ? 1
+                                    : 0),
                         };
                     }
                 }

@@ -138,6 +138,15 @@
             mode: PACKAGE_TYPE.distributedDefault
         },
         {
+            params: 5,
+            title: '一键风电可研（基地项目）',
+            subTitle: '支持200~500MW、220kV接入方案',
+            type: 'default',
+            bg: windBg,
+            btn: windBtnIcon,
+            mode: PACKAGE_TYPE.baseDefault
+        },
+        {
             params: 2,
             title: 'AI找风资源',
             subTitle: '风机自动选址及发电量计算',
