@@ -137,8 +137,8 @@
                 <a-form-item label="倾向使用的风机类型" name="fanClassify" class="self-input-width">
                     <fanClassify @checkValue="validateFanClassify()" ref="fanClassifyRef" />
                 </a-form-item>
-                <a-form-item class="auto-form-item" label="倾向轮毂高度" name="preferHubHeightType">
-                    <a-radio-group @change="onChangePreferHubHeightType" style="margin-top: 6px;margin-bottom: 16px" v-model:value="formState.preferHubHeightType" :options="preferHubHeightTypeOptions" />
+                <a-form-item class="auto-form-item" label="倾向轮毂高度" name="hubType">
+                    <a-radio-group @change="onChangePreferHubHeightType" style="margin-top: 6px;margin-bottom: 16px" v-model:value="formState.hubType" :options="hubTypeOptions" />
                     <a-form-item style="margin-bottom: -24px" class="auto-form-item" label="" name="preferHubHeight">
                         <a-select
                         style="width: 190px"
@@ -146,14 +146,14 @@
                         placeholder=""
                     >
                         <a-select-option
-                            v-for="item in formState.preferHubHeightType == 1 ? preferHubHeightOptions : preferHubHeightOptions.filter(ele => ele.value >= 115)"
+                            v-for="item in formState.hubType == 0 ? preferHubHeightOptions : preferHubHeightOptions.filter(ele => ele.value >= 115)"
                             :value="item['value']"
                             >{{ item['label'] }}</a-select-option
                         >
                     </a-select>
                     </a-form-item>
-                    <p class="illustrate" style="padding-top: 8px" v-if="formState.preferHubHeightType == 2">若您指定轮毂高度，系统不进行轮毂高度比选</p>
-                    <p class="illustrate" style="padding-top: 8px" v-if="formState.preferHubHeightType == 1">系统会优先使用您倾向的轮毂高度进行比选</p>
+                    <p class="illustrate" style="padding-top: 8px" v-if="formState.hubType == 1">若您指定轮毂高度，系统不进行轮毂高度比选</p>
+                    <p class="illustrate" style="padding-top: 8px" v-if="formState.hubType == 0">系统会优先使用您倾向的轮毂高度进行比选</p>
                 </a-form-item>
                 <a-form-item label="风机点位" name="fanLocation">
                     <a-radio-group
@@ -675,7 +675,7 @@
         userBoosterStationAreaPoint: [], // 升压站封闭区域的数据
         boosterStationFilesList: [], // 升压站文件数据
         preferHubHeight: 120, // 倾向轮毂高度v
-        preferHubHeightType: 1, // 倾向轮毂高度类型 1倾向 2指定
+        hubType: 0, // 倾向轮毂高度类型 0倾向 1指定
         rentalPayType: null, // 费用支付方式
         boosterLocationHandleType: 0, // 升压站、开关站数据录入方式
         boosterLocationHandleForm: 0, // 升压站、开关站数据形式
@@ -1201,7 +1201,7 @@
             },
         ],
         // 倾向轮毂高度类型
-        preferHubHeightType: [
+        hubType: [
             {
                 required: true,
             },
@@ -1267,14 +1267,14 @@
         },
     ];
     // 倾向轮毂高度常亮
-    const preferHubHeightTypeOptions = [
+    const hubTypeOptions = [
         {
             label: '倾向',
-            value: 1,
+            value: 0,
         },
         {
             label: '指定',
-            value: 2,
+            value: 1,
         }
     ]
     // 支付方式
@@ -1684,6 +1684,7 @@
             preferDeviceCodes: '',
             obsPath: obsFilePath.value,
             preferHubHeight: formState.value.preferHubHeight, // 倾向轮毂高度
+            hubType: formState.value.hubType, // 轮毂类型
         };
         // 场区坐标数据格式处理
         if (formState.value.pointType == 0) {
@@ -2001,6 +2002,7 @@
                     boosterLocation: JSON.parse(infos.boosterStationLocations).length ? 1 : 0, // 升压站点位(开关站点位)单选
                     boosterStationLocations: JSON.parse(infos.boosterStationLocations), // 升压站点位数据
                     preferHubHeight: infos.preferHubHeight || 120, // 轮毂高度
+                    hubType: infos.hubType || 0, // 轮毂类型
                     rentalPayType: infos.rentalPayType ? `${infos.rentalPayType}` : null, // 支付方式
                     userBoosterStationAreaPoint: infos.userBoosterStationAreaPoint
                         ? JSON.parse(infos.userBoosterStationAreaPoint)
