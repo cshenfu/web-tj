@@ -134,16 +134,37 @@ const checkEffectiveness = (callback, params, HashData, randomStr) => {
 
 const checkPackage = async (packageType) => {
     let isTry = false;
-    await checkPackageEffective({
-        companyId: sessionStorage.getItem('userId'),
-        itemType: packageType ?packageType : PACKAGE_TYPE.default, // 字符串类型 1风电可研 2光伏可研
-    }).then((res) => {
-        if (res.code == 200) {
-            isTry = res.data.isTry;
-            notInitiateType = res.data.notInitiateType
+    if (packageType) {
+        // 单独验证某个套餐
+        await checkPackageEffective({
+            companyId: sessionStorage.getItem('userId'),
+            itemType: packageType ? packageType : PACKAGE_TYPE.default, // 字符串类型 1风电可研 2光伏可研
+        }).then((res) => {
+            if (res.code == 200) {
+                isTry = res.data.isTry;
+                notInitiateType = res.data.notInitiateType
+            }
+        })
+        return isTry;
+    } else {
+        isTry = true;
+        // 验证所有的套餐
+        const allPackage = Object.values(PACKAGE_TYPE);
+        for (let i = 0; i < allPackage.length; i++) {
+            await checkPackageEffective({
+                companyId: sessionStorage.getItem('userId'),
+                itemType: allPackage[i], // 字符串类型 1风电可研 2光伏可研
+            }).then((res) => {
+                if (res.code == 200) {
+                    if (res.data.isTry == 0) {
+                        // 代表存在正式套餐
+                        isTry = false;
+                    }
+                }
+            })
         }
-    })
-    return isTry;
+        return isTry;
+    }
 }
 
 
@@ -175,6 +196,7 @@ export default {
             }
             // 如果用户是试用套餐也要放行执行callback
             const isTry = await checkPackage(packageType);
+            console.log(isTry, '是否是试用');
             // 用户没有买这个套餐
             // if (notInitiateType !== 6) {
             if (el && notInitiateType == 2) {

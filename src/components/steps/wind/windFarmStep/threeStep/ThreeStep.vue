@@ -18,7 +18,7 @@
                 v-softDog="{
                     callback: onBeforeSubmitForm,
                     params: 1,
-                    packageType: publicDataStore.createProjectMode == 1 ? PACKAGE_TYPE.default : PACKAGE_TYPE.distributedDefault,
+                    packageType: publicDataStore.createProjectMode,
                 }"
                 >保存草稿</a-button
             >
@@ -27,7 +27,7 @@
                 v-softDog="{
                     callback: onBeforeSubmitForm,
                     params: 2,
-                    packageType: publicDataStore.createProjectMode == 1 ? PACKAGE_TYPE.default : PACKAGE_TYPE.distributedDefault,
+                    packageType: publicDataStore.createProjectMode,
                 }"
                 >一键生成报告</a-button
             >
@@ -76,7 +76,7 @@
             name: '风机单价',
             dataIndex: 'windTurbineUnitPrice',
             unit: '元/kW',
-            default: publicDataStore.createProjectMode == PACKAGE_TYPE.distributedDefault ? 1500 : 1300, // 1是集中式 2是分散式,
+            default: publicDataStore.createProjectMode == PACKAGE_TYPE.distributedDefault ? 1500 : 1300,
             price: null,
             min: 1000,
             max: 2000,
