@@ -1689,10 +1689,14 @@
     };
     // 检测本期容量临界逻辑
     const checkCurrentProjectCapacity = (val) => {
+        let maxCurrentProjectCapacity = 140;
+        if (publicDataStore.createProjectMode == PACKAGE_TYPE.baseDefault) {
+            maxCurrentProjectCapacity = 200;
+        }
         const logicObj = {
             110: {
                 msg: '110kV',
-                logic: currentProjectCapacity.value >= 30 && currentProjectCapacity.value <= 200, // 110kv逻辑
+                logic: currentProjectCapacity.value >= 30 && currentProjectCapacity.value <= maxCurrentProjectCapacity, // 110kv逻辑
             },
             220: {
                 msg: '220kV',
