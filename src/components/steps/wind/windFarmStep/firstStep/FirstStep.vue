@@ -876,7 +876,7 @@
                 maxValue = 200;
             } else if (publicDataStore.createProjectMode == PACKAGE_TYPE.baseDefault) {
                 // 代表基地型
-                minValue = 50;
+                minValue = 200;
                 maxValue = 500;
             }
             if (formateValue < minValue || formateValue > maxValue) {
