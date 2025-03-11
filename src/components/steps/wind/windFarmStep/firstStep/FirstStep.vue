@@ -146,7 +146,7 @@
                         placeholder=""
                     >
                         <a-select-option
-                            v-for="item in formState.preferHubHeightType == 1 ? preferHubHeightOptions : preferHubHeightOptions.filter(ele => ele.value >= 120)"
+                            v-for="item in formState.preferHubHeightType == 1 ? preferHubHeightOptions : preferHubHeightOptions.filter(ele => ele.value >= 115)"
                             :value="item['value']"
                             >{{ item['label'] }}</a-select-option
                         >
@@ -842,7 +842,7 @@
             return Promise.reject('请输入总装机容量');
         } else {
             let minValue = 5;
-            let maxValue = 200;
+            let maxValue = 500;
             if (publicDataStore.createProjectMode == PACKAGE_TYPE.baseDefault) {
                 minValue = 200;
                 maxValue = 500;
@@ -1476,8 +1476,8 @@
     // 切换倾向轮毂高度类型
     const onChangePreferHubHeightType = (e) => {
         console.log(e.target.value);
-        if (e.target.value == 2 && formState.value.preferHubHeight < 120) {
-            formState.value.preferHubHeight = 120;
+        if (e.target.value == 2 && formState.value.preferHubHeight < 115) {
+            formState.value.preferHubHeight = 115;
         }
     }
     // 手动提交表单
