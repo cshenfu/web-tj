@@ -233,7 +233,7 @@
                     // let path = type ==1?'/styleAI/create':'/styleAI/createAuto';
                     let path = '';
                     switch (type) {
-                        case 1:
+                        case 1, 5:
                             path = '/styleAI/create';
                             break;
                         case 2:

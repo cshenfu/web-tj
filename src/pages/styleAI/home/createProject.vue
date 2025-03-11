@@ -10,7 +10,7 @@
                 size="24"
                 @click="goHome"
             ></iconpark-icon>
-            <div class="report-title"> 一键生成风电场可行性研究报告（{{publicDataStore?.createProjectMode == PACKAGE_TYPE.distributedDefault ? '分散式' : '集中式'}}）</div>
+            <div class="report-title"> 一键生成风电场可行性研究报告（{{publicDataStore?.createProjectMode == PACKAGE_TYPE.distributedDefault ? '分散式' : publicDataStore?.createProjectMode == PACKAGE_TYPE.default ? '集中式' : '基地项目'}}）</div>
             <steps>
                 <template #header="slotProps">
                     <FirstStep v-show="slotProps.stepCount == 0"></FirstStep>
