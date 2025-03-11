@@ -41,7 +41,7 @@
                 </ul>
             </div>
             <div class="project-content">
-                <my-project-list :itemType="activeKey" v-if="activeKey == 1 || activeKey == 4"></my-project-list>
+                <my-project-list :itemType="activeKey" v-if="activeKey == 1 || activeKey == 4 || activeKey == 5"></my-project-list>
                 <automatic-list  v-if="activeKey == 2"></automatic-list>
                 <proposal-list v-if="activeKey == 3"></proposal-list>
             </div>

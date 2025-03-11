@@ -20,8 +20,8 @@
                     <li
                         v-if="windTypeBaseDraftNum"
                         class="project-tabs-li"
-                        @click="chooseTabs(4)"
-                        :class="activeKey == 4 ? 'active' : ''"
+                        @click="chooseTabs(5)"
+                        :class="activeKey == 5 ? 'active' : ''"
                         >一键风电可研-基地项目({{ windTypeBaseDraftNum }})</li
                     >
                     <li
@@ -41,7 +41,7 @@
                 </ul>
             </div>
             <div class="project-content">
-                <draft-project-list :itemType="activeKey" v-if="activeKey == 1 || activeKey == 4"></draft-project-list>
+                <draft-project-list :itemType="activeKey" v-if="activeKey == 1 || activeKey == 4 || activeKey == 5"></draft-project-list>
                 <draft-auto-project-list v-if="activeKey == 2"></draft-auto-project-list>
                 <draft-proposal-project-list v-if="activeKey == 3"></draft-proposal-project-list>
             </div>
@@ -110,7 +110,7 @@
                 areaDataStore.allDataCount  = res.data;
                 windTypeDraftNum.value = res.data?.windTypeProjectCount?.windTypeDraftNum;
                 windTypeDistributedDraftNum.value = res.data?.item4ProjectCount?.windTypeDraftNum;
-                windTypeBaseDraftNum.value = res.data?.windTypeProjectCount?.windTypeBaseDraftNum;
+                windTypeBaseDraftNum.value = res.data?.item5ProjectCount?.windTypeDraftNum;
                 autoTypeDraftNum.value = res.data?.autoTypeProjectCount?.autoTypeDraftNum;
                 proposalTypeDraftNum.value = res.data?.proposalTypeProjectCount?.proposalTypeDraftNum;
                 // activeKey.value = windTypeDraftNum.value ? 1 : 2;
