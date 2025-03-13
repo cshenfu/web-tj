@@ -1181,6 +1181,12 @@
                             user_info_id: sessionStorage.getItem('userId'),
                             project_info_id: sessionStorage.getItem('projectID'),
                         });
+                        router.push({
+                            path: router.currentRoute.value.fullPath,
+                            query: {
+                                type: 'draft'
+                            },
+                        });
                     }
                 } else {
                     if (res.code == 409) {
