@@ -841,7 +841,7 @@
             formState.value.totalProjectCapacity = '';
             return Promise.reject('请输入总装机容量');
         } else {
-            let minValue = 5;
+            let minValue = 30;
             let maxValue = 500;
             if (publicDataStore.createProjectMode == PACKAGE_TYPE.baseDefault) {
                 minValue = 200;
