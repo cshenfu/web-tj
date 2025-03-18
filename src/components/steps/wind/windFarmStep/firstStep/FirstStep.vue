@@ -40,7 +40,15 @@
                 />
             </a-form-item>
             <a-form-item label="储能系统" name="energyStorage">
-                <a-radio-group @change="formState.storageHours = null, formState.capacityProportion = null" v-model:value="formState.energyStorage" :options="publicDataStore.createProjectMode == PACKAGE_TYPE.baseDefault ? storageOptions.filter(ele => ele.value !== 1 ) : storageOptions" />
+                <a-radio-group
+                    @change="(formState.storageHours = null), (formState.capacityProportion = null)"
+                    v-model:value="formState.energyStorage"
+                    :options="
+                        publicDataStore.createProjectMode == PACKAGE_TYPE.baseDefault
+                            ? storageOptions.filter((ele) => ele.value !== 1)
+                            : storageOptions
+                    "
+                />
             </a-form-item>
             <div
                 style="margin-bottom: 10px; padding-left: 0px"
@@ -57,10 +65,7 @@
                     </a-row>
                 </a-form-item>
             </div>
-            <div
-                style="margin-bottom: 10px;"
-                v-if="formState.energyStorage === 2"
-            >
+            <div style="margin-bottom: 10px" v-if="formState.energyStorage === 2">
                 <a-form-item class="auto-form-item" label="费用支付方式" name="rentalPayType">
                     <a-select
                         class="special-select"
@@ -75,7 +80,7 @@
                 </a-form-item>
             </div>
             <div
-                style="margin-bottom: 0;"
+                style="margin-bottom: 0"
                 v-if="formState.energyStorage == 1 || formState.energyStorage == 2"
             >
                 <a-form-item class="auto-form-item" label="配置容量" name="storageRatio">
@@ -106,7 +111,14 @@
                             >{{ item['label'] }}</a-select-option
                         >
                     </a-select>
-                    <a-input autocomplete="off" class="special-select" @blur="blurCheckValue(1, 100, 'capacityProportion')" v-else-if="formState.energyStorage == 2" v-model:value="formState.capacityProportion" suffix="%"></a-input>
+                    <a-input
+                        autocomplete="off"
+                        class="special-select"
+                        @blur="blurCheckValue(1, 100, 'capacityProportion')"
+                        v-else-if="formState.energyStorage == 2"
+                        v-model:value="formState.capacityProportion"
+                        suffix="%"
+                    ></a-input>
                     <a-select
                         v-if="formState.energyStorage == 1"
                         class="special-select"
@@ -119,7 +131,13 @@
                             >{{ item['label'] }}</a-select-option
                         >
                     </a-select>
-                    <a-input autocomplete="off" class="special-select" @blur="blurCheckValue(1, 8, 'storageHours')" v-else-if="formState.energyStorage == 2" v-model:value="formState.storageHours"></a-input>
+                    <a-input
+                        autocomplete="off"
+                        class="special-select"
+                        @blur="blurCheckValue(1, 8, 'storageHours')"
+                        v-else-if="formState.energyStorage == 2"
+                        v-model:value="formState.storageHours"
+                    ></a-input>
                     <span style="margin-left: 8px">个小时储电</span>
                 </a-form-item>
             </div>
@@ -138,22 +156,38 @@
                     <fanClassify @checkValue="validateFanClassify()" ref="fanClassifyRef" />
                 </a-form-item>
                 <a-form-item class="auto-form-item" label="倾向轮毂高度" name="hubType">
-                    <a-radio-group @change="onChangePreferHubHeightType" style="margin-top: 6px;margin-bottom: 16px" v-model:value="formState.hubType" :options="hubTypeOptions" />
-                    <a-form-item style="margin-bottom: -24px" class="auto-form-item" label="" name="preferHubHeight">
-                        <a-select
-                        style="width: 190px"
-                        v-model:value="formState.preferHubHeight"
-                        placeholder=""
+                    <a-radio-group
+                        @change="onChangePreferHubHeightType"
+                        style="margin-top: 6px; margin-bottom: 16px"
+                        v-model:value="formState.hubType"
+                        :options="hubTypeOptions"
+                    />
+                    <a-form-item
+                        style="margin-bottom: -24px"
+                        class="auto-form-item"
+                        label=""
+                        name="preferHubHeight"
                     >
-                        <a-select-option
-                            v-for="item in formState.hubType == 0 ? preferHubHeightOptions : preferHubHeightOptions.filter(ele => ele.value >= 115)"
-                            :value="item['value']"
-                            >{{ item['label'] }}</a-select-option
+                        <a-select
+                            style="width: 190px"
+                            v-model:value="formState.preferHubHeight"
+                            placeholder=""
                         >
-                    </a-select>
+                            <a-select-option
+                                v-for="item in formState.hubType == 0
+                                    ? preferHubHeightOptions
+                                    : preferHubHeightOptions.filter((ele) => ele.value >= 115)"
+                                :value="item['value']"
+                                >{{ item['label'] }}</a-select-option
+                            >
+                        </a-select>
                     </a-form-item>
-                    <p class="illustrate" style="padding-top: 8px" v-if="formState.hubType == 1">若您指定轮毂高度，系统不进行轮毂高度比选</p>
-                    <p class="illustrate" style="padding-top: 8px" v-if="formState.hubType == 0">系统会优先使用您倾向的轮毂高度进行比选</p>
+                    <p class="illustrate" style="padding-top: 8px" v-if="formState.hubType == 1"
+                        >若您指定轮毂高度，系统不进行轮毂高度比选</p
+                    >
+                    <p class="illustrate" style="padding-top: 8px" v-if="formState.hubType == 0"
+                        >系统会优先使用您倾向的轮毂高度进行比选</p
+                    >
                 </a-form-item>
                 <a-form-item label="风机点位" name="fanLocation">
                     <a-radio-group
@@ -684,26 +718,32 @@
     const capacityProportionOptions = ref([
         {
             label: '10%',
-            value: 10
-        },{
+            value: 10,
+        },
+        {
             label: '15%',
-            value: 15
-        }, {
+            value: 15,
+        },
+        {
             label: '20%',
-            value: 20
-        }, {
+            value: 20,
+        },
+        {
             label: '30%',
-            value: 30
-        }
+            value: 30,
+        },
     ]);
     // 储能小时储电常量
-    const storageHoursOptions = ref([{
-        label: 2,
-        value: 2
-    }, {
-        label: 4,
-        value: 4
-    }]);
+    const storageHoursOptions = ref([
+        {
+            label: 2,
+            value: 2,
+        },
+        {
+            label: 4,
+            value: 4,
+        },
+    ]);
     // 倾向轮毂高度数据
     const preferHubHeightOptions = ref([
         {
@@ -900,7 +940,7 @@
                     if (differenceValue <= 50 && differenceValue !== 0) {
                         return Promise.reject('总规划容量-本期规划容量的值,需等于0或大于50');
                     }
-                } 
+                }
                 formState.value.currentProjectCapacity = formateValue.toFixed(2);
 
                 formRef.value.validateFields(['energyStorage']);
@@ -923,7 +963,10 @@
         }
     };
     let validateStorageRatio = async (_rule, value) => {
-        if (formState.value.energyStorage !== 3 && formState.value.storageHours == null || formState.value.capacityProportion == null) {
+        if (
+            (formState.value.energyStorage !== 3 && formState.value.storageHours == null) ||
+            formState.value.capacityProportion == null
+        ) {
             return Promise.reject('请选择配置容量占本期比例');
         } else {
             return Promise.resolve();
@@ -1275,8 +1318,8 @@
         {
             label: '指定',
             value: 1,
-        }
-    ]
+        },
+    ];
     // 支付方式
     const payTypeOptions = ref([]);
     // 场区坐标手动录入结果验证，用于控制风机点位上传disabled
@@ -1386,6 +1429,23 @@
                 });
             }
         }
+        // 集中式总规划容量大于200MW情况下，不支持配置自建储能，需要弹窗拦截
+        if (
+            publicDataStore.createProjectMode == PACKAGE_TYPE.default &&
+            formState.value.totalProjectCapacity > 200
+        ) {
+            Modal.warning({
+                title: '温馨提示',
+                content: h('div', { class: 'modal-content-div' }, [
+                    h('p', `暂不支持总规划大于200MW配置自建储能，如有问题可联系平台客服处理`),
+                    h('p', { class: 'modal-content-desc' }, `平台客服：155-6259-8617`),
+                ]),
+                okText: '知道了',
+                onOk: () => {},
+            });
+
+            return false;
+        }
         return true;
     };
     const getDistance = (lng1, lat1, lng2, lat2) => {
@@ -1479,7 +1539,7 @@
         if (e.target.value == 2 && formState.value.preferHubHeight < 115) {
             formState.value.preferHubHeight = 115;
         }
-    }
+    };
     // 手动提交表单
     const onSubmitForm = useDebounceFn((type) => {
         formRef.value
@@ -1547,13 +1607,13 @@
         } else {
             if (value < min) {
                 value = min;
-            } else if ( value > max) {
+            } else if (value > max) {
                 value = max;
             }
             formState.value[key] = value;
         }
         formRef.value.validateFields(['storageRatio']);
-    }
+    };
     // 提交时，表单数据格式整理
     const formateSubmitFormData = async (type) => {
         console.log('---------------------');
