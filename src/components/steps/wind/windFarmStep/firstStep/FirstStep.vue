@@ -894,7 +894,7 @@
                 formState.value.currentProjectCapacity &&
                     formRef.value.validateFields(['currentProjectCapacity']) &&
                     formRef.value.validateFields(['energyStorage']);
-                return Promise.resolve();
+                    return Promise.resolve();
             }
         }
     };
@@ -949,6 +949,7 @@
         }
     };
     let validateEnergyStorage = async (_rule, value) => {
+        console.log(999999999);
         if (formState.value.currentProjectCapacity) {
             if (
                 formState.value.currentProjectCapacity <= 40 &&
@@ -956,10 +957,18 @@
             ) {
                 return Promise.reject('暂不支持小于等于40MW自建储能，如有问题可联系平台客服');
             } else {
-                return Promise.resolve();
+                if (formState.value.energyStorage == 1 && formState.value.totalProjectCapacity > 200 && publicDataStore.createProjectMode == PACKAGE_TYPE.default) {
+                    return Promise.reject('总装机容量大于200MW，暂不支持自建储能');
+                } else {
+                    return Promise.resolve();
+                }
             }
         } else {
-            return Promise.resolve();
+            if (formState.value.energyStorage == 1 && formState.value.totalProjectCapacity > 200 && publicDataStore.createProjectMode == PACKAGE_TYPE.default) {
+                return Promise.reject('总装机容量大于200MW，暂不支持自建储能');
+            } else {
+                return Promise.resolve();
+            }
         }
     };
     let validateStorageRatio = async (_rule, value) => {
@@ -1432,7 +1441,7 @@
         // 集中式总规划容量大于200MW情况下，不支持配置自建储能，需要弹窗拦截
         if (
             publicDataStore.createProjectMode == PACKAGE_TYPE.default &&
-            formState.value.totalProjectCapacity > 200
+            formState.value.totalProjectCapacity > 200 && formState.value.energyStorage == 1
         ) {
             Modal.warning({
                 title: '温馨提示',
