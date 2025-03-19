@@ -8,7 +8,7 @@
             class="project-table"
             :loading="loading"
             :tableData="dataList"
-            :tableColumn="props.itemType == 1 ? DRAFT_TABLE_LIST_CLOUMN : DRAFT_TABLE_LIST_DISTRIBUTED_CLOUMN"
+            :tableColumn="props.itemType == 1 || props.itemType == 5 ? DRAFT_TABLE_LIST_CLOUMN : DRAFT_TABLE_LIST_DISTRIBUTED_CLOUMN"
             :page="page"
             @changePage="changePage"
         >
