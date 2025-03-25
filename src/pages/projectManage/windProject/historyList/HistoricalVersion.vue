@@ -532,7 +532,10 @@
     const goToResult = (record) => {
         sessionStorage.setItem('projectID', record.id);
         router.push({
-            path: '/reportResult',
+            path: publicDataStore.headActiveKey == 'light' ? '/light/reportResult' : '/styleAI/reportResult',
+            query: {
+                projectType: 1,
+            },
         });
     };
     const goBackList = () => {
