@@ -435,7 +435,7 @@
             return;
         }
         // 试用用户无法使用下载功能
-        checkPackage(1, true).then((res) => {
+        checkPackage(PACKAGE_TYPE.lightDefault, true).then((res) => {
             if (res.isEffective) {
                 obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
                 printJS({
@@ -470,7 +470,7 @@
             return false;
         }
         let { checkPackage } = await useProjectHandle();
-        checkPackage(1).then((res) => {
+        checkPackage(PACKAGE_TYPE.lightDefault).then((res) => {
             if (res.isEffective) {
                 sessionStorage.setItem('projectID', file.id);
                 router.push({

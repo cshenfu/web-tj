@@ -40,7 +40,15 @@
                 />
             </a-form-item>
             <a-form-item label="储能系统" name="energyStorage">
-                <a-radio-group v-model:value="formState.energyStorage" :options="storageOptions" />
+                <a-radio-group
+                    @change="(formState.storageHours = null), (formState.capacityProportion = null)"
+                    v-model:value="formState.energyStorage"
+                    :options="
+                        publicDataStore.createProjectMode == PACKAGE_TYPE.baseDefault
+                            ? storageOptions.filter((ele) => ele.value !== 1)
+                            : storageOptions
+                    "
+                />
             </a-form-item>
             <div
                 style="margin-bottom: 10px; padding-left: 0px"
@@ -57,10 +65,7 @@
                     </a-row>
                 </a-form-item>
             </div>
-            <div
-                style="margin-bottom: 10px; padding-left: 28px"
-                v-if="formState.energyStorage === 2"
-            >
+            <div style="margin-bottom: 10px" v-if="formState.energyStorage === 2">
                 <a-form-item class="auto-form-item" label="费用支付方式" name="rentalPayType">
                     <a-select
                         class="special-select"
@@ -75,11 +80,12 @@
                 </a-form-item>
             </div>
             <div
-                style="margin-bottom: 0; padding-left: 70px"
+                style="margin-bottom: 0"
                 v-if="formState.energyStorage == 1 || formState.energyStorage == 2"
             >
-                <a-form-item class="auto-form-item" label="配置容量占本期比例" name="storageRatio">
-                    <a-select
+                <a-form-item class="auto-form-item" label="配置容量" name="storageRatio">
+                    <span style="margin-right: 8px">占本期比例</span>
+                    <!-- <a-select
                         class="special-select"
                         v-model:value="formState.select"
                         @change="onChangeSelectStorageRatio"
@@ -90,7 +96,49 @@
                             :value="item['value']"
                             >{{ item['label'] }}</a-select-option
                         >
+                    </a-select> -->
+                    <!-- formState.value.capacityProportion = 10;
+                    formState.value.storageHours = 1; -->
+                    <a-select
+                        v-if="formState.energyStorage == 1"
+                        class="special-select"
+                        v-model:value="formState.capacityProportion"
+                        placeholder=""
+                    >
+                        <a-select-option
+                            v-for="item in capacityProportionOptions"
+                            :value="item['value']"
+                            >{{ item['label'] }}</a-select-option
+                        >
                     </a-select>
+                    <a-input
+                        autocomplete="off"
+                        class="special-select"
+                        @blur="blurCheckValue(1, 100, 'capacityProportion')"
+                        v-else-if="formState.energyStorage == 2"
+                        v-model:value="formState.capacityProportion"
+                        suffix="%"
+                    ></a-input>
+                    <a-select
+                        v-if="formState.energyStorage == 1"
+                        class="special-select"
+                        v-model:value="formState.storageHours"
+                        placeholder=""
+                    >
+                        <a-select-option
+                            v-for="item in storageHoursOptions"
+                            :value="item['value']"
+                            >{{ item['label'] }}</a-select-option
+                        >
+                    </a-select>
+                    <a-input
+                        autocomplete="off"
+                        class="special-select"
+                        @blur="blurCheckValue(1, 8, 'storageHours')"
+                        v-else-if="formState.energyStorage == 2"
+                        v-model:value="formState.storageHours"
+                    ></a-input>
+                    <span style="margin-left: 8px">个小时储电</span>
                 </a-form-item>
             </div>
             <a-form-item label="场区坐标" name="pointType">
@@ -107,18 +155,39 @@
                 <a-form-item label="倾向使用的风机类型" name="fanClassify" class="self-input-width">
                     <fanClassify @checkValue="validateFanClassify()" ref="fanClassifyRef" />
                 </a-form-item>
-                <a-form-item class="auto-form-item" label="倾向轮毂高度" name="preferHubHeight">
-                    <a-select
-                        class="special-select"
-                        v-model:value="formState.preferHubHeight"
-                        placeholder=""
+                <a-form-item class="auto-form-item" label="倾向轮毂高度" name="hubType">
+                    <a-radio-group
+                        @change="onChangePreferHubHeightType"
+                        style="margin-top: 6px; margin-bottom: 16px"
+                        v-model:value="formState.hubType"
+                        :options="hubTypeOptions"
+                    />
+                    <a-form-item
+                        style="margin-bottom: -24px"
+                        class="auto-form-item"
+                        label=""
+                        name="preferHubHeight"
                     >
-                        <a-select-option
-                            v-for="item in preferHubHeightOptions"
-                            :value="item['value']"
-                            >{{ item['label'] }}</a-select-option
+                        <a-select
+                            style="width: 190px"
+                            v-model:value="formState.preferHubHeight"
+                            placeholder=""
                         >
-                    </a-select>
+                            <a-select-option
+                                v-for="item in formState.hubType == 0
+                                    ? preferHubHeightOptions
+                                    : preferHubHeightOptions.filter((ele) => ele.value >= 115)"
+                                :value="item['value']"
+                                >{{ item['label'] }}</a-select-option
+                            >
+                        </a-select>
+                    </a-form-item>
+                    <p class="illustrate" style="padding-top: 8px" v-if="formState.hubType == 1"
+                        >若您指定轮毂高度，系统不进行轮毂高度比选</p
+                    >
+                    <p class="illustrate" style="padding-top: 8px" v-if="formState.hubType == 0"
+                        >系统会优先使用您倾向的轮毂高度进行比选</p
+                    >
                 </a-form-item>
                 <a-form-item label="风机点位" name="fanLocation">
                     <a-radio-group
@@ -135,7 +204,11 @@
                     @checkFormValidateFields="checkFormValidateFieldsFan"
                     @clearValidateFan="clearValidateFan"
                 ></fanPoint>
-                <a-form-item label="升压站点位" name="boosterLocation" v-if="publicDataStore.createProjectMode !== PACKAGE_TYPE.distributedDefault">
+                <a-form-item
+                    label="升压站点位"
+                    name="boosterLocation"
+                    v-if="publicDataStore.createProjectMode !== PACKAGE_TYPE.distributedDefault"
+                >
                     <a-radio-group
                         :class="formState.boosterLocation == 1 ? 'position-margin' : ''"
                         v-model:value="formState.boosterLocation"
@@ -561,8 +634,7 @@
                     v-softDog="{
                         callback: onSubmitForm,
                         params: 1,
-                        packageType:
-                            publicDataStore.createProjectMode,
+                        packageType: publicDataStore.createProjectMode,
                     }"
                     v-if="route.query.type !== 'edit'"
                     >保存草稿</a-button
@@ -571,8 +643,7 @@
                     v-softDog="{
                         callback: onSubmitForm,
                         params: 2,
-                        packageType:
-                            publicDataStore.createProjectMode,
+                        packageType: publicDataStore.createProjectMode,
                     }"
                     class="step-next"
                     >下一步</a-button
@@ -638,10 +709,41 @@
         userBoosterStationAreaPoint: [], // 升压站封闭区域的数据
         boosterStationFilesList: [], // 升压站文件数据
         preferHubHeight: 120, // 倾向轮毂高度v
+        hubType: 0, // 倾向轮毂高度类型 0倾向 1指定
         rentalPayType: null, // 费用支付方式
         boosterLocationHandleType: 0, // 升压站、开关站数据录入方式
         boosterLocationHandleForm: 0, // 升压站、开关站数据形式
     });
+    // 储能本期比例常量
+    const capacityProportionOptions = ref([
+        {
+            label: '10%',
+            value: 10,
+        },
+        {
+            label: '15%',
+            value: 15,
+        },
+        {
+            label: '20%',
+            value: 20,
+        },
+        {
+            label: '30%',
+            value: 30,
+        },
+    ]);
+    // 储能小时储电常量
+    const storageHoursOptions = ref([
+        {
+            label: 2,
+            value: 2,
+        },
+        {
+            label: 4,
+            value: 4,
+        },
+    ]);
     // 倾向轮毂高度数据
     const preferHubHeightOptions = ref([
         {
@@ -779,14 +881,20 @@
             formState.value.totalProjectCapacity = '';
             return Promise.reject('请输入总装机容量');
         } else {
-            if (formateValue < 5 || formateValue > 200) {
-                return Promise.reject('总装机容量范围为5~200,可输入2位小数点');
+            let minValue = 30;
+            let maxValue = 500;
+            if (publicDataStore.createProjectMode == PACKAGE_TYPE.baseDefault) {
+                minValue = 200;
+                maxValue = 500;
+            }
+            if (formateValue < minValue || formateValue > maxValue) {
+                return Promise.reject(`总装机容量范围为${minValue}~${maxValue},可输入2位小数点`);
             } else {
                 formState.value.totalProjectCapacity = formateValue.toFixed(2);
                 formState.value.currentProjectCapacity &&
                     formRef.value.validateFields(['currentProjectCapacity']) &&
                     formRef.value.validateFields(['energyStorage']);
-                return Promise.resolve();
+                    return Promise.resolve();
             }
         }
     };
@@ -801,15 +909,17 @@
             if (publicDataStore.createProjectMode == PACKAGE_TYPE.distributedDefault) {
                 // 代表分散式
                 minValue = 5;
-                maxValue = 40
-            } else {
+                maxValue = 40;
+            } else if (publicDataStore.createProjectMode == PACKAGE_TYPE.default) {
                 // 代表集中式
                 minValue = 30;
                 maxValue = 200;
+            } else if (publicDataStore.createProjectMode == PACKAGE_TYPE.baseDefault) {
+                // 代表基地型
+                minValue = 200;
+                maxValue = 500;
             }
-            if (
-                formateValue < minValue || formateValue > maxValue
-            ) {
+            if (formateValue < minValue || formateValue > maxValue) {
                 return Promise.reject(
                     `本期装机容量范围为${minValue}~${maxValue},若您有需要可联系平台客服处理`,
                 );
@@ -819,7 +929,7 @@
                     formState.value.totalProjectCapacity < formateValue
                 ) {
                     // 只有在集中式情况下才验证本期与总装机之间关系
-                    if (publicDataStore.createProjectMode == PACKAGE_TYPE.default) {
+                    if (publicDataStore.createProjectMode !== PACKAGE_TYPE.distributedDefault) {
                         return Promise.reject('本期装机容量不能大于总装机容量');
                     }
                 } else if (formState.value.totalProjectCapacity >= formateValue) {
@@ -839,6 +949,7 @@
         }
     };
     let validateEnergyStorage = async (_rule, value) => {
+        console.log(999999999);
         if (formState.value.currentProjectCapacity) {
             if (
                 formState.value.currentProjectCapacity <= 40 &&
@@ -846,14 +957,25 @@
             ) {
                 return Promise.reject('暂不支持小于等于40MW自建储能，如有问题可联系平台客服');
             } else {
-                return Promise.resolve();
+                if (formState.value.energyStorage == 1 && formState.value.totalProjectCapacity > 200 && publicDataStore.createProjectMode == PACKAGE_TYPE.default) {
+                    return Promise.reject('总装机容量大于200MW，暂不支持自建储能');
+                } else {
+                    return Promise.resolve();
+                }
             }
         } else {
-            return Promise.resolve();
+            if (formState.value.energyStorage == 1 && formState.value.totalProjectCapacity > 200 && publicDataStore.createProjectMode == PACKAGE_TYPE.default) {
+                return Promise.reject('总装机容量大于200MW，暂不支持自建储能');
+            } else {
+                return Promise.resolve();
+            }
         }
     };
     let validateStorageRatio = async (_rule, value) => {
-        if (formState.value.energyStorage !== 3 && formState.value.select == null) {
+        if (
+            (formState.value.energyStorage !== 3 && formState.value.storageHours == null) ||
+            formState.value.capacityProportion == null
+        ) {
             return Promise.reject('请选择配置容量占本期比例');
         } else {
             return Promise.resolve();
@@ -922,9 +1044,11 @@
         } else {
             let errorKey = false;
             const data = fanClassifyRef.value.getData();
-            let messgFlag = data.some((m) => m.errorMsg);
-            if (messgFlag) {
-                return Promise.reject('');
+            let messgFlag = data.filter((m) => {
+                return m.errorMsg;
+            });
+            if (messgFlag.length) {
+                return Promise.reject('请至少输入一组有效的风机类型信息');
             }
             data.map((ele) => {
                 const filterResult = data.filter(
@@ -1023,7 +1147,9 @@
                 // 手动录入需要验证坐标是否填写
                 return Promise.reject(
                     `请录入${
-                        publicDataStore.createProjectMode == PACKAGE_TYPE.distributedDefault ? '开关站' : '升压站'
+                        publicDataStore.createProjectMode == PACKAGE_TYPE.distributedDefault
+                            ? '开关站'
+                            : '升压站'
                     }经度坐标！`,
                 );
             } else {
@@ -1042,7 +1168,11 @@
             }
         } else {
             return Promise.reject(
-                `请录入${publicDataStore.createProjectMode == PACKAGE_TYPE.distributedDefault ? '开关站' : '升压站'}纬度坐标！`,
+                `请录入${
+                    publicDataStore.createProjectMode == PACKAGE_TYPE.distributedDefault
+                        ? '开关站'
+                        : '升压站'
+                }纬度坐标！`,
             );
         }
     };
@@ -1122,6 +1252,12 @@
                 required: true,
             },
         ],
+        // 倾向轮毂高度类型
+        hubType: [
+            {
+                required: true,
+            },
+        ],
         // 倾向轮毂高度
         preferHubHeight: [
             {
@@ -1179,6 +1315,17 @@
         },
         {
             label: '手动录入',
+            value: 1,
+        },
+    ];
+    // 倾向轮毂高度常亮
+    const hubTypeOptions = [
+        {
+            label: '倾向',
+            value: 0,
+        },
+        {
+            label: '指定',
             value: 1,
         },
     ];
@@ -1291,6 +1438,23 @@
                 });
             }
         }
+        // 集中式总规划容量大于200MW情况下，不支持配置自建储能，需要弹窗拦截
+        if (
+            publicDataStore.createProjectMode == PACKAGE_TYPE.default &&
+            formState.value.totalProjectCapacity > 200 && formState.value.energyStorage == 1
+        ) {
+            Modal.warning({
+                title: '温馨提示',
+                content: h('div', { class: 'modal-content-div' }, [
+                    h('p', `暂不支持总规划大于200MW配置自建储能，如有问题可联系平台客服处理`),
+                    h('p', { class: 'modal-content-desc' }, `平台客服：155-6259-8617`),
+                ]),
+                okText: '知道了',
+                onOk: () => {},
+            });
+
+            return false;
+        }
         return true;
     };
     const getDistance = (lng1, lat1, lng2, lat2) => {
@@ -1378,6 +1542,13 @@
             }
         });
     };
+    // 切换倾向轮毂高度类型
+    const onChangePreferHubHeightType = (e) => {
+        console.log(e.target.value);
+        if (e.target.value == 2 && formState.value.preferHubHeight < 115) {
+            formState.value.preferHubHeight = 115;
+        }
+    };
     // 手动提交表单
     const onSubmitForm = useDebounceFn((type) => {
         formRef.value
@@ -1434,6 +1605,23 @@
             console.log(error);
             return [];
         }
+    };
+    // 储能输入框失去焦点验证值
+    const blurCheckValue = (min, max, key) => {
+        let value = formState.value[key];
+        value = value ? parseInt(value) : '';
+        console.log(value);
+        if (!value || isNaN(value)) {
+            formState.value[key] = '';
+        } else {
+            if (value < min) {
+                value = min;
+            } else if (value > max) {
+                value = max;
+            }
+            formState.value[key] = value;
+        }
+        formRef.value.validateFields(['storageRatio']);
     };
     // 提交时，表单数据格式整理
     const formateSubmitFormData = async (type) => {
@@ -1496,7 +1684,7 @@
 
             if (JSON.parse(fanPoint).length) {
                 JSON.parse(fanPoint).map((ele) => {
-                    console.log(ele, '每一条风机数据');;
+                    console.log(ele, '每一条风机数据');
                 });
                 fieldFanDataStore.fanData = JSON.parse(fanPoint); // 存储风机点位数据，用于第二步逻辑处理
                 console.log(
@@ -1565,6 +1753,7 @@
             preferDeviceCodes: '',
             obsPath: obsFilePath.value,
             preferHubHeight: formState.value.preferHubHeight, // 倾向轮毂高度
+            hubType: formState.value.hubType, // 轮毂类型
         };
         // 场区坐标数据格式处理
         if (formState.value.pointType == 0) {
@@ -1770,29 +1959,6 @@
             }
         }
     };
-    // 切换配置容量占本期比例事件
-    const onChangeSelectStorageRatio = () => {
-        switch (formState.value.select) {
-            case 0:
-                formState.value.capacityProportion = 10;
-                formState.value.storageHours = 1;
-                break;
-            case 1:
-                formState.value.capacityProportion = 10;
-                formState.value.storageHours = 2;
-                break;
-            case 2:
-                formState.value.capacityProportion = 20;
-                formState.value.storageHours = 1;
-                break;
-            case 3:
-                formState.value.capacityProportion = 20;
-                formState.value.storageHours = 2;
-                break;
-            default:
-                break;
-        }
-    };
     // 手动触发表单场区验证\风机验证
     const checkFormValidateFields = () => {
         formRef.value.validateFields(['pointType']);
@@ -1859,7 +2025,10 @@
                             boosterStationPointList: polygonPoints,
                             isBest:
                                 formState.value.boosterStationLocations[index]['isBest'] ||
-                                (publicDataStore.createProjectMode == PACKAGE_TYPE.distributedDefault ? 1 : 0),
+                                (publicDataStore.createProjectMode ==
+                                PACKAGE_TYPE.distributedDefault
+                                    ? 1
+                                    : 0),
                         };
                     }
                 }
@@ -1902,6 +2071,7 @@
                     boosterLocation: JSON.parse(infos.boosterStationLocations).length ? 1 : 0, // 升压站点位(开关站点位)单选
                     boosterStationLocations: JSON.parse(infos.boosterStationLocations), // 升压站点位数据
                     preferHubHeight: infos.preferHubHeight || 120, // 轮毂高度
+                    hubType: infos.hubType || 0, // 轮毂类型
                     rentalPayType: infos.rentalPayType ? `${infos.rentalPayType}` : null, // 支付方式
                     userBoosterStationAreaPoint: infos.userBoosterStationAreaPoint
                         ? JSON.parse(infos.userBoosterStationAreaPoint)
@@ -1926,28 +2096,28 @@
                 sessionStorage.setItem('obsFilePath', obsFilePath.value);
             }
 
-            // 配置容量占本期比例下拉框回显
-            if (infos.storageHours && infos.capacityProportion) {
-                const energyStorageValue = infos.storageHours + ',' + infos.capacityProportion;
-                switch (energyStorageValue) {
-                    case '1,10':
-                        formState.value.select = 0;
-                        break;
-                    case '2,10':
-                        formState.value.select = 1;
-                        break;
-                    case '1,20':
-                        formState.value.select = 2;
-                        break;
-                    case '2,20':
-                        formState.value.select = 3;
-                        break;
-                    default:
-                        break;
-                }
-            } else {
-                formState.value.select = null;
-            }
+            // // 配置容量占本期比例下拉框回显
+            // if (infos.storageHours && infos.capacityProportion) {
+            //     const energyStorageValue = infos.storageHours + ',' + infos.capacityProportion;
+            //     switch (energyStorageValue) {
+            //         case '1,10':
+            //             formState.value.select = 0;
+            //             break;
+            //         case '2,10':
+            //             formState.value.select = 1;
+            //             break;
+            //         case '1,20':
+            //             formState.value.select = 2;
+            //             break;
+            //         case '2,20':
+            //             formState.value.select = 3;
+            //             break;
+            //         default:
+            //             break;
+            //     }
+            // } else {
+            //     formState.value.select = null;
+            // }
 
             // 场区坐标点存放到pinia
             fieldFanDataStore.pointData = infos.coordinate ? JSON.parse(infos.coordinate) : [];

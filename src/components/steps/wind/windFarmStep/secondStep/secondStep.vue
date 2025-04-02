@@ -19,9 +19,9 @@
                     @change="checkCurrentProjectCapacity"
                     v-model:value="formState.substationRatedVoltage"
                 >
-                    <template v-if="publicDataStore.createProjectMode == PACKAGE_TYPE.default">
+                    <template v-if="publicDataStore.createProjectMode !== PACKAGE_TYPE.distributedDefault">
                         <a-radio :value="220">220kV</a-radio>
-                        <a-radio :value="110">110kV</a-radio>
+                        <a-radio :value="110" v-if="publicDataStore.createProjectMode !== PACKAGE_TYPE.baseDefault">110kV</a-radio>
                     </template>
                     <template v-else>
                         <a-radio :value="35">35kV</a-radio>
@@ -1181,6 +1181,12 @@
                             user_info_id: sessionStorage.getItem('userId'),
                             project_info_id: sessionStorage.getItem('projectID'),
                         });
+                        router.push({
+                            path: router.currentRoute.value.fullPath,
+                            query: {
+                                type: 'draft'
+                            },
+                        });
                     }
                 } else {
                     if (res.code == 409) {
@@ -1576,13 +1582,16 @@
                 } else if (currentProjectCapacity.value >= 12.5 && currentProjectCapacity.value <= 40) {
                     value = 35;
                 }
-            } else {
+            } else if (publicDataStore.createProjectMode == PACKAGE_TYPE.default) {
                 // 集中式
                 if (currentProjectCapacity.value >= 30 && currentProjectCapacity.value < 140) {
                     value = 110;
                 } else if (currentProjectCapacity.value >= 140 && currentProjectCapacity.value <= 500) {
                     value = 220;
                 }
+            } else if (publicDataStore.createProjectMode == PACKAGE_TYPE.baseDefault) {
+                // 基地型
+                value = 220;
             }
             formState.value.substationRatedVoltage = value;
         }
@@ -1631,8 +1640,8 @@
                     currentProjectCapacity.value = sessionStorage.getItem('currentProjectCapacity');
                     if (!route.query.type) {
                         formState.value.sendOutType =
-                            publicDataStore.createProjectMode == PACKAGE_TYPE.default ? 1 : 2;
-                        // 集中式默认值给1，分散式默认值给2
+                            publicDataStore.createProjectMode !== PACKAGE_TYPE.distributedDefault ? 1 : 2;
+                        // 集中式、基地型默认值给1，分散式默认值给2
                         await setDefaultsubstationRatedVoltage();
                         setDefaultSendOutUnitPrice(formState.value.substationRatedVoltage);
                     }

@@ -100,6 +100,7 @@
     import windBg from '@/assets/img/index/wind-bg.png';
     import concentrateBg from '@/assets/img/index/concentrate-bg.png';
     import windBtnIcon from '@/assets/img/index/wind-btn.png';
+    import windBaseBg from '@/assets/img/index/wind-base.png';
 
     import autoBg from '@/assets/img/index/wind-auto-bg.png';
     import autoBtnIcon from '@/assets/img/index/wind-auto-btn.png';
@@ -136,6 +137,15 @@
             bg: windBg,
             btn: windBtnIcon,
             mode: PACKAGE_TYPE.distributedDefault
+        },
+        {
+            params: 5,
+            title: '一键风电可研（基地项目）',
+            subTitle: '支持200~500MW、220kV接入方案',
+            type: 'default',
+            bg: windBaseBg,
+            btn: windBtnIcon,
+            mode: PACKAGE_TYPE.baseDefault
         },
         {
             params: 2,
@@ -233,6 +243,9 @@
                             path = '/styleAI/createProposal';
                             break;
                         case 4:
+                            path = '/styleAI/create';
+                            break;
+                        case 5:
                             path = '/styleAI/create';
                             break;
                         default:

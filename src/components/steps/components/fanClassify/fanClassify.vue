@@ -3,7 +3,7 @@
         <p class="flex-horizontal" v-for="(exist, existIndex) in existData" :key="existIndex">
             <a-radio-group v-model:value="existType" name="radioGroup" @change="changeExistType">
                 <a-radio value="1">有</a-radio>
-                <a-radio value="0">暂无</a-radio>
+                <a-radio value="0">系统自动比选</a-radio>
             </a-radio-group>
         </p>
     </div>
@@ -65,6 +65,7 @@
             </div>
         </div>
     </div>
+    <p class="fan-classify-tips" v-if="existType == '1'">在机型比选阶段，若仅有一个指定机型系统最终会选择此机型；若有多个指定机型，最终以实际比选最优的机型为准；若无倾向机型系统会按自动按照默认策略进行最优比选</p>
 </template>
 <style lang="scss" scoped>
     @import './fanClassify.scss';
@@ -115,7 +116,7 @@
     // 获取风机类型数据结果
     const getData = () => {
         // console.log(absentData.filter(ele => ele.classify !== '' && ele.power !== ''));
-        return absentData.value.filter((ele) => ele.classify !== '' && ele.power !== '');
+        return absentData.value.filter((ele) => ele.power !== '');
     };
     // 表单调整时候风机数据结果回显
     const updatePointData = (data) => {
@@ -127,8 +128,12 @@
         if (absentData.value.length) {
             for (let index = 0; index < absentData.value.length; index++) {
                 const ele = absentData.value[index];
+                console.log(ele);
                 ele.power && (ele.power = (ele.power * 1).toFixed(2));
             }
+        }
+        if (!absentData.value.filter(ele => !!ele.power).length) {
+            return;
         }
         if (simpleCapacityList.value < 1) {
             await getCapacityList();
@@ -136,12 +141,14 @@
         let result = simpleCapacityList.value.filter(
             (m) => m == Number(absentData.value[index]['power']),
         );
+        console.log(result);
         if (result.length < 1) {
             absentData.value[index]['errorMsg'] =
                 `系统暂未收录${e.target.value}MW机型，请调整额定功率或联系平台客服处理`;
         } else {
             absentData.value[index]['errorMsg'] = '';
         }
+        emits('checkValue', true);
     };
     // 切换倾向使用风机类型单选按钮
     const changeExistType = (target) => {

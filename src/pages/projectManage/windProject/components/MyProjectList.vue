@@ -6,7 +6,7 @@
             id="projectTable"
             :loading="loading"
             :tableData="dataList"
-            :tableColumn="props.itemType == 1 ? MY_TABLE_LIST_CLOUMN : MY_TABLE_LIST_DISTRIBUTED_CLOUMN"
+            :tableColumn="props.itemType == 1 || props.itemType == 5 ? MY_TABLE_LIST_CLOUMN : MY_TABLE_LIST_DISTRIBUTED_CLOUMN"
             :page="page"
             @changePage="changePage"
         >

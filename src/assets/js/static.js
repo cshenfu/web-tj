@@ -37,6 +37,7 @@ const fileIconList = {
   const PACKAGE_TYPE = {
     'default':  1,
     'distributedDefault':  4,
+    'baseDefault': 5,
     'auto': 2,
     'proposal': 3,
     'lightDefault': 10,

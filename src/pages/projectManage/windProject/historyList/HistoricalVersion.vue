@@ -1,14 +1,14 @@
 <template>
     <div class="project-list history-list">
         <div class="my-project-header">
-            <span class="static-title" @click="goBackList">一键风电可研-{{ publicDataStore.createProjectMode == PACKAGE_TYPE.default ? '集中式' : '分散式' }} / </span>
+            <span class="static-title" @click="goBackList">一键风电可研-{{ publicDataStore.createProjectMode == PACKAGE_TYPE.default ? '集中式' :  publicDataStore.createProjectMode == PACKAGE_TYPE.distributedDefault ? '分散式' : '基地项目' }} / </span>
             <span class="auto-title">{{ projectTitle }}</span>
         </div>
         <table-list
             class="project-table"
             :loading="loading"
             :tableData="dataList"
-            :tableColumn="publicDataStore.createProjectMode == PACKAGE_TYPE.default ? HISTORY_TABLE_LIST_CLOUMN : HISTORY_TABLE_LIST_DISTRIBUTED_CLOUMN"
+            :tableColumn="publicDataStore.createProjectMode !== PACKAGE_TYPE.distributedDefault ? HISTORY_TABLE_LIST_CLOUMN : HISTORY_TABLE_LIST_DISTRIBUTED_CLOUMN"
             :page="page"
             @changePage="changePage"
         >
@@ -376,7 +376,7 @@
             return;
         }
         // 试用用户无法使用下载功能
-        checkPackage(1, true).then((res) => {
+        checkPackage(publicDataStore.createProjectMode, true).then((res) => {
             if (res.isEffective) {
                 file.pdfReportObjectKey &&
                 obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
@@ -439,7 +439,7 @@
             return;
         }
         // 试用用户无法使用下载功能
-        checkPackage(1, true).then((res) => {
+        checkPackage(publicDataStore.createProjectMode, true).then((res) => {
             if (res.isEffective) {
                 obsUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
                 printJS({
@@ -474,7 +474,7 @@
             return false;
         }
         let { checkPackage } = await useProjectHandle();
-        checkPackage(1, true).then((res) => {
+        checkPackage(publicDataStore.createProjectMode, true).then((res) => {
             if (res.isEffective) {
                 sessionStorage.setItem('projectID', file.id);
                 router.push({
@@ -532,7 +532,10 @@
     const goToResult = (record) => {
         sessionStorage.setItem('projectID', record.id);
         router.push({
-            path: '/reportResult',
+            path: publicDataStore.headActiveKey == 'light' ? '/light/reportResult' : '/styleAI/reportResult',
+            query: {
+                projectType: 1,
+            },
         });
     };
     const goBackList = () => {

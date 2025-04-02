@@ -18,6 +18,13 @@
                         >一键风电可研-分散式({{ windTypeDistributedNum }})</li
                     >
                     <li
+                        v-if="windTypeBaseNum"
+                        class="project-tabs-li"
+                        @click="chooseTabs(5)"
+                        :class="activeKey == 5 ? 'active' : ''"
+                        >一键风电可研-基地项目({{ windTypeBaseNum }})</li
+                    >
+                    <li
                         v-if="autoTypeNum"
                         class="project-tabs-li"
                         @click="chooseTabs(2)"
@@ -34,7 +41,7 @@
                 </ul>
             </div>
             <div class="project-content">
-                <my-project-list :itemType="activeKey" v-if="activeKey == 1 || activeKey == 4"></my-project-list>
+                <my-project-list :itemType="activeKey" v-if="activeKey == 1 || activeKey == 4 || activeKey == 5"></my-project-list>
                 <automatic-list  v-if="activeKey == 2"></automatic-list>
                 <proposal-list v-if="activeKey == 3"></proposal-list>
             </div>
@@ -77,11 +84,12 @@
     };
     const windTypeNum = ref(0); //一键可研-集中式
     const windTypeDistributedNum = ref(0); //一键可研-分散式
+    const windTypeBaseNum = ref(0); // 一键可研-基地项目
     const autoTypeNum = ref(0); // AI找风资源
     const proposalTypeNum = ref(0); //  项目建议书
     const activeKey = ref(0); // 默认显示一键可研
     const isShowList = computed(() => {
-        return windTypeNum.value || windTypeDistributedNum.value || autoTypeNum.value || proposalTypeNum.value;
+        return windTypeNum.value || windTypeDistributedNum.value || autoTypeNum.value || proposalTypeNum.value || windTypeBaseNum.value;
     })
     /**
      * 路由对象
@@ -108,12 +116,15 @@
                 areaDataStore.allDataCount  =res.data
                 windTypeNum.value = res.data?.windTypeProjectCount?.windTypeNum;
                 windTypeDistributedNum.value = res.data?.item4ProjectCount?.windTypeNum;
+                windTypeBaseNum.value = res.data?.item5ProjectCount?.windTypeNum;
                 autoTypeNum.value = res.data?.autoTypeProjectCount?.autoTypeNum;
                 proposalTypeNum.value = res.data?.proposalTypeProjectCount?.proposalTypeNum;
                 if (windTypeNum.value) {
                     activeKey.value = 1;
                 } else if (windTypeDistributedNum.value) {
                     activeKey.value = 4;
+                } else if (windTypeBaseNum.value) {
+                    activeKey.value = 5;
                 } else if (autoTypeNum.value) {
                     activeKey.value = 2;
                 } else if (proposalTypeNum.value) {
@@ -132,6 +143,7 @@
             }else {
                 windTypeNum.value = 0;
                 windTypeDistributedNum.value = 0;
+                windTypeBaseNum.value = 0;
                 autoTypeNum.value = 0;
                 proposalTypeNum.value = 0;
             }

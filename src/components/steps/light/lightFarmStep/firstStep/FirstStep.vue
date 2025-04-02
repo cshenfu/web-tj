@@ -39,13 +39,13 @@
                 <a-radio-group v-model:value="formState.energyStorage" :options="storageOptions" />
             </a-form-item>
             <div
-                class="left-indent"
-                style="margin-bottom: 10px"
+                style="margin-bottom: 10px; padding-left: 0px"
                 v-if="formState.energyStorage === 2"
             >
                 <a-form-item class="auto-form-item" label="租借单价" name="rentalUnitPrice">
                     <a-row type="flex" align="middle">
                         <a-input-number
+                            style="width: 160px"
                             v-model:value="formState.rentalUnitPrice"
                             :controls="false"
                         ></a-input-number>
@@ -54,13 +54,13 @@
                 </a-form-item>
             </div>
             <div
-                class="left-indent"
-                style="margin-bottom: 10px"
+                style="margin-bottom: 10px;"
                 v-if="formState.energyStorage === 2"
             >
                 <a-form-item class="auto-form-item" label="费用支付方式" name="rentalPayType">
                     <a-select
                         class="special-select"
+                        style="width: 230px"
                         v-model:value="formState.rentalPayType"
                         placeholder=""
                     >
@@ -71,12 +71,12 @@
                 </a-form-item>
             </div>
             <div
-                class="left-indent"
-                style="margin-bottom: 0"
+                style="margin-bottom: 0;"
                 v-if="formState.energyStorage == 1 || formState.energyStorage == 2"
             >
-                <a-form-item class="auto-form-item" label="配置容量占本期比例" name="storageRatio">
-                    <a-select
+                <a-form-item class="auto-form-item" label="配置容量" name="storageRatio">
+                    <span style="margin-right: 8px">占本期比例</span>
+                    <!-- <a-select
                         class="special-select"
                         v-model:value="formState.select"
                         @change="onChangeSelectStorageRatio"
@@ -87,7 +87,36 @@
                             :value="item['value']"
                             >{{ item['label'] }}</a-select-option
                         >
+                    </a-select> -->
+                    <!-- formState.value.capacityProportion = 10;
+                    formState.value.storageHours = 1; -->
+                    <a-select
+                        v-if="formState.energyStorage == 1"
+                        class="special-select"
+                        v-model:value="formState.capacityProportion"
+                        placeholder=""
+                    >
+                        <a-select-option
+                            v-for="item in capacityProportionOptions"
+                            :value="item['value']"
+                            >{{ item['label'] }}</a-select-option
+                        >
                     </a-select>
+                    <a-input autocomplete="off" class="special-select" @blur="blurCheckValue(1, 100, 'capacityProportion')" v-else-if="formState.energyStorage == 2" v-model:value="formState.capacityProportion" suffix="%"></a-input>
+                    <a-select
+                        v-if="formState.energyStorage == 1"
+                        class="special-select"
+                        v-model:value="formState.storageHours"
+                        placeholder=""
+                    >
+                        <a-select-option
+                            v-for="item in storageHoursOptions"
+                            :value="item['value']"
+                            >{{ item['label'] }}</a-select-option
+                        >
+                    </a-select>
+                    <a-input autocomplete="off" class="special-select" @blur="blurCheckValue(1, 8, 'storageHours')" v-else-if="formState.energyStorage == 2" v-model:value="formState.storageHours"></a-input>
+                    <span style="margin-left: 8px">个小时储电</span>
                 </a-form-item>
             </div>
             <a-form-item label="场区坐标" name="pointType">
@@ -337,6 +366,30 @@
         pvMonduleLowAlt: 0, // 组件最低点离地高度
         pvMonduleLowAltValue: null, // 组件最低点离地高度值
     });
+    // 储能本期比例常量
+    const capacityProportionOptions = ref([
+        {
+            label: '10%',
+            value: 10
+        },{
+            label: '15%',
+            value: 15
+        }, {
+            label: '20%',
+            value: 20
+        }, {
+            label: '30%',
+            value: 30
+        }
+    ]);
+    // 储能小时储电常量
+    const storageHoursOptions = ref([{
+        label: 2,
+        value: 2
+    }, {
+        label: 4,
+        value: 4
+    }]);
     // 地表植被数据
     const surfaceVegetationOptions = ref([{
         label: '无植被',
@@ -526,7 +579,7 @@
         }
     };
     let validateStorageRatio = async (_rule, value) => {
-        if (formState.value.energyStorage !== 3 && formState.value.select == null) {
+        if (formState.value.energyStorage !== 3 && formState.value.storageHours == null || formState.value.capacityProportion == null) {
             return Promise.reject('请选择配置容量占本期比例');
         } else {
             return Promise.resolve();
@@ -760,25 +813,6 @@
         {
             label: '不配置',
             value: 3,
-        },
-    ];
-    // 储能下拉框常量
-    const selectStorageRatio = [
-        {
-            value: 0,
-            label: '占10%，1个小时储电',
-        },
-        {
-            value: 1,
-            label: '占10%，2个小时储电',
-        },
-        {
-            value: 2,
-            label: '占20%，1个小时储电',
-        },
-        {
-            value: 3,
-            label: '占20%，2个小时储电',
         },
     ];
     // 场区坐标常量
@@ -1193,29 +1227,6 @@
             eventBus.emit('uploadBooster', []);
         }
     };
-    // 切换配置容量占本期比例事件
-    const onChangeSelectStorageRatio = () => {
-        switch (formState.value.select) {
-            case 0:
-                formState.value.capacityProportion = 10;
-                formState.value.storageHours = 1;
-                break;
-            case 1:
-                formState.value.capacityProportion = 10;
-                formState.value.storageHours = 2;
-                break;
-            case 2:
-                formState.value.capacityProportion = 20;
-                formState.value.storageHours = 1;
-                break;
-            case 3:
-                formState.value.capacityProportion = 20;
-                formState.value.storageHours = 2;
-                break;
-            default:
-                break;
-        }
-    };
     // 手动触发表单场区验证\风机验证
     const checkFormValidateFields = () => {
         console.log('表单场区验证');
@@ -1271,29 +1282,6 @@
                 });
                 obsFilePath.value = str;
                 sessionStorage.setItem('obsFilePath', obsFilePath.value);
-            }
-
-            // 配置容量占本期比例下拉框回显
-            if (infos.storageHours && infos.capacityProportion) {
-                const energyStorageValue = infos.storageHours + ',' + infos.capacityProportion;
-                switch (energyStorageValue) {
-                    case '1,10':
-                        formState.value.select = 0;
-                        break;
-                    case '2,10':
-                        formState.value.select = 1;
-                        break;
-                    case '1,20':
-                        formState.value.select = 2;
-                        break;
-                    case '2,20':
-                        formState.value.select = 3;
-                        break;
-                    default:
-                        break;
-                }
-            } else {
-                formState.value.select = null;
             }
 
             // 场区坐标点存放到pinia
