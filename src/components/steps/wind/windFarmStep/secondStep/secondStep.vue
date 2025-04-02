@@ -1695,7 +1695,7 @@
     };
     // 检测本期容量临界逻辑
     const checkCurrentProjectCapacity = (val) => {
-        let maxCurrentProjectCapacity = 140;
+        let maxCurrentProjectCapacity = 200;
         if (publicDataStore.createProjectMode == PACKAGE_TYPE.baseDefault) {
             maxCurrentProjectCapacity = 200;
         }
