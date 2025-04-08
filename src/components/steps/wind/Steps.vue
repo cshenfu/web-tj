@@ -23,7 +23,7 @@
             </div>
         </template>
         <template v-else>
-            <div class="step-one-active step-item">
+            <div class="step-one-active step-item" @click.stop="changeStep(0)">
                 <span>1</span>
                 <span>项目基本信息</span>
             </div>
