@@ -1642,11 +1642,15 @@
                         formState.value.sendOutType =
                             publicDataStore.createProjectMode !== PACKAGE_TYPE.distributedDefault ? 1 : 2;
                         // 集中式、基地型默认值给1，分散式默认值给2
+                        
                         await setDefaultsubstationRatedVoltage();
                         setDefaultSendOutUnitPrice(formState.value.substationRatedVoltage);
                     }
                 }
                 if (route.query.type) {
+                    if (sessionStorage.getItem('stepCountBack')) {
+                        sessionStorage.removeItem('stepCountBack');
+                    }
                     getProjectInfo();
                 }
                 console.log(fieldFanDataStore, '存储的风机场区数据');

@@ -484,7 +484,7 @@
     const postData = async (type, params) => {
         formLoading.value = true;
         try {
-            const data = await updateFormData(params);
+            const data = await updateFormData(type == 1 ? 0 : 1, params);
             console.log(data);
             if (data && data.code == 200) {
                 formLoading.value = false;
@@ -523,8 +523,21 @@
         };
         dataSource.value.map((ele) => {
             if (ele.default || ele.default == 0) {
+                // if (typeof ele.dataIndex == 'string') {
+                //     formateResult[ele.dataIndex] = null;
+                // } else {
+                //     formateResult[ele.dataIndex] =
+                //     ele.price || ele.price == 0 ? null : ele.default * 1;
+                // }
+                if (ele.dataIndex == 'investmentEnergyStorageUnits') {
+                    console.log(ele.dataIndex, ele.price, ele.default)
+                }
                 formateResult[ele.dataIndex] =
-                    ele.price || ele.price == 0 ? ele.price : ele.default;
+                (ele.price && typeof ele.price !== 'string') || ele.price == 0
+                    ? ele.price * 1
+                    : typeof ele.default == 'string'
+                      ? null
+                      : ele.default * 1;
             }
         });
         // const params = {

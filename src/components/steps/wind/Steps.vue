@@ -40,9 +40,12 @@
 </style>
 <script setup>
     import eventBus from '@/utils/eventBus';
-    import { reactive, ref, onMounted, onUnmounted } from 'vue';
+    import { ref, onMounted, onUnmounted } from 'vue';
+    import { useRouter, useRoute } from 'vue-router';
     import usePublicDataStore from '@/pinia/modules/public';
     const publicDataStore = usePublicDataStore();
+    const router = useRouter();
+    const route = useRoute();
     // import ObsClient from '@/components/obsClient/obsClient.vue';
     let stepCount = ref(0);
     let packageType = ref(0); // 0代表风电、1代表光伏
@@ -74,13 +77,14 @@
     // 手动变更步骤
     const changeStep = (value) => {
         stepCount.value = value;
-        // if (!route.query.type) {
-        //     router.replace({
-        //         path: router.currentRoute.value.fullPath,
-        //         query: {
-        //             type: 'draft',
-        //         },
-        //     });
-        // }
+        sessionStorage.setItem('stepCountBack', true);
+        if (!route.query.type) {
+            router.replace({
+                path: router.currentRoute.value.fullPath,
+                query: {
+                    type: 'draft',
+                },
+            });
+        }
     };
 </script>
