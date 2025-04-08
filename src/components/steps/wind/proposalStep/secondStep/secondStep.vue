@@ -484,7 +484,7 @@
     const postData = async (type, params) => {
         formLoading.value = true;
         try {
-            const data = await updateFormData(params);
+            const data = await updateFormData(type == 1 ? 0 : 1, params);
             console.log(data);
             if (data && data.code == 200) {
                 formLoading.value = false;
