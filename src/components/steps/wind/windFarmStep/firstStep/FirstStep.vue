@@ -1545,7 +1545,7 @@
     // 切换倾向轮毂高度类型
     const onChangePreferHubHeightType = (e) => {
         console.log(e.target.value);
-        if (e.target.value == 2 && formState.value.preferHubHeight < 115) {
+        if (e.target.value == 1 && formState.value.preferHubHeight < 115) {
             formState.value.preferHubHeight = 115;
         }
     };
