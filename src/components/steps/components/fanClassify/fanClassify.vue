@@ -36,9 +36,10 @@
                     <a-input-number
                         :min="5"
                         autocomplete="off"
-                        style="width: 120px"
+                        style="width: 140px"
                         :controls="false"
                         placeholder="如：6.25"
+                        addon-after="MW"
                         v-model:value="absent.power"
                         @blur="(e) => changeAbsentPower(e, absentIndex)"
                     />
