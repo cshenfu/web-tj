@@ -154,6 +154,18 @@ const STYLEAI_ROUTES = [
                     leftMenu: true //左侧菜单标识
                 },
             },
+            {
+                path: '/windDevice',
+                name: 'windDevice',
+                component: () => import('@/pages/windDevice/deviceList.vue'),
+                meta: {
+                    title: '设备',
+                    parentActiveKey: 'wind',
+                    iconActive: 'fuwuxuanzhong',
+                    icon: 'fuwumoren',
+                    leftMenu: true //左侧菜单标识
+                },
+            }
         ]
     },
 ]
@@ -267,7 +279,7 @@ const PHOTOVOLTAICAI_ROUTES = [
                 leftMenu: true, //左侧菜单标识
                 iconIsLight: true
             },
-        },
+        }
     ]
     }
 ]
