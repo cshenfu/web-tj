@@ -81,33 +81,47 @@
             <template #capacity="record">
                 <div>{{ record.totalProjectCapacity }} / {{ record.currentProjectCapacity }}</div>
             </template>
-            <template #totalInvestmentAmount="record">
-                <div>{{ record.totalInvestmentAmount }}</div>
-                <span v-if="!record.totalInvestmentAmount">--</span>
+            <template #actualCapacity="record">
+                <div>{{ record.actualCapacity }}</div>
+                <span v-if="!record.actualCapacity">--</span>
+            </template>
+            <template #deviceCapacity="record">
+                <div
+                    >{{ record.deviceCapacity ? record.deviceCapacity : '--' }} /
+                    {{ record.deviceNum ? record.deviceNum : '--' }}</div
+                >
+            </template>
+            <template #equivalentFullLoadHours="record">
+                <div>{{ record.equivalentFullLoadHours }}</div>
+                <span v-if="!record.equivalentFullLoadHours">--</span>
+            </template>
+            <template #annualGridElectricityConsumption="record">
+                <div>{{ record.annualGridElectricityConsumption }}</div>
+                <span v-if="!record.annualGridElectricityConsumption">--</span>
+            </template>
+            <template #systemEfficiency="record">
+                <div>{{ record.systemEfficiency }}</div>
+                <span v-if="!record.systemEfficiency">--</span>
+            </template>
+            <template #firstYearPowerGeneration="record">
+                <div>{{ record.firstYearPowerGeneration }}</div>
+                <span v-if="!record.firstYearPowerGeneration">--</span>
+            </template>
+            <template #totalInvestment="record">
+                <div>{{ record.totalInvestment }}</div>
+                <span v-if="!record.totalInvestment">--</span>
             </template>
             <template #fundingRatio="record">
                 <div>{{ record.fundingRatio }}</div>
                 <span v-if="!record.fundingRatio">--</span>
             </template>
-            <template #internalRateReturnAfterTax="record">
-                <!-- <div>{{ record.internalRateReturnAfterTax }}</div>
-                <span v-if="!record.internalRateReturnAfterTax">--</span> -->
-                <!-- 收益率后端数据取反了，暂时显示 -->
-                <div>{{ record.internalRateReturnBeforeTax }}</div>
-                <span v-if="!record.internalRateReturnBeforeTax">--</span>
+            <template #capitalFinancialInternalRate="record">
+                <div>{{ record.capitalFinancialInternalRate }}</div>
+                <span v-if="!record.capitalFinancialInternalRate">--</span>
             </template>
-            <template #internalRateReturnBeforeTax="record">
-                <!-- <div>{{ record.internalRateReturnBeforeTax }}</div>
-                <span v-if="!record.internalRateReturnBeforeTax">--</span> -->
-                <div>{{ record.internalRateReturnAfterTax }}</div>
-                <span v-if="!record.internalRateReturnAfterTax">--</span>
-            </template>
-            <template #yieldRate="record">
-                <div
-                    >{{ record.yieldRate }}
-                    <span v-if="!record.yieldRate">--</span>
-                    <span v-else>%</span>
-                </div>
+            <template #investmentFinancialInternalRateReturn="record">
+                <div>{{ record.investmentFinancialInternalRateReturn }}</div>
+                <span v-if="!record.investmentFinancialInternalRateReturn">--</span>
             </template>
             <template #version="record">
                 <div>
@@ -123,10 +137,10 @@
                     </div>
                 </div>
             </template>
-            <template #reportFinishTime="record">
+            <template #finishTime="record">
                 <div>{{
-                    record.reportFinishTime
-                        ? dayjs(record.reportFinishTime).format('YYYY-MM-DD HH:mm:ss')
+                    record.finishTime
+                        ? dayjs(record.finishTime).format('YYYY-MM-DD HH:mm:ss')
                         : '--'
                 }}</div>
             </template>
@@ -140,12 +154,12 @@
             <template #installedCapacity="record">
                 <div>{{ record.installedCapacity ? record.installedCapacity : '--' }}</div>
             </template>
-            <template #deviceCapacity="record">
+            <!-- <template #deviceCapacity="record">
                 <div>
                     {{ record.deviceCapacity ? record.deviceCapacity : '--' }} /
                     {{ record.deviceNum ? record.deviceNum : '--' }}
                 </div>
-            </template>
+            </template> -->
             <template #yearPower="record">
                 <div>{{ record.yearPower ? record.yearPower : '--' }}</div>
             </template>
@@ -277,12 +291,12 @@
 
 <script setup>
     import { ref, reactive, nextTick, onBeforeMount, onMounted, watch, computed, h } from 'vue';
-    import  ProjectSearchBar from './ProjectSearchBar.vue';
+    import ProjectSearchBar from './ProjectSearchBar.vue';
     import TableList from '@/components/tableList/TableList.vue';
     import DropDownList from '@/components/tableList/components/DropDownList.vue';
     import DeleteModalProject from '../../components/DeleteModalProject.vue';
     import OptimizationModal from '../../components/OptimizationModal.vue';
-    import { MY_TABLE_LIST_CLOUMN, PROJECT_STATUS,applyConditionalStatus } from '../project';
+    import { MY_TABLE_LIST_CLOUMN, PROJECT_STATUS, applyConditionalStatus } from '../project';
     import { message, Modal } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import printJS from 'print-js';
@@ -295,7 +309,7 @@
     import { postLog } from '@/api/modules/userLog.js';
     import { getProjectListIsCheck } from '@/api/modules/home.js';
     import usePublicDataStore from '@/pinia/modules/public';
-    const publicDataStore = usePublicDataStore()
+    const publicDataStore = usePublicDataStore();
     const obsUpload = useObsUpload();
     const props = defineProps({
         activeKey: {
@@ -366,20 +380,21 @@
         searchCont.value.selectDraft = false;
         let { initDataList } = await useProjectHandle();
         const fieldsToCheck = [
-            'installedCapacity',
+            'actualCapacity',
             'deviceCapacity',
             'deviceNum',
-            'yearPower',
-            'fullLoadHours',
-            'correctionCoefficient',
-            'totalInvestmentAmount',
+            'equivalentFullLoadHours',
+            'annualGridElectricityConsumption',
+            'systemEfficiency',
+            'firstYearPowerGeneration',
+            'totalInvestment',
             'fundingRatio',
-            'internalRateReturnAfterTax',
-            'internalRateReturnBeforeTax'
+            'capitalFinancialInternalRate',
+            'investmentFinancialInternalRateReturn',
         ];
         await initDataList(searchCont.value, page, PACKAGE_TYPE.lightDefault, false).then((res) => {
             dataList.value = res.dataLists.value.map((item) => {
-                return applyConditionalStatus(item, fieldsToCheck, item.projectStatus == 5)
+                return applyConditionalStatus(item, fieldsToCheck, item.projectStatus == 5);
             });
             page.value.totalNum = res.total.value;
             loading.value = res.loading.value;
@@ -482,13 +497,16 @@
             if (res.isEffective) {
                 sessionStorage.setItem('projectID', file.id);
                 router.push({
-                    path: publicDataStore.headActiveKey == 'light' ? '/light/create' : '/styleAI/create',
+                    path:
+                        publicDataStore.headActiveKey == 'light'
+                            ? '/light/create'
+                            : '/styleAI/create',
                     query: {
                         type: 'edit',
                     },
                 });
             }
-        })
+        });
         // sessionStorage.setItem('projectID', file.id);
         // router.push({
         //     path: publicDataStore.headActiveKey == 'light' ? '/light/create' : '/styleAI/create',
@@ -514,10 +532,10 @@
         checkPackage(1).then((res) => {
             if (res.isEffective) {
                 openTuningModal.value = true;
-                nextTick(()=> {
-                    openTuningModalRef.value.openTuningModalFn(file)
-                })
-            }else{
+                nextTick(() => {
+                    openTuningModalRef.value.openTuningModalFn(file);
+                });
+            } else {
                 messageType.value = res.messageType;
                 TipsDialogVisible.value = res.TipsDialogVisible;
             }
@@ -542,40 +560,40 @@
     const showModalEvent = () => {
         // 资质盖章服务弹出提示
         Modal.info({
-                width: 400,
-                title: '资质盖章',
-                icon: null,
-                autoFocusButton: null,
-                content: h(
-                    'div',
-                    {
-                        class: 'softdog-modal-content',
-                    },
-                    [
-                        h('p', '如需资质盖章服务可联系平台客服'),
-                        h(
-                            'p',
-                            {
-                                class: 'softdog-modal-description',
-                            },
-                            [
-                                '',
-                                h('div', [
-                                    '平台客服：',
-                                    h(
-                                        'span',
-                                        {
-                                            class: 'self-bar',
-                                        },
-                                        '155-6259-8617',
-                                    ),
-                                ]),
-                            ],
-                        ),
-                    ],
-                ),
-            });
-    }
+            width: 400,
+            title: '资质盖章',
+            icon: null,
+            autoFocusButton: null,
+            content: h(
+                'div',
+                {
+                    class: 'softdog-modal-content',
+                },
+                [
+                    h('p', '如需资质盖章服务可联系平台客服'),
+                    h(
+                        'p',
+                        {
+                            class: 'softdog-modal-description',
+                        },
+                        [
+                            '',
+                            h('div', [
+                                '平台客服：',
+                                h(
+                                    'span',
+                                    {
+                                        class: 'self-bar',
+                                    },
+                                    '155-6259-8617',
+                                ),
+                            ]),
+                        ],
+                    ),
+                ],
+            ),
+        });
+    };
     // 弹窗操作之后更新列表
     const getUpdateList = (val) => {
         openDeleteModal.value = false;
@@ -589,14 +607,17 @@
         let { pageNo, pageSize } = val;
         page.value.pageNo = pageNo;
         page.value.pageSize = pageSize;
-        handleSearch({searchKey:searchCont.value, page:pageNo});
+        handleSearch({ searchKey: searchCont.value, page: pageNo });
     };
 
     // 查看报告结果生成页
     const goToResult = (record) => {
         sessionStorage.setItem('projectID', record.id);
         router.push({
-            path: publicDataStore.headActiveKey == 'light' ? '/light/reportResult' : '/styleAI/reportResult',
+            path:
+                publicDataStore.headActiveKey == 'light'
+                    ? '/light/reportResult'
+                    : '/styleAI/reportResult',
             query: {
                 projectType: 1,
             },
@@ -605,7 +626,10 @@
     // 查看历史版本
     const goToHistory = (record) => {
         router.push({
-            path: publicDataStore.headActiveKey == 'light' ? '/light/historical' : '/styleAI/historical',
+            path:
+                publicDataStore.headActiveKey == 'light'
+                    ? '/light/historical'
+                    : '/styleAI/historical',
             query: {
                 id: record.id,
                 projectTitle: record.projectName,
@@ -613,8 +637,7 @@
         });
     };
 
-    onBeforeMount(() => {
-    });
+    onBeforeMount(() => {});
     onMounted(async () => {});
 </script>
 <style scoped lang="scss">
@@ -638,7 +661,7 @@
             color: $primary-color;
         }
     }
-    .reason-icon{
+    .reason-icon {
         color: $primary-color;
     }
 
