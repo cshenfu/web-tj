@@ -505,7 +505,7 @@
                 if (res.code == 200 && res.data) {
                     message.success(msg);
                     router.push({
-                        path: '/windEquipment/list',
+                        path: '/windDevice',
                     });
                 } else {
                     message.warn(res.msg);
