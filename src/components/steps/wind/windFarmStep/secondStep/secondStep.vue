@@ -19,9 +19,15 @@
                     @change="checkCurrentProjectCapacity"
                     v-model:value="formState.substationRatedVoltage"
                 >
-                    <template v-if="publicDataStore.createProjectMode !== PACKAGE_TYPE.distributedDefault">
+                    <template
+                        v-if="publicDataStore.createProjectMode !== PACKAGE_TYPE.distributedDefault"
+                    >
                         <a-radio :value="220">220kV</a-radio>
-                        <a-radio :value="110" v-if="publicDataStore.createProjectMode !== PACKAGE_TYPE.baseDefault">110kV</a-radio>
+                        <a-radio
+                            :value="110"
+                            v-if="publicDataStore.createProjectMode !== PACKAGE_TYPE.baseDefault"
+                            >110kV</a-radio
+                        >
                     </template>
                     <template v-else>
                         <a-radio :value="35">35kV</a-radio>
@@ -217,7 +223,11 @@
                         @change="changeSendOutType"
                     >
                         <a-radio :value="1">架空线路</a-radio>
-                        <a-radio :value="2" v-if="publicDataStore.createProjectMode == PACKAGE_TYPE.distributedDefault"
+                        <a-radio
+                            :value="2"
+                            v-if="
+                                publicDataStore.createProjectMode == PACKAGE_TYPE.distributedDefault
+                            "
                             >电缆铺设</a-radio
                         >
                     </a-radio-group>
@@ -440,7 +450,11 @@
                         >
                     </a-select>
                 </a-form-item>
-                <a-form-item label="进站道路占地" name="landAcquisitionType" class="form-item-margin">
+                <a-form-item
+                    label="进站道路占地"
+                    name="landAcquisitionType"
+                    class="form-item-margin"
+                >
                     <a-radio-group v-model:value="formState.landAcquisitionType">
                         <a-radio :value="0">永久征地</a-radio>
                         <a-radio :value="1">长期征地</a-radio>
@@ -529,8 +543,7 @@
                     v-softDog="{
                         callback: nextThreetStep,
                         params: 'draft',
-                        packageType:
-                            publicDataStore.createProjectMode,
+                        packageType: publicDataStore.createProjectMode,
                     }"
                     class="save-btn"
                     html-type="submit"
@@ -543,8 +556,7 @@
                     v-softDog="{
                         callback: nextThreetStep,
                         params: 'next',
-                        packageType:
-                            publicDataStore.createProjectMode,
+                        packageType: publicDataStore.createProjectMode,
                     }"
                     type="primary"
                     >下一步</a-button
@@ -1003,7 +1015,7 @@
                 trigger: ['change'],
                 message: '请选择进站道路占地',
             },
-        ]
+        ],
     };
     // 避让区域文件上传Ref
     const avoidAreasReportRef = ref(null);
@@ -1118,10 +1130,7 @@
                                 'p',
                                 `存在测风塔位置偏离场区过远，导致场区计算面积超过系统计算阈值，请删除该塔或联系客服处理`,
                             ),
-                            h(
-                                'p',
-                                { class: 'modal-content-desc' },
-                            ),
+                            h('p', { class: 'modal-content-desc' }),
                             h('p', { class: 'modal-content-desc' }, `平台客服：155-6259-8617`),
                         ]),
                         okText: '去查看测风塔',
@@ -1184,7 +1193,7 @@
                         router.push({
                             path: router.currentRoute.value.fullPath,
                             query: {
-                                type: 'draft'
+                                type: 'draft',
                             },
                         });
                     }
@@ -1193,14 +1202,8 @@
                         Modal.warning({
                             title: '温馨提示',
                             content: h('div', { class: 'modal-content-div' }, [
-                                h(
-                                    'p',
-                                    res.msg,
-                                ),
-                                h(
-                                    'p',
-                                    { class: 'modal-content-desc' },
-                                ),
+                                h('p', res.msg),
+                                h('p', { class: 'modal-content-desc' }),
                                 h('p', { class: 'modal-content-desc' }, `平台客服：155-6259-8617`),
                             ]),
                             okText: '我知道了',
@@ -1273,7 +1276,7 @@
                 dirtyLevel,
                 sendOutUnitPrice,
                 sendOutType,
-                landAcquisitionType
+                landAcquisitionType,
             } = result.data;
             formState.value = {
                 substationRatedVoltage: substationRatedVoltage,
@@ -1525,7 +1528,10 @@
         };
 
         // 分散式存在变电站位置，需要验证直线距离
-        if (stationLocationData.length && publicDataStore.createProjectMode == PACKAGE_TYPE.distributedDefault) {
+        if (
+            stationLocationData.length &&
+            publicDataStore.createProjectMode == PACKAGE_TYPE.distributedDefault
+        ) {
             // 如果超过10km拦截，超过5km提示用户确认，小于5放行;如果有开关站数据先验证开关站，没有就验证风机数据
             // fieldFanDataStore.switchStationData 开关站数据对比
             // fieldFanDataStore.fanData 风机数据对比
@@ -1579,14 +1585,20 @@
                 // 分散式
                 if (currentProjectCapacity.value >= 5 && currentProjectCapacity.value < 12.5) {
                     value = 10;
-                } else if (currentProjectCapacity.value >= 12.5 && currentProjectCapacity.value <= 40) {
+                } else if (
+                    currentProjectCapacity.value >= 12.5 &&
+                    currentProjectCapacity.value <= 40
+                ) {
                     value = 35;
                 }
             } else if (publicDataStore.createProjectMode == PACKAGE_TYPE.default) {
                 // 集中式
                 if (currentProjectCapacity.value >= 30 && currentProjectCapacity.value < 140) {
                     value = 110;
-                } else if (currentProjectCapacity.value >= 140 && currentProjectCapacity.value <= 500) {
+                } else if (
+                    currentProjectCapacity.value >= 140 &&
+                    currentProjectCapacity.value <= 500
+                ) {
                     value = 220;
                 }
             } else if (publicDataStore.createProjectMode == PACKAGE_TYPE.baseDefault) {
@@ -1638,14 +1650,19 @@
                 obsFilePath.value = sessionStorage.getItem('obsFilePath');
                 if (sessionStorage.getItem('currentProjectCapacity')) {
                     currentProjectCapacity.value = sessionStorage.getItem('currentProjectCapacity');
-                    if (!route.query.type) {
-                        formState.value.sendOutType =
-                            publicDataStore.createProjectMode !== PACKAGE_TYPE.distributedDefault ? 1 : 2;
-                        // 集中式、基地型默认值给1，分散式默认值给2
-                        
-                        await setDefaultsubstationRatedVoltage();
-                        setDefaultSendOutUnitPrice(formState.value.substationRatedVoltage);
-                    }
+                    setTimeout(async () => {
+                        if (!route.query.type) {
+                            formState.value.sendOutType =
+                                publicDataStore.createProjectMode !==
+                                PACKAGE_TYPE.distributedDefault
+                                    ? 1
+                                    : 2;
+                            // 集中式、基地型默认值给1，分散式默认值给2
+
+                            await setDefaultsubstationRatedVoltage();
+                            setDefaultSendOutUnitPrice(formState.value.substationRatedVoltage);
+                        }
+                    }, 500);
                 }
                 if (route.query.type) {
                     if (sessionStorage.getItem('stepCountBack')) {
