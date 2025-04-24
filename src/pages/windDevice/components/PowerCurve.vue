@@ -145,7 +145,7 @@
                             placeholder="请输入"
                             v-model:value="col.thrust"
                             @paste="(e) => handlePaste(e, index, 'thrust')"
-                            :min="1"
+                            :min="0.0001"
                             :max="1"
                             :precision="4"
                             @focus="setActiveCell(index, 'thrust')"
