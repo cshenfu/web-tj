@@ -1,7 +1,7 @@
 <template>
     <div>
         <a-modal
-            v-model:visible="dialogVisible"
+            v-model:open="dialogVisible"
             :title="title"
             :width="width"
             :centered="center"

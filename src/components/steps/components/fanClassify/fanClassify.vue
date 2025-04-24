@@ -11,7 +11,17 @@
     <div class="handleComponent" v-if="existType == '1'">
         <div class="handele-content" v-for="(absent, absentIndex) in absentData">
             <div class="flex-horizontal handle-item">
-                <span>
+                <span class="data-source-type">
+                    <a-select
+                        @change="(e, options) => changeSource(e, options, absentIndex)"
+                        style="width: 120px"
+                        v-model:value="absent.dataType"
+                        placeholder="请选择"
+                        :options="dataTypeOptions"
+                    >
+                    </a-select>
+                </span>
+                <span v-if="absent.dataType == 1">
                     <label>品牌</label>
                     <a-tooltip
                         :trigger="['focus']"
@@ -31,9 +41,26 @@
                         />
                     </a-tooltip>
                 </span>
+                <span v-if="absent.dataType == 2">
+                    <label>名称</label>
+                    <a-select
+                        style="width: 120px"
+                        v-model:value="absent.classify"
+                        placeholder="请选择"
+                        :dropdownMatchSelectWidth="200"
+                        option-label-prop="name"
+                        :options="userDeviceListOptions"
+                        @change="(e, options) => changeWindName(e, options, absentIndex)"
+                    >
+                        <template #option="{ name, brand, capacity }">
+                            {{ `${name} | ${brand} | ${capacity}MW` }}
+                        </template>
+                    </a-select>
+                </span>
                 <span class="float-left">
                     <label>额定功率</label>
                     <a-input-number
+                        :disabled="absent.dataType == 2"
                         :min="5"
                         autocomplete="off"
                         style="width: 140px"
@@ -44,7 +71,7 @@
                         @blur="(e) => changeAbsentPower(e, absentIndex)"
                     />
                 </span>
-                <div class="cursor-point-components">
+                <div class="cursor-point-components" v-if="isCanAdd">
                     <span class="cursor-point" v-show="absentData.length > 1">
                         <iconpark-icon
                             name="shanjian"
@@ -66,17 +93,39 @@
             </div>
         </div>
     </div>
-    <p class="fan-classify-tips" v-if="existType == '1'">在机型比选阶段，若仅有一个指定机型系统最终会选择此机型；若有多个指定机型，最终以实际比选最优的机型为准；若无倾向机型系统会按自动按照默认策略进行最优比选</p>
+    <p class="fan-classify-tips" v-if="existType == '1'"
+        >在机型比选阶段，若仅有一个指定机型系统最终会选择此机型；若有多个指定机型，最终以实际比选最优的机型为准；若无倾向机型系统会按自动按照默认策略进行最优比选</p
+    >
 </template>
 <style lang="scss" scoped>
     @import './fanClassify.scss';
 </style>
 <script setup>
-    import { message } from 'ant-design-vue';
     // import { emit } from 'process';
-    import { reactive, ref, computed } from 'vue';
-    import { getSimpleCapacityList } from '@/api/modules/wind/firstStep';
-    const emits = defineEmits(['checkValue']);
+    import { reactive, ref, computed, onMounted, createVNode } from 'vue';
+    import { getSimpleCapacityList, getDeviceSetting } from '@/api/modules/wind/firstStep';
+    import usePublicDataStore from '@/pinia/modules/public.js';
+    import { message, Modal } from 'ant-design-vue';
+    const publicDataStore = usePublicDataStore();
+    const props = defineProps({
+        isCanAdd: {
+            type: Boolean,
+            default: true,
+        },
+    });
+    const emits = defineEmits(['checkValue', 'updtaHeight']);
+    const dataTypeOptions = [
+        {
+            label: '平台机型库',
+            value: 1,
+        },
+        {
+            label: '我的机型库',
+            value: 2,
+        },
+    ];
+    // 用户风机平台库
+    const userDeviceListOptions = ref([]);
     // 是否有风机类型
     const existType = ref('0');
     // 不存在的风机类型数据
@@ -85,6 +134,7 @@
             classify: '',
             power: '',
             errorMsg: '',
+            dataType: 1, // 数据类型
         },
     ]);
     // 已存在的风机类型数据
@@ -112,7 +162,9 @@
         absentData.value.push({
             classify: '',
             power: '',
+            dataType: 1, // 数据类型
         });
+        console.log('我就是看看数据', absentData.value);
     };
     // 获取风机类型数据结果
     const getData = () => {
@@ -133,7 +185,7 @@
                 ele.power && (ele.power = (ele.power * 1).toFixed(2));
             }
         }
-        if (!absentData.value.filter(ele => !!ele.power).length) {
+        if (!absentData.value.filter((ele) => !!ele.power).length) {
             return;
         }
         if (simpleCapacityList.value < 1) {
@@ -169,7 +221,80 @@
                 },
             ];
         }
-    }
+    };
+    // 改变平台
+    const changeSource = async (e, options, index) => {
+        console.log(e, options, '机型选择', index);
+        // if(e ==2) {
+        //     absentData[index]['classify'] =null
+        // }else {
+        //     absentData[index]['classify'] =''
+        // }
+        absentData.value[index]['classify'] = null;
+        getHightAndName(e);
+        console.log(e, options, '机型选择', absentData.value);
+        // classify
+    };
+    // 改变风机名称
+    const changeWindName = (e, options, index) => {
+        console.log(e, '我就是看看', options);
+        absentData.value[index]['power'] = options.capacity;
+    };
+    // 获取高度跟品牌
+    const getHightAndName = async (type) => {
+        try {
+            let data = {
+                itemType: publicDataStore.createProjectMode,
+            };
+            let res = await getDeviceSetting(data);
+            if (res.code == 200) {
+                let hubHeightList = [];
+                hubHeightList = res.data.hubHeightList?.map((m) => {
+                    return {
+                        label: `${m}m`,
+                        value: m,
+                    };
+                });
+                emits('updtaHeight', hubHeightList);
+                userDeviceListOptions.value = res.data.userDeviceList?.map((m) => {
+                    return {
+                        ...m,
+                        label: `${m.name}`,
+                        value: `${m.name}`,
+                    };
+                });
+                // userDeviceListOptions.value = res.data.userDeviceList;
+                console.log('风机位置', userDeviceListOptions.value);
+                if (type === 2) {
+                    if (!userDeviceListOptions.value.length) {
+                        Modal.confirm({
+                            title: '温馨提醒',
+                            content: createVNode(
+                                'div',
+                                {
+                                    style: '',
+                                },
+                                '您暂未录入风机设备，添加后可选择使用',
+                            ),
+                            autoFocusButton: null,
+                            cancelText: '取消',
+                            cancelButtonProps: { style: 'background: #fff !important' },
+                            okText: '确定',
+                            onOk() {
+                                console.log('去添加风机add');
+                            },
+                            onCancel() {
+                                console.log('去添加风机Cancel');
+                            },
+                        });
+                    }
+                }
+            }
+            console.log('获取所有的字段', res);
+        } catch (err) {
+            console.log('报错', err);
+        }
+    };
     // 获取容量列表
     const getCapacityList = async () => {
         try {
@@ -181,6 +306,9 @@
             console.log('报错', err);
         }
     };
+    onMounted(() => {
+        getHightAndName();
+    });
     defineExpose({
         getData,
         existType,

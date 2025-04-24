@@ -165,6 +165,28 @@ const STYLEAI_ROUTES = [
                     icon: 'fuwumoren',
                     leftMenu: true //左侧菜单标识
                 },
+            },
+            {
+                path: '/windDevice/detail',
+                name: 'windDeviceDetail',
+                component: () => import('@/pages/windDevice/deviceDetail.vue'),
+                meta: {
+                    title: '设备详情',
+                    parentActiveKey: 'wind',
+                    isShowLeftMenu: 'no', // 是否展示左侧菜单
+                    leftMenu: false //左侧菜单标识
+                }
+            },
+            {
+                path: '/windDevice/add',
+                name: 'addWindDevice',
+                component: () => import('@/pages/windDevice/addWindDevice.vue'),
+                meta: {
+                    title: '新增设备',
+                    parentActiveKey: 'wind',
+                    isShowLeftMenu: 'no', // 是否展示左侧菜单
+                    leftMenu: false //左侧菜单标识
+                },
             }
         ]
     },

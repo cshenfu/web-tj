@@ -32,3 +32,7 @@ export async function getSimpleCapacityList() {
 export async function checkBoosterAndDevicePoints(data) {
     return await publicService.post('/web/project/checkStepOne', data);
 }
+// 获取平台、用户风机设备列表
+export async function getDeviceSetting(data) {
+    return await publicService.get('/web/device/setting',data)
+}

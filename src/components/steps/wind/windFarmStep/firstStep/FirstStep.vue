@@ -153,7 +153,11 @@
             <!-- 高级参数设置 -->
             <div v-show="showMoreKey">
                 <a-form-item label="倾向使用的风机类型" name="fanClassify" class="self-input-width">
-                    <fanClassify @checkValue="validateFanClassify()" ref="fanClassifyRef" />
+                    <fanClassify
+                        @checkValue="validateFanClassify()"
+                        ref="fanClassifyRef"
+                        @updtaHeight="updtaHeight"
+                    />
                 </a-form-item>
                 <a-form-item class="auto-form-item" label="倾向轮毂高度" name="hubType">
                     <a-radio-group
@@ -745,44 +749,7 @@
         },
     ]);
     // 倾向轮毂高度数据
-    const preferHubHeightOptions = ref([
-        {
-            label: '100m',
-            value: 100,
-        },
-        {
-            label: '105m',
-            value: 105,
-        },
-        {
-            label: '110m',
-            value: 110,
-        },
-        {
-            label: '115m',
-            value: 115,
-        },
-        {
-            label: '120m',
-            value: 120,
-        },
-        {
-            label: '125m',
-            value: 125,
-        },
-        {
-            label: '130m',
-            value: 130,
-        },
-        {
-            label: '135m',
-            value: 135,
-        },
-        {
-            label: '140m',
-            value: 140,
-        },
-    ]);
+    const preferHubHeightOptions = ref([]);
     // 升压站、开关站点位错误信息
     const boosterErrorMsg = ref('');
     // 验证表单的loading
@@ -894,7 +861,7 @@
                 formState.value.currentProjectCapacity &&
                     formRef.value.validateFields(['currentProjectCapacity']) &&
                     formRef.value.validateFields(['energyStorage']);
-                    return Promise.resolve();
+                return Promise.resolve();
             }
         }
     };
@@ -957,14 +924,22 @@
             ) {
                 return Promise.reject('暂不支持小于等于40MW自建储能，如有问题可联系平台客服');
             } else {
-                if (formState.value.energyStorage == 1 && formState.value.totalProjectCapacity > 200 && publicDataStore.createProjectMode == PACKAGE_TYPE.default) {
+                if (
+                    formState.value.energyStorage == 1 &&
+                    formState.value.totalProjectCapacity > 200 &&
+                    publicDataStore.createProjectMode == PACKAGE_TYPE.default
+                ) {
                     return Promise.reject('总装机容量大于200MW，暂不支持自建储能');
                 } else {
                     return Promise.resolve();
                 }
             }
         } else {
-            if (formState.value.energyStorage == 1 && formState.value.totalProjectCapacity > 200 && publicDataStore.createProjectMode == PACKAGE_TYPE.default) {
+            if (
+                formState.value.energyStorage == 1 &&
+                formState.value.totalProjectCapacity > 200 &&
+                publicDataStore.createProjectMode == PACKAGE_TYPE.default
+            ) {
                 return Promise.reject('总装机容量大于200MW，暂不支持自建储能');
             } else {
                 return Promise.resolve();
@@ -1036,6 +1011,18 @@
             }
         }
     };
+    //  更新轮毂高度
+    const updtaHeight = (val) => {
+        // if(formState.value.hubType == 0) {
+        //     formState.value.preferHubHeight = 120
+        // }else {
+        //     let result  = val.filter((ele) => ele.value >= 115)
+        //     formState.value.preferHubHeight = result[0]?.value;
+        // }
+      
+        preferHubHeightOptions.value = val;
+        formState.value.preferHubHeight = 120
+    };
     let validateFanClassify = async (_rule, value) => {
         formRef.value.clearValidate(['fanClassify']);
         // 检查风机类型
@@ -1063,7 +1050,7 @@
             } else {
                 let resultStr = '';
                 data.map((ele, eleIndex) => {
-                    resultStr += ele.classify + ',' + ele.power;
+                    resultStr += ele.classify + ',' + ele.power + ',' +  ele.dataType;
                     if (eleIndex !== data.length - 1) {
                         resultStr += ';';
                     }
@@ -1441,7 +1428,8 @@
         // 集中式总规划容量大于200MW情况下，不支持配置自建储能，需要弹窗拦截
         if (
             publicDataStore.createProjectMode == PACKAGE_TYPE.default &&
-            formState.value.totalProjectCapacity > 200 && formState.value.energyStorage == 1
+            formState.value.totalProjectCapacity > 200 &&
+            formState.value.energyStorage == 1
         ) {
             Modal.warning({
                 title: '温馨提示',
@@ -1786,7 +1774,7 @@
             let str = '';
             const data = fanClassifyRef.value.getData();
             data.map((ele, eleIndex) => {
-                str += ele.classify + ',' + ele.power;
+                str += ele.classify + ',' + ele.power + ',' +  ele.dataType;
                 if (eleIndex != data.length - 1) {
                     str += ';';
                 }
@@ -2146,6 +2134,7 @@
                     result.push({
                         classify: ele.split(',')[0],
                         power: ele.split(',')[1],
+                        dataType:Number( ele.split(',')[2])
                     });
                 });
                 fanClassifyRef.value.updatePointData(result);

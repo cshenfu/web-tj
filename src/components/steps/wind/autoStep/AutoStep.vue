@@ -86,7 +86,12 @@
             <!-- 高级参数设置 -->
             <div v-show="showMoreKey">
                 <a-form-item label="倾向风机类型" name="fanClassify" class="self-input-width">
-                    <fanClassify @checkValue="validateFanClassify()" ref="fanClassifyRef" />
+                    <fanClassify
+                        @checkValue="validateFanClassify()"
+                        :isCanAdd="false"
+                        ref="fanClassifyRef"
+                        @updtaHeight="updtaHeight"
+                    />
                 </a-form-item>
                 <a-form-item class="auto-form-item" label="倾向轮毂高度" name="preferHubHeight">
                     <a-select
@@ -283,44 +288,7 @@
     const fanClassifyRef = ref(null); // 风机类型填写组件
 
     const labelCol = { style: { width: '270px', marginRight: '16px' } };
-    const preferHubHeightOptions = ref([
-        {
-            label: '100m',
-            value: 100,
-        },
-        {
-            label: '105m',
-            value: 105,
-        },
-        {
-            label: '110m',
-            value: 110,
-        },
-        {
-            label: '115m',
-            value: 115,
-        },
-        {
-            label: '120m',
-            value: 120,
-        },
-        {
-            label: '125m',
-            value: 125,
-        },
-        {
-            label: '130m',
-            value: 130,
-        },
-        {
-            label: '135m',
-            value: 135,
-        },
-        {
-            label: '140m',
-            value: 140,
-        },
-    ]);
+    const preferHubHeightOptions = ref([]);
     // 表单数据变量
     let formState = ref({
         capacityMode: 1, // 1：指定容量 2：最大限度规划
@@ -439,7 +407,7 @@
             } else {
                 let resultStr = '';
                 data.map((ele, eleIndex) => {
-                    resultStr += ele.classify + ',' + ele.power;
+                    resultStr += ele.classify + ',' + ele.power + ',' + ele.dataType;
                     if (eleIndex !== data.length - 1) {
                         resultStr += ';';
                     }
@@ -473,7 +441,10 @@
     let validatePointType = async (_rule, value) => {
         if (formState.value.pointType == 0) {
             if (fieldFanDataStore.pointFile && fieldFanDataStore.pointFile.length > 0) {
-                if (fieldPointRef.value.pointFileInfo.length && fieldPointRef.value.pointFileInfo[0]['filePath']) {
+                if (
+                    fieldPointRef.value.pointFileInfo.length &&
+                    fieldPointRef.value.pointFileInfo[0]['filePath']
+                ) {
                     return Promise.resolve();
                 } else {
                     return Promise.reject('场区坐标文件上传异常，请删除后重新上传！');
@@ -773,11 +744,7 @@
                                 { class: 'modal-content-desc' },
                                 `您的客户经理：${customInfos.value?.name} ${customInfos.value?.phone}`,
                             ),
-                            h(
-                                'p',
-                                { class: 'modal-content-desc' },
-                                `平台客服：155-6259-8617`,
-                            ),
+                            h('p', { class: 'modal-content-desc' }, `平台客服：155-6259-8617`),
                         ]),
                         okText: '去查看测风塔',
                         onOk: () => {
@@ -795,6 +762,17 @@
         } catch (err) {
             return result;
         }
+    };
+    const updtaHeight = (val) => {
+        // if(formState.value.hubType == 0) {
+        //     formState.value.preferHubHeight = 120
+        // }else {
+        //     let result  = val.filter((ele) => ele.value >= 115)
+        //     formState.value.preferHubHeight = result[0]?.value;
+        // }
+
+        preferHubHeightOptions.value = val;
+        formState.value.preferHubHeight = 120;
     };
     // 自定义验证逻辑
     const customValidate = () => {
@@ -952,11 +930,7 @@
                                 { class: 'modal-content-desc' },
                                 `您的客户经理：${customInfos.value?.name} ${customInfos.value?.phone}`,
                             ),
-                            h(
-                                'p',
-                                { class: 'modal-content-desc' },
-                                `平台客服：155-6259-8617`,
-                            ),
+                            h('p', { class: 'modal-content-desc' }, `平台客服：155-6259-8617`),
                         ]),
                         okText: '知道了',
                         onOk: () => {},
@@ -983,7 +957,12 @@
             projectName: checkProjectName(formState.value.projectName), // 项目名称
             capacityMode: formState.value.capacityMode, // 容量模式 1：按照指定容量 2：最大限度规则
             currentProjectCapacity: formState.value.currentProjectCapacity, // 本期装机容量
-            spareDeviceNum: formState.value.capacityMode == 1 ? (formState.value.spareDeviceNum ? formState.value.spareDeviceNum * 1 : 0) : null, // 备选风机台数
+            spareDeviceNum:
+                formState.value.capacityMode == 1
+                    ? formState.value.spareDeviceNum
+                        ? formState.value.spareDeviceNum * 1
+                        : 0
+                    : null, // 备选风机台数
             isHaveDevicePoints: 0, // 是否存在风机点位文件 0不存在 1存在
             isTopographicMap: formState.value.isTopographicMap, // 是否存在地形图 0不存在 1存在
             topographicMapFile:
@@ -1044,7 +1023,7 @@
             let str = '';
             const data = fanClassifyRef.value.getData();
             data.map((ele, eleIndex) => {
-                str += ele.classify + ',' + ele.power;
+                str += ele.classify + ',' + ele.power + ',' + ele.dataType;
                 if (eleIndex != data.length - 1) {
                     str += ';';
                 }
@@ -1309,6 +1288,7 @@
                     result.push({
                         classify: ele.split(',')[0],
                         power: ele.split(',')[1],
+                        dataType: Number(ele.split(',')[2]),
                     });
                 });
                 fanClassifyRef.value.updatePointData(result);
@@ -1361,18 +1341,18 @@
                         pointsFormat.push([ele.latitude, ele.longitude]);
                     });
                     const pointDataObj = {};
-                        const pointFileOriginData = JSON.parse(infos.coordinate);
-                        pointFileOriginData.map((ele) => {
-                            if (!pointDataObj[ele.regionCode]) {
-                                pointDataObj[ele.regionCode] = [];
-                            }
-                            pointDataObj[ele.regionCode].push([ele.latitude, ele.longitude]);
-                        });
-                        tdMapPointData.value = Object.values(pointDataObj);
-                        // fanPointFileData.value = JSON.parse(infos.devicePoints).length
-                        //     ? JSON.parse(infos.devicePoints)
-                        //     : [];
-                        eventBus.emit('uploadPoint', Object.values(pointDataObj));
+                    const pointFileOriginData = JSON.parse(infos.coordinate);
+                    pointFileOriginData.map((ele) => {
+                        if (!pointDataObj[ele.regionCode]) {
+                            pointDataObj[ele.regionCode] = [];
+                        }
+                        pointDataObj[ele.regionCode].push([ele.latitude, ele.longitude]);
+                    });
+                    tdMapPointData.value = Object.values(pointDataObj);
+                    // fanPointFileData.value = JSON.parse(infos.devicePoints).length
+                    //     ? JSON.parse(infos.devicePoints)
+                    //     : [];
+                    eventBus.emit('uploadPoint', Object.values(pointDataObj));
                     nextTick(() => {
                         fieldPointRef.value.handlePointRef.updatePointData(formateResult);
                         // handlePointRef.value.updatePointData(formateResult);
@@ -1421,7 +1401,9 @@
                                 formState.value.anemometerTowerFile,
                             );
                             anemometerTowerFileRef.value.recordPointList(
-                                formState.value.cftPointList ? JSON.parse(formState.value.cftPointList) : []
+                                formState.value.cftPointList
+                                    ? JSON.parse(formState.value.cftPointList)
+                                    : [],
                             );
                         });
                     }
@@ -1452,12 +1434,12 @@
     };
     // 获取测风塔数据
     const getAnemomentTowerFiles = (val) => {
-        console.log('获取到文件',val);
-        let isAllHasMsg=  val.file.every((item) => !item.msg);
+        console.log('获取到文件', val);
+        let isAllHasMsg = val.file.every((item) => !item.msg);
         formState.value.anemometerTowerFile = val.file;
         pointList.value = val.pointList;
         eventBus.emit('uploadTower', pointList.value);
-        if(isAllHasMsg){
+        if (isAllHasMsg) {
             formRef.value.validateFields(['anemometerTowerFile']);
         }
     };
