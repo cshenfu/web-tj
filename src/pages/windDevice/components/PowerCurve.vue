@@ -48,12 +48,12 @@
             <a-col :span="8">
                 <a-form-item
                     label="风速间隔"
-                    name="wslnterval"
+                    name="wsInterval"
                     :rules="[{ required: true, message: '请选择风速间隔' }]"
                 >
                     <a-select
                         @change="changeSpeed"
-                        v-model:value="formStateSpeed.wslnterval"
+                        v-model:value="formStateSpeed.wsInterval"
                         placeholder="请选择"
                     >
                         <a-select-option :value="0.5">0.5m/s</a-select-option>
@@ -180,11 +180,10 @@
     const formStateSpeed = ref({
         cutInWindSpeed: '',
         cutoutWindSpeed: '',
-        wslnterval: 0.5, // Todo 还需要重新修改
+        wsInterval: 0.5, // Todo 还需要重新修改
     });
     // 改变数值
     const changeSpeed = (e) => {
-        console.log('打印一下数值', e);
         if (e) {
             generateColumns();
         } else {
@@ -211,7 +210,7 @@
             const calculatedColumns =
                 Math.floor(
                     (formStateSpeed.value.cutoutWindSpeed - formStateSpeed.value.cutInWindSpeed) /
-                        formStateSpeed.value.wslnterval,
+                        formStateSpeed.value.wsInterval,
                 ) + 1;
             if (calculatedColumns > maxColumns) {
                 message.error(`列数过多，最多支持 ${maxColumns} 列`);
@@ -231,13 +230,15 @@
                     thrust: existingCol?.thrust || '',
                 });
 
-                current = parseFloat((current + formStateSpeed.value.wslnterval).toFixed(2));
+                current = parseFloat((current + formStateSpeed.value.wsInterval).toFixed(2));
             }
 
             dynamicColumns.value = newColumns;
             // message.success(`成功生成 ${newColumns.length} 列数据`);
         } catch (error) {
-            message.error(error.message);
+            if(!formStateSpeed.value.cutInWindSpeed || !formStateSpeed.value.cutoutWindSpeed){
+                message.error('请输入切入风速、切出风速');
+            }
             console.error('生成列失败:', error);
         } finally {
         }

@@ -7,7 +7,8 @@
             class="tip-content-modal"
             :okText="'确定上传'"
             v-model:open="open"
-            @ok="handleChangeClose"
+            @ok="handleChangeClose(true)"
+            @cancel="handleChangeClose(false)"
         >
             <slot name="contentBodyHead" v-if="$slots.contentBodyHead"></slot>
             <slot name="contentBody">
@@ -84,7 +85,7 @@
             default: () => [] || {},
         },
     });
-    const emit = defineEmits(['update:importFileFlg', 'updateFIleData']);
+    const emit = defineEmits(['update:importFileFlg', 'updateFIleData', 'update:problemList']);
     const open = computed({
         get() {
             return props.importFileFlg;
@@ -126,8 +127,7 @@
     const delFile = (index) => {
         fileList.value.splice(index, 1);
     };
-    const handleChange = (info) => {
-    };
+    const handleChange = (info) => {};
     // 自定义上传逻辑
     const customRequest = () => {
         console.log('自定义上传');
@@ -142,9 +142,11 @@
                 isShowRequire.value = true;
                 return;
             }
+            emit('update:problemList', []);
         } else {
             fileList.value = [];
             isShowRequire.value = false;
+            emit('update:problemList', []);
             emit('update:importFileFlg', false);
         }
     };

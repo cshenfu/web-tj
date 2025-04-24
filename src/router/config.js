@@ -161,8 +161,8 @@ const STYLEAI_ROUTES = [
                 meta: {
                     title: '设备',
                     parentActiveKey: 'wind',
-                    iconActive: 'fuwuxuanzhong',
-                    icon: 'fuwumoren',
+                    iconActive: 'shebeixuanzhong',
+                    icon: 'fengjishebei',
                     leftMenu: true //左侧菜单标识
                 },
             },

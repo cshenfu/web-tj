@@ -61,11 +61,7 @@
                         name="authLevel"
                         :rules="[{ required: true, message: '请选择IEC等级' }]"
                     >
-                        <a-select v-model:value="formState.authLevel" placeholder="请选择">
-                            <a-select-option value="I">I</a-select-option>
-                            <a-select-option value="II">II</a-select-option>
-                            <a-select-option value="III">III</a-select-option>
-                            <a-select-option value="S">S</a-select-option>
+                        <a-select v-model:value="formState.authLevel" placeholder="请选择" :options="ICEOPTIONS">
                         </a-select>
                     </a-form-item>
                 </a-col>
@@ -85,9 +81,9 @@
                 </a-col>
                 <a-col :span="8">
                     <a-form-item
-                        label="发电机类型"
+                        label="风机类型"
                         name="deviceType"
-                        :rules="[{ required: true, message: '请选择发电机类型' }]"
+                        :rules="[{ required: true, message: '请选择风机类型' }]"
                     >
                         <a-select
                             v-model:value="formState.deviceType"
@@ -353,6 +349,7 @@
         POWER_REGULATION,
         GENERATOR_TYPE,
         LOAD_TYPE_MAP,
+        ICEOPTIONS,
     } from './windDevice';
     import PowerCurve from './components/PowerCurve.vue';
     import {
@@ -459,10 +456,7 @@
     // 表单提交成功
     const onFinish = async (values) => {
         let flag = await checkDataRequried();
-        console.log('我就是看看标志', flag);
-
         if (flag) {
-            console.log('Success:', values);
             let powerThrustCurveList = powerCurveRef.value.dynamicColumns.map((m) => {
                 return {
                     ...convertValuesToNumbers(m),
@@ -504,7 +498,6 @@
                             ? towerBottomLoadList
                             : [],
                 };
-                console.log('数据提交', data);
                 let res = !route.query.id
                     ? await createWindDevice(data)
                     : await updateWindDevice(data);
@@ -512,7 +505,7 @@
                 if (res.code == 200 && res.data) {
                     message.success(msg);
                     router.push({
-                        path: '/windDevice',
+                        path: '/windEquipment/list',
                     });
                 } else {
                     message.warn(res.msg);
@@ -532,8 +525,6 @@
                 windWeightRef.value.validateFormState(),
                 loadColumnRef.value.validateFormState(),
             ]);
-            console.log('判断----', curveValid);
-
             const result =
                 formValid &&
                 !curveValid.errors.length &&
@@ -541,11 +532,6 @@
                 !windWeightValid.length &&
                 !loadColumnValid.length;
 
-            console.log('完整校验结果', {
-                formValid,
-                curveErrors: curveValid.errors,
-                finalResult: result,
-            });
 
             return result;
         } catch (error) {
@@ -594,8 +580,6 @@
                     { ...formState.value },
                 );
                 formState.value.id = res.data.id;
-                console.log('数据呢', formState.value);
-
                 // 功率曲线数据
                 if (res.data.powerThrustCurveList) {
                     let powerThrustCurveList = res.data.powerThrustCurveList;
@@ -690,7 +674,6 @@
     // 初始化
     onMounted(() => {
         if (route.query.type === 'wtg' && sessionStorage.getItem('wtgFileResult')) {
-            console.log('缓存中的数据', sessionStorage.getItem('wtgFileResult'));
             getWtgFileData(JSON.parse(sessionStorage.getItem('wtgFileResult')));
         }
         if (route.query.id) {

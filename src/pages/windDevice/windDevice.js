@@ -211,6 +211,26 @@ const LOAD_COLUMN= [
         required: true,
     },
 ]
+// ICE等级
+const ICEOPTIONS = [
+    {
+        label: 'IEC I',
+        value:'IEC I'
+
+    },
+    {
+        label: 'IEC II',
+        value:'IEC II'
+    },
+    {
+        label: 'IEC III',
+        value:'IEC III'
+    },
+    {
+        label: 'IEC S',
+        value:'IEC S'
+    },
+]
 // 映射字段
 const LOAD_TYPE_MAP = {
     '正常运行荷载工况': 1,
@@ -256,5 +276,6 @@ export {
     POWER_REGULATION,
     GENERATOR_TYPE,
     LOAD_TYPE_MAP,
-    TOWER_INFORMATION_TABLE_LIST_CLOUMN
+    TOWER_INFORMATION_TABLE_LIST_CLOUMN,
+    ICEOPTIONS
 }
