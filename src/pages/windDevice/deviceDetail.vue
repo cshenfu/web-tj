@@ -185,7 +185,7 @@
                 <img src="@/assets/img/detail-title.png" alt="" />
                 风机相关质量
             </h4>
-            <template v-if="devicePowerInfo?.towerBarrelList.length > 0">
+            <template v-if="devicePowerInfo?.towerBarrelList?.length > 0">
                 <div class="user-tabs" style="margin-bottom: 12px">
                     <ul class="user-tabs-ul" v-if="devicePowerInfo">
                         <li
@@ -238,7 +238,7 @@
                 <img src="@/assets/img/detail-title.png" alt="" />
                 塔架底部荷载
             </h4>
-            <template v-if="devicePowerInfo?.towerBottomLoadList.length > 0">
+            <template v-if="devicePowerInfo?.towerBottomLoadList?.length > 0">
                 <div class="user-tabs" style="margin-bottom: 12px">
                     <ul class="user-tabs-ul">
                         <li
