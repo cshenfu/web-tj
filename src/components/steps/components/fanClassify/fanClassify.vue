@@ -106,6 +106,8 @@
     import { getSimpleCapacityList, getDeviceSetting } from '@/api/modules/wind/firstStep';
     import usePublicDataStore from '@/pinia/modules/public.js';
     import { message, Modal } from 'ant-design-vue';
+    import { useRoute, useRouter } from 'vue-router';
+    const router = useRouter();
     const publicDataStore = usePublicDataStore();
     const props = defineProps({
         isCanAdd: {
@@ -282,6 +284,9 @@
                             okText: '确定',
                             onOk() {
                                 console.log('去添加风机add');
+                                router.push({
+                                    path:'/windDevice/add'
+                                })
                             },
                             onCancel() {
                                 console.log('去添加风机Cancel');

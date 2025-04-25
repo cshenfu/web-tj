@@ -154,6 +154,7 @@
             type: 'auto',
             bg: autoBg,
             btn: autoBtnIcon,
+            mode: PACKAGE_TYPE.auto
         },
         {
             params: 3,
