@@ -124,7 +124,7 @@
                             placeholder="请输入"
                             :min="1"
                             :max="100000"
-                            :precision="1"
+                            :precision="5"
                             v-model:value="col.power"
                             @paste="(e) => handlePaste(e, index, 'power')"
                             @focus="setActiveCell(index, 'power')"
@@ -236,7 +236,7 @@
             dynamicColumns.value = newColumns;
             // message.success(`成功生成 ${newColumns.length} 列数据`);
         } catch (error) {
-            if(!formStateSpeed.value.cutInWindSpeed || !formStateSpeed.value.cutoutWindSpeed){
+            if (!formStateSpeed.value.cutInWindSpeed || !formStateSpeed.value.cutoutWindSpeed) {
                 message.error('请输入切入风速、切出风速');
             }
             console.error('生成列失败:', error);
@@ -369,11 +369,12 @@
     const isValid = (value) => {
         return (
             value !== '' &&
-            /^[1-9]\d{0,4}$|^0$/.test(value) &&
-            parseInt(value) >= 0 &&
-            parseInt(value) <= 100000
+            /^(?:[1-9]\d{0,4}(?:\.\d{1,5})?|0(?:\.\d{1,5})?)$/.test(value) &&
+            parseFloat(value) >= 0 &&
+            parseFloat(value) <= 100000
         );
     };
+
     // 验证ct
     const isValidCt = (value) => {
         return (
