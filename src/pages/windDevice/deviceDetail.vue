@@ -307,7 +307,7 @@
     const activeKeyTowerInfo = ref(0);
     const activeKey = ref(0);
     const devicePowerInfo = ref({
-        deviceModel: 22222,
+        deviceModel: '',
         powerThrustCurveList: [],
     });
     const chooseTabs = (index, type) => {
