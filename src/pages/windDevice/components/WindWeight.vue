@@ -427,7 +427,14 @@
     };
     // 更新数据
     const updateData = (val) => {
-        formState.value = val;
+        let obj =[
+        {
+            hubHeight: 115,
+            num: 5,
+            dataInfo: [],
+        },
+    ]
+        formState.value = val&& val.length > 0 ? val : [...obj];
         isWindWeight.value = val.length > 0 ? 1 : 0;
         updateHeightOptions();
     };
