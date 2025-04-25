@@ -185,7 +185,7 @@
                 <img src="@/assets/img/detail-title.png" alt="" />
                 风机相关质量
             </h4>
-            <template v-if="devicePowerInfo?.towerBarrelList">
+            <template v-if="devicePowerInfo?.towerBarrelList > 0">
                 <div class="user-tabs" style="margin-bottom: 12px">
                     <ul class="user-tabs-ul" v-if="devicePowerInfo">
                         <li
@@ -210,7 +210,8 @@
                 </div>
                 <div class="toer-info"
                     >风机重量：{{
-                        devicePowerInfo.towerBarrelList[activeKeyTowerInfo]['totalWeight']
+                        devicePowerInfo.towerBarrelList &&
+                        devicePowerInfo.towerBarrelList[activeKeyTowerInfo]?.totalWeight
                             ? devicePowerInfo.towerBarrelList[activeKeyTowerInfo]['totalWeight'] +
                               't'
                             : '暂无'
@@ -221,7 +222,7 @@
                     bordered
                     class="user-table"
                     :loading="loading"
-                    :tableData="devicePowerInfo.towerBarrelList[activeKeyTowerInfo]['dataInfo']"
+                    :tableData="devicePowerInfo.towerBarrelList[activeKeyTowerInfo]?.dataInfo"
                     :tableColumn="TOWER_INFORMATION_TABLE_LIST_CLOUMN"
                 >
                     <template #barrelSeq="record">
@@ -237,7 +238,7 @@
                 <img src="@/assets/img/detail-title.png" alt="" />
                 塔架底部荷载
             </h4>
-            <template v-if="devicePowerInfo?.towerBottomLoadList">
+            <template v-if="devicePowerInfo?.towerBottomLoadList > 0">
                 <div class="user-tabs" style="margin-bottom: 12px">
                     <ul class="user-tabs-ul">
                         <li
@@ -271,7 +272,7 @@
                     </a-col>
                     <template
                         v-for="(m, mIndex) in towerBottomLoad(
-                            devicePowerInfo?.towerBottomLoadList[activeKey]['dataInfo'],
+                            devicePowerInfo?.towerBottomLoadList[activeKey]?.dataInfo,
                         ) || []"
                         :key="mIndex"
                     >
@@ -293,8 +294,12 @@
 </template>
 <script setup>
     import { onMounted, ref } from 'vue';
-    import { useRouter,useRoute } from 'vue-router';
-    import { GETDEVICETYPE,TOWER_INFORMATION_TABLE_LIST_CLOUMN,POWER_REGULATION } from './windDevice';
+    import { useRouter, useRoute } from 'vue-router';
+    import {
+        GETDEVICETYPE,
+        TOWER_INFORMATION_TABLE_LIST_CLOUMN,
+        POWER_REGULATION,
+    } from './windDevice';
     import lineCharts from '@/components/echarts/line.vue';
     import TableList from '@/components/tableList/TableList.vue';
     import { getWindDeviceDetail } from '@/api/modules/wind/windDevice';
@@ -398,34 +403,24 @@
                     setTimeout(() => {
                         switch (route.query.detailType) {
                             case '1':
-                                document
-                                    .getElementsByClassName('equipment-detail')[0]
-                                    .scrollTo({
-                                        top:
-                                            document.getElementById('powerThrustCurveRef')
-                                                .offsetTop - 120,
-                                        behavior: 'auto',
-                                    });
+                                document.getElementsByClassName('equipment-detail')[0].scrollTo({
+                                    top:
+                                        document.getElementById('powerThrustCurveRef').offsetTop -
+                                        120,
+                                    behavior: 'auto',
+                                });
                                 break;
                             case '2':
-                                document
-                                    .getElementsByClassName('equipment-detail')[0]
-                                    .scrollTo({
-                                        top:
-                                            document.getElementById('towerBarrelRef').offsetTop -
-                                            120,
-                                        behavior: 'auto',
-                                    });
+                                document.getElementsByClassName('equipment-detail')[0].scrollTo({
+                                    top: document.getElementById('towerBarrelRef').offsetTop - 120,
+                                    behavior: 'auto',
+                                });
                                 break;
                             case '3':
-                                document
-                                    .getElementsByClassName('equipment-detail')[0]
-                                    .scrollTo({
-                                        top:
-                                            document.getElementById('towerBottomRef').offsetTop -
-                                            120,
-                                        behavior: 'auto',
-                                    });
+                                document.getElementsByClassName('equipment-detail')[0].scrollTo({
+                                    top: document.getElementById('towerBottomRef').offsetTop - 120,
+                                    behavior: 'auto',
+                                });
                                 break;
                             default:
                                 break;
@@ -436,15 +431,16 @@
             }
         });
     };
-    const getPowerStr= (val)=> {
-        let str =  POWER_REGULATION.filter((n) => n.value == val);
-        return str.length ? str[0]['label'] :'--'
-    }
+    const getPowerStr = (val) => {
+        let str = POWER_REGULATION.filter((n) => n.value == val);
+        return str.length ? str[0]['label'] : '--';
+    };
     const towerBottomLoad = (data) => {
         const formatArr = [];
         const nameArr = ['Fx或Fr(kN)', 'Fy(kN)', 'Fz(kN)', 'Mx或Mr(kNm)', 'My(kNm)', 'Mz(kNm)'];
         const argumentArr = ['fxFr', 'fy', 'fz', 'mxMr', 'my', 'mz'];
-        data.length &&
+        data &&
+            data.length &&
             data.map((ele) => {
                 formatArr[ele.towerLoadType - 1] = ele;
             });
@@ -533,7 +529,7 @@
             margin: 0 16px 16px;
             display: inline-block;
         }
-        .toer-info{
+        .toer-info {
             margin-bottom: 12px;
         }
     }
