@@ -95,6 +95,7 @@
                         class="special-select"
                         v-model:value="formState.preferHubHeight"
                         placeholder="请选择倾向轮毂高度"
+                        :getPopupContainer="trigger => trigger.parentNode"
                     >
                         <a-select-option
                             v-for="item in preferHubHeightOptions"
