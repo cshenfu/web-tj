@@ -82,10 +82,7 @@
                     @upAnemomentTowerFiles="getAnemomentTowerFiles"
                 ></AnemometerTower>
             </a-form-item>
-            <div class="line-break"></div>
-            <!-- 高级参数设置 -->
-            <div v-show="showMoreKey">
-                <a-form-item label="倾向风机类型" name="fanClassify" class="self-input-width">
+            <a-form-item label="倾向风机类型" name="fanClassify" class="self-input-width">
                     <fanClassify
                         @checkValue="validateFanClassify()"
                         :isCanAdd="false"
@@ -97,7 +94,7 @@
                     <a-select
                         class="special-select"
                         v-model:value="formState.preferHubHeight"
-                        placeholder=""
+                        placeholder="请选择倾向轮毂高度"
                     >
                         <a-select-option
                             v-for="item in preferHubHeightOptions"
@@ -107,6 +104,9 @@
                         </a-select-option>
                     </a-select>
                 </a-form-item>
+            <div class="line-break"></div>
+            <!-- 高级参数设置 -->
+            <div v-show="showMoreKey">
                 <a-form-item label="风机点位" name="fanLocation">
                     <a-radio-group
                         v-model:value="formState.fanLocation"
@@ -304,7 +304,7 @@
         canDeployableAreaDataJson: [], // 可布机数据集
         pointType: 0, // 场区坐标类型 0批量导入 1手动录入
         fanLocation: 0, // 风机点位
-        preferHubHeight: 120, // 倾向轮毂高度
+        preferHubHeight: null, // 倾向轮毂高度
         anemometerTowerFile: [], // 测风塔文件
     });
     const pointList = ref([]);
@@ -772,7 +772,7 @@
         // }
 
         preferHubHeightOptions.value = val;
-        formState.value.preferHubHeight = 120;
+        formState.value.preferHubHeight = null;
     };
     // 自定义验证逻辑
     const customValidate = () => {
@@ -1229,7 +1229,8 @@
                     currentProjectCapacity: infos.currentProjectCapacity, // 本期装机容量
                     spareDeviceNum: infos.spareDeviceNum ? infos.spareDeviceNum : null, // 备选风机数量
                     fanLocation: JSON.parse(infos.devicePoints).length ? 1 : 0, // 风机点位单选
-                    preferHubHeight: infos.preferHubHeight || 120, // 轮毂高度
+                    // preferHubHeight: infos.preferHubHeight || 120, // 轮毂高度
+                    preferHubHeight: infos.preferHubHeight , // 轮毂高度
                     isAnemometerTowerData: infos.isAnemometerTowerData, // 是否有测风塔
                     isCanDeployableAreaData: infos.isCanDeployableAreaData, // 是否有可布机区域
                     isAvoidAreasData: infos.isAvoidAreasData, // 是否有避让区域
