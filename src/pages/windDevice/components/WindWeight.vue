@@ -20,6 +20,7 @@
                             v-model:value="item.hubHeight"
                             placeholder="请选择"
                             :options="heightOptions"
+                            :getPopupContainer="(trigger) => trigger.parentNode"
                         >
                         </a-select>
                     </li>
@@ -31,6 +32,7 @@
                             v-model:value="item.num"
                             placeholder="请选择"
                             :options="TOWER_NUMBER"
+                            :getPopupContainer="(trigger) => trigger.parentNode"
                         >
                         </a-select>
                     </li>
@@ -427,14 +429,14 @@
     };
     // 更新数据
     const updateData = (val) => {
-        let obj =[
-        {
-            hubHeight: 115,
-            num: 5,
-            dataInfo: [],
-        },
-    ]
-        formState.value = val&& val.length > 0 ? val : [...obj];
+        let obj = [
+            {
+                hubHeight: 115,
+                num: 5,
+                dataInfo: [],
+            },
+        ];
+        formState.value = val && val.length > 0 ? val : [...obj];
         isWindWeight.value = val.length > 0 ? 1 : 0;
         updateHeightOptions();
     };

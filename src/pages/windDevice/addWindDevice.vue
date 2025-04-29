@@ -61,7 +61,12 @@
                         name="authLevel"
                         :rules="[{ required: true, message: '请选择IEC等级' }]"
                     >
-                        <a-select v-model:value="formState.authLevel" placeholder="请选择" :options="ICEOPTIONS">
+                        <a-select
+                            v-model:value="formState.authLevel"
+                            placeholder="请选择"
+                            :options="ICEOPTIONS"
+                            :getPopupContainer="(trigger) => trigger.parentNode"
+                        >
                         </a-select>
                     </a-form-item>
                 </a-col>
@@ -89,6 +94,7 @@
                             v-model:value="formState.deviceType"
                             placeholder="请选择"
                             :options="GENERATOR_TYPE"
+                            :getPopupContainer="(trigger) => trigger.parentNode"
                         >
                         </a-select>
                     </a-form-item>
@@ -103,6 +109,7 @@
                             v-model:value="formState.powerType"
                             placeholder="请选择"
                             :options="POWER_REGULATION"
+                            :getPopupContainer="(trigger) => trigger.parentNode"
                         >
                         </a-select>
                     </a-form-item>
@@ -531,7 +538,6 @@
                 !curveValid.visible &&
                 !windWeightValid.length &&
                 !loadColumnValid.length;
-
 
             return result;
         } catch (error) {

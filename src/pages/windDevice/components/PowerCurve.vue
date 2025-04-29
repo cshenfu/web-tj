@@ -55,6 +55,7 @@
                         @change="changeSpeed"
                         v-model:value="formStateSpeed.wsInterval"
                         placeholder="请选择"
+                        :getPopupContainer="(trigger) => trigger.parentNode"
                     >
                         <a-select-option :value="0.5">0.5m/s</a-select-option>
                         <a-select-option :value="1">1m/s</a-select-option>
