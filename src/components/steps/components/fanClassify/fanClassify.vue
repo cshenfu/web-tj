@@ -210,6 +210,7 @@
         if (target.target.value == '0') {
             absentData.value = [
                 {
+                    dataType: 1, // 数据类型
                     classify: '',
                     power: '',
                     errorMsg: '',
