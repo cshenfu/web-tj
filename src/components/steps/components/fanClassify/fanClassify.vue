@@ -18,6 +18,7 @@
                         v-model:value="absent.dataType"
                         placeholder="请选择"
                         :options="dataTypeOptions"
+                        :getPopupContainer="(trigger) => trigger.parentNode"
                     >
                     </a-select>
                 </span>
@@ -44,6 +45,7 @@
                 <span v-if="absent.dataType == 2">
                     <label>名称</label>
                     <a-select
+                        :getPopupContainer="(trigger) => trigger.parentNode"
                         style="width: 120px"
                         v-model:value="absent.classify"
                         placeholder="请选择"
@@ -286,8 +288,8 @@
                             onOk() {
                                 console.log('去添加风机add');
                                 router.push({
-                                    path:'/windDevice/add'
-                                })
+                                    path: '/windDevice/add',
+                                });
                             },
                             onCancel() {
                                 console.log('去添加风机Cancel');

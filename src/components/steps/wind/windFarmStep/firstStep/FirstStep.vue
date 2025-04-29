@@ -176,6 +176,7 @@
                             style="width: 190px"
                             v-model:value="formState.preferHubHeight"
                             placeholder=""
+                            :getPopupContainer="(trigger) => trigger.parentNode"
                         >
                             <a-select-option
                                 v-for="item in formState.hubType == 0
@@ -1019,9 +1020,9 @@
         //     let result  = val.filter((ele) => ele.value >= 115)
         //     formState.value.preferHubHeight = result[0]?.value;
         // }
-      
+
         preferHubHeightOptions.value = val;
-        formState.value.preferHubHeight = 120
+        formState.value.preferHubHeight = 120;
     };
     let validateFanClassify = async (_rule, value) => {
         formRef.value.clearValidate(['fanClassify']);
@@ -1050,7 +1051,7 @@
             } else {
                 let resultStr = '';
                 data.map((ele, eleIndex) => {
-                    resultStr += ele.classify + ',' + ele.power + ',' +  ele.dataType;
+                    resultStr += ele.classify + ',' + ele.power + ',' + ele.dataType;
                     if (eleIndex !== data.length - 1) {
                         resultStr += ';';
                     }
@@ -1774,7 +1775,7 @@
             let str = '';
             const data = fanClassifyRef.value.getData();
             data.map((ele, eleIndex) => {
-                str += ele.classify + ',' + ele.power + ',' +  ele.dataType;
+                str += ele.classify + ',' + ele.power + ',' + ele.dataType;
                 if (eleIndex != data.length - 1) {
                     str += ';';
                 }
@@ -2134,7 +2135,7 @@
                     result.push({
                         classify: ele.split(',')[0],
                         power: ele.split(',')[1],
-                        dataType:Number( ele.split(',')[2])
+                        dataType: Number(ele.split(',')[2]),
                     });
                 });
                 fanClassifyRef.value.updatePointData(result);
