@@ -294,6 +294,8 @@
     import { useObsUpload } from '@/components/obsClient/obsUpload.js';
     import { postLog } from '@/api/modules/userLog.js';
     import { getProjectListIsCheck } from '@/api/modules/home.js';
+    import usePublicDataStore from '@/pinia/modules/public';
+    const publicDataStore = usePublicDataStore()
     const obsUpload = useObsUpload();
     const props = defineProps({
         activeKey: {
@@ -466,6 +468,7 @@
         checkPackage(3, true).then((res) => {
             if (res.isEffective) {
                 sessionStorage.setItem('projectID', file.id);
+                publicDataStore.createProjectMode = file.itemType;
                 router.push({
                     path: '/styleAI/createProposal',
                     query: {

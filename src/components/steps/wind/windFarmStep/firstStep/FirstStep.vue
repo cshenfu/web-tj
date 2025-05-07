@@ -1022,7 +1022,8 @@
         // }
 
         preferHubHeightOptions.value = val;
-        formState.value.preferHubHeight = 120;
+        // formState.value.preferHubHeight = 120;
+        console.log(val,'数据呢------',formState.value)
     };
     let validateFanClassify = async (_rule, value) => {
         formRef.value.clearValidate(['fanClassify']);
@@ -2371,6 +2372,8 @@
                     reloadMapData(infos);
                 }
             });
+            console.log('文件详情',formState.value);
+            
         }
     };
     // 根据项目回显数据进行天地图坐标渲染(为了显示第二步中坐标数据)
