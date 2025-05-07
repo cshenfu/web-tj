@@ -229,16 +229,14 @@
     };
     // 改变平台
     const changeSource = async (e, options, index) => {
-        console.log(e, options, '机型选择', index);
         // if(e ==2) {
         //     absentData[index]['classify'] =null
         // }else {
         //     absentData[index]['classify'] =''
         // }
         absentData.value[index]['classify'] = null;
+        absentData.value[index]['power'] = null;
         getHightAndName(e);
-        console.log(e, options, '机型选择', absentData.value);
-        // classify
     };
     // 改变风机名称
     const changeWindName = (e, options, index) => {
