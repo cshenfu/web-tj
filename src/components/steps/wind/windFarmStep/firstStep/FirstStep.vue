@@ -1014,16 +1014,12 @@
     };
     //  更新轮毂高度
     const updtaHeight = (val) => {
-        // if(formState.value.hubType == 0) {
-        //     formState.value.preferHubHeight = 120
-        // }else {
-        //     let result  = val.filter((ele) => ele.value >= 115)
-        //     formState.value.preferHubHeight = result[0]?.value;
-        // }
 
+        // const result = val.find((item) => item.value === formState.value.preferHubHeight);
         preferHubHeightOptions.value = val;
-        // formState.value.preferHubHeight = 120;
-        console.log(val,'数据呢------',formState.value)
+        // if(result) {
+        //     formState.value.preferHubHeight = result.value;
+        // }
     };
     let validateFanClassify = async (_rule, value) => {
         formRef.value.clearValidate(['fanClassify']);
