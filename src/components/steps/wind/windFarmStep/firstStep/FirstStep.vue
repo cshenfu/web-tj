@@ -1247,7 +1247,7 @@
         preferHubHeight: [
             {
                 required: true,
-                message:'请选择轮毂高度'
+                message: '请选择轮毂高度',
             },
         ],
         // 支付方式
@@ -2057,8 +2057,8 @@
                     fanLocation: JSON.parse(infos.devicePoints).length ? 1 : 0, // 风机点位单选
                     boosterLocation: JSON.parse(infos.boosterStationLocations).length ? 1 : 0, // 升压站点位(开关站点位)单选
                     boosterStationLocations: JSON.parse(infos.boosterStationLocations), // 升压站点位数据
-                    preferHubHeight: infos.preferHubHeight || 120, // 轮毂高度
                     hubType: infos.hubType || 0, // 轮毂类型
+                    preferHubHeight: infos.preferHubHeight || 120, // 轮毂高度
                     rentalPayType: infos.rentalPayType ? `${infos.rentalPayType}` : null, // 支付方式
                     userBoosterStationAreaPoint: infos.userBoosterStationAreaPoint
                         ? JSON.parse(infos.userBoosterStationAreaPoint)
@@ -2133,10 +2133,14 @@
                     result.push({
                         classify: ele.split(',')[0],
                         power: ele.split(',')[1],
-                        dataType: Number(ele.split(',')[2]),
+                        dataType: isNaN(Number(ele.split(',')[2])) ? 1 : Number(ele.split(',')[2]),
                     });
                 });
                 fanClassifyRef.value.updatePointData(result);
+                // 解决倾向风机类型数据渲染时候把轮毂高度数据清空问题
+                setTimeout(() => {
+                    formState.value.preferHubHeight = infos.preferHubHeight;
+                }, 500);
             }
 
             // 拿到详情传过来的文件数组，对应模块文件数据回填
@@ -2369,8 +2373,7 @@
                     reloadMapData(infos);
                 }
             });
-            console.log('文件详情',formState.value);
-            
+            console.log('文件详情', formState.value);
         }
     };
     // 根据项目回显数据进行天地图坐标渲染(为了显示第二步中坐标数据)
