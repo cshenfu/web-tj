@@ -435,6 +435,8 @@ $primary-progress-color: var(--themeProgress);
     overflow-x: hidden;
     height: calc(100vh - 50px);
     background-color: #fff;
+    margin: 16px 0 0 16px;
+    border-radius: 16px 0 0 0;
 }
     .report-result {
         margin: 24px 32px;

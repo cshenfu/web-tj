@@ -14,7 +14,7 @@
                 </template>
             </a-cascader> -->
             <div class="search-item">
-                <span class="search-label-self">本期容量</span>
+                <span class="search-label-self">装机容量</span>
                 <div class="range-number-cont" :class="isError ? 'error' : isActive ? 'active' : 'unActive'">
                     <div class="range-number-input">
                         <a-input-number style="width: 100%; height: 34px" @mouseover="mouseover" @mouseout="mouseout"

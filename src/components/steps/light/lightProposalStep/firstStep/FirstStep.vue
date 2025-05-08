@@ -206,7 +206,7 @@
     let formState = ref({
         step: 1, // step第一步
         projectName: '',
-        totalProjectCapacity: '', // 总装机容量
+        // totalProjectCapacity: '', // 总装机容量
         currentProjectCapacity: '', // 本期装机容量
         energyStorage: 3, // 储能系统
         storageRatio: null, // 配置容量占本期比例
@@ -715,12 +715,12 @@
         };
         // 基础没有高级参数设置情况下
         const params = {
-            proposalStep: 1,
+            step: 1,
             projectAdjustOneStepFlag: true, // 是否是第一步
             projectAdjustFlag: !!(route.query.type == 'edit'), // 项目调整标识
             uniqueIdentification: fieldFanDataStore.uniqueIdentificationUUID, // 用于绑定场区和风机文件关联性的唯一标识
             projectName: checkProjectName(formState.value.projectName), // 项目名称
-            totalProjectCapacity: formState.value.totalProjectCapacity, // 总规划装机容量
+            // totalProjectCapacity: formState.value.totalProjectCapacity, // 总规划装机容量
             currentProjectCapacity: formState.value.currentProjectCapacity, // 本期装机容量
             energyStorage: formState.value.energyStorage, // 储能系统
             rentalUnitPrice:
@@ -759,14 +759,14 @@
             params.regionFilePath = JSON.stringify([]);
         }
         // 如果是项目调整(或者草稿编辑)的话，需要传项目ID
-        params['adjustProposalId'] = sessionStorage.getItem('projectID');
-        params['proposalId'] = sessionStorage.getItem('projectID');
+        params['adjustProposalId'] = (sessionStorage.getItem('projectID'));
+        params['proposalId'] = (sessionStorage.getItem('projectID'));
         if (route.query.type) {
             // 草稿、编辑 + 用于解决用户在第一步点击保存草稿又点击下一步
-            params['projectAdjustId'] = sessionStorage.getItem('projectID');
-            params['projectId'] = sessionStorage.getItem('projectID');
-            params['id'] = sessionStorage.getItem('projectID');
-            params['proposalId'] = sessionStorage.getItem('projectID');
+            params['projectAdjustId'] = (sessionStorage.getItem('projectID'));
+            params['projectId'] = (sessionStorage.getItem('projectID'));
+            params['id'] = (sessionStorage.getItem('projectID'));
+            params['proposalId'] = (sessionStorage.getItem('projectID'));
             // 把旧的项目ID存到临时缓存里面
             sessionStorage.setItem('originProjectID', sessionStorage.getItem('projectID'));
             if (route.query.type == 'edit') {
@@ -858,15 +858,15 @@
     // 根据项目ID进行回显
     const getProjectInfoByID = async (projectID) => {
         showMoreKey.value = true;
-        const data = await selectProjectInfoById({ id: projectID });
+        const data = await selectProjectInfoById( projectID );
         if (data && data.code == 200) {
-            const infos = data.data;
+            const infos = {...data.data.pvProjectInfoRespDTO, ...data.data.pvProjectMainRespDTO, ...data.data};
             sessionStorage.setItem('currentProjectCapacity', infos.currentProjectCapacity);
             formState.value = Object.assign(
                 formState.value,
                 {
                     projectName: infos.projectName,
-                    totalProjectCapacity: infos.totalProjectCapacity, // 总装机容量
+                    // totalProjectCapacity: infos.totalProjectCapacity, // 总装机容量
                     currentProjectCapacity: infos.currentProjectCapacity, // 本期装机容量
                     energyStorage: infos.energyStorage,
                     rentalUnitPrice: infos.rentalUnitPrice ? infos.rentalUnitPrice : '', // 配置容量����单价

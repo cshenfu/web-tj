@@ -11,11 +11,11 @@
                         >一键光伏可研({{ pvTypeNum }})</li
                     >
                     <li
-                        v-if="proposalTypeNum"
+                        v-if="pvProposalTypeNum"
                         class="project-tabs-li"
                         @click="chooseTabs(2)"
                         :class="activeKey == 2 ? 'active' : ''"
-                        >项目建议书({{ pvProposalTypeNum }})</li
+                        >光伏项目建议书({{ pvProposalTypeNum }})</li
                     >
                 </ul>
             </div>
@@ -44,7 +44,7 @@
         onBeforeUnmount,
     } from 'vue';
     import MyProjectList from './components/MyProjectList.vue';
-    import AutomaticList from './components/AutomaticList.vue';
+    // import AutomaticList from './components/AutomaticList.vue';
     import ProposalList from './components/ProposalList.vue';
     import { useRoute, useRouter } from 'vue-router';
     import { getProvince } from '@/api/modules/base';
@@ -92,13 +92,13 @@
             const res = await getDataLightStatistics(data);
             if (res.code === 200 && res.data) {
                 areaDataStore.allDataCount = res.data;
-                pvTypeNum.value = res.data?.pvTypeNum;
+                pvTypeNum.value = res.data?.pvProjectRespDTO.pvTypeNum;
                 // autoTypeNum.value = res.data?.autoTypeProjectCount?.autoTypeNum;
-                pvProposalTypeNum.value = res.data?.pvProposalTypeProjectCount?.pvProposalTypeNum;
+                pvProposalTypeNum.value = res.data?.proposalTypeProjectCount?.pvTypeNum;
                 if (pvTypeNum.value) {
                     activeKey.value = 1;
                 } else if (pvProposalTypeNum.value) {
-                    activeKey.value = 3;
+                    activeKey.value = 2;
                 }
                 // if (pvTypeNum.value) {
                 //     activeKey.value = 1;
