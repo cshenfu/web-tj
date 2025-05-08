@@ -175,7 +175,7 @@
                         <a-select
                             style="width: 190px"
                             v-model:value="formState.preferHubHeight"
-                            placeholder=""
+                            placeholder="请选择轮毂高度"
                             :getPopupContainer="(trigger) => trigger.parentNode"
                         >
                             <a-select-option
@@ -1014,15 +1014,12 @@
     };
     //  更新轮毂高度
     const updtaHeight = (val) => {
-        // if(formState.value.hubType == 0) {
-        //     formState.value.preferHubHeight = 120
-        // }else {
-        //     let result  = val.filter((ele) => ele.value >= 115)
-        //     formState.value.preferHubHeight = result[0]?.value;
+        preferHubHeightOptions.value = val.hubHeightList;
+        formState.value.preferHubHeight = null;
+        // const result = val.find((item) => item.value === formState.value.preferHubHeight);
+        // if(result) {
+        //     formState.value.preferHubHeight = result.value;
         // }
-
-        preferHubHeightOptions.value = val;
-        formState.value.preferHubHeight = 120;
     };
     let validateFanClassify = async (_rule, value) => {
         formRef.value.clearValidate(['fanClassify']);
@@ -1250,6 +1247,7 @@
         preferHubHeight: [
             {
                 required: true,
+                message:'请选择轮毂高度'
             },
         ],
         // 支付方式
@@ -2371,6 +2369,8 @@
                     reloadMapData(infos);
                 }
             });
+            console.log('文件详情',formState.value);
+            
         }
     };
     // 根据项目回显数据进行天地图坐标渲染(为了显示第二步中坐标数据)

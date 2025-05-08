@@ -772,8 +772,7 @@
         //     formState.value.preferHubHeight = result[0]?.value;
         // }
 
-        preferHubHeightOptions.value = val;
-        formState.value.preferHubHeight = null;
+        preferHubHeightOptions.value = val.hubHeightList;
     };
     // 自定义验证逻辑
     const customValidate = () => {
