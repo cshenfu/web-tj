@@ -109,6 +109,7 @@
     import usePublicDataStore from '@/pinia/modules/public.js';
     import { message, Modal } from 'ant-design-vue';
     import { useRoute, useRouter } from 'vue-router';
+    import qs from 'qs';
     const router = useRouter();
     const publicDataStore = usePublicDataStore();
     const props = defineProps({
@@ -128,6 +129,8 @@
             value: 2,
         },
     ];
+    // 轮毂高度
+    const hubHeightList = ref([]);
     // 用户风机平台库
     const userDeviceListOptions = ref([]);
     // 是否有风机类型
@@ -158,6 +161,7 @@
     // 删减手填风机类型
     const subAbsent = (index) => {
         absentData.value.splice(index, 1);
+        getHightAndName();
         // 手动触发风电类型表单验证
         emits('checkValue', true);
     };
@@ -168,11 +172,10 @@
             power: '',
             dataType: 1, // 数据类型
         });
-        console.log('我就是看看数据', absentData.value);
+        getHightAndName();
     };
     // 获取风机类型数据结果
     const getData = () => {
-        // console.log(absentData.filter(ele => ele.classify !== '' && ele.power !== ''));
         return absentData.value.filter((ele) => ele.power !== '');
     };
     // 表单调整时候风机数据结果回显
@@ -226,6 +229,7 @@
                 },
             ];
         }
+        emits('updtaHeight', { hubHeightList: hubHeightList.value });
     };
     // 改变平台
     const changeSource = async (e, options, index) => {
@@ -240,8 +244,8 @@
     };
     // 改变风机名称
     const changeWindName = (e, options, index) => {
-        console.log(e, '我就是看看', options);
         absentData.value[index]['power'] = options.capacity;
+        getHightAndName(2);
     };
     // 获取高度跟品牌
     const getHightAndName = async (type) => {
@@ -249,16 +253,24 @@
             let data = {
                 itemType: publicDataStore.createProjectMode,
             };
+            let deviceNamesArr = [];
+            absentData.value.forEach((val) => {
+                if (val.dataType == 2 && val.classify) {
+                    deviceNamesArr.push(val.classify);
+                }
+            });
+            if (existType.value == 1 && deviceNamesArr.length > 0) {
+                data.deviceNames = deviceNamesArr.join(',');
+            }
             let res = await getDeviceSetting(data);
             if (res.code == 200) {
-                let hubHeightList = [];
-                hubHeightList = res.data.hubHeightList?.map((m) => {
+                hubHeightList.value = res.data.hubHeightList?.map((m) => {
                     return {
                         label: `${m}m`,
                         value: m,
                     };
                 });
-                emits('updtaHeight', hubHeightList);
+                emits('updtaHeight', { hubHeightList: hubHeightList.value });
                 userDeviceListOptions.value = res.data.userDeviceList?.map((m) => {
                     return {
                         ...m,
@@ -267,7 +279,6 @@
                     };
                 });
                 // userDeviceListOptions.value = res.data.userDeviceList;
-                console.log('风机位置', userDeviceListOptions.value);
                 if (type === 2) {
                     if (!userDeviceListOptions.value.length) {
                         Modal.confirm({
@@ -284,7 +295,6 @@
                             cancelButtonProps: { style: 'background: #fff !important' },
                             okText: '确定',
                             onOk() {
-                                console.log('去添加风机add');
                                 router.push({
                                     path: '/windDevice/add',
                                 });
@@ -296,7 +306,6 @@
                     }
                 }
             }
-            console.log('获取所有的字段', res);
         } catch (err) {
             console.log('报错', err);
         }

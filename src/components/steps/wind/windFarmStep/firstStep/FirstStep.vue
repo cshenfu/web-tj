@@ -175,7 +175,7 @@
                         <a-select
                             style="width: 190px"
                             v-model:value="formState.preferHubHeight"
-                            placeholder=""
+                            placeholder="请选择轮毂高度"
                             :getPopupContainer="(trigger) => trigger.parentNode"
                         >
                             <a-select-option
@@ -1014,9 +1014,9 @@
     };
     //  更新轮毂高度
     const updtaHeight = (val) => {
-
+        preferHubHeightOptions.value = val.hubHeightList;
+        formState.value.preferHubHeight = null;
         // const result = val.find((item) => item.value === formState.value.preferHubHeight);
-        preferHubHeightOptions.value = val;
         // if(result) {
         //     formState.value.preferHubHeight = result.value;
         // }
@@ -1247,6 +1247,7 @@
         preferHubHeight: [
             {
                 required: true,
+                message:'请选择轮毂高度'
             },
         ],
         // 支付方式
