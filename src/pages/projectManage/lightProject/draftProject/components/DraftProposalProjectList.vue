@@ -33,7 +33,7 @@
                 <!-- <div>{{record.areaName}}</div> -->
             </template>
             <template #capacity="record">
-                <div>{{ record.totalProjectCapacity }} /{{ record.currentProjectCapacity }}</div>
+                <div>{{ record.currentProjectCapacity }}</div>
             </template>
             <template #createTime="record">
                 <div>{{
@@ -47,7 +47,7 @@
                         v-softDog="{
                             callback: editFile,
                             params: record,
-                            packageType: PACKAGE_TYPE.proposal,
+                            packageType: PACKAGE_TYPE.lightProposal,
                         }"
                         >编辑</span
                     >
@@ -56,7 +56,7 @@
                         v-softDog="{
                             callback: handleDeleteFile,
                             params: record,
-                            packageType: PACKAGE_TYPE.proposal,
+                            packageType: PACKAGE_TYPE.lightProposal,
                         }"
                         >删除</span
                     >
@@ -120,9 +120,9 @@
     const initData = async () => {
         dataList.value = [];
         searchCont.value.projectStatus = 1;
-        searchCont.value.itemType = PACKAGE_TYPE.proposal;
+        searchCont.value.itemType = PACKAGE_TYPE.lightProposal;
         let { initDataList } = await useProjectHandle();
-        await initDataList(searchCont.value, page, PACKAGE_TYPE.proposal).then((res) => {
+        await initDataList(searchCont.value, page, PACKAGE_TYPE.lightProposal, true).then((res) => {
             dataList.value = res.dataLists.value;
             page.value.totalNum = res.total.value;
             loading.value = res.loading.value;
@@ -132,7 +132,7 @@
     const editFile = (file) => {
         sessionStorage.setItem('projectID', file.id);
         router.push({
-            path: '/styleAI/createProposal',
+            path: '/light/createProposal',
             query: {
                 type: 'draft',
             },

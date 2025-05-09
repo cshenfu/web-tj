@@ -1,7 +1,7 @@
 <template>
     <div class="project-list">
         <template v-if="isShowList">
-            <div class="project-tabs"  >
+            <div class="project-tabs">
                 <ul class="project-tabs-ul">
                     <li
                         v-if="pvTypeNum"
@@ -10,30 +10,23 @@
                         :class="activeKey == 1 ? 'active' : ''"
                         >一键光伏可研({{ pvTypeNum }})</li
                     >
-                    <!-- <li
-                        v-if="autoTypeNum"
+                    <li
+                        v-if="pvProposalTypeNum"
                         class="project-tabs-li"
                         @click="chooseTabs(2)"
                         :class="activeKey == 2 ? 'active' : ''"
-                        >AI找风资源({{ autoTypeNum }})</li
+                        >光伏项目建议书({{ pvProposalTypeNum }})</li
                     >
-                    <li
-                        v-if="proposalTypeNum"
-                        class="project-tabs-li"
-                        @click="chooseTabs(3)"
-                        :class="activeKey == 3 ? 'active' : ''"
-                        >项目建议书({{ proposalTypeNum }})</li
-                    > -->
                 </ul>
             </div>
             <div class="project-content">
                 <my-project-list v-if="activeKey == 1"></my-project-list>
-                <automatic-list  v-if="activeKey == 2"></automatic-list>
-                <proposal-list v-if="activeKey == 3"></proposal-list>
+                <!-- <automatic-list  v-if="activeKey == 2"></automatic-list> -->
+                <proposal-list v-if="activeKey == 2"></proposal-list>
             </div>
         </template>
         <div class="empty-img-wrap" v-if="!isShowList">
-            <img src="@/assets/img/index/empty-home.png" class="empty-img" alt="">
+            <img src="@/assets/img/index/empty-home.png" class="empty-img" alt="" />
             <p>您最近暂无创建项目</p>
         </div>
     </div>
@@ -48,34 +41,34 @@
         watchEffect,
         computed,
         nextTick,
-        onBeforeUnmount
+        onBeforeUnmount,
     } from 'vue';
     import MyProjectList from './components/MyProjectList.vue';
-    import AutomaticList from './components/AutomaticList.vue';
+    // import AutomaticList from './components/AutomaticList.vue';
     import ProposalList from './components/ProposalList.vue';
     import { useRoute, useRouter } from 'vue-router';
     import { getProvince } from '@/api/modules/base';
     import useAreaDataStore from '@/pinia/modules/areaData';
-    import {getDataStatistics, getDataLightStatistics} from '@/api/modules/project';
+    import { getDataStatistics, getDataLightStatistics } from '@/api/modules/project';
     import eventBus from '@/utils/eventBus.js';
     import usePublicDataStore from '@/pinia/modules/public';
-    const publicDataStore = usePublicDataStore()
+    const publicDataStore = usePublicDataStore();
     let areaDataStore = useAreaDataStore();
     const chooseTabs = (index) => {
         gtag('event', 'view_project_list', {
-                user_info_id: sessionStorage.getItem('userId'),
+            user_info_id: sessionStorage.getItem('userId'),
         });
         activeKey.value = index;
         sessionStorage.setItem('activeIndex', activeKey.value);
     };
     const pvTypeNum = ref(0); //光伏一键可研
     // const autoTypeNum = ref(0); // AI找风资源
-    // const proposalTypeNum = ref(0); //  项目建议书
+    const pvProposalTypeNum = ref(0); //  项目建议书
     const activeKey = ref(0); // 默认显示一键可研
     const isShowList = computed(() => {
-        return pvTypeNum.value;
+        return pvTypeNum.value || pvProposalTypeNum.value;
         // return pvTypeNum.value || autoTypeNum.value || proposalTypeNum.value;
-    })
+    });
     /**
      * 路由对象
      */
@@ -95,15 +88,17 @@
     };
     const getAllCount = async () => {
         try {
-            let data =sessionStorage.getItem('userId')
+            let data = sessionStorage.getItem('userId');
             const res = await getDataLightStatistics(data);
             if (res.code === 200 && res.data) {
-                areaDataStore.allDataCount  =res.data
-                pvTypeNum.value = res.data?.pvTypeNum;
+                areaDataStore.allDataCount = res.data;
+                pvTypeNum.value = res.data?.pvProjectRespDTO.pvTypeNum;
                 // autoTypeNum.value = res.data?.autoTypeProjectCount?.autoTypeNum;
-                // proposalTypeNum.value = res.data?.proposalTypeProjectCount?.proposalTypeNum;
+                pvProposalTypeNum.value = res.data?.proposalTypeProjectCount?.pvTypeNum;
                 if (pvTypeNum.value) {
                     activeKey.value = 1;
+                } else if (pvProposalTypeNum.value) {
+                    activeKey.value = 2;
                 }
                 // if (pvTypeNum.value) {
                 //     activeKey.value = 1;
@@ -122,15 +117,13 @@
                     activeKey.value = Number(sessionStorage.getItem('activeHistoryIndex'));
                     sessionStorage.removeItem('activeHistoryIndex');
                 }
-            }else {
+            } else {
                 pvTypeNum.value = 0;
                 // autoTypeNum.value =0;
-                // proposalTypeNum.value =0;
+                pvProposalTypeNum.value = 0;
             }
-        } catch (error) {
-            
-        }
-    }
+        } catch (error) {}
+    };
     onBeforeMount(async () => {
         // if(areaDataStore.allDataCount?.windTypeProjectCount || areaDataStore.allDataCount?.autoTypeProjectCount){
         //     pvTypeNum.value = areaDataStore.allDataCount?.windTypeProjectCount?.pvTypeNum;
@@ -156,7 +149,7 @@
     });
     onBeforeUnmount(() => {
         eventBus.off('updateProjectCount');
-    })
+    });
 </script>
 <style scoped lang="scss">
     @import '../project.scss';

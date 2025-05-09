@@ -126,8 +126,11 @@
     } from 'vue';
     import { useRouter } from 'vue-router';
     import { message } from 'ant-design-vue';
-    import { submitPhone, getProjectStatus, submitVersion } from '@/api/modules/light/threeStep';
+    // import { submitPhone, getProjectStatus, submitVersion } from '@/api/modules/light/threeStep';
+    import { submitPhone, getProjectStatus, submitVersion } from '@/api/modules/wind/threeStep';
     import { selectProjectInfoById } from '@/api/modules/light/firstStep';
+    import usePublicDataStore from '@/pinia/modules/public';
+    const publicDataStore = usePublicDataStore()
     const router = useRouter();
     const percentage = ref(0);
     const projectStatusIsError = ref(false);
@@ -147,7 +150,7 @@
         return {
             width: barWidth.value + '%',
             height: '26px',
-            background: 'linear-gradient(90deg, #3FAFA8 0%, #049087 100%)',
+            background: publicDataStore.headActiveKey == 'light' ? 'linear-gradient(270deg, #F4C62A 0%, #FF8411 100%)' : 'linear-gradient(90deg, #3FAFA8 0%, #049087 100%)',
         };
     });
     const errorBarStyle = {
@@ -262,7 +265,7 @@
         } catch (error) {}
     };
     onBeforeMount(() => {
-        // getProjectStatusData();
+        getProjectStatusData();
         // getProjectInfoById();
         // 用户行为日志--项目状态查看
         gtag('event', 'view_project_states', {
@@ -275,11 +278,17 @@
     });
 </script>
 <style scoped lang="scss">
+$primary-gradation-color: var(--themeGradation);
 $primary-color: var(--theme);
+$primary-light-color: var(--themeLight);
+$primary-progress-color: var(--themeProgress);
 .report-result-template{
-    overflow: auto;
-    background-color: #fff;
+    overflow-y: auto;
+    overflow-x: hidden;
     height: calc(100vh - 50px);
+    background-color: #fff;
+    margin: 16px 0 0 16px;
+    border-radius: 16px 0 0 0;
 }
     .report-result {
         width: 429px;
@@ -317,14 +326,14 @@ $primary-color: var(--theme);
             justify-content: center;
             box-sizing: border-box;
             height: 38px;
-            background: #f2f7f7;
+            background: $primary-light-color;
             border-radius: 19px;
             width: 427px;
             .progress-bar__outer {
                 width: 95%;
                 height: 26px;
                 border-radius: 19px;
-                background-color: linear-gradient(90deg, #3fafa8 0%, #049087 100%);
+                background-color: $primary-progress-color;
                 position: relative;
             }
             .progress-bar__inner {

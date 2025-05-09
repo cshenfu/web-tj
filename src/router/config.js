@@ -3,6 +3,7 @@ import createAutoProject from '@/pages/styleAI/home/createAutoProject.vue';
 import createProposalProject from '@/pages/styleAI/home/createProposalProject.vue';
 
 import createLightProject from '@/pages/photovoltaicAI/home/createProject.vue';
+import createLightProposalProject from '@/pages/photovoltaicAI/home/createProposalProject.vue';
 const STYLEAI_ROUTES = [
     {
         path: '/styleAI',
@@ -221,6 +222,16 @@ const PHOTOVOLTAICAI_ROUTES = [
             component: createLightProject,
             meta: {
                 title: '创建一键可研项目',
+                isShowLeftMenu: 'no', // 是否展示左侧菜单
+                parentActiveKey: 'light',
+            },
+        },
+        {
+            path: '/light/createProposal',
+            name: 'pvCreateProposalProject',
+            component: createLightProposalProject,
+            meta: {
+                title: '创建项目建议书',
                 isShowLeftMenu: 'no', // 是否展示左侧菜单
                 parentActiveKey: 'light',
             },
