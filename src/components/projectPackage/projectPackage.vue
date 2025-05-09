@@ -26,10 +26,7 @@
             <p align="right">
                 <a-button type="primary" warning
                     :style="{
-                        background:
-                            messageInfoData[messageType]['type'] == 'success'
-                                ? '#036B64'
-                                : '#FE830F',
+                        background:(--theme),
                         color: '#ffffff',
                         boxShadow: 'none'
                     }"
@@ -253,10 +250,12 @@
         iconpark-icon {
             margin-right: 8px;
             &.warning {
-                color: #fe830f;
+                // color: #fe830f;
+                color:  var(--theme);
             }
             &.success {
-                color: #036b64;
+                // color: #036b64;
+                color: var(--theme);
             }
         }
     }
