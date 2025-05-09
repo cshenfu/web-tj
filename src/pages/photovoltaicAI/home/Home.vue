@@ -129,6 +129,9 @@
     import lightBg from '@/assets/img/index/light-bg.png';
     import lightBtnIcon from '@/assets/img/index/light-btn.png';
 
+    import lightProposalBg from '@/assets/img/index/light-proposal-bg.png';
+    import lightProposalBtnIcon from '@/assets/img/index/light-proposal-btn.png';
+
     const router = useRouter();
     const messageType = ref(4);
     const customInfos = ref();
@@ -137,8 +140,8 @@
     const paramsList = ref([
         {
             params: 10,
-            title: '一键生成光伏电场可行性研究报告',
-            subTitle: '光伏电场',
+            title: '一键光伏可研究',
+            subTitle: '光伏电站',
             type: 'lightDefault',
             bg: lightBg,
             btn: lightBtnIcon,
@@ -147,10 +150,10 @@
         {
             params: 11,
             title: '光伏项目建议书',
-            subTitle: '光伏电场',
+            subTitle: '陆上光伏',
             type: 'lightProposal',
-            bg: lightBg,
-            btn: lightBtnIcon,
+            bg: lightProposalBg,
+            btn: lightProposalBtnIcon,
         },
     ]);
     // const reporting = useDebounceFn(async (paramsData) => {

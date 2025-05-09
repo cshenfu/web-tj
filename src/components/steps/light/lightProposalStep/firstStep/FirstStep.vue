@@ -383,8 +383,8 @@
         } else {
             formState.value.capacityProportion = formateValue;
             if (formState.value.energyStorage !== 3) {
-                if (formateValue <= 0 || formateValue >= 100) {
-                    return Promise.reject('配置比例范围为0~100之间');
+                if (formateValue <= 0 || formateValue > 100) {
+                    return Promise.reject('配置比例范围为0~100的正整数');
                 } else {
                     return Promise.resolve();
                 }
