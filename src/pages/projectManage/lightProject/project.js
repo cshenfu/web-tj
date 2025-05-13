@@ -16,11 +16,11 @@ const MY_TABLE_LIST_CLOUMN = [
         width: 200,
         scopedSlots: 'areaCode',
     },
-    {
-        title: '项目版本',
-        width: 120,
-        scopedSlots: 'historyCount',
-    },
+    // {
+    //     title: '项目版本',
+    //     width: 120,
+    //     scopedSlots: 'historyCount',
+    // },
     {
         title: '状态',
         width: 160,
@@ -34,7 +34,7 @@ const MY_TABLE_LIST_CLOUMN = [
     {
         title: '实际装机MW',
         width: 180,
-        scopedSlots: 'installedCapacity',
+        scopedSlots: 'actualCapacity',
     },
     {
         title: '组件/数量|Wp/台',
@@ -44,32 +44,32 @@ const MY_TABLE_LIST_CLOUMN = [
     },
     {
         title: '等效满发小时数h',
-        scopedSlots: 'fullLoadHours',
+        scopedSlots: 'equivalentFullLoadHours',
         width: 150,
         selfHeader: 'selfName3',
     },
     {
         title: '年上网电量|万kW·h',
-        scopedSlots: 'yearPower',
+        scopedSlots: 'annualGridElectricityConsumption',
         width: 150,
         selfHeader: 'selfName2',
     },
     {
         title: '系统总效率%',
-        scopedSlots: 'correctionCoefficient',
+        scopedSlots: 'systemEfficiency',
         width: 150,
         selfHeader: 'selfName4',
     },
     {
         title: '首年发电量|kW·h',
-        scopedSlots: 'firstYearPower',
+        scopedSlots: 'firstYearPowerGeneration',
         width: 150,
         selfHeader: 'selfName4',
     },
     {
         title: '总投资金额(万元)',
         width: 150,
-        scopedSlots: 'totalInvestmentAmount',
+        scopedSlots: 'totalInvestment',
     },
     {
         title: '项目资本金比例(%)',
@@ -80,13 +80,13 @@ const MY_TABLE_LIST_CLOUMN = [
         title: '资金本财务内部收益率(%)',
         width: 200,
         // scopedSlots: 'internalRateReturnAfterTax',
-        scopedSlots: 'yieldRate'
+        scopedSlots: 'capitalFinancialInternalRate'
     },
     {
         title: '项目投资财务内部收益率(%)|(所得税前)',
         width: 220,
         selfHeader: 'selfName4',
-        scopedSlots: 'internalRateReturnBeforeTax',
+        scopedSlots: 'investmentFinancialInternalRateReturn',
     },
     {
         title: '版本说明',
@@ -96,7 +96,7 @@ const MY_TABLE_LIST_CLOUMN = [
     {
         title: '计算完成',
         width: 170,
-        scopedSlots: 'reportFinishTime',
+        scopedSlots: 'finishTime',
     },
     {
         title: '创建时间',
@@ -193,6 +193,11 @@ const HISTORY_TABLE_LIST_CLOUMN = [
         width: 200,
         scopedSlots: 'areaCode',
     },
+    // {
+    //     title: '项目版本',
+    //     width: 120,
+    //     scopedSlots: 'historyCount',
+    // },
     {
         title: '状态',
         width: 160,
@@ -206,7 +211,7 @@ const HISTORY_TABLE_LIST_CLOUMN = [
     {
         title: '实际装机MW',
         width: 180,
-        scopedSlots: 'installedCapacity',
+        scopedSlots: 'actualCapacity',
     },
     {
         title: '组件/数量|Wp/台',
@@ -216,32 +221,32 @@ const HISTORY_TABLE_LIST_CLOUMN = [
     },
     {
         title: '等效满发小时数h',
-        scopedSlots: 'fullLoadHours',
+        scopedSlots: 'equivalentFullLoadHours',
         width: 150,
         selfHeader: 'selfName3',
     },
     {
         title: '年上网电量|万kW·h',
-        scopedSlots: 'yearPower',
+        scopedSlots: 'annualGridElectricityConsumption',
         width: 150,
         selfHeader: 'selfName2',
     },
     {
         title: '系统总效率%',
-        scopedSlots: 'correctionCoefficient',
+        scopedSlots: 'systemEfficiency',
         width: 150,
         selfHeader: 'selfName4',
     },
     {
         title: '首年发电量|kW·h',
-        scopedSlots: 'firstYearPower',
+        scopedSlots: 'firstYearPowerGeneration',
         width: 150,
         selfHeader: 'selfName4',
     },
     {
         title: '总投资金额(万元)',
         width: 150,
-        scopedSlots: 'totalInvestmentAmount',
+        scopedSlots: 'totalInvestment',
     },
     {
         title: '项目资本金比例(%)',
@@ -252,13 +257,13 @@ const HISTORY_TABLE_LIST_CLOUMN = [
         title: '资金本财务内部收益率(%)',
         width: 200,
         // scopedSlots: 'internalRateReturnAfterTax',
-        scopedSlots: 'yieldRate'
+        scopedSlots: 'capitalFinancialInternalRate'
     },
     {
         title: '项目投资财务内部收益率(%)|(所得税前)',
         width: 220,
         selfHeader: 'selfName4',
-        scopedSlots: 'internalRateReturnBeforeTax',
+        scopedSlots: 'investmentFinancialInternalRateReturn',
     },
     {
         title: '版本说明',
@@ -268,7 +273,7 @@ const HISTORY_TABLE_LIST_CLOUMN = [
     {
         title: '计算完成',
         width: 170,
-        scopedSlots: 'reportFinishTime',
+        scopedSlots: 'finishTime',
     },
     {
         title: '创建时间',
@@ -777,7 +782,7 @@ const MY_LIGTH_TABLE_LIST_CLOUMN = [
     {
         title: '计算完成时间',
         width: 170,
-        scopedSlots: 'reportFinishTime',
+        scopedSlots: 'finishTime',
     },
     {
         title: '创建时间',

@@ -263,6 +263,9 @@
                                 </a-select>
                             </a-form-item>
                         </a-flex>
+                        <p class="booster-error-msg" v-if="boosterErrorMsg.length">{{
+                                boosterErrorMsg
+                            }}</p>
                     </div>
                 </a-form-item>
                 <a-form-item label="地形现场照片">
@@ -335,6 +338,7 @@
     import shp from '@/assets/js/shp.esm.js';
     import { obsClientInfo } from '@/assets/js/static.js';
     import { checkPointInArea } from '@/utils/checkPointInArea.js';
+    import { checkPointInAreaUtils } from '@/utils/checkPointInAreaUtils';
     const obsClient = useObsUpload();
     const fieldFanDataStore = usefieldFanDataStore();
     const fieldPointRef = ref(null);
@@ -411,6 +415,8 @@
     const preferPvModuleGroupOptions = ref([]);
     // 倾向逆变器数据
     const preferTendInverterGroupOptions = ref([]);
+    // 升压站、开关站点位错误信息
+    const boosterErrorMsg = ref('');
     // 验证表单的loading
     const checkFormLoading = ref(false);
     // obs文件存储路径变量
@@ -1189,42 +1195,78 @@
     // 切换拐点类型事const
     const changePointCount = (count) => {
         handlePointCount.value = count;
-        formState.value.boosterStationLocations = [{}];
-        for (let i = 1; i < count; i++) {
-            formState.value.boosterStationLocations.push({});
+        boosterErrorMsg.value = '';
+        if (count == 1) {
+            // 升压站个数为1时候需要把后面的文件数据在地图上清空
+            eventBus.emit('uploadBooster', { data: [], key: 'boosterMap1' });
+            eventBus.emit('uploadBoosterPolygon', { data: [], key: 'boosterMap1' });
+            formState.value.boosterStationLocations.splice(1, 1);
+            formState.value.boosterStationFilesList.splice(1, 1);
+            formState.value.userBoosterStationAreaPoint.splice(1, 1);
+        } else {
+            formState.value.boosterStationLocations[1] = {};
         }
     };
     // 验证升压站坐标点数据(为了渲染给地图)
     const checkStationLocations = async () => {
-        const originData = [];
-        if (formState.value.boosterStationLocations.length) {
-            formState.value.boosterStationLocations.forEach((item) => {
-                item.lng && (item.lng = (item.lng * 1).toFixed(6));
-                item.lat && (item.lat = (item.lat * 1).toFixed(6));
-                if (item.lng && item.lat) {
-                    originData.push({
-                        lng: item.lng * 1,
-                        lat: item.lat * 1,
-                    });
+        const originBoosterData = [...formState.value.boosterStationLocations];
+        const checkBoosterInArea = async (point) => {
+            let isAllInArea = true;
+            const polygonAreaData = [];
+            if (fieldFanDataStore.pointData.length) {
+                for (let index = 0; index < fieldFanDataStore.pointData.length; index++) {
+                    const ele = fieldFanDataStore.pointData[index];
+                    const polygonAreaSubData = [ele.longitude * 1, ele.latitude * 1];
+                    polygonAreaData.push(polygonAreaSubData);
                 }
-            });
-            if (originData.length) {
-                const res = await formatLatLng(originData, 'lng', 'lat');
-                const resultData = [];
-                if (res.length) {
-                    res.map((ele) => {
-                        resultData.push({
+                const result = await checkPointInAreaUtils(
+                    [point['lng'], point['lat']],
+                    polygonAreaData,
+                );
+                if (!result) {
+                    isAllInArea = false;
+                }
+            }
+            return isAllInArea;
+        };
+
+        for (let index = 0; index < originBoosterData.length; index++) {
+            let ele = originBoosterData[index];
+            if (ele.lng && ele.lat) {
+                // 坐标转换成经纬度形式
+                const resFormat = await formatLatLng([ele], 'lng', 'lat');
+                if (resFormat.length) {
+                    ele = {
+                        lng: resFormat[0]['lng'] * 1,
+                        lat: resFormat[0]['lat'] * 1,
+                    };
+                    // 验证是否在场区范围内
+                    const isInAreaResult = await checkBoosterInArea(ele, index);
+                    if (!isInAreaResult) {
+                        boosterErrorMsg.value = `第${
+                            index + 1
+                        }个点位不在场区范围内，请重新调整点位坐标`;
+                        eventBus.emit('uploadBooster', { data: [], key: 'boosterMap' + index });
+                        break;
+                    } else {
+                        boosterErrorMsg.value = '';
+                        const obj = {
                             longitude: ele.lng * 1,
                             latitude: ele.lat * 1,
-                        });
-                    });
-                    eventBus.emit('uploadBooster', resultData);
+                        };
+                        // 代表是有效升压站点位数据，需要渲染到地图上
+                        // if (formState.value.boosterLocationHandleForm == 0) {
+                            eventBus.emit('uploadBooster', {
+                                data: [obj],
+                                key: 'boosterMap' + index,
+                            });
+                        // }
+                    }
                 }
             } else {
-                eventBus.emit('uploadBooster', []);
+                // 不是有效数据，需要在地图上清除对应位置数据
+                eventBus.emit('uploadBooster', { data: [], key: 'boosterMap' + index });
             }
-        } else {
-            eventBus.emit('uploadBooster', []);
         }
     };
     // 手动触发表单场区验证\风机验证
@@ -1312,8 +1354,14 @@
                         longitude: ele.lng * 1,
                         latitude: ele.lat * 1,
                     });
+                    eventBus.emit('uploadBooster', { data: [{
+                        longitude: ele.lng * 1,
+                        latitude: ele.lat * 1,
+                    }], key: 'boosterMap' + eleIndex });
                 });
-                eventBus.emit('uploadBooster', resultData);
+                // 临时修改，后期与风范需求同步情况下再调整
+                // eventBus.emit('uploadBooster', resultData);
+                // eventBus.emit('uploadBooster', { data: [], key: 'boosterMap0' });
             } else {
                 formState.value.boosterStationLocations = [{}];
             }
@@ -1506,7 +1554,7 @@
     });
     watch(() => formState.value.boosterLocation, () => {
         if (formState.value.boosterLocation == 0) {
-            eventBus.emit('uploadBooster', []);
+            eventBus.emit('uploadBooster', { data: [], key: 'boosterMap0' });
         } else {
             nextTick(() => {
                 checkStationLocations();
