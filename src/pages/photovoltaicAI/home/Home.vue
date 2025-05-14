@@ -140,7 +140,7 @@
     const paramsList = ref([
         {
             params: 10,
-            title: '一键光伏可研究',
+            title: '一键光伏可研',
             subTitle: '光伏电站',
             type: 'lightDefault',
             bg: lightBg,
