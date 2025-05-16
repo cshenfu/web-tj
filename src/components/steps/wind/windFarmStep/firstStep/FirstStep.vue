@@ -1533,7 +1533,7 @@
     const onChangePreferHubHeightType = (e) => {
         console.log(e.target.value);
         if (e.target.value == 1 && formState.value.preferHubHeight < 115) {
-            formState.value.preferHubHeight = 115;
+            formState.value.preferHubHeight = null;
         }
     };
     // 手动提交表单
