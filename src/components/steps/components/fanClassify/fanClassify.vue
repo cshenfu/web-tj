@@ -179,10 +179,11 @@
         return absentData.value.filter((ele) => ele.power !== '');
     };
     // 表单调整时候风机数据结果回显
-    const updatePointData = (data) => {
+    const updatePointData = (data,height) => {
         console.log(data);
         existType.value = data ? '1' : '0';
         absentData.value = data;
+        getHightAndName('',height);
     };
     const changeAbsentPower = async (e, index) => {
         if (absentData.value.length) {
@@ -248,7 +249,7 @@
         getHightAndName(2);
     };
     // 获取高度跟品牌
-    const getHightAndName = async (type) => {
+    const getHightAndName = async (type,height) => {
         try {
             let data = {
                 itemType: publicDataStore.createProjectMode,
@@ -270,7 +271,7 @@
                         value: m,
                     };
                 });
-                emits('updtaHeight', { hubHeightList: hubHeightList.value });
+                emits('updtaHeight', { hubHeightList: hubHeightList.value,height:height});
                 userDeviceListOptions.value = res.data.userDeviceList?.map((m) => {
                     return {
                         ...m,
