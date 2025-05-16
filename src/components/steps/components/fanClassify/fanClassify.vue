@@ -258,7 +258,7 @@
                 if (val.dataType == 2 && val.classify) {
                     deviceNamesArr.push(val.classify);
                 }
-            });
+            });    
             if (existType.value == 1 && deviceNamesArr.length > 0) {
                 data.deviceNames = deviceNamesArr.join(',');
             }
@@ -328,5 +328,6 @@
         getData,
         existType,
         updatePointData,
+        getHightAndName,
     });
 </script>

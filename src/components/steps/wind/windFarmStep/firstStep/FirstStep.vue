@@ -2137,6 +2137,7 @@
                     });
                 });
                 fanClassifyRef.value.updatePointData(result);
+                fanClassifyRef.value.getHightAndName();
                 // 解决倾向风机类型数据渲染时候把轮毂高度数据清空问题
                 setTimeout(() => {
                     formState.value.preferHubHeight = infos.preferHubHeight;
