@@ -1014,12 +1014,17 @@
     };
     //  更新轮毂高度
     const updtaHeight = (val) => {
+        console.log('进来了',val)
         preferHubHeightOptions.value = val.hubHeightList;
-        formState.value.preferHubHeight = null;
         // const result = val.find((item) => item.value === formState.value.preferHubHeight);
         // if(result) {
         //     formState.value.preferHubHeight = result.value;
         // }
+        if(val?.height){
+            formState.value.preferHubHeight = val.height;
+        }else{
+            formState.value.preferHubHeight = null;
+        }
     };
     let validateFanClassify = async (_rule, value) => {
         formRef.value.clearValidate(['fanClassify']);
@@ -1533,7 +1538,7 @@
     const onChangePreferHubHeightType = (e) => {
         console.log(e.target.value);
         if (e.target.value == 1 && formState.value.preferHubHeight < 115) {
-            formState.value.preferHubHeight = 115;
+            formState.value.preferHubHeight = null;
         }
     };
     // 手动提交表单
@@ -2136,11 +2141,17 @@
                         dataType: isNaN(Number(ele.split(',')[2])) ? 1 : Number(ele.split(',')[2]),
                     });
                 });
-                fanClassifyRef.value.updatePointData(result);
+                fanClassifyRef.value.updatePointData(result,infos.preferHubHeight);
                 // 解决倾向风机类型数据渲染时候把轮毂高度数据清空问题
-                setTimeout(() => {
-                    formState.value.preferHubHeight = infos.preferHubHeight;
-                }, 500);
+                // setTimeout(() => {
+                //     formState.value.preferHubHeight = infos.preferHubHeight;
+                // }, 500);
+                // nextTick(() => {
+                //     formState.value.preferHubHeight = infos.preferHubHeight;
+                //     console.log('需要更近',formState.value);
+                    
+                // })
+
             }
 
             // 拿到详情传过来的文件数组，对应模块文件数据回填
