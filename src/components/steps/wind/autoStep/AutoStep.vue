@@ -1293,6 +1293,7 @@
                     });
                 });
                 fanClassifyRef.value.updatePointData(result);
+                fanClassifyRef.value.getHightAndName()
             }
 
             // 拿到详情传过来的文件数组，对应模块文件数据回填
