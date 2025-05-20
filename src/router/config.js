@@ -154,6 +154,40 @@ const STYLEAI_ROUTES = [
                     leftMenu: true //左侧菜单标识
                 },
             },
+            {
+                path: '/windDevice',
+                name: 'windDevice',
+                component: () => import('@/pages/windDevice/deviceList.vue'),
+                meta: {
+                    title: '设备',
+                    parentActiveKey: 'wind',
+                    iconActive: 'shebeixuanzhong',
+                    icon: 'fengjishebei',
+                    leftMenu: true //左侧菜单标识
+                },
+            },
+            {
+                path: '/windDevice/detail',
+                name: 'windDeviceDetail',
+                component: () => import('@/pages/windDevice/deviceDetail.vue'),
+                meta: {
+                    title: '设备详情',
+                    parentActiveKey: 'wind',
+                    isShowLeftMenu: 'no', // 是否展示左侧菜单
+                    leftMenu: false //左侧菜单标识
+                }
+            },
+            {
+                path: '/windDevice/add',
+                name: 'addWindDevice',
+                component: () => import('@/pages/windDevice/addWindDevice.vue'),
+                meta: {
+                    title: '新增设备',
+                    parentActiveKey: 'wind',
+                    isShowLeftMenu: 'no', // 是否展示左侧菜单
+                    leftMenu: false //左侧菜单标识
+                },
+            }
         ]
     },
 ]
@@ -267,7 +301,7 @@ const PHOTOVOLTAICAI_ROUTES = [
                 leftMenu: true, //左侧菜单标识
                 iconIsLight: true
             },
-        },
+        }
     ]
     }
 ]

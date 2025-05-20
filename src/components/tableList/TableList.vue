@@ -80,7 +80,9 @@ const changePage = (page, pageSize) =>{
 }
 // 解决重置搜索页码没有变化问题
 watch(() => props.page , (pageValue) => {
-  props.page.current = pageValue.pageNo;
+  if(pageValue){
+    props.page.current = pageValue.pageNo;
+  }
 }, {
   deep: true,
   immediate: true

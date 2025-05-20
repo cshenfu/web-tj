@@ -193,6 +193,8 @@
     import {PACKAGE_TYPE,} from '@/assets/js/static.js';
     import { postLog } from '@/api/modules/userLog';
     import {getProjectListIsCheck} from '@/api/modules/home.js';
+    import usePublicDataStore from '@/pinia/modules/public';
+    const publicDataStore = usePublicDataStore()
     const props = defineProps({
     });
     const emits = defineEmits([]);
@@ -267,6 +269,7 @@
         checkPackage(2, true).then((res) => {
             if (res.isEffective) {
                 sessionStorage.setItem('projectID', file.id);
+                publicDataStore.createProjectMode = file.itemType;
                 router.push({
                     path: '/styleAI/createAuto',
                     query: {

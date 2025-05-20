@@ -10,7 +10,7 @@
             />
             <div>
                 <div class="platform-template">
-                    <a-popover v-model:visible="isShowPlatform" trigger="click" placement="bottomLeft">
+                    <a-popover v-model:open="isShowPlatform" trigger="click" placement="bottomLeft">
                         <template #content>
                             <div class="platform-template-content" @click.stop="null">
                                 <ul>
@@ -269,7 +269,7 @@
         menu.value = routes[0]['children'].filter((item) => !item.meta.isShowHeadMenu);
     });
     onMounted(() => {
-        window.addEventListener('message', getMessageEvent);
+        // window.addEventListener('message', getMessageEvent);
         // 判断是否是开发环境
         isDevelopment.value = process.env.NODE_ENV === 'development';
         // 获取用户信息

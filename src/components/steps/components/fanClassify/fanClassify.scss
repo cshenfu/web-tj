@@ -29,9 +29,12 @@ $primary-color: #036B64;
     align-items: center;
     // margin-bottom: 16px;
     position: relative;
+    .data-source-type {
+        margin-right: 20px;
+    }
     .cursor-point-components{
         position: absolute;
-        right: -100px;
+        right: -240px;
         width: 100px;
         .cursor-point {
             cursor: pointer;
