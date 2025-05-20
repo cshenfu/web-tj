@@ -38,8 +38,8 @@
                                                 <div
                                                     class="light-head platform-head"
                                                     v-if="
-                                                        item.meta.activeKey == 'light' &&
-                                                        isDevelopment
+                                                        (item.meta.activeKey == 'light' &&
+                                                        isDevelopment) || (item.meta.activeKey == 'light' && isTestUser)
                                                     "
                                                 >
                                                     <img src="@/assets/img/head/light.png" alt="" />
@@ -196,6 +196,9 @@
     const userName = ref('');
     const isDevelopment = ref(true);
     const currentPlatformIcon = ref(null);
+
+    const isTestUser = ref(false);
+
     const goJump = (menu, index) => {
         // if (menu['route'] == '/project') {
         //     // 用户行为日志--项目列表查看
@@ -274,6 +277,7 @@
         // 获取当前路由
         const currentRoute = router.currentRoute.value.path;
         findParentRoute(menu.value, currentRoute, null);
+        isTestUser.value = sessionStorage.getItem('userId') == '25';
     });
     // 筛选路由
     const findParentRoute = (routes, targetPath, parent = null) => {
