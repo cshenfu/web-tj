@@ -207,6 +207,10 @@
         //     });
         // }
         if (!menu.meta?.disabled) {
+            // 专门开放给测试用户逻辑
+            if (!(!isDevelopment.value && isTestUser.value)) {
+                return false
+            }
             activeIndex.value = menu.meta.activeKey;
             publicDataStore.headActiveKey = menu.meta.activeKey;
             router.push({
