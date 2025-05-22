@@ -797,7 +797,7 @@
     };
     // 验证倾向光伏组件
     const validatepreferPvModule = async (_rule, value) => {
-        if (formState.value.preferPvModuleGroup.length) {
+        if (formState.value.preferPvModule == 0 || formState.value.preferPvModuleGroup.length) {
             return Promise.resolve();
         } else {
             return Promise.reject('请选择要提交的倾向光伏组件！');
@@ -812,7 +812,11 @@
                 return Promise.resolve();
             }
         } else {
-            return Promise.reject('请选择要提交的倾向逆变器！');
+            if (formState.value.preferTendInverter == 0) {
+                return Promise.resolve();
+            } else {
+                return Promise.reject('请选择要提交的倾向逆变器！');
+            }
         }
     };
     const rules = reactive({
