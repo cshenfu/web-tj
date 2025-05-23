@@ -380,7 +380,7 @@
     const isValidCt = (value) => {
         return (
             value !== '' &&
-            /^(0(\.\d{1,4})?|1(\.0{1,4})?)$/.test(value) &&
+            /^(0(\.\d{1,4})?|1(\.0{1,4})?|2(\.0{1,4})?)$/.test(value) &&
             parseFloat(value) >= 0 &&
             parseFloat(value) <= 2
         );
