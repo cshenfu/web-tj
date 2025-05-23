@@ -1173,7 +1173,7 @@
                         // 调整项目需要先判断是否需要扣除套餐次数，如果需要扣除，要验证套餐是否有效，有效再去发送数据到后台
                         checkPackage(PACKAGE_TYPE.auto).then((res) => {
                             if (res) {
-                                postData(type, params);
+                                postData(2, params);
                             }
                         });
                     },
@@ -1182,7 +1182,7 @@
                     },
                 });
             } else {
-                postData(type, params);
+                postData(2, params);
             }
         }
     };
