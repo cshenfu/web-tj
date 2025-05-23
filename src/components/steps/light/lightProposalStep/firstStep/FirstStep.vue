@@ -621,26 +621,27 @@
             }
         }
         // 仅针对项目建议书，需要考虑场区面积和本期规划容量之间的关系 用户上传的场区面积km²‌ >= （本期规划容量/6.25）*0.24，可正常保存，若< ,则弹窗提示"场区面积过小，无法支持满足本期规划装机容量，若有问题可联系平台客服"
-        if (sessionStorage.getItem('areaPolygon')) {
-            if (
-                sessionStorage.getItem('areaPolygon') <
-                (formState.value.currentProjectCapacity / 6.25) * 0.24
-            ) {
-                Modal.warning({
-                    title: '温馨提示',
-                    content: h('div', { class: 'modal-content-div' }, [
-                        h(
-                            'p',
-                            `场区面积过小，无法支持满足本期规划装机容量，若有问题可联系平台客服`,
-                        ),
-                        h('p', { class: 'modal-content-desc' }, `平台客服：155-6259-8617`),
-                    ]),
-                    okText: '知道了',
-                    onOk: () => {},
-                });
-                return false;
-            }
-        }
+        // （光御项目建议书暂时不要这种规则）
+        // if (sessionStorage.getItem('areaPolygon')) {
+        //     if (
+        //         sessionStorage.getItem('areaPolygon') <
+        //         (formState.value.currentProjectCapacity / 6.25) * 0.24
+        //     ) {
+        //         Modal.warning({
+        //             title: '温馨提示',
+        //             content: h('div', { class: 'modal-content-div' }, [
+        //                 h(
+        //                     'p',
+        //                     `场区面积过小，无法支持满足本期规划装机容量，若有问题可联系平台客服`,
+        //                 ),
+        //                 h('p', { class: 'modal-content-desc' }, `平台客服：155-6259-8617`),
+        //             ]),
+        //             okText: '知道了',
+        //             onOk: () => {},
+        //         });
+        //         return false;
+        //     }
+        // }
         return true;
     };
     // 手动提交表单
