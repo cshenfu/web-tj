@@ -382,7 +382,7 @@
             value !== '' &&
             /^(0(\.\d{1,4})?|1(\.0{1,4})?)$/.test(value) &&
             parseFloat(value) >= 0 &&
-            parseFloat(value) <= 1
+            parseFloat(value) <= 2
         );
     };
     // 校验数据是否完整
