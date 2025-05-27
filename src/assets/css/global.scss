@@ -24,12 +24,11 @@ $primary-light-color: var(--themeLight);
     .advanced-icon {
       color: $primary-color;
     }
-  }
-
-  .advanced-icon {
-    color: #363B4D;
-    margin-left: 10px;
-  }
+  } 
+}
+.advanced-icon {
+  color: #363B4D;
+  margin-left: 10px;
 }
 
 .put-away-btn {
@@ -55,11 +54,10 @@ $primary-light-color: var(--themeLight);
       color: $primary-color;
     }
   }
-
-  .put-away-icon {
-    transform: rotate(180deg);
-    margin-left: 10px;
-  }
+}
+.put-away-icon {
+  transform: rotate(180deg);
+  margin-left: 10px;
 }
 
 .public-input-large {

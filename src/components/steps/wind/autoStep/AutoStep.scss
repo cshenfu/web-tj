@@ -13,17 +13,19 @@ $illustrate-color: #7C8294;
     :deep(.self-input-width .ant-form-item-control-input) {
         width: 100% !important;
     }
-    
+
     :deep(.ant-form-item .ant-form-item-control-input) {
         width: 340px;
     }
+
     :deep(.ant-input-number-input) {
         font-size: 14px;
     }
+
     :deep(.ant-select-selection-item) {
         font-size: 14px;
     }
-    
+
     .flex-horizontal {
         display: flex;
         align-items: center;
@@ -212,10 +214,11 @@ $illustrate-color: #7C8294;
             margin-right: 4px;
         }
 
-        .retract-icon {
-            color: #363B4D;
-            transform: rotate(180deg);
-        }
+    }
+
+    .retract-icon {
+        color: #363B4D;
+        transform: rotate(180deg);
     }
 
     .handle-submit-group {
