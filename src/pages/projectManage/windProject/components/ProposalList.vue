@@ -295,6 +295,7 @@
     import { postLog } from '@/api/modules/userLog.js';
     import { getProjectListIsCheck } from '@/api/modules/home.js';
     import usePublicDataStore from '@/pinia/modules/public';
+    import {isWithinDateRange} from '@/utils/isWithinDateRange.js'
     const publicDataStore = usePublicDataStore()
     const obsUpload = useObsUpload();
     const props = defineProps({
@@ -453,6 +454,9 @@
     };
     // 调整
     const handleChangeFile = async (file) => {
+        if  (isWithinDateRange()) {
+            return;
+        }
         // 用户行为日志--调整
         gtag('event', 'adjust_project', {
             user_info_id: sessionStorage.getItem('userId'),
