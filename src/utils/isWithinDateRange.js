@@ -10,7 +10,7 @@ export const isWithinDateRange = () => {
     const start = new Date(2025, 4, 28, 12, 0, 0); // 2025-05-28 12:00:00
     const end = new Date(2025, 5, 3); // 2025-06-03 00:00:00
 
-    const result = (current >= start && current < end) && sessionStorage.getItem('userName') !== 'WHLN-YANSHI';
+    const result = (current >= start && current < end) && sessionStorage.getItem('userName') !== 'WHLN-YANSHI' && sessionStorage.getItem('userName') !== 'WHLN-EYS-TEST';
     if (result) {
         Modal.info({
             title: '温馨提示',
