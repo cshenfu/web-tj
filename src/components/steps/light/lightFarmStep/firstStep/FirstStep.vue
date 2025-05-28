@@ -664,8 +664,8 @@
             formState.value.totalProjectCapacity = '';
             return Promise.reject('请输入总装机容量');
         } else {
-            if (formateValue < 50 || formateValue > 1000) {
-                return Promise.reject('总装机容量范围为50~1000,可输入2位小数点');
+            if (formateValue < 20 || formateValue > 1000) {
+                return Promise.reject('总装机容量范围为20~1000,可输入2位小数点');
             } else {
                 if (
                     formState.value.currentProjectCapacity &&
@@ -685,8 +685,8 @@
             formState.value.currentProjectCapacity = '';
             return Promise.reject('请输入本期装机容量');
         } else {
-            if (formateValue < 50 || formateValue > 200) {
-                return Promise.reject('本期装机容量范围为50~200,若您有需要可联系平台客服处理');
+            if (formateValue < 20 || formateValue > 200) {
+                return Promise.reject('本期装机容量范围为20~200,若您有需要可联系平台客服处理');
             } else {
                 if (formState.value.totalProjectCapacity < formateValue) {
                     return Promise.reject('本期装机容量不能大于总装机容量');
