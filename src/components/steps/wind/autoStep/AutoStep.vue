@@ -204,7 +204,7 @@
             </div>
             <div class="show-more" v-show="!showMoreKey" @click="showMoreKey = true">
                 <span>高级参数设置</span>
-                <iconpark-icon :size="10" name="shuangjiantoushouqi"></iconpark-icon>
+                <iconpark-icon class="retract-icon" :size="10" name="shuangjiantoushouqi"></iconpark-icon>
                 <div class="show-more-illustrate">
                     <i>!</i>
                     <span>点击这里可进行更详细数据参数设置</span>
@@ -214,7 +214,6 @@
                 <span>收起</span>
                 <iconpark-icon
                     :size="10"
-                    class="retract-icon"
                     name="shuangjiantoushouqi"
                 ></iconpark-icon>
             </div>
@@ -1171,7 +1170,7 @@
                     cancelText: '再考虑下',
                     onOk() {
                         // 调整项目需要先判断是否需要扣除套餐次数，如果需要扣除，要验证套餐是否有效，有效再去发送数据到后台
-                        checkPackage().then((res) => {
+                        checkPackage(PACKAGE_TYPE.auto).then((res) => {
                             if (res) {
                                 postData(type, params);
                             }

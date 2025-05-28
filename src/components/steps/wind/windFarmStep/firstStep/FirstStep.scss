@@ -220,14 +220,12 @@ $illustrate-color: #7C8294;
 
         span {
             margin-right: 4px;
-        }
-
-        .retract-icon {
-            color: #363B4D;
-            transform: rotate(180deg);
-        }
+        } 
     }
-
+    .retract-icon {
+        color: #363B4D;
+        transform: rotate(180deg);
+    }
     .handle-submit-group {
         display: flex;
         align-items: center;
