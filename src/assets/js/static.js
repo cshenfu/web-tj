@@ -66,7 +66,7 @@ const fileIconList = {
   const pdfViewConfigurationPath = 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/configuration/viewer.properties';
   // 天同平台地址配置
   const TTPlatform = {
-    development: 'https://t-tt.wh-ge.com/wh/login',
+    development: 'http://localhost:3201/wh/login',
     test: 'https://t-tt.wh-ge.com/wh/login',
     production: 'https://tt.wh-ge.com/wh/login'
   }

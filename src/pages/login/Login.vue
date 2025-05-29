@@ -5,7 +5,11 @@
             <img src="@/assets/img/login/login-logo.png" alt="" />
         </div>
         <div class="login-content" v-if="isLogin">
-            <img class="login-content-image" src="../../assets/img/platformLogin/login-platform.png" alt="">
+            <img
+                class="login-content-image"
+                src="../../assets/img/platformLogin/login-platform.png"
+                alt=""
+            />
             <div>
                 <h2></h2>
                 <a-form ref="loginFormRef" :model="loginForm" :rules="rules">
@@ -150,6 +154,25 @@
         //console.log('2.组件挂载页面之前执行----onBeforeMount')
         areaDataStore.allDataCount = {};
         setThemeVariables(themes.dark);
+        window.addEventListener('message', (e) => {
+            console.log('收到消息：' + e.data);
+            if (e.data) {
+                const sessionStorageData = JSON.parse(e.data);
+                for (const key in sessionStorageData) {
+                    if (Object.hasOwnProperty.call(sessionStorageData, key)) {
+                        const element = sessionStorageData[key];
+                        sessionStorage.setItem(key, element);
+                    }
+                }
+                formLoading.value = false;
+                loginSuccessEvent({
+                    data: {
+                        userId: sessionStorage.userId,
+                        isExistPackage: false,
+                    },
+                });
+            }
+        });
     });
 
     const loginBgLeft = ref(0);
@@ -184,6 +207,60 @@
     });
     watchEffect(() => {});
 
+    const loginSuccessEvent = (res) => {
+        gtag('event', 'user_login', {
+            user_info_id: res.data?.userId,
+        });
+        // 获取用户OBS的临时token
+        getCertificate().then((res) => {
+            if (res && res.data) {
+                const infos = {
+                    ak: res.data.access,
+                    sk: res.data.secret,
+                    securityToken: res.data.securityToken,
+                    endPoint: obsClientInfo.endPoint,
+                    expiresAt: res.data.expiresAt,
+                };
+                sessionStorage.setItem('obsInfo', JSON.stringify(infos));
+            }
+        });
+        // 获取用户专属客服
+        getCustomer().then((res) => {
+            if (res && res.code == 200) {
+                const customerInfo = {
+                    name: res.data.customerManagerName,
+                    phone: res.data.customerManagerPhone,
+                    companyProfile: res.data.companyProfile,
+                };
+                sessionStorage.setItem('customerInfo', JSON.stringify(customerInfo));
+            }
+        });
+        console.log('登录成功', res);
+        // 加密狗业务逻辑验证
+        softDog.beforeMount(null, {
+            value: {
+                callback: () => {
+                    if (route.query.origin == 'weather') {
+                        if (route.query.to == 'wind') {
+                            router.push({
+                                path: '/styleAI',
+                            });
+                        } else if (route.query.to == 'light') {
+                            router.push({
+                                path: '/light',
+                            });
+                        }
+                    } else {
+                        router.push({
+                            path: process.env.PACK_NAME === 'photovoltaicAI' ? '/light' : '/styleAI',
+                        });
+                    }
+                },
+                isExistPackage: `${res.data?.isExistPackage}`,
+            },
+        });
+    };
+
     const customLogin = useDebounceFn(() => {
         let data = {
             isUserSide: true,
@@ -203,51 +280,7 @@
                         sessionStorage.setItem('userName', loginForm.username);
                         formLoading.value = false;
                         if (res.code === 200) {
-                            gtag('event', 'user_login', {
-                                user_info_id: res.data?.userId,
-                            });
-                            // 获取用户OBS的临时token
-                            getCertificate().then((res) => {
-                                if (res && res.data) {
-                                    const infos = {
-                                        ak: res.data.access,
-                                        sk: res.data.secret,
-                                        securityToken: res.data.securityToken,
-                                        endPoint: obsClientInfo.endPoint,
-                                        expiresAt: res.data.expiresAt,
-                                    };
-                                    sessionStorage.setItem('obsInfo', JSON.stringify(infos));
-                                }
-                            });
-                            // 获取用户专属客服
-                            getCustomer().then((res) => {
-                                if (res && res.code == 200) {
-                                    const customerInfo = {
-                                        name: res.data.customerManagerName,
-                                        phone: res.data.customerManagerPhone,
-                                        companyProfile: res.data.companyProfile,
-                                    };
-                                    sessionStorage.setItem(
-                                        'customerInfo',
-                                        JSON.stringify(customerInfo),
-                                    );
-                                }
-                            });
-                            console.log('登录成功', res);
-                            // 加密狗业务逻辑验证
-                            softDog.beforeMount(null, {
-                                value: {
-                                    callback: () => {
-                                        router.push({
-                                            path:
-                                                process.env.PACK_NAME === 'photovoltaicAI'
-                                                    ? '/light'
-                                                    : '/styleAI',
-                                        });
-                                    },
-                                    isExistPackage: `${res.data?.isExistPackage}`,
-                                },
-                            });
+                            loginSuccessEvent(res);
                         } else {
                             formLoading.value = false;
                             btnDisabled.value = false;

@@ -1099,7 +1099,7 @@
                 // 如果没有通过组件自定义验证，直接拦截掉
                 customValidate().then((res) => {
                     if (res) {
-                        return 
+                        // return 
                         // 表单验证通过,对入参数据进行处理
                         formateSubmitFormData(type);
                     }
