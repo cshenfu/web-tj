@@ -803,6 +803,9 @@
                 formRef.value.validateFields(['pointType']);
                 return false;
             }
+            if (fieldPointRef.value.pointErrorInfos.length) {
+                return false;
+            }
         }
         return true;
         // handlePointRef.value.getData();

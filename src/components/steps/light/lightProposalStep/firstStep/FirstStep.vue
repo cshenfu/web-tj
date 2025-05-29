@@ -619,6 +619,9 @@
                 formRef.value.validateFields(['pointType']);
                 return false;
             }
+            if (fieldPointRef.value.pointErrorInfos.length) {
+                return false;
+            }
         }
         // 仅针对项目建议书，需要考虑场区面积和本期规划容量之间的关系 用户上传的场区面积km²‌ >= （本期规划容量/6.25）*0.24，可正常保存，若< ,则弹窗提示"场区面积过小，无法支持满足本期规划装机容量，若有问题可联系平台客服"
         // （光御项目建议书暂时不要这种规则）
