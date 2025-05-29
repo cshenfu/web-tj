@@ -1378,6 +1378,9 @@
                 formRef.value.validateFields(['pointType']);
                 return false;
             }
+            if (fieldPointRef.value.pointErrorInfos.length) {
+                return false;
+            }
         }
         if (formState.value.boosterLocation && fieldFanDataStore.pointData.length >= 1) {
             console.log(fanBoosterRef.value);

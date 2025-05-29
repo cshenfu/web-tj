@@ -993,6 +993,9 @@
                 formRef.value.validateFields(['pointType']);
                 return false;
             }
+            if (fieldPointRef.value.pointErrorInfos.length) {
+                return false;
+            }
         }
         if (formState.value.boosterLocation && fieldFanDataStore.pointData.length >= 1) {
             const result = await checkPointInAreaEvent();
@@ -1096,6 +1099,7 @@
                 // 如果没有通过组件自定义验证，直接拦截掉
                 customValidate().then((res) => {
                     if (res) {
+                        return 
                         // 表单验证通过,对入参数据进行处理
                         formateSubmitFormData(type);
                     }

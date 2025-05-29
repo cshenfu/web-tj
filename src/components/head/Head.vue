@@ -187,6 +187,7 @@
     import { logout } from '@/api/modules/login';
     import windPlatformIcon from '@/assets/img/head/wind.png';
     import lightPlatformIcon from '@/assets/img/head/light.png';
+    import {TTPlatform} from '@/assets/js/static.js'
     const publicDataStore = usePublicDataStore();
     const router = useRouter();
     const activeIndex = ref(-1);
@@ -215,7 +216,7 @@
         wind: window.location.origin + '/styleAI/home',
         light:  window.location.origin + '/light/home',
         // weather: window.location.origin + '/weather/home',
-        weather: 'http://172.16.13.55:3201' + '/wh/login?origin=wh',
+        weather: TTPlatform[process.env.NODE_ENV] + '?origin=wh',
     }
     let targetWindow = null;
     // 给气象精灵页面发送消息
