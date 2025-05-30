@@ -352,7 +352,7 @@
         // }
         if (!menu.meta?.disabled) {
             // 专门开放给测试用户逻辑
-            if (menu.meta.activeKey == 'light' && !isTestUser.value) {
+            if (menu.meta.activeKey == 'light' && !isTestUser.value && process.env.NODE_ENV === 'production') {
                 Modal.info({
                     title: '温馨提示',
                     content: h(
