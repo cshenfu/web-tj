@@ -129,6 +129,9 @@
     import lightBg from '@/assets/img/index/light-bg.png';
     import lightBtnIcon from '@/assets/img/index/light-btn.png';
 
+    import lightProposalBg from '@/assets/img/index/light-proposal-bg.png';
+    import lightProposalBtnIcon from '@/assets/img/index/light-proposal-btn.png';
+
     const router = useRouter();
     const messageType = ref(4);
     const customInfos = ref();
@@ -136,20 +139,116 @@
     const TipsDialogVisible = ref(false);
     const paramsList = ref([
         {
-            params: 1,
-            title: '一键生成光伏电场可行性研究报告',
-            subTitle: '光伏电场',
+            params: 10,
+            title: '一键光伏可研',
+            subTitle: '光伏电站',
             type: 'lightDefault',
             bg: lightBg,
             btn: lightBtnIcon,
+            mode: PACKAGE_TYPE.lightDefault,
+        },
+        {
+            params: 11,
+            title: '光伏项目建议书',
+            subTitle: '陆上光伏',
+            type: 'lightProposal',
+            bg: lightProposalBg,
+            btn: lightProposalBtnIcon,
         },
     ]);
-    const reporting = useDebounceFn(async (paramsData) => {
-        const findType = () => {
-            const index = paramsList.value.findIndex((item) => item.params == paramsData);
-            return paramsList.value[index].type;
-        }
-        if (paramsData == 4) {
+    // const reporting = useDebounceFn(async (paramsData) => {
+    //     const findType = () => {
+    //         const index = paramsList.value.findIndex((item) => item.params == paramsData);
+    //         return paramsList.value[index].type;
+    //     }
+    //     if (paramsData == 4) {
+    //         // 现场踏勘服务弹出提示
+    //         Modal.info({
+    //             width: 400,
+    //             title: '服务咨询',
+    //             icon: null,
+    //             autoFocusButton: null,
+    //             content: h(
+    //                 'div',
+    //                 {
+    //                     class: 'softdog-modal-content',
+    //                 },
+    //                 [
+    //                     h('p', '现场踏勘服务咨询及购买请联系：'),
+    //                     h(
+    //                         'p',
+    //                         {
+    //                             class: 'softdog-modal-description',
+    //                         },
+    //                         [
+    //                             '',
+    //                             h('div', [
+    //                                 '屈经理：',
+    //                                 h(
+    //                                     'span',
+    //                                     {
+    //                                         class: 'self-bar',
+    //                                     },
+    //                                     '155-6259-8617',
+    //                                 ),
+    //                             ]),
+    //                         ],
+    //                     ),
+    //                 ],
+    //             ),
+    //         });
+    //         return;
+    //     }
+    //     // 用户行为日志--创建项目
+    //     gtag('event', 'create_project', {
+    //         user_info_id: sessionStorage.getItem('userId'),
+    //     });
+    //     isShowLoading.value = true;
+    //     // 进入前验证用户服务是否失效，失效给出相应提示
+    //     const params = {
+    //         companyId: sessionStorage.getItem('userId'),
+    //         itemType: PACKAGE_TYPE[findType()], // 字符串类型 1风电可研 2AI找风资源
+    //     };
+    //     try {
+    //         const data = await checkPackageEffective(params, paramsData);
+    //         if (data && data.code == 200) {
+    //             sessionStorage.setItem('isInitiate', data.data.isInitiate);
+    //             if (data.data.isInitiate) {
+    //                 // 可以去创建模板
+    //                 let path = '';
+    //                 switch (paramsData) {
+    //                     case 1:
+    //                         path = '/light/create';
+    //                         break;
+    //                     case 2:
+    //                         path = '/light/createAuto';
+    //                         break;
+    //                     case 3:
+    //                         path = '/light/createProposal';
+    //                         break;
+    //                     default:
+    //                         break;
+    //                 }
+    //                 router.push({
+    //                     path: path,
+    //                 });
+    //             } else {
+    //                 if (data.data.notInitiateType) {
+    //                     messageType.value = data.data.notInitiateType;
+    //                     TipsDialogVisible.value = true;
+    //                 }
+    //             }
+    //             isShowLoading.value = false;
+    //         } else {
+    //             isShowLoading.value = false;
+    //         }
+    //     } catch (error) {
+    //         isShowLoading.value = false;
+    //     }
+    //     // 验证服务有效情况
+    // }, 300);
+    const reporting = useDebounceFn(async (type, mode) => {
+        if (type == 99) {
             // 现场踏勘服务弹出提示
             Modal.info({
                 width: 400,
@@ -187,6 +286,9 @@
             });
             return;
         }
+        if (mode) {
+            publicDataStore.createProjectMode = mode; // 1集中式 4分散式
+        }
         // 用户行为日志--创建项目
         gtag('event', 'create_project', {
             user_info_id: sessionStorage.getItem('userId'),
@@ -195,25 +297,32 @@
         // 进入前验证用户服务是否失效，失效给出相应提示
         const params = {
             companyId: sessionStorage.getItem('userId'),
-            itemType: PACKAGE_TYPE[findType()], // 字符串类型 1风电可研 2AI找风资源
+            itemType: type,
         };
         try {
-            const data = await checkPackageEffective(params, paramsData);
+            const data = await checkPackageEffective(params, PACKAGE_TYPE.default);
             if (data && data.code == 200) {
                 sessionStorage.setItem('isInitiate', data.data.isInitiate);
                 if (data.data.isInitiate) {
                     // 可以去创建模板
+                    // let path = type ==1?'/styleAI/create':'/styleAI/createAuto';
                     let path = '';
-                    switch (paramsData) {
-                        case 1:
+                    switch (type) {
+                        case 10:
                             path = '/light/create';
                             break;
-                        case 2:
-                            path = '/light/createAuto';
-                            break;
-                        case 3:
+                        // case 2:
+                        //     path = '/light/createAuto';
+                        //     break;
+                        case 11:
                             path = '/light/createProposal';
                             break;
+                        // case 4:
+                        //     path = '/light/create';
+                        //     break;
+                        // case 5:
+                        //     path = '/light/create';
+                        //     break;
                         default:
                             break;
                     }

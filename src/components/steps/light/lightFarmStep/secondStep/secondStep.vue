@@ -272,7 +272,7 @@
             <a-flex :justify="'center'" :align="'center'" v-if="!showContent">
                 <div class="show-more" v-show="!showContent" @click="changeAdvanced">
                     <span>高级参数设置</span>
-                    <iconpark-icon :size="10" name="shuangjiantoushouqi"></iconpark-icon>
+                    <iconpark-icon class="put-away-icon" :size="10" name="shuangjiantoushouqi"></iconpark-icon>
                     <div class="show-more-illustrate">
                         <i>!</i>
                         <span>点击这里可进行更详细数据参数设置</span>
@@ -412,7 +412,7 @@
                     <iconpark-icon
                         name="shuangjiantoushouqi"
                         size="12"
-                        class="advanced-icon put-away-icon"
+                        class="advanced-icon "
                     ></iconpark-icon>
                 </div>
             </a-flex>

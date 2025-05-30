@@ -153,12 +153,12 @@
         cursor: pointer;
         span {
             margin-right: 4px;
-        }
-        .retract-icon {
-            color: #363b4d;
-            transform: rotate(180deg);
-        }
+        }       
     }
+}
+.retract-icon {
+    color: #363b4d;
+    transform: rotate(180deg);
 }
 .form-btn-footer {
     display: flex;

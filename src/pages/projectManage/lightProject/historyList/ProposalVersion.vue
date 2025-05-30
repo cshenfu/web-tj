@@ -22,7 +22,7 @@
                     @click.stop="goToResult(record)"
                 >
                     <div class="status-tag compute-icon">计算中</div>
-                    <div class="long-time">( 预计还剩 {{ record.unDoneHours }} 个小时 )</div>
+                    <div class="long-time"> 预计剩 {{ record.unDoneHours }} 小时 </div>
                 </div>
                 <!-- 排队中 -->
                 <div
@@ -503,7 +503,7 @@
             if (res.isEffective) {
                 sessionStorage.setItem('projectID', file.id);
                 router.push({
-                    path: '/styleAI/createProposal',
+                    path: '/light/createProposal',
                     query: {
                         type: 'edit',
                     },
@@ -512,7 +512,7 @@
         });
         // sessionStorage.setItem('projectID', file.id);
         // router.push({
-        //     path: '/styleAI/createProposal',
+        //     path: '/light/createProposal',
         //     query: {
         //         type: 'edit',
         //     },

@@ -53,10 +53,7 @@
                     </a-row>
                 </a-form-item>
             </div>
-            <div
-                style="margin-bottom: 10px;"
-                v-if="formState.energyStorage === 2"
-            >
+            <div style="margin-bottom: 10px" v-if="formState.energyStorage === 2">
                 <a-form-item class="auto-form-item" label="费用支付方式" name="rentalPayType">
                     <a-select
                         class="special-select"
@@ -71,7 +68,7 @@
                 </a-form-item>
             </div>
             <div
-                style="margin-bottom: 0;"
+                style="margin-bottom: 0"
                 v-if="formState.energyStorage == 1 || formState.energyStorage == 2"
             >
                 <a-form-item class="auto-form-item" label="配置容量" name="storageRatio">
@@ -102,7 +99,14 @@
                             >{{ item['label'] }}</a-select-option
                         >
                     </a-select>
-                    <a-input autocomplete="off" class="special-select" @blur="blurCheckValue(1, 100, 'capacityProportion')" v-else-if="formState.energyStorage == 2" v-model:value="formState.capacityProportion" suffix="%"></a-input>
+                    <a-input
+                        autocomplete="off"
+                        class="special-select"
+                        @blur="blurCheckValue(1, 100, 'capacityProportion')"
+                        v-else-if="formState.energyStorage == 2"
+                        v-model:value="formState.capacityProportion"
+                        suffix="%"
+                    ></a-input>
                     <a-select
                         v-if="formState.energyStorage == 1"
                         class="special-select"
@@ -115,7 +119,13 @@
                             >{{ item['label'] }}</a-select-option
                         >
                     </a-select>
-                    <a-input autocomplete="off" class="special-select" @blur="blurCheckValue(1, 8, 'storageHours')" v-else-if="formState.energyStorage == 2" v-model:value="formState.storageHours"></a-input>
+                    <a-input
+                        autocomplete="off"
+                        class="special-select"
+                        @blur="blurCheckValue(1, 8, 'storageHours')"
+                        v-else-if="formState.energyStorage == 2"
+                        v-model:value="formState.storageHours"
+                    ></a-input>
                     <span style="margin-left: 8px">个小时储电</span>
                 </a-form-item>
             </div>
@@ -131,44 +141,133 @@
             <!-- 高级参数设置 -->
             <div v-show="showMoreKey">
                 <a-form-item label="地表植被" name="surfaceVegetation">
-                    <a-radio-group style="white-space: nowarp;" v-model:value="formState.surfaceVegetation" :options="surfaceVegetationOptions" />
+                    <a-radio-group
+                        style="white-space: nowarp"
+                        v-model:value="formState.surfaceVegetation"
+                        :options="surfaceVegetationOptions"
+                    />
                 </a-form-item>
                 <a-form-item label="倾向光伏组件" name="preferPvModule">
-                    <a-radio-group style="margin-top: 6px;" v-model:value="formState.preferPvModule" :options="[{
-                        label: '默认设备', value: 0
-                    },{
-                        label: '有', value: 1
-                    }]" />
-                    <a-form-item v-if="formState.preferPvModule == 1" style="margin-top: 16px;margin-bottom: -24px;" label="" name="preferPvModuleGroup">
-                        <a-checkbox-group @change="onCheckFormFields('preferPvModule')" v-model:value="formState.preferPvModuleGroup" name="checkboxgroup" :options="preferPvModuleGroupOptions" />
+                    <a-radio-group
+                        style="margin-top: 6px"
+                        v-model:value="formState.preferPvModule"
+                        :options="[
+                            {
+                                label: '默认设备',
+                                value: 0,
+                            },
+                            {
+                                label: '有',
+                                value: 1,
+                            },
+                        ]"
+                    />
+                    <a-form-item
+                        v-if="formState.preferPvModule == 1"
+                        style="margin-top: 16px; margin-bottom: -24px"
+                        label=""
+                        name="preferPvModuleGroup"
+                    >
+                        <!-- <a-checkbox-group @change="onCheckFormFields('preferPvModule')" v-model:value="formState.preferPvModuleGroup" name="checkboxgroup" :options="preferPvModuleGroupOptions" /> -->
+                        <a-checkbox-group
+                            v-model:value="formState.preferPvModuleGroup"
+                            name="checkboxgroup"
+                            @change="onCheckFormFields('preferPvModule')"
+                        >
+                            <a-row>
+                                <a-col
+                                    style="margin-bottom: 16px"
+                                    :span="6"
+                                    v-for="item in preferPvModuleGroupOptions"
+                                >
+                                    <a-checkbox
+                                        :disabled="
+                                            formState.preferPvModuleGroup.length >= 4 &&
+                                            !formState.preferPvModuleGroup.includes(item.value)
+                                        "
+                                        :value="item.value"
+                                        >{{ item.label }}</a-checkbox
+                                    >
+                                </a-col>
+                            </a-row>
+                        </a-checkbox-group>
                     </a-form-item>
                 </a-form-item>
                 <a-form-item label="倾向逆变器" name="preferTendInverter">
-                    <a-radio-group style="margin-top: 6px;" v-model:value="formState.preferTendInverter" :options="[{
-                        label: '默认设备', value: 0
-                    },{
-                        label: '有', value: 1
-                    }]" />
-                    <a-form-item v-if="formState.preferTendInverter == 1" style="margin-top: 16px;margin-bottom: -24px;" label="" name="preferTendInverterGroup">
-                        <a-checkbox-group @change="onCheckFormFields('preferTendInverter')" v-model:value="formState.preferTendInverterGroup" name="checkboxgroup" :options="preferTendInverterGroupOptions" />
+                    <a-radio-group
+                        style="margin-top: 6px"
+                        v-model:value="formState.preferTendInverter"
+                        :options="[
+                            {
+                                label: '默认设备',
+                                value: 0,
+                            },
+                            {
+                                label: '有',
+                                value: 1,
+                            },
+                        ]"
+                    />
+                    <a-form-item
+                        v-if="formState.preferTendInverter == 1"
+                        style="margin-top: 16px; margin-bottom: -24px"
+                        label=""
+                        name="preferTendInverterGroup"
+                    >
+                        <!-- <a-checkbox-group @change="onCheckFormFields('preferTendInverter')" v-model:value="formState.preferTendInverterGroup" name="checkboxgroup" :options="preferTendInverterGroupOptions" /> -->
+                        <a-checkbox-group
+                            v-model:value="formState.preferTendInverterGroup"
+                            name="checkboxgroup"
+                            @change="onCheckFormFields('preferTendInverter')"
+                        >
+                            <a-row>
+                                <a-col
+                                    style="margin-bottom: 16px"
+                                    :span="6"
+                                    v-for="item in preferTendInverterGroupOptions"
+                                >
+                                    <a-checkbox
+                                        :disabled="
+                                            formState.preferTendInverterGroup.length >= 2 &&
+                                            !formState.preferTendInverterGroup.includes(item.value)
+                                        "
+                                        :value="item.value"
+                                        >{{ item.label }}</a-checkbox
+                                    >
+                                </a-col>
+                            </a-row>
+                        </a-checkbox-group>
                     </a-form-item>
                 </a-form-item>
                 <a-form-item label="组件最低点离地高度" name="pvMonduleLowAlt">
-                    <a-radio-group style="margin-top: 6px;" v-model:value="formState.pvMonduleLowAlt" :options="[{
-                        label: '默认高度', value: 0
-                    },{
-                        label: '有', value: 1
-                    }]" />
-                    <a-form-item v-if="formState.pvMonduleLowAlt == 1" style="margin-top: 16px;margin-bottom: -24px;" label="高度m" name="pvMonduleLowAltValue">
+                    <a-radio-group
+                        style="margin-top: 6px"
+                        v-model:value="formState.pvMonduleLowAlt"
+                        :options="[
+                            {
+                                label: '默认高度',
+                                value: 0,
+                            },
+                            {
+                                label: '有',
+                                value: 1,
+                            },
+                        ]"
+                    />
+                    <a-form-item
+                        v-if="formState.pvMonduleLowAlt == 1"
+                        style="margin-top: 16px; margin-bottom: -24px"
+                        label="高度m"
+                        name="pvMonduleLowAltValue"
+                    >
                         <a-input-number
                             @change="onCheckFormFields('pvMonduleLowAlt')"
                             placeholder="默认0.3"
                             v-model:value="formState.pvMonduleLowAltValue"
                             :controls="false"
                             style="margin-left: 18px"
-                            :min=0
+                            :min="0"
                             :max="20"
-                            
                         ></a-input-number>
                     </a-form-item>
                 </a-form-item>
@@ -264,8 +363,8 @@
                             </a-form-item>
                         </a-flex>
                         <p class="booster-error-msg" v-if="boosterErrorMsg.length">{{
-                                boosterErrorMsg
-                            }}</p>
+                            boosterErrorMsg
+                        }}</p>
                     </div>
                 </a-form-item>
                 <a-form-item label="地形现场照片">
@@ -277,7 +376,7 @@
             </div>
             <div class="show-more" v-show="!showMoreKey" @click="showMoreKey = true">
                 <span>高级参数设置</span>
-                <iconpark-icon :size="10" name="shuangjiantoushouqi"></iconpark-icon>
+                <iconpark-icon class="retract-icon" :size="10" name="shuangjiantoushouqi"></iconpark-icon>
                 <div class="show-more-illustrate">
                     <i>!</i>
                     <span>点击这里可进行更详细数据参数设置</span>
@@ -287,7 +386,7 @@
                 <span>收起</span>
                 <iconpark-icon
                     :size="10"
-                    class="retract-icon"
+                    
                     name="shuangjiantoushouqi"
                 ></iconpark-icon>
             </div>
@@ -374,43 +473,55 @@
     const capacityProportionOptions = ref([
         {
             label: '10%',
-            value: 10
-        },{
+            value: 10,
+        },
+        {
             label: '15%',
-            value: 15
-        }, {
+            value: 15,
+        },
+        {
             label: '20%',
-            value: 20
-        }, {
+            value: 20,
+        },
+        {
             label: '30%',
-            value: 30
-        }
+            value: 30,
+        },
     ]);
     // 储能小时储电常量
-    const storageHoursOptions = ref([{
-        label: 2,
-        value: 2
-    }, {
-        label: 4,
-        value: 4
-    }]);
+    const storageHoursOptions = ref([
+        {
+            label: 2,
+            value: 2,
+        },
+        {
+            label: 4,
+            value: 4,
+        },
+    ]);
     // 地表植被数据
-    const surfaceVegetationOptions = ref([{
-        label: '无植被',
-        value: 0,
-    }, {
-        label: '草地',
-        value: 1,
-    }, {
-        label: '低矮灌木',
-        value: 2,
-    }, {
-        label: '沙漠',
-        value: 3,
-    }, {
-        label: '水面',
-        value: 4,
-    }]);
+    const surfaceVegetationOptions = ref([
+        {
+            label: '无植被',
+            value: 0,
+        },
+        {
+            label: '草地',
+            value: 1,
+        },
+        {
+            label: '低矮灌木',
+            value: 2,
+        },
+        {
+            label: '沙漠',
+            value: 3,
+        },
+        {
+            label: '水面',
+            value: 4,
+        },
+    ]);
     // 倾向光伏组件数据
     const preferPvModuleGroupOptions = ref([]);
     // 倾向逆变器数据
@@ -439,13 +550,14 @@
         // 手动录入一个坐标情况下，生成圆的半径与本期规划容量大小有关联
         if (formState.value.pointType == 1 && fieldFanDataStore.pointData.length == 1) {
             const originData = JSON.parse(JSON.stringify(fieldFanDataStore.pointData));
-            originData.length && originData.map(ele => {
-                ele.lng = ele.longitude * 1;
-                ele.lat = ele.latitude * 1;
-            });
+            originData.length &&
+                originData.map((ele) => {
+                    ele.lng = ele.longitude * 1;
+                    ele.lat = ele.latitude * 1;
+                });
             let formatData = [];
             const resultData = [];
-            fieldFanDataStore.pointData = []; 
+            fieldFanDataStore.pointData = [];
             const res = await formatLatLng(originData, 'lng', 'lat');
             formatData = res;
             formatData.length &&
@@ -465,53 +577,53 @@
     // 手动触发表单部分字段验证
     const onCheckFormFields = (fields) => {
         formRef.value.validateFields([fields]);
-    }
+    };
     onBeforeMount(() => {
         getPayDictionary();
     });
     // 获取光伏组件列表
-    const getChooseModuleEvent = async() => {
+    const getChooseModuleEvent = async () => {
         const result = await getChooseModule({
-            "manufacturer": "",
-            "moduleModel": ""
+            manufacturer: '',
+            moduleModel: '',
         });
         if (result.code == 200) {
             if (result.data && result.data.length > 0) {
                 const datas = result.data.sort((a, b) => a - b);
                 const formatResult = [];
-                datas.map(ele => {
+                datas.map((ele) => {
                     formatResult.push({
                         label: ele + 'Wp',
-                        value: ele
+                        value: ele,
                     });
                 });
                 preferPvModuleGroupOptions.value = [...formatResult];
             }
         }
-    }
+    };
     // 获取逆变器列表
-    const getChooseInverterEvent = async() => {
+    const getChooseInverterEvent = async () => {
         const result = await getChooseInverter({
-        "inverterType": "",
-        "manufacturer": ""
+            inverterType: '',
+            manufacturer: '',
         });
         if (result.code == 200) {
             if (result.data && result.data.length > 0) {
                 const datas = result.data.sort((a, b) => a - b);
                 const formatResult = [];
-                datas.map(ele => {
+                datas.map((ele) => {
                     formatResult.push({
                         label: ele + 'kW',
-                        value: ele
+                        value: ele,
                     });
                 });
                 preferTendInverterGroupOptions.value = [...formatResult];
             }
         }
-    }
+    };
     // 客服信息
     const customInfos = ref();
-    onMounted(async() => {
+    onMounted(async () => {
         if (sessionStorage.getItem('customerInfo')) {
             customInfos.value = JSON.parse(sessionStorage.getItem('customerInfo'));
         }
@@ -552,8 +664,8 @@
             formState.value.totalProjectCapacity = '';
             return Promise.reject('请输入总装机容量');
         } else {
-            if (formateValue < 50 || formateValue > 1000) {
-                return Promise.reject('总装机容量范围为50~1000,可输入2位小数点');
+            if (formateValue < 20 || formateValue > 1000) {
+                return Promise.reject('总装机容量范围为20~1000,可输入2位小数点');
             } else {
                 if (
                     formState.value.currentProjectCapacity &&
@@ -573,8 +685,8 @@
             formState.value.currentProjectCapacity = '';
             return Promise.reject('请输入本期装机容量');
         } else {
-            if (formateValue < 50 || formateValue > 200) {
-                return Promise.reject('本期装机容量范围为50~200,若您有需要可联系平台客服处理');
+            if (formateValue < 20 || formateValue > 200) {
+                return Promise.reject('本期装机容量范围为20~200,若您有需要可联系平台客服处理');
             } else {
                 if (formState.value.totalProjectCapacity < formateValue) {
                     return Promise.reject('本期装机容量不能大于总装机容量');
@@ -585,7 +697,10 @@
         }
     };
     let validateStorageRatio = async (_rule, value) => {
-        if (formState.value.energyStorage !== 3 && formState.value.storageHours == null || formState.value.capacityProportion == null) {
+        if (
+            (formState.value.energyStorage !== 3 && formState.value.storageHours == null) ||
+            formState.value.capacityProportion == null
+        ) {
             return Promise.reject('请选择配置容量占本期比例');
         } else {
             return Promise.resolve();
@@ -618,7 +733,10 @@
     let validatePointType = async (_rule, value) => {
         if (formState.value.pointType == 0) {
             if (fieldFanDataStore.pointFile && fieldFanDataStore.pointFile.length > 0) {
-                if (fieldPointRef.value.pointFileInfo.length && fieldPointRef.value.pointFileInfo[0]['filePath']) {
+                if (
+                    fieldPointRef.value.pointFileInfo.length &&
+                    fieldPointRef.value.pointFileInfo[0]['filePath']
+                ) {
                     return Promise.resolve();
                 } else {
                     return Promise.reject('场区坐标文件上传异常，请删除后重新上传！');
@@ -679,30 +797,26 @@
     };
     // 验证倾向光伏组件
     const validatepreferPvModule = async (_rule, value) => {
-        if (value) {
-            if (formState.value.preferPvModuleGroup.length) {
-                return Promise.resolve();
-            } else {
-                return Promise.reject('请选择要提交的倾向光伏组件！');
-            }
-        } else {
+        if (formState.value.preferPvModule == 0 || formState.value.preferPvModuleGroup.length) {
             return Promise.resolve();
+        } else {
+            return Promise.reject('请选择要提交的倾向光伏组件！');
         }
     };
     // 验证倾向逆变器
     const validatePreferTendInverter = async (_rule, value) => {
-        if (value) {
-            if (formState.value.preferTendInverterGroup.length) {
-                if (formState.value.preferTendInverterGroup.length > 2) {
-                    return Promise.reject('至多选择两种倾向逆变器！');
-                } else {
-                    return Promise.resolve();
-                }
+        if (formState.value.preferTendInverterGroup.length) {
+            if (formState.value.preferTendInverterGroup.length > 2) {
+                return Promise.reject('至多选择两种倾向逆变器！');
+            } else {
+                return Promise.resolve();
+            }
+        } else {
+            if (formState.value.preferTendInverter == 0) {
+                return Promise.resolve();
             } else {
                 return Promise.reject('请选择要提交的倾向逆变器！');
             }
-        } else {
-            return Promise.resolve();
         }
     };
     const rules = reactive({
@@ -780,21 +894,21 @@
         surfaceVegetation: [
             {
                 required: true,
-            }
+            },
         ],
         // 倾向光伏组件
         preferPvModule: [
             {
                 required: true,
                 validator: validatepreferPvModule,
-            }
+            },
         ],
         // 倾向逆变器
         preferTendInverter: [
             {
                 required: true,
                 validator: validatePreferTendInverter,
-            }
+            },
         ],
         // 组件最低点离地高度
         pvMonduleLowAlt: [
@@ -877,6 +991,9 @@
             if (fieldFanDataStore.pointData.length == 0) {
                 // message.error('请先上传场区坐标文件');
                 formRef.value.validateFields(['pointType']);
+                return false;
+            }
+            if (fieldPointRef.value.pointErrorInfos.length) {
                 return false;
             }
         }
@@ -982,6 +1099,7 @@
                 // 如果没有通过组件自定义验证，直接拦截掉
                 customValidate().then((res) => {
                     if (res) {
+                        // return 
                         // 表单验证通过,对入参数据进行处理
                         formateSubmitFormData(type);
                     }
@@ -1077,9 +1195,16 @@
             preferDeviceCodes: '',
             obsPath: obsFilePath.value,
             surfaceVegetation: formState.value.surfaceVegetation, // 地表植被
-            preferPvModule: formState.value.preferPvModule == 0 ? '[]' : JSON.stringify(formState.value.preferPvModuleGroup), // 倾向光伏组件
-            preferTendInverter: formState.value.preferTendInverter == 0 ? '[]' : JSON.stringify(formState.value.preferTendInverterGroup), // 倾向逆变器
-            pvMonduleLowAlt: formState.value.pvMonduleLowAlt == 0 ? 0.3 : formState.value.pvMonduleLowAltValue, // 组件最低离地高度
+            preferPvModule:
+                formState.value.preferPvModule == 0
+                    ? '[]'
+                    : JSON.stringify(formState.value.preferPvModuleGroup), // 倾向光伏组件
+            preferTendInverter:
+                formState.value.preferTendInverter == 0
+                    ? '[]'
+                    : JSON.stringify(formState.value.preferTendInverterGroup), // 倾向逆变器
+            pvMonduleLowAlt:
+                formState.value.pvMonduleLowAlt == 0 ? 0.3 : formState.value.pvMonduleLowAltValue, // 组件最低离地高度
         };
         // 场区坐标数据格式处理
         if (formState.value.pointType == 0) {
@@ -1163,11 +1288,7 @@
                                 { class: 'modal-content-desc' },
                                 `您的客户经理：${customInfos.value?.name} ${customInfos.value?.phone}`,
                             ),
-                            h(
-                                'p',
-                                { class: 'modal-content-desc' },
-                                `平台客服：155-6259-8617`,
-                            ),
+                            h('p', { class: 'modal-content-desc' }, `平台客服：155-6259-8617`),
                         ]),
                         okText: '知道了',
                         onOk: () => {},
@@ -1256,10 +1377,10 @@
                         };
                         // 代表是有效升压站点位数据，需要渲染到地图上
                         // if (formState.value.boosterLocationHandleForm == 0) {
-                            eventBus.emit('uploadBooster', {
-                                data: [obj],
-                                key: 'boosterMap' + index,
-                            });
+                        eventBus.emit('uploadBooster', {
+                            data: [obj],
+                            key: 'boosterMap' + index,
+                        });
                         // }
                     }
                 }
@@ -1281,7 +1402,10 @@
         if (data && data.code == 200) {
             // const infos = data.data;
             console.log(data.data);
-            const infos = Object.assign(data.data?.pvProjectInfoRespDTO, data.data?.pvProjectMainRespDTO);
+            const infos = Object.assign(
+                data.data?.pvProjectInfoRespDTO,
+                data.data?.pvProjectMainRespDTO,
+            );
             console.log(infos);
             sessionStorage.setItem('currentProjectCapacity', infos.currentProjectCapacity);
             formState.value = Object.assign(
@@ -1299,12 +1423,20 @@
                     boosterStationLocations: JSON.parse(infos.boosterStationLocations), // 升压站点位数据
                     rentalPayType: infos.rentalPayType ? `${infos.rentalPayType}` : null, // 支付方式
                     surfaceVegetation: infos.surfaceVegetation, // 地表植被
-                    preferPvModule: infos.preferPvModule && JSON.parse(infos.preferPvModule).length ? 1 : 0, // 倾向光伏组件
-                    preferPvModuleGroup: infos.preferPvModule ? JSON.parse(infos.preferPvModule) : [],
-                    preferTendInverter: infos.preferTendInverter && JSON.parse(infos.preferTendInverter).length ? 1 : 0, // 倾向逆变器
-                    preferTendInverterGroup: infos.preferTendInverter ? JSON.parse(infos.preferTendInverter) : [],
+                    preferPvModule:
+                        infos.preferPvModule && JSON.parse(infos.preferPvModule).length ? 1 : 0, // 倾向光伏组件
+                    preferPvModuleGroup: infos.preferPvModule
+                        ? JSON.parse(infos.preferPvModule)
+                        : [],
+                    preferTendInverter:
+                        infos.preferTendInverter && JSON.parse(infos.preferTendInverter).length
+                            ? 1
+                            : 0, // 倾向逆变器
+                    preferTendInverterGroup: infos.preferTendInverter
+                        ? JSON.parse(infos.preferTendInverter)
+                        : [],
                     pvMonduleLowAlt: 1, // 组件最低离地高度
-                    pvMonduleLowAltValue: infos.pvMonduleLowAlt
+                    pvMonduleLowAltValue: infos.pvMonduleLowAlt,
                 },
                 {},
             );
@@ -1354,10 +1486,15 @@
                         longitude: ele.lng * 1,
                         latitude: ele.lat * 1,
                     });
-                    eventBus.emit('uploadBooster', { data: [{
-                        longitude: ele.lng * 1,
-                        latitude: ele.lat * 1,
-                    }], key: 'boosterMap' + eleIndex });
+                    eventBus.emit('uploadBooster', {
+                        data: [
+                            {
+                                longitude: ele.lng * 1,
+                                latitude: ele.lat * 1,
+                            },
+                        ],
+                        key: 'boosterMap' + eleIndex,
+                    });
                 });
                 // 临时修改，后期与风范需求同步情况下再调整
                 // eventBus.emit('uploadBooster', resultData);
@@ -1552,15 +1689,18 @@
             eventBus.emit('clearFanData');
         }
     });
-    watch(() => formState.value.boosterLocation, () => {
-        if (formState.value.boosterLocation == 0) {
-            eventBus.emit('uploadBooster', { data: [], key: 'boosterMap0' });
-        } else {
-            nextTick(() => {
-                checkStationLocations();
-            });
-        }
-    })
+    watch(
+        () => formState.value.boosterLocation,
+        () => {
+            if (formState.value.boosterLocation == 0) {
+                eventBus.emit('uploadBooster', { data: [], key: 'boosterMap0' });
+            } else {
+                nextTick(() => {
+                    checkStationLocations();
+                });
+            }
+        },
+    );
 </script>
 <style scoped lang="scss">
     @import './FirstStep.scss';

@@ -155,6 +155,7 @@
         const kmzFileEvent = async (fileParams) => {
             const jszip = new JSZip();
             const jszipResult = await jszip.loadAsync(fileParams);
+            console.log(jszipResult.files)
             // 找到kmz中kml文件索引值
             const kmlFileIndex = Object.keys(jszipResult.files).findIndex(
                 (ele) => ele.indexOf('.kml') > -1

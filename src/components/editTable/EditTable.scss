@@ -103,10 +103,9 @@ $primary-gradation-color: var(--themeGradation);;
 
     span {
         margin-right: 4px;
-    }
-
-    .retract-icon {
-        color: #363B4D;
-        transform: rotate(180deg);
-    }
+    }   
+}
+.retract-icon {
+    color: #363B4D;
+    transform: rotate(180deg);
 }

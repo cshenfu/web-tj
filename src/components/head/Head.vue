@@ -17,14 +17,19 @@
                                     <li>
                                         <i>天机平台</i>
                                         <span
-                                            @click="goJump(item, itemIndex), isShowPlatform = !isShowPlatform"
+                                            @click="
+                                                goJump(item, itemIndex),
+                                                    (isShowPlatform = !isShowPlatform)
+                                            "
                                             v-for="(item, itemIndex) in menu"
                                             :key="item.route"
                                             :class="
                                                 item.meta?.disabled
                                                     ? ''
                                                     : activeIndex == item.meta.activeKey
-                                                      ? item.meta.activeKey == 'wind' ? 'windActive' : 'lightActive'
+                                                      ? item.meta.activeKey == 'wind'
+                                                          ? 'windActive'
+                                                          : 'lightActive'
                                                       : ''
                                             "
                                         >
@@ -38,8 +43,7 @@
                                                 <div
                                                     class="light-head platform-head"
                                                     v-if="
-                                                        (item.meta.activeKey == 'light' &&
-                                                        isDevelopment) || (item.meta.activeKey == 'light' && isTestUser)
+                                                        item.meta.activeKey == 'light'
                                                     "
                                                 >
                                                     <img src="@/assets/img/head/light.png" alt="" />
@@ -64,6 +68,36 @@
                             name="sanjiaoxiala"
                             :size="8"
                         ></iconpark-icon>
+                        <!-- <template #content>
+                            <a-row type="flex">
+                                <a-col
+                                    :flex="plat.platform == '天同平台' ? '500px' : '150px'"
+                                    v-for="plat in platformData"
+                                >
+                                    <div class="platform-header"> {{ plat.platform }} </div>
+                                    <a-row>
+                                        <a-col
+                                            :span="24 / plat.platList.length"
+                                            v-for="item in plat.platList"
+                                        >
+                                            <div
+                                                v-if="item.subPlatForm"
+                                                class="sub-platform-header"
+                                            >
+                                                {{ item.subPlatForm }}
+                                            </div>
+                                            <a-row class="platform-list">
+                                                <a-col
+                                                    :span="24"
+                                                    v-for="subItem in item.subPlatList"
+                                                    >{{ subItem.platName }}</a-col
+                                                >
+                                            </a-row>
+                                        </a-col>
+                                    </a-row>
+                                </a-col>
+                            </a-row>
+                        </template> -->
                     </a-popover>
                 </div>
 
@@ -96,7 +130,7 @@
         <!-- <div class="head-menu">
             <img style="height: 24px" src="@/assets/img/head/guoqi.png" alt="" />
         </div> -->
-        <img style="height: 24px;margin-top: 4px;" src="@/assets/img/head/guoqi.png" alt="" />
+        <img style="height: 24px; margin-top: 4px" src="@/assets/img/head/guoqi.png" alt="" />
         <div class="head-user">
             <a-dropdown :trigger="['click']" placement="bottomRight" @openChange="visibleChange">
                 <div class="ant-dropdown-link" @click.prevent>
@@ -128,7 +162,7 @@
         font-weight: bold;
         background-color: $primary-color-light;
     }
-    
+
     :deep(.ant-popover-inner) {
         background: #fff !important;
         padding: 0px !important;
@@ -164,11 +198,11 @@
                         height: 14px;
                         margin-top: -2px;
                     }
-                    &.windActive{
+                    &.windActive {
                         background: url(../../assets/img/head/wind-bg.png) no-repeat;
                         background-size: cover;
                     }
-                    &.lightActive{
+                    &.lightActive {
                         background: url(../../assets/img/head/light-bg.png) no-repeat;
                         background-size: cover;
                     }
@@ -178,7 +212,7 @@
     }
 </style>
 <script setup>
-    import { reactive, ref, onBeforeMount, onMounted, onUnmounted, watch } from 'vue';
+    import { reactive, ref, onBeforeMount, onMounted, onUnmounted, watch, h } from 'vue';
     import { message } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import eventBus from '../../utils/eventBus';
@@ -187,6 +221,8 @@
     import { logout } from '@/api/modules/login';
     import windPlatformIcon from '@/assets/img/head/wind.png';
     import lightPlatformIcon from '@/assets/img/head/light.png';
+    import { TTPlatform } from '@/assets/js/static.js';
+    import { Modal } from 'ant-design-vue';
     const publicDataStore = usePublicDataStore();
     const router = useRouter();
     const activeIndex = ref(-1);
@@ -199,7 +235,115 @@
 
     const isTestUser = ref(false);
 
+    const platformData = ref([
+        {
+            platform: '天机平台',
+            platTheme: '#3654ff',
+            platList: [
+                {
+                    subPlatForm: '',
+                    subPlatList: [
+                        {
+                            platName: '风范AI',
+                        },
+                        {
+                            platName: '光御AI',
+                        },
+                    ],
+                },
+            ],
+        },
+        {
+            platform: '天同平台',
+            platTheme: '#ffa500',
+            platList: [
+                {
+                    subPlatForm: '风电设计工具套件',
+                    subPlatList: [
+                        {
+                            platName: 'AI测风塔分析',
+                        },
+                        {
+                            platName: 'AI发电量计算',
+                        },
+                        {
+                            platName: '技经概算',
+                        },
+                        {
+                            platName: '财务评价分析',
+                        },
+                        {
+                            platName: '以大代小技经测算',
+                        },
+                        {
+                            platName: 'AI集电线路设计',
+                        },
+                        {
+                            platName: 'AI道路设计',
+                        },
+                        {
+                            platName: 'AI升压站选址',
+                        },
+                    ],
+                },
+                {
+                    subPlatForm: '光伏设计工具套件',
+                    subPlatList: [
+                        {
+                            platName: '光伏总平面布置',
+                        },
+                        {
+                            platName: 'AI道路设计',
+                        },
+                        {
+                            platName: 'AI集电线路设计',
+                        },
+                        {
+                            platName: 'AI升压站选址',
+                        },
+                    ],
+                },
+                {
+                    subPlatForm: '气象精灵平台',
+                    subPlatList: [
+                        {
+                            platName: '气象精灵',
+                        },
+                    ],
+                },
+            ],
+        },
+        {
+            platform: '天相平台',
+            platTheme: '#ff0000',
+            platList: [
+                {
+                    subPlatForm: '',
+                    subPlatList: [
+                        {
+                            platName: '智能绑扎机器人',
+                        },
+                    ],
+                },
+            ],
+        },
+        {
+            platform: '天梁平台',
+            platTheme: '#ffff00',
+            platList: [
+                {
+                    subPlatForm: '',
+                    subPlatList: [
+                        {
+                            platName: 'AI数字监理',
+                        },
+                    ],
+                },
+            ],
+        },
+    ]);
     const goJump = (menu, index) => {
+        console.log(menu, '胆大');
         // if (menu['route'] == '/project') {
         //     // 用户行为日志--项目列表查看
         //     gtag('event', 'view_project_list', {
@@ -208,11 +352,43 @@
         // }
         if (!menu.meta?.disabled) {
             // 专门开放给测试用户逻辑
-            if (!(!isDevelopment.value && isTestUser.value)) {
-                return false
+            if (menu.meta.activeKey == 'light' && !isTestUser.value) {
+                Modal.info({
+                    title: '温馨提示',
+                    content: h(
+                        'div',
+                        {
+                            class: 'softdog-modal-content',
+                        },
+                        [
+                            h('p', '该服务升级更新中，敬请期待。'),
+                            h(
+                                'p',
+                                {
+                                    class: 'softdog-modal-description',
+                                },
+                                [
+                                    '',
+                                    h('div', [
+                                        '如有问题可联系平台客服：',
+                                        h(
+                                            'span',
+                                            {
+                                                class: 'self-bar',
+                                            },
+                                            '155-6259-8617',
+                                        ),
+                                    ]),
+                                ],
+                            ),
+                        ],
+                    ),
+                });
+                return false;
             }
             activeIndex.value = menu.meta.activeKey;
             publicDataStore.headActiveKey = menu.meta.activeKey;
+            console.log(menu, '菜单情况');
             router.push({
                 path: menu.children[0].path,
             });
@@ -220,25 +396,26 @@
     };
     const platFormPath = {
         wind: window.location.origin + '/styleAI/home',
-        light:  window.location.origin + '/light/home',
+        light: window.location.origin + '/light/home',
         // weather: window.location.origin + '/weather/home',
-        weather: 'http://172.16.13.55:3201' + '/wh/login?origin=wh',
-    }
+        weather: TTPlatform[process.env.NODE_ENV] + '?origin=wh',
+    };
     let targetWindow = null;
     // 给气象精灵页面发送消息
     const postMessageEvent = () => {
         targetWindow.postMessage(JSON.stringify(sessionStorage), '*');
-    }
+    };
     const getMessageEvent = (e) => {
         console.log('接收到来自气象精灵平台消息', e);
         if (e.data == 'weather') {
             // 给气象精灵平台发消息
             postMessageEvent();
         }
-    }
+    };
     const goPlatFrom = (item) => {
-       targetWindow = window.open(platFormPath[item]);
-    }
+        targetWindow = window.open(platFormPath[item]);
+        targetWindow.postMessage(JSON.stringify(sessionStorage), '*');
+    };
     const visibleChange = (value) => {
         isShow.value = value;
     };
@@ -273,7 +450,7 @@
         menu.value = routes[0]['children'].filter((item) => !item.meta.isShowHeadMenu);
     });
     onMounted(() => {
-        // window.addEventListener('message', getMessageEvent);
+        window.addEventListener('message', getMessageEvent);
         // 判断是否是开发环境
         isDevelopment.value = process.env.NODE_ENV === 'development';
         // 获取用户信息
@@ -281,7 +458,8 @@
         // 获取当前路由
         const currentRoute = router.currentRoute.value.path;
         findParentRoute(menu.value, currentRoute, null);
-        isTestUser.value = sessionStorage.getItem('userId') == '25';
+        isTestUser.value =
+            sessionStorage.getItem('userId') == '25' || sessionStorage.getItem('userName') == 'WHLN-YANSHI';
     });
     // 筛选路由
     const findParentRoute = (routes, targetPath, parent = null) => {

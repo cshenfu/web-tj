@@ -620,7 +620,7 @@
             </div>
             <div class="show-more" v-show="!showMoreKey" @click="showMoreKey = true">
                 <span>高级参数设置</span>
-                <iconpark-icon :size="10" name="shuangjiantoushouqi"></iconpark-icon>
+                <iconpark-icon :size="10" class="retract-icon" name="shuangjiantoushouqi"></iconpark-icon>
                 <div class="show-more-illustrate">
                     <i>!</i>
                     <span>点击这里可进行更详细数据参数设置</span>
@@ -630,7 +630,6 @@
                 <span>收起</span>
                 <iconpark-icon
                     :size="10"
-                    class="retract-icon"
                     name="shuangjiantoushouqi"
                 ></iconpark-icon>
             </div>
@@ -1377,6 +1376,9 @@
             if (fieldFanDataStore.pointData.length == 0) {
                 // message.error('请先上传场区坐标文件');
                 formRef.value.validateFields(['pointType']);
+                return false;
+            }
+            if (fieldPointRef.value.pointErrorInfos.length) {
                 return false;
             }
         }

@@ -25,7 +25,7 @@
                     @click.stop="goToResult(record)"
                 >
                     <div class="status-tag compute-icon">计算中</div>
-                    <div class="long-time">( 预计还剩 {{ record.unDoneHours }} 个小时 )</div>
+                    <div class="long-time"> 预计剩 {{ record.unDoneHours }} 小时 </div>
                 </div>
                 <!-- 排队中 -->
                 <div
@@ -78,8 +78,9 @@
                 <template v-if="record.districtName">{{ record.districtName }}</template>
                 <!-- <div>{{ record.areaName }}</div> -->
             </template>
+            <!-- 规划装机容量 -->
             <template #capacity="record">
-                <div>{{ record.totalProjectCapacity }} / {{ record.currentProjectCapacity }}</div>
+                <div>{{ record.currentProjectCapacity }}</div>
             </template>
             <template #unitStaticInvestment="record">
                 <div>{{ record.unitStaticInvestment }}</div>
@@ -159,7 +160,7 @@
             <template #correctionCoefficient="record">
                 <div>{{ record.correctionCoefficient ? record.correctionCoefficient : '--' }}</div>
             </template>
-            <template #historyCount="record">
+            <!-- <template #historyCount="record">
                 <div @click="goToHistory(record)" class="history-num">
                     {{ record.historyCount }}
                     <iconpark-icon
@@ -169,6 +170,21 @@
                         class="num-icon"
                     ></iconpark-icon>
                 </div>
+            </template> -->
+            <template #systemEfficiency="record">
+                <div>{{ record.systemEfficiency }}</div>
+                <span v-if="!record.systemEfficiency">--</span>
+            </template>
+            <template #firstYearPowerGeneration="record">
+                <div>{{ record.firstYearPowerGeneration }}</div>
+                <span v-if="!record.firstYearPowerGeneration">--</span>
+            </template>
+            <template #finishTime="record">
+                <div>{{
+                    record.finishTime
+                        ? dayjs(record.finishTime).format('YYYY-MM-DD HH:mm:ss')
+                        : '--'
+                }}</div>
             </template>
             <template #operation="record">
                 <!-- 只有审核计算完成、计算终止状态才显示按钮 -->
@@ -181,7 +197,7 @@
                         v-softDog="{
                             callback: checkFile,
                             params: record,
-                            packageType: PACKAGE_TYPE.proposal,
+                            packageType: PACKAGE_TYPE.lightProposal,
                         }"
                         v-if="record.projectStatus == 5"
                         >预览</span
@@ -191,7 +207,7 @@
                         v-softDog="{
                             callback: downloadFile,
                             params: record,
-                            packageType: PACKAGE_TYPE.proposal,
+                            packageType: PACKAGE_TYPE.lightProposal,
                         }"
                         v-if="record.projectStatus == 5"
                         >下载</span
@@ -201,7 +217,7 @@
                         v-softDog="{
                             callback: handleChangeFile,
                             params: record,
-                            packageType: PACKAGE_TYPE.proposal,
+                            packageType: PACKAGE_TYPE.lightProposal,
                         }"
                         >调整</span
                     >
@@ -210,7 +226,7 @@
                         v-softDog="{
                             callback: handleDeleteFile,
                             params: record,
-                            packageType: PACKAGE_TYPE.proposal,
+                            packageType: PACKAGE_TYPE.lightProposal,
                         }"
                         v-if="record.projectStatus !== 5"
                     >
@@ -233,7 +249,7 @@
                                     v-softDog="{
                                         callback: printFile,
                                         params: record,
-                                        packageType: PACKAGE_TYPE.proposal,
+                                        packageType: PACKAGE_TYPE.lightProposal,
                                     }"
                                     >打印</li
                                 >
@@ -242,7 +258,7 @@
                                     v-softDog="{
                                         callback: handleDeleteFile,
                                         params: record,
-                                        packageType: PACKAGE_TYPE.proposal,
+                                        packageType: PACKAGE_TYPE.lightProposal,
                                     }"
                                     >删除</li
                                 >
@@ -352,7 +368,7 @@
     // 初始化数据
     const initData = async () => {
         dataList.value = [];
-        searchCont.value.itemType = PACKAGE_TYPE.proposal;
+        searchCont.value.itemType = PACKAGE_TYPE.lightProposal;
         let { initDataList } = await useProjectHandle();
         const fieldsToCheck = [
             'totalInvestmentAmount',
@@ -362,7 +378,7 @@
             'internalRateReturnAfterTax',
             'internalRateReturnBeforeTax',
         ];
-        await initDataList(searchCont.value, page, PACKAGE_TYPE.proposal).then((res) => {
+        await initDataList(searchCont.value, page, PACKAGE_TYPE.lightProposal).then((res) => {
             dataList.value = res.dataLists.value.map((item) => {
                 return applyConditionalStatus(item, fieldsToCheck, item.projectStatus == 5);
             });
@@ -466,7 +482,7 @@
             if (res.isEffective) {
                 sessionStorage.setItem('projectID', file.id);
                 router.push({
-                    path: '/styleAI/createProposal',
+                    path: '/light/createProposal',
                     query: {
                         type: 'edit',
                     },
@@ -475,7 +491,7 @@
         });
         // sessionStorage.setItem('projectID', file.id);
         // router.push({
-        //     path: '/styleAI/createProposal',
+        //     path: '/light/createProposal',
         //     query: {
         //         type: 'edit',
         //     },
@@ -542,9 +558,9 @@
     const goToResult = (record) => {
         sessionStorage.setItem('projectID', record.id);
         router.push({
-            path: '/autoResult',
+            path: '/light/reportResultNew',
             query: {
-                projectType: 3,
+                projectType: record.projectStatus,
             },
         });
     };

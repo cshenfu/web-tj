@@ -384,7 +384,10 @@
     };
 
     const onInitMap = async () => {
-        map = new T.Map('tianditu');
+        map = new T.Map('tianditu', {
+            maxZoom: 18,
+            minZoom: 1,
+        });
         map.centerAndZoom(new T.LngLat(104.40769, 37.19945), zoom.value);
         map.enableScrollWheelZoom();
         // 矢量地形底图
