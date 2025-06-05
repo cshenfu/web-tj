@@ -325,6 +325,15 @@
                         ></uploadFolder>
                     </a-form-item>
                 </a-form-item>
+                <!-- <a-form-item class="auto-form-item" label="线路铺设方式" name="cableLayingMethod">
+                    <a-select class="special-select" v-model:value="formState.cableLayingMethod">
+                        <a-select-option
+                            v-for="item in LAYING_METHOD_OPTIONS"
+                            :value="item['value']"
+                            >{{ item['label'] }}</a-select-option
+                        >
+                    </a-select>
+                </a-form-item> -->
                 <a-form-item class="auto-form-item" label="覆冰厚度" name="iceThickness">
                     <a-select class="special-select" v-model:value="formState.iceThickness">
                         <a-select-option
@@ -461,6 +470,7 @@
     import {templatePath,PACKAGE_TYPE} from '@/assets/js/static.js';
     import { coverPoints,checkClimateFile } from '@/api/modules/base.js';
     import usefieldFanDataStore from '@/pinia/modules/fieldFanData.js';
+    import { LAYING_METHOD_OPTIONS } from './secondStep';
     const fieldFanDataStore = usefieldFanDataStore();
     const route = useRoute();
     const router = useRouter();
@@ -551,6 +561,7 @@
         canDeployableAreaDataJson: [], // 可布机区域
         iceThickness: 999, //覆冰厚度
         dirtyLevel: 0, //电网污秽等级
+        cableLayingMethod: 0, //线路铺设方式
     });
     const waitHandle = [
         'geologicalReportFile',
@@ -789,6 +800,13 @@
                 message: '请选择电网污秽等级',
             },
         ],
+        cableLayingMethod: [
+            {
+                required: true,
+                trigger: ['change'],
+                message: '请选择线路铺设方式',
+            },
+        ],
     };
     // 避让区域文件上传Ref
     const avoidAreasReportRef = ref(null);
@@ -939,6 +957,7 @@
                 isCanDeployableAreaData,
                 iceThickness,
                 dirtyLevel,
+                cableLayingMethod,
             } = result.data.pvProjectInfoRespDTO;
             formState.value = {
                 substationRatedVoltage: !substationRatedVoltage
@@ -958,6 +977,7 @@
                 isCanDeployableAreaData: isCanDeployableAreaData || 0,
                 iceThickness: iceThickness || 999,
                 dirtyLevel: dirtyLevel || 0,
+                cableLayingMethod: cableLayingMethod || 2, // 光伏目前只有电缆铺设没有架空
                 id,
             };
             for (let key in detailObj) {
