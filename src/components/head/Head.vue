@@ -352,40 +352,40 @@
         // }
         if (!menu.meta?.disabled) {
             // 专门开放给测试用户逻辑
-            if (menu.meta.activeKey == 'light' && !isTestUser.value && process.env.NODE_ENV === 'production') {
-                Modal.info({
-                    title: '温馨提示',
-                    content: h(
-                        'div',
-                        {
-                            class: 'softdog-modal-content',
-                        },
-                        [
-                            h('p', '该服务升级更新中，敬请期待。'),
-                            h(
-                                'p',
-                                {
-                                    class: 'softdog-modal-description',
-                                },
-                                [
-                                    '',
-                                    h('div', [
-                                        '如有问题可联系平台客服：',
-                                        h(
-                                            'span',
-                                            {
-                                                class: 'self-bar',
-                                            },
-                                            '155-6259-8617',
-                                        ),
-                                    ]),
-                                ],
-                            ),
-                        ],
-                    ),
-                });
-                return false;
-            }
+            // if (menu.meta.activeKey == 'light' && !isTestUser.value && process.env.NODE_ENV === 'production') {
+            //     Modal.info({
+            //         title: '温馨提示',
+            //         content: h(
+            //             'div',
+            //             {
+            //                 class: 'softdog-modal-content',
+            //             },
+            //             [
+            //                 h('p', '该服务升级更新中，敬请期待。'),
+            //                 h(
+            //                     'p',
+            //                     {
+            //                         class: 'softdog-modal-description',
+            //                     },
+            //                     [
+            //                         '',
+            //                         h('div', [
+            //                             '如有问题可联系平台客服：',
+            //                             h(
+            //                                 'span',
+            //                                 {
+            //                                     class: 'self-bar',
+            //                                 },
+            //                                 '155-6259-8617',
+            //                             ),
+            //                         ]),
+            //                     ],
+            //                 ),
+            //             ],
+            //         ),
+            //     });
+            //     return false;
+            // }
             activeIndex.value = menu.meta.activeKey;
             publicDataStore.headActiveKey = menu.meta.activeKey;
             console.log(menu, '菜单情况');
