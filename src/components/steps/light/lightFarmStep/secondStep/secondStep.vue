@@ -301,7 +301,7 @@
                         ></uploadFolder>
                     </a-form-item>
                 </a-form-item>
-                <a-form-item label="可布机区域" name="isCanDeployableAreaData">
+                <a-form-item label="可布置区域" name="isCanDeployableAreaData">
                     <a-radio-group
                         v-model:value="formState.isCanDeployableAreaData"
                         @change="changeEmptyData('canDeployableAreaDataJson')"
