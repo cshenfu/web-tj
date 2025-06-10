@@ -42,6 +42,7 @@
                     </li>
                     <li v-if="props.desc" class="table-description"> 说明：{{ props.desc }} </li>
                 </ul>
+                
                 <iconpark-icon
                     v-if="formState.length > 1"
                     name="shanjian"
@@ -50,7 +51,7 @@
                 ></iconpark-icon>
                 <a-table
                     :dataSource="item.dataInfo"
-                    :columns="formatColumn(item.columns, item.hubHeight)"
+                    :columns="formatColumn(item.columns || props.columns, item.hubHeight)"
                     bordered
                     size="small"
                     :pagination="false"
@@ -96,6 +97,9 @@
                         </div>
                     </template>
                 </a-table>
+                <div v-if="hasError(parentIndex)" style="color: red;font-size: 12px;margin-top: 16px;">
+                    *轮毂高度>140m的塔筒材料必须满足前几节为Q355、后几节为C80，不能交叉且不能前面为C80后面为Q355分布
+                </div>
             </div>
         </template>
         <p class="add-empty-memo">说明：未填写时，系统会自动引用平台数据库较接近的风机数据</p>
@@ -216,9 +220,7 @@
 
     const formatDataInfo = () => {
         formState.value.forEach((item) => {
-            console.log(item, '每一项');
             item.dataInfo.forEach((data) => {
-                console.log(data, '每一条data');
                 if (item.hubHeight > 120) {
                     if (data.weight == '/') {
                         data.weight = '';
@@ -227,11 +229,19 @@
                     } else if (data.weight2 == '/') {
                         data.weight2 = '';
                     }
+                } else {
+                    if (data.weight == '') {
+                        data.weight = '/';
+                    } else if (data.weight1 == null) {
+                        data.weight1 = '/';
+                    } else if (data.weight2 == '') {
+                        data.weight2 = '/';
+                    }
                 }
-                // data.hubHeight = hubHeight;
             });
         });
     };
+    // 轮毂高度控制‘重量、塔筒材料、塔筒壁厚’字段是否是必填项
     const formatColumn = (column, hubHeight) => {
         let newColumn = [...column];
         if (hubHeight > 120) {
@@ -338,6 +348,58 @@
         }));
         console.log(heightOptions.value, selectedHeights);
     };
+    // 校验塔筒材料是否符合需求规则（超过140m塔筒材料必须满足前几节为Q355，后几节为C80，不能交叉）
+    const validateWeight1Order = (arr) => {
+        if (!Array.isArray(arr)) {
+            throw new Error('输入必须是一个数组');
+        }
+
+        let hasSwitched = false; // 标记是否已经从 Q335 切换到 C80
+        let previousValue = null; // 记录前一个值
+
+        for (const item of arr) {
+            // 检查对象是否有 weight1 属性
+            if (!item.hasOwnProperty('weight1')) {
+                throw new Error('数组中的对象必须包含 weight1 属性');
+            }
+
+            const currentValue = item.weight1;
+
+            // 检查值是否有效
+            if (currentValue !== 'Q335' && currentValue !== 'C80') {
+                throw new Error('weight1 的值只能是 Q335 或 C80');
+            }
+
+            // 如果是第一个元素，只需记录值
+            if (previousValue === null) {
+                previousValue = currentValue;
+                continue;
+            }
+
+            // 检查顺序是否正确
+            if (hasSwitched) {
+                // 如果已经切换过，后面必须都是 C80
+                if (currentValue !== 'C80') {
+                    return false;
+                }
+            } else {
+                // 如果还没切换过
+                if (currentValue === 'C80' && previousValue === 'Q335') {
+                    // 从 Q335 切换到 C80
+                    hasSwitched = true;
+                } else if (currentValue === 'Q335' && previousValue === 'C80') {
+                    // 出现 C80 在 Q335 前面的情况
+                    return false;
+                }
+                // 其他情况继续检查
+            }
+
+            previousValue = currentValue;
+        }
+
+        return true;
+    };
+
     // 校验每一项数据的每一项是否填写
     const validateFormState = () => {
         const errors = [];
@@ -346,6 +408,8 @@
             if (!parentItem.hubHeight) {
                 errors.push({ type: 'PARENT', index: parentIndex });
             }
+            console.log('parentItem', parentItem);
+
             // 验证子级dataInfo
             parentItem.dataInfo.forEach((childItem, childIndex) => {
                 const emptyFields = Object.entries(childItem)
@@ -364,6 +428,17 @@
                     });
                 }
             });
+            const filterWeight1Datas = parentItem.dataInfo.filter((item) => item.weight1);
+            if (
+                parentItem.hubHeight > 120 &&
+                filterWeight1Datas.length == parentItem.dataInfo.length
+            ) {
+                const checkResult = validateWeight1Order(parentItem.dataInfo);
+                console.log('checkResult', checkResult);
+                if (!checkResult) {
+                    errors.push({ type: 'PARENT', index: parentIndex });
+                }
+            }
         });
         if (errors.length > 0) {
             errorState.value = {
@@ -382,13 +457,25 @@
     };
     // 页面提示错误
     const hasError = (parentIdx, childIdx, field) => {
-        return errorState.value.errors.some(
-            (err) =>
-                err.type === 'CHILD' &&
-                err.parentIndex === parentIdx &&
-                err.childIndex === childIdx &&
-                err.fields.includes(field),
-        );
+        console.log(errorState.value);
+        let result;
+
+        if (field) {
+            result = errorState.value.errors.some(
+                (err) =>
+                    err.type === 'CHILD' &&
+                    err.parentIndex === parentIdx &&
+                    err.childIndex === childIdx &&
+                    err.fields.includes(field),
+            );
+        } else {
+            result = errorState.value.errors.some(
+                (err) => err.type === 'PARENT' && err.index === parentIdx,
+            );
+            console.log(result, 'parent结果', parentIdx)
+        }
+        console.log(result, '最终校验结果');
+        return result;
     };
 
     // 粘贴
@@ -471,7 +558,6 @@
     };
     // 填充数据
     const fillData = (index) => {
-        console.log(9999999);
         let dataInfoIndex = index ? index : formState.value.length - 1;
         const currentData = formState.value[dataInfoIndex];
         if (props.windType == 'weight') {

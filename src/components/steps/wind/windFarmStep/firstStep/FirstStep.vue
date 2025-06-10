@@ -620,7 +620,11 @@
             </div>
             <div class="show-more" v-show="!showMoreKey" @click="showMoreKey = true">
                 <span>高级参数设置</span>
-                <iconpark-icon :size="10" class="retract-icon" name="shuangjiantoushouqi"></iconpark-icon>
+                <iconpark-icon
+                    :size="10"
+                    class="retract-icon"
+                    name="shuangjiantoushouqi"
+                ></iconpark-icon>
                 <div class="show-more-illustrate">
                     <i>!</i>
                     <span>点击这里可进行更详细数据参数设置</span>
@@ -628,10 +632,7 @@
             </div>
             <div class="retract-more" v-show="showMoreKey" @click="showMoreKey = false">
                 <span>收起</span>
-                <iconpark-icon
-                    :size="10"
-                    name="shuangjiantoushouqi"
-                ></iconpark-icon>
+                <iconpark-icon :size="10" name="shuangjiantoushouqi"></iconpark-icon>
             </div>
             <div class="handle-submit-group">
                 <a-button
@@ -1013,12 +1014,13 @@
     };
     //  更新轮毂高度
     const updtaHeight = (val) => {
+        console.log('更新轮毂高度', val);
         preferHubHeightOptions.value = val.hubHeightList;
-        formState.value.preferHubHeight = null;
-        // const result = val.find((item) => item.value === formState.value.preferHubHeight);
-        // if(result) {
-        //     formState.value.preferHubHeight = result.value;
-        // }
+        // formState.value.preferHubHeight = null;
+        const result = val.hubHeightList.find((item) => item.value === formState.value.preferHubHeight);
+        if(result) {
+            formState.value.preferHubHeight = result.value;
+        }
     };
     let validateFanClassify = async (_rule, value) => {
         formRef.value.clearValidate(['fanClassify']);
@@ -1246,7 +1248,7 @@
         preferHubHeight: [
             {
                 required: true,
-                message:'请选择轮毂高度'
+                message: '请选择轮毂高度',
             },
         ],
         // 支付方式
@@ -2147,7 +2149,9 @@
             nextTick(() => {
                 // 倾向轮毂高度数据回显
                 if (infos.preferHubHeight) {
-                    formState.value.preferHubHeight = infos.preferHubHeight;
+                    setTimeout(() => {
+                        formState.value.preferHubHeight = infos.preferHubHeight;
+                    }, 500);
                 }
                 if (infos.projectFileList) {
                     // 地形现场照片回显
@@ -2377,8 +2381,7 @@
                     reloadMapData(infos);
                 }
             });
-            console.log('文件详情',formState.value);
-            
+            console.log('文件详情', formState.value);
         }
     };
     // 根据项目回显数据进行天地图坐标渲染(为了显示第二步中坐标数据)
