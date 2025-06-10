@@ -253,6 +253,29 @@
             <a-row :gutter="24">
                 <a-col :span="8">
                     <a-form-item
+                        label="发电机额定功率"
+                        name="airDensity"
+                        :rules="[
+                            {
+                                required: true,
+                                trigger: 'blur',
+                            },
+                        ]"
+                    >
+                        <a-input-number
+                            style="width: 100%"
+                            v-model:value="formState.power"
+                            placeholder="请输入"
+                            :min="0.5"
+                            :max="1.3"
+                            :precision="1"
+                            addon-after="kW"
+                        >
+                        </a-input-number>
+                    </a-form-item>
+                </a-col>
+                <a-col :span="8">
+                    <a-form-item
                         label="空气密度"
                         name="airDensity"
                         :rules="[
@@ -322,7 +345,7 @@
                 <img src="@/assets/img/detail-title.png" alt="" />
                 风机相关重量
             </h4>
-            <wind-weight :columns="WIND_WEIGHT" windType="weight" ref="windWeightRef"></wind-weight>
+            <wind-weight :desc="'第1节为塔筒最顶端，依次往下类推'" :columns="WIND_WEIGHT" windType="weight" ref="windWeightRef"></wind-weight>
         </div>
         <!--  塔筒荷载-->
         <div class="add-wind-weight">
@@ -450,6 +473,7 @@
         maxLiveEnvTemperature: 50,
         minOperateTemperature: -30,
         maxOperateTemperature: 40,
+        power: '', // 发电机额定功率
         airDensity: '', //空气密度
     });
     // 功率曲线

@@ -15,7 +15,7 @@
                     <li>
                         <span>轮毂高度 </span>
                         <a-select
-                            @change="changHeight"
+                            @change="(e, option) => changHeight(e, option, parentIndex)"
                             style="width: 250px"
                             v-model:value="item.hubHeight"
                             placeholder="请选择"
@@ -31,11 +31,16 @@
                             style="width: 250px"
                             v-model:value="item.num"
                             placeholder="请选择"
-                            :options="TOWER_NUMBER"
+                            :options="
+                                item.hubHeight < 120
+                                    ? TOWER_NUMBER.filter((item) => item.value <= 10)
+                                    : TOWER_NUMBER
+                            "
                             :getPopupContainer="(trigger) => trigger.parentNode"
                         >
                         </a-select>
                     </li>
+                    <li v-if="props.desc" class="table-description"> 说明：{{ props.desc }} </li>
                 </ul>
                 <iconpark-icon
                     v-if="formState.length > 1"
@@ -45,7 +50,7 @@
                 ></iconpark-icon>
                 <a-table
                     :dataSource="item.dataInfo"
-                    :columns="columns"
+                    :columns="formatColumn(item.columns, item.hubHeight)"
                     bordered
                     size="small"
                     :pagination="false"
@@ -61,7 +66,7 @@
                             :style="{ height: errorState.visible ? '50px' : 'auto' }"
                         >
                             <a-input
-                                v-if="column.required"
+                                v-if="column.required && column.dataIndex !== 'weight1'"
                                 :placeholder="column.placeholder"
                                 v-model:value="record[column.dataIndex]"
                                 @paste="handlePaste($event, parentIndex, index, column.dataIndex)"
@@ -69,6 +74,18 @@
                                     'error-input': hasError(parentIndex, index, column.dataIndex),
                                 }"
                             />
+                            <a-select
+                                v-if="column.required && column.dataIndex == 'weight1'"
+                                style="width: 130px"
+                                v-model:value="record[column.dataIndex]"
+                                :placeholder="column.placeholder"
+                                :class="{
+                                    'error-select': hasError(parentIndex, index, column.dataIndex),
+                                }"
+                                :options="TOWER_TUBE_MATERIAL"
+                                :getPopupContainer="(trigger) => trigger.parentNode"
+                            >
+                            </a-select>
                             <div
                                 v-if="hasError(parentIndex, index, column.dataIndex)"
                                 class="error-tip"
@@ -86,15 +103,28 @@
 </template>
 
 <script setup>
-    import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
+    import {
+        ref,
+        reactive,
+        toRefs,
+        onBeforeMount,
+        onMounted,
+        watchEffect,
+        computed,
+        watch,
+    } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import { message } from 'ant-design-vue';
+    import { TOWER_TUBE_MATERIAL } from '../windDevice';
     const props = defineProps({
         columns: {
             type: Array,
             default: [],
         },
         windType: {
+            type: String,
+        },
+        desc: {
             type: String,
         },
     });
@@ -140,7 +170,7 @@
             disabled: false,
         },
     ]);
-    const TOWER_NUMBER = [
+    const TOWER_NUMBER = ref([
         {
             label: '5节',
             value: 5,
@@ -165,7 +195,7 @@
             label: '10节',
             value: 10,
         },
-    ];
+    ]);
     // 表格字段合集
     const dataIndexObject = ref({});
     const formState = ref([
@@ -173,6 +203,7 @@
             hubHeight: 115,
             num: 5,
             dataInfo: [],
+            columns: props.columns,
         },
     ]);
     // 校验数据是否完整
@@ -182,6 +213,52 @@
     });
 
     const isWindWeight = ref(0);
+
+    const formatDataInfo = () => {
+        formState.value.forEach((item) => {
+            console.log(item, '每一项');
+            item.dataInfo.forEach((data) => {
+                console.log(data, '每一条data');
+                if (item.hubHeight > 120) {
+                    if (data.weight == '/') {
+                        data.weight = '';
+                    } else if (data.weight1 == '/') {
+                        data.weight1 = null;
+                    } else if (data.weight2 == '/') {
+                        data.weight2 = '';
+                    }
+                }
+                // data.hubHeight = hubHeight;
+            });
+        });
+    };
+    const formatColumn = (column, hubHeight) => {
+        let newColumn = [...column];
+        if (hubHeight > 120) {
+            console.log(column);
+            newColumn.map((ele) => {
+                if (
+                    ele.dataIndex == 'weight' ||
+                    ele.dataIndex == 'weight1' ||
+                    ele.dataIndex == 'weight2'
+                ) {
+                    ele.required = true;
+                }
+            });
+        } else {
+            newColumn.map((ele) => {
+                if (
+                    ele.dataIndex == 'weight' ||
+                    ele.dataIndex == 'weight1' ||
+                    ele.dataIndex == 'weight2'
+                ) {
+                    ele.required = false;
+                }
+            });
+        }
+        formatDataInfo();
+        return newColumn;
+    };
     // 选择是否有数据
     const changeIsWindWeight = (e) => {
         console.log('选择', e);
@@ -199,13 +276,18 @@
         }
     };
     // 高度调整逻辑
-    const changHeight = (e) => {
-        console.log('我就是看看', e);
+    const changHeight = (e, options, index) => {
+        console.log('我就是看看', e, options, index);
+        // 小于120高度，塔筒节数会有变化
+        if (e < 120 && formState.value[index]['num'] && formState.value[index]['num'] > 10) {
+            formState.value[index]['num'] = 10;
+            fillData(index);
+        }
         updateHeightOptions();
     };
     // 改变塔筒
     const changeTowerNum = (e, options, index) => {
-        console.log(index, '塔筒节数', e);
+        console.log(index, '塔筒节数', e, options);
         fillData(index);
     };
     // 删除数据
@@ -254,6 +336,7 @@
             ...opt,
             disabled: selectedHeights.has(opt.value),
         }));
+        console.log(heightOptions.value, selectedHeights);
     };
     // 校验每一项数据的每一项是否填写
     const validateFormState = () => {
@@ -388,6 +471,7 @@
     };
     // 填充数据
     const fillData = (index) => {
+        console.log(9999999);
         let dataInfoIndex = index ? index : formState.value.length - 1;
         const currentData = formState.value[dataInfoIndex];
         if (props.windType == 'weight') {
@@ -397,6 +481,9 @@
                 for (let i = 0; i <= currentData.num; i++) {
                     const newItem = JSON.parse(JSON.stringify(dataIndexObject.value));
                     newItem.barrelSeq = i === 0 ? '风机机舱+叶轮' : `${i}节`;
+                    newItem.weight = '/';
+                    newItem.weight1 = '/';
+                    newItem.weight2 = '/';
                     currentData.dataInfo.push(newItem);
                 }
             } else {
@@ -406,10 +493,13 @@
                     for (let i = 0; i < diff; i++) {
                         const newItem = JSON.parse(JSON.stringify(dataIndexObject.value));
                         newItem.barrelSeq = `${startIndex + i}节`;
+                        newItem.weight = '/';
+                        newItem.weight1 = '/';
+                        newItem.weight2 = '/';
                         currentData.dataInfo.push(newItem);
                     }
                 } else if (diff < 0) {
-                    currentData.dataInfo.splice(currentData.num, -diff);
+                    currentData.dataInfo.splice(currentData.num + 1, -diff);
                 }
             }
         } else {
@@ -441,6 +531,13 @@
         updateHeightOptions();
     };
     onBeforeMount(() => {
+        TOWER_NUMBER.value = [];
+        for (let index = 5; index <= 60; index++) {
+            TOWER_NUMBER.value.push({
+                label: index + '节',
+                value: index,
+            });
+        }
         dataIndexObject.value = props.columns.reduce((acc, column) => {
             acc[column.dataIndex] = '';
             return acc;
@@ -455,6 +552,14 @@
             // 编辑；编辑时更新数据
         }
     });
+    watch(
+        () => props.columns,
+        () => {},
+        {
+            deep: true,
+            immediate: true,
+        },
+    );
     // 暴露给父组件
     defineExpose({ formState, validateFormState, updateData });
 </script>
@@ -483,6 +588,10 @@
                     margin: 0 20px;
                     span {
                         margin-right: 15px;
+                    }
+                    &.table-description {
+                        margin-left: auto;
+                        color: #999;
                     }
                 }
             }
@@ -518,6 +627,9 @@
             position: absolute;
             // bottom: -18px;
             left: 0;
+        }
+        :deep(.error-select .ant-select-selector) {
+            border-color: #ff4d4f !important;
         }
     }
 </style>
