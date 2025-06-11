@@ -629,6 +629,7 @@
                             barrelSeq:
                                 info.barrelSeq === 0 ? '风机机舱+叶轮' : `${info.barrelSeq}节`,
                         })),
+                        columns: WIND_WEIGHT
                     }));
                     windWeightRef.value.updateData(weightData);
                 }

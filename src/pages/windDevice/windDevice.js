@@ -143,6 +143,8 @@ const WIND_WEIGHT =[
         placeholder: '请输入塔筒壁厚(kg)',
         required: false,
         width: 200,
+        min: 10,
+        max: 1000,
     },
     {
         title: '塔筒高度(m)',
@@ -285,6 +287,14 @@ const LOAD_TYPE_MAP = {
         dataIndex: 'weight',
     },
     {
+        title: '塔筒材料',
+        dataIndex: 'weight1',
+    },
+    {
+        title: '塔筒壁厚(mm)',
+        dataIndex: 'weight2',
+    },
+    {
         title: '轮机/塔筒高度(m)',
         dataIndex: 'barrelHeight',
     },
@@ -298,6 +308,14 @@ const LOAD_TYPE_MAP = {
     },
     {
         title: '重心处内径(m)',
+        dataIndex: 'insideDiameter',
+    },
+    {
+        title: '底外径(m)',
+        dataIndex: 'outsideDiameter',
+    },
+    {
+        title: '顶外径(m)',
         dataIndex: 'insideDiameter',
     },
     {

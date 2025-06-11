@@ -64,12 +64,13 @@
                     <template #bodyCell="{ column, record, index }">
                         <div
                             class="cell-wrapper"
-                            :style="{ height: errorState.visible ? '50px' : 'auto' }"
+                            :style="{ height: errorState.visible && errorState.errors.findIndex(ele => ele.type=='CHILD') == index ? '50px' : 'auto' }"
                         >
                             <a-input
-                                v-if="column.required && column.dataIndex !== 'weight1'"
+                                v-if="column.required && column.dataIndex !== 'weight1' || column.dataIndex == 'weight'"
                                 :placeholder="column.placeholder"
                                 v-model:value="record[column.dataIndex]"
+                                @blur="handleBlur($event, parentIndex, index, column.dataIndex)"
                                 @paste="handlePaste($event, parentIndex, index, column.dataIndex)"
                                 :class="{
                                     'error-input': hasError(parentIndex, index, column.dataIndex),
@@ -93,7 +94,7 @@
                             >
                                 {{ column.placeholder || '该字段必填' }}
                             </div>
-                            <span v-if="!column.required">{{ record[column.dataIndex] }}</span>
+                            <span v-if="!column.required && column.dataIndex !== 'weight'">{{ record[column.dataIndex] }}</span>
                         </div>
                     </template>
                 </a-table>
@@ -222,19 +223,15 @@
         formState.value.forEach((item) => {
             item.dataInfo.forEach((data) => {
                 if (item.hubHeight > 120) {
-                    if (data.weight == '/') {
-                        data.weight = '';
-                    } else if (data.weight1 == '/') {
+                    if (data.weight1 == '/') {
                         data.weight1 = null;
                     } else if (data.weight2 == '/') {
                         data.weight2 = '';
                     }
                 } else {
-                    if (data.weight == '') {
-                        data.weight = '/';
-                    } else if (data.weight1 == null) {
+                    if (!data.weight1) {
                         data.weight1 = '/';
-                    } else if (data.weight2 == '') {
+                    } else if (!data.weight2) {
                         data.weight2 = '/';
                     }
                 }
@@ -248,7 +245,6 @@
             console.log(column);
             newColumn.map((ele) => {
                 if (
-                    ele.dataIndex == 'weight' ||
                     ele.dataIndex == 'weight1' ||
                     ele.dataIndex == 'weight2'
                 ) {
@@ -258,7 +254,6 @@
         } else {
             newColumn.map((ele) => {
                 if (
-                    ele.dataIndex == 'weight' ||
                     ele.dataIndex == 'weight1' ||
                     ele.dataIndex == 'weight2'
                 ) {
@@ -457,7 +452,6 @@
     };
     // 页面提示错误
     const hasError = (parentIdx, childIdx, field) => {
-        console.log(errorState.value);
         let result;
 
         if (field) {
@@ -472,12 +466,30 @@
             result = errorState.value.errors.some(
                 (err) => err.type === 'PARENT' && err.index === parentIdx,
             );
-            console.log(result, 'parent结果', parentIdx)
         }
-        console.log(result, '最终校验结果');
         return result;
     };
 
+    // 失去焦点
+    const handleBlur = (event, parentIndex, childIndex, field) => { 
+        console.log(event, parentIndex, childIndex, field);
+        const index = props.columns.findIndex((col) => col.dataIndex === field);
+        console.log(index, formState.value[parentIndex], formState.value[parentIndex]['hubHeight'])
+        console.log(formState.value[parentIndex].dataInfo[childIndex][field], formState.value[parentIndex]['columns'][index].min)
+        if (index > -1 && formState.value[parentIndex]['columns'][index].required && formState.value[parentIndex]['columns'][index].min) {
+            if (
+                formState.value[parentIndex].dataInfo[childIndex][field] <
+                    formState.value[parentIndex]['columns'][index].min
+            ) {
+                formState.value[parentIndex].dataInfo[childIndex][field] = formState.value[parentIndex]['columns'][index].min;
+            } else if (
+                formState.value[parentIndex].dataInfo[childIndex][field] >
+                formState.value[parentIndex]['columns'][index].max
+            ) {
+                formState.value[parentIndex].dataInfo[childIndex][field] = formState.value[parentIndex]['columns'][index].max;
+            }
+        }
+    };
     // 粘贴
     const handlePaste = (event, parentIndex, startRowIndex, startColKey) => {
         event.preventDefault();
@@ -567,7 +579,6 @@
                 for (let i = 0; i <= currentData.num; i++) {
                     const newItem = JSON.parse(JSON.stringify(dataIndexObject.value));
                     newItem.barrelSeq = i === 0 ? '风机机舱+叶轮' : `${i}节`;
-                    newItem.weight = '/';
                     newItem.weight1 = '/';
                     newItem.weight2 = '/';
                     currentData.dataInfo.push(newItem);
@@ -579,7 +590,6 @@
                     for (let i = 0; i < diff; i++) {
                         const newItem = JSON.parse(JSON.stringify(dataIndexObject.value));
                         newItem.barrelSeq = `${startIndex + i}节`;
-                        newItem.weight = '/';
                         newItem.weight1 = '/';
                         newItem.weight2 = '/';
                         currentData.dataInfo.push(newItem);
