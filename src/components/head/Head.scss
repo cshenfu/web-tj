@@ -12,7 +12,7 @@ $primary-gradation-color: var(--themeGradation);
     // box-shadow: 0px 2px 8px 0px rgba(201, 201, 201, 0.5);
 
     .head-logo {
-        flex: 1;
+        // flex: 1;
         display: flex;
         align-items: center;
         margin-left: 24px;
@@ -74,6 +74,7 @@ $primary-gradation-color: var(--themeGradation);
         flex: none;
         width: 400px;
         height: 100%;
+        margin-right: 250px;
         color: $font-normal-color;
         display: flex;
         align-items: stretch;
@@ -155,7 +156,7 @@ $primary-gradation-color: var(--themeGradation);
     }
 
     .head-user {
-        flex: 1;
+        // flex: 1;
         display: flex;
         justify-content: flex-end;
         margin-right: 24px;
@@ -175,9 +176,22 @@ $primary-gradation-color: var(--themeGradation);
 }
 
 .platform-header{
-    font-weight: 500;
+    font-weight: 600;
     font-size: 16px;
     margin-bottom: 8px;
+    color: $font-normal-color;
+    position: relative;
+    text-indent: 12px;
+    &::after{
+        content: '';
+        position: absolute;
+        top: 5px;
+        bottom: 5px;
+        left: 0;
+        width: 4px;
+        border-radius: 2px;
+        background: $primary-color;
+    }
 }
 
 .sub-platform-header {
