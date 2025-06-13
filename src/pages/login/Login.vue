@@ -76,6 +76,7 @@
         onBeforeUnmount,
         watchEffect,
         computed,
+        h
     } from 'vue';
     import { login } from '@/api/modules/login';
     import { getObsToken } from '@/api/modules/base';
@@ -83,7 +84,7 @@
     import { useRoute, useRouter } from 'vue-router';
     import { verifyPhone, verifyPwd } from '@/utils/verify';
     import CopyRight from '../../components/copyRight/CopyRight.vue';
-    import { message } from 'ant-design-vue';
+    import { message,Modal } from 'ant-design-vue';
     import { getCertificate, getCustomer } from '@/api/modules/base.js';
     import { obsClientInfo, dogKey } from '@/assets/js/static.js';
     import softDog from '../../directive/softDog';
@@ -284,6 +285,37 @@
                         } else {
                             formLoading.value = false;
                             btnDisabled.value = false;
+                            Modal.error({
+                                title: '服务到期提示',
+                                content: h(
+                                    'div',
+                                    {
+                                        class: 'softdog-modal-content',
+                                    },
+                                    [
+                                        h('p', '您的服务已到期，暂不支持使用。'),
+                                        h(
+                                            'p',
+                                            {
+                                                class: 'softdog-modal-description',
+                                            },
+                                            [
+                                                '',
+                                                h('div', [
+                                                    '如有问题可联系平台客服：',
+                                                    h(
+                                                        'span',
+                                                        {
+                                                            class: 'self-bar',
+                                                        },
+                                                        '155-6259-8617',
+                                                    ),
+                                                ]),
+                                            ],
+                                        ),
+                                    ],
+                                ),
+                            });
                         }
                     })
                     .catch((err) => {
@@ -292,11 +324,13 @@
                     });
             })
             .catch((error) => {
+                console.log('报错；额',error);
+                
                 formLoading.value = false;
                 btnDisabled.value = false;
                 // message.error('用户名或密码错误，请重新输入');
             });
-    });
+    }, 300);
 </script>
 <style scoped lang="scss">
     @import './Login.scss';

@@ -18,14 +18,19 @@
                                     <li>
                                         <i>天机平台</i>
                                         <span
-                                            @click="goJump(item, itemIndex), isShowPlatform = !isShowPlatform"
+                                            @click="
+                                                goJump(item, itemIndex),
+                                                    (isShowPlatform = !isShowPlatform)
+                                            "
                                             v-for="(item, itemIndex) in menu"
                                             :key="item.route"
                                             :class="
                                                 item.meta?.disabled
                                                     ? ''
                                                     : activeIndex == item.meta.activeKey
-                                                      ? item.meta.activeKey == 'wind' ? 'windActive' : 'lightActive'
+                                                      ? item.meta.activeKey == 'wind'
+                                                          ? 'windActive'
+                                                          : 'lightActive'
                                                       : ''
                                             "
                                         >
@@ -39,8 +44,7 @@
                                                 <div
                                                     class="light-head platform-head"
                                                     v-if="
-                                                        item.meta.activeKey == 'light' &&
-                                                        isDevelopment
+                                                        item.meta.activeKey == 'light'
                                                     "
                                                 >
                                                     <img src="@/assets/img/head/light.png" alt="" />
@@ -234,7 +238,7 @@
     }
 </style>
 <script setup>
-    import { reactive, ref, onBeforeMount, onMounted, onUnmounted, watch } from 'vue';
+    import { reactive, ref, onBeforeMount, onMounted, onUnmounted, watch, h } from 'vue';
     import { message } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import eventBus from '../../utils/eventBus';
@@ -244,6 +248,7 @@
     import windPlatformIcon from '@/assets/img/head/wind.png';
     import lightPlatformIcon from '@/assets/img/head/light.png';
     import { TTPlatform } from '@/assets/js/static.js';
+    import { Modal } from 'ant-design-vue';
     const publicDataStore = usePublicDataStore();
     const router = useRouter();
     const activeIndex = ref(-1);
@@ -253,6 +258,8 @@
     const userName = ref('');
     const isDevelopment = ref(true);
     const currentPlatformIcon = ref(null);
+
+    const isTestUser = ref(false);
 
     const platformData = ref([
         {
@@ -362,6 +369,7 @@
         },
     ]);
     const goJump = (menu, index) => {
+        console.log(menu, '胆大');
         // if (menu['route'] == '/project') {
         //     // 用户行为日志--项目列表查看
         //     gtag('event', 'view_project_list', {
@@ -369,8 +377,44 @@
         //     });
         // }
         if (!menu.meta?.disabled) {
+            // 专门开放给测试用户逻辑
+            // if (menu.meta.activeKey == 'light' && !isTestUser.value && process.env.NODE_ENV === 'production') {
+            //     Modal.info({
+            //         title: '温馨提示',
+            //         content: h(
+            //             'div',
+            //             {
+            //                 class: 'softdog-modal-content',
+            //             },
+            //             [
+            //                 h('p', '该服务升级更新中，敬请期待。'),
+            //                 h(
+            //                     'p',
+            //                     {
+            //                         class: 'softdog-modal-description',
+            //                     },
+            //                     [
+            //                         '',
+            //                         h('div', [
+            //                             '如有问题可联系平台客服：',
+            //                             h(
+            //                                 'span',
+            //                                 {
+            //                                     class: 'self-bar',
+            //                                 },
+            //                                 '155-6259-8617',
+            //                             ),
+            //                         ]),
+            //                     ],
+            //                 ),
+            //             ],
+            //         ),
+            //     });
+            //     return false;
+            // }
             activeIndex.value = menu.meta.activeKey;
             publicDataStore.headActiveKey = menu.meta.activeKey;
+            console.log(menu, '菜单情况');
             router.push({
                 path: menu.children[0].path,
             });
@@ -440,6 +484,8 @@
         // 获取当前路由
         const currentRoute = router.currentRoute.value.path;
         findParentRoute(menu.value, currentRoute, null);
+        isTestUser.value =
+            sessionStorage.getItem('userId') == '25' || sessionStorage.getItem('userName') == 'WHLN-YANSHI';
     });
     // 筛选路由
     const findParentRoute = (routes, targetPath, parent = null) => {

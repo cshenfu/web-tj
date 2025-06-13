@@ -6,7 +6,11 @@
             id="projectTable"
             :loading="loading"
             :tableData="dataList"
-            :tableColumn="props.itemType == 1 || props.itemType == 5 ? MY_TABLE_LIST_CLOUMN : MY_TABLE_LIST_DISTRIBUTED_CLOUMN"
+            :tableColumn="
+                props.itemType == 1 || props.itemType == 5
+                    ? MY_TABLE_LIST_CLOUMN
+                    : MY_TABLE_LIST_DISTRIBUTED_CLOUMN
+            "
             :page="page"
             @changePage="changePage"
         >
@@ -190,7 +194,7 @@
                         v-softDog="{
                             callback: downloadFile,
                             params: record,
-                            packageType:  props.itemType,
+                            packageType: props.itemType,
                         }"
                         v-if="record.projectStatus == 5"
                         >下载</span
@@ -277,13 +281,18 @@
 </template>
 
 <script setup>
-    import { ref, reactive, nextTick, onBeforeMount, onMounted, watch, computed, h } from 'vue';
-    import  ProjectSearchBar from './ProjectSearchBar.vue';
+    import { ref, reactive, nextTick, onBeforeMount, onMounted, watch, computed } from 'vue';
+    import ProjectSearchBar from './ProjectSearchBar.vue';
     import TableList from '@/components/tableList/TableList.vue';
     import DropDownList from '@/components/tableList/components/DropDownList.vue';
     import DeleteModalProject from '../../components/DeleteModalProject.vue';
     import OptimizationModal from '../../components/OptimizationModal.vue';
-    import { MY_TABLE_LIST_CLOUMN, MY_TABLE_LIST_DISTRIBUTED_CLOUMN, PROJECT_STATUS,applyConditionalStatus } from '../project';
+    import {
+        MY_TABLE_LIST_CLOUMN,
+        MY_TABLE_LIST_DISTRIBUTED_CLOUMN,
+        PROJECT_STATUS,
+        applyConditionalStatus,
+    } from '../project';
     import { message, Modal } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import printJS from 'print-js';
@@ -296,7 +305,8 @@
     import { postLog } from '@/api/modules/userLog.js';
     import { getProjectListIsCheck } from '@/api/modules/home.js';
     import usePublicDataStore from '@/pinia/modules/public';
-    const publicDataStore = usePublicDataStore()
+    import { isWithinDateRange } from '@/utils/isWithinDateRange.js';
+    const publicDataStore = usePublicDataStore();
     const obsUpload = useObsUpload();
     const props = defineProps({
         activeKey: {
@@ -305,7 +315,7 @@
         itemType: {
             type: Number,
             default: 1,
-        }
+        },
     });
     const projectSearchBarRef = ref(null);
     const emits = defineEmits([]);
@@ -380,11 +390,11 @@
             'totalInvestmentAmount',
             'fundingRatio',
             'internalRateReturnAfterTax',
-            'internalRateReturnBeforeTax'
+            'internalRateReturnBeforeTax',
         ];
         await initDataList(searchCont.value, page, props.itemType).then((res) => {
             dataList.value = res.dataLists.value.map((item) => {
-                return applyConditionalStatus(item, fieldsToCheck, item.projectStatus == 5)
+                return applyConditionalStatus(item, fieldsToCheck, item.projectStatus == 5);
             });
             page.value.totalNum = res.total.value;
             loading.value = res.loading.value;
@@ -468,8 +478,12 @@
             }
         });
     };
+
     // 调整
     const handleChangeFile = async (file) => {
+        if (isWithinDateRange()) {
+            return;
+        }
         let { checkPackage } = await useProjectHandle();
         // 用户行为日志--调整
         gtag('event', 'adjust_project', {
@@ -488,13 +502,16 @@
                 sessionStorage.setItem('projectID', file.id);
                 publicDataStore.createProjectMode = props.itemType;
                 router.push({
-                    path: publicDataStore.headActiveKey == 'light' ? '/light/create' : '/styleAI/create',
+                    path:
+                        publicDataStore.headActiveKey == 'light'
+                            ? '/light/create'
+                            : '/styleAI/create',
                     query: {
                         type: 'edit',
                     },
                 });
             }
-        })
+        });
         // sessionStorage.setItem('projectID', file.id);
         // router.push({
         //     path: publicDataStore.headActiveKey == 'light' ? '/light/create' : '/styleAI/create',
@@ -520,10 +537,10 @@
         checkPackage(props.itemType).then((res) => {
             if (res.isEffective) {
                 openTuningModal.value = true;
-                nextTick(()=> {
-                    openTuningModalRef.value.openTuningModalFn(file)
-                })
-            }else{
+                nextTick(() => {
+                    openTuningModalRef.value.openTuningModalFn(file);
+                });
+            } else {
                 messageType.value = res.messageType;
                 TipsDialogVisible.value = res.TipsDialogVisible;
             }
@@ -548,40 +565,40 @@
     const showModalEvent = () => {
         // 资质盖章服务弹出提示
         Modal.info({
-                width: 400,
-                title: '资质盖章',
-                icon: null,
-                autoFocusButton: null,
-                content: h(
-                    'div',
-                    {
-                        class: 'softdog-modal-content',
-                    },
-                    [
-                        h('p', '如需资质盖章服务可联系平台客服'),
-                        h(
-                            'p',
-                            {
-                                class: 'softdog-modal-description',
-                            },
-                            [
-                                '',
-                                h('div', [
-                                    '平台客服：',
-                                    h(
-                                        'span',
-                                        {
-                                            class: 'self-bar',
-                                        },
-                                        '155-6259-8617',
-                                    ),
-                                ]),
-                            ],
-                        ),
-                    ],
-                ),
-            });
-    }
+            width: 400,
+            title: '资质盖章',
+            icon: null,
+            autoFocusButton: null,
+            content: h(
+                'div',
+                {
+                    class: 'softdog-modal-content',
+                },
+                [
+                    h('p', '如需资质盖章服务可联系平台客服'),
+                    h(
+                        'p',
+                        {
+                            class: 'softdog-modal-description',
+                        },
+                        [
+                            '',
+                            h('div', [
+                                '平台客服：',
+                                h(
+                                    'span',
+                                    {
+                                        class: 'self-bar',
+                                    },
+                                    '155-6259-8617',
+                                ),
+                            ]),
+                        ],
+                    ),
+                ],
+            ),
+        });
+    };
     // 弹窗操作之后更新列表
     const getUpdateList = (val) => {
         openDeleteModal.value = false;
@@ -595,14 +612,17 @@
         let { pageNo, pageSize } = val;
         page.value.pageNo = pageNo;
         page.value.pageSize = pageSize;
-        handleSearch({searchKey:searchCont.value, page:pageNo});
+        handleSearch({ searchKey: searchCont.value, page: pageNo });
     };
 
     // 查看报告结果生成页
     const goToResult = (record) => {
         sessionStorage.setItem('projectID', record.id);
         router.push({
-            path: publicDataStore.headActiveKey == 'light' ? '/light/reportResult' : '/styleAI/reportResult',
+            path:
+                publicDataStore.headActiveKey == 'light'
+                    ? '/light/reportResult'
+                    : '/styleAI/reportResult',
             query: {
                 projectType: 1,
             },
@@ -613,7 +633,10 @@
         console.log(props.itemType);
         publicDataStore.createProjectMode = props.itemType;
         router.push({
-            path: publicDataStore.headActiveKey == 'light' ? '/light/historical' : '/styleAI/historical',
+            path:
+                publicDataStore.headActiveKey == 'light'
+                    ? '/light/historical'
+                    : '/styleAI/historical',
             query: {
                 id: record.id,
                 projectTitle: record.projectName,
@@ -621,12 +644,14 @@
         });
     };
 
-    onBeforeMount(() => {
-    });
+    onBeforeMount(() => {});
     onMounted(async () => {});
-    watch(() => props.itemType, () => {
-        projectSearchBarRef.value.resetSearch();
-    })
+    watch(
+        () => props.itemType,
+        () => {
+            projectSearchBarRef.value.resetSearch();
+        },
+    );
 </script>
 <style scoped lang="scss">
     @import '../../project.scss';
@@ -649,7 +674,7 @@
             color: $primary-color;
         }
     }
-    .reason-icon{
+    .reason-icon {
         color: $primary-color;
     }
 

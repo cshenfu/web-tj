@@ -147,7 +147,7 @@
                             v-model:value="col.thrust"
                             @paste="(e) => handlePaste(e, index, 'thrust')"
                             :min="0.0001"
-                            :max="1"
+                            :max="2"
                             :precision="4"
                             @focus="setActiveCell(index, 'thrust')"
                             :class="{
@@ -379,10 +379,12 @@
     // 验证ct
     const isValidCt = (value) => {
         return (
+            // value !== '' &&
+            // /^(0(\.\d{1,4})?|1(\.0{1,4})?|2(\.0{1,4})?)$/.test(value) &&
+            // parseFloat(value) >= 0 &&
+            // parseFloat(value) <= 2
             value !== '' &&
-            /^(0(\.\d{1,4})?|1(\.0{1,4})?)$/.test(value) &&
-            parseFloat(value) >= 0 &&
-            parseFloat(value) <= 1
+            /^(?:[01](?:\.\d{1,4})?|2(?:\.0{1,4})?)$/.test(value)
         );
     };
     // 校验数据是否完整
@@ -414,7 +416,7 @@
 
     const getErrorMessage = (index, field) => {
         const msg = field === 'power' ? '功率值' : 'Ct值';
-        return `格式错误，${field === 'power' ? '0~100000，整数' : '0~1，4位小数点'}`;
+        return `格式错误，${field === 'power' ? '0~100000，整数' : '0~2，4位小数点'}`;
     };
     const updateData = (val) => {
         formStateSpeed.value = Object.keys(formStateSpeed.value).reduce(

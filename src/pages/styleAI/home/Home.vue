@@ -2,7 +2,7 @@
     <div class="style-home-content">
         <div class="home-banner">
             <div>
-                <img src="../../../assets/img/home/wind-title.png" alt="">
+                <img src="../../../assets/img/home/wind-title.png" alt="" />
             </div>
             <div class="home-banner-content">
                 自研风范AI，风电前期项目一键生成报告，含风资源分析、布机及可行性研究，自动解析地形图、气象数据，规划道路，<br />出图快准，操作简便，小时级反馈。
@@ -19,7 +19,8 @@
                             packageType: PACKAGE_TYPE[item.type],
                         }"
                     > -->
-                    <div v-if="item.params !== 4"
+                    <div
+                        v-if="item.params !== 4"
                         class="style-home"
                         @click="reporting(item.params, item.mode)"
                     >
@@ -47,10 +48,7 @@
                             <img class="wind-btn" :src="item.btn" alt="" />
                         </div>
                     </div>
-                    <div v-else
-                        class="style-home"
-                        @click="reporting(item.params, item.mode)"
-                    >
+                    <div v-else class="style-home" @click="reporting(item.params, item.mode)">
                         <div class="style-home-left">
                             <img :src="item.bg" alt="" />
                             <div
@@ -110,9 +108,10 @@
 
     import exploreBg from '@/assets/img/index/explore-bg.png';
     import exploreBtnIcon from '@/assets/img/index/explore-btn.png';
-    
+
     import usePublicDataStore from '@/pinia/modules/public';
-    const publicDataStore = usePublicDataStore()
+    import { isWithinDateRange } from '@/utils/isWithinDateRange';
+    const publicDataStore = usePublicDataStore();
     console.log('---数据---', publicDataStore);
     const router = useRouter();
     const messageType = ref(4);
@@ -136,7 +135,7 @@
             type: 'default',
             bg: windBg,
             btn: windBtnIcon,
-            mode: PACKAGE_TYPE.distributedDefault
+            mode: PACKAGE_TYPE.distributedDefault,
         },
         {
             params: 5,
@@ -145,7 +144,7 @@
             type: 'default',
             bg: windBaseBg,
             btn: windBtnIcon,
-            mode: PACKAGE_TYPE.baseDefault
+            mode: PACKAGE_TYPE.baseDefault,
         },
         {
             params: 2,
@@ -154,7 +153,7 @@
             type: 'auto',
             bg: autoBg,
             btn: autoBtnIcon,
-            mode: PACKAGE_TYPE.auto
+            mode: PACKAGE_TYPE.auto,
         },
         {
             params: 3,
@@ -212,6 +211,7 @@
             });
             return;
         }
+        console.log('进来了');
         if (mode) {
             publicDataStore.createProjectMode = mode; // 1集中式 4分散式
         }
@@ -225,6 +225,16 @@
             companyId: sessionStorage.getItem('userId'),
             itemType: type, // 字符串类型 1风电可研 2AI找风资源
         };
+
+        // 针对2025年端午节，服务暂停start
+
+
+        if (isWithinDateRange()) {
+            return false;
+        }
+
+        // end
+
         try {
             const data = await checkPackageEffective(params, PACKAGE_TYPE.default);
             if (data && data.code == 200) {

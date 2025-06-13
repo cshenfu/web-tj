@@ -99,6 +99,7 @@
     import { PACKAGE_TYPE } from '@/assets/js/static.js';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
     import usePublicDataStore from '@/pinia/modules/public';
+    import { isWithinDateRange } from '@/utils/isWithinDateRange';
     const publicDataStore = usePublicDataStore();
     const props = defineProps({
         draftListTotal: {
@@ -143,6 +144,9 @@
     };
     // 编辑
     const editFile = (file) => {
+        if  (isWithinDateRange()) {
+            return;
+        }
         sessionStorage.setItem('projectID', file.id);
         publicDataStore.createProjectMode = props.itemType;
         console.log(props.itemType);
