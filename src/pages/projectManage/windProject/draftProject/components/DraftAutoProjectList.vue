@@ -60,6 +60,7 @@
     import {PACKAGE_TYPE,} from '@/assets/js/static.js';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
     import usePublicDataStore from '@/pinia/modules/public';
+    import { isWithinDateRange } from '@/utils/isWithinDateRange.js';
     const publicDataStore = usePublicDataStore()
     const props = defineProps({
     });
@@ -95,6 +96,9 @@
     };
     // 编辑
     const editFile = (file) => {
+        if  (isWithinDateRange()) {
+            return;
+        }
         sessionStorage.setItem('projectID',file.id);
         publicDataStore.createProjectMode = file.itemType;
         router.push({

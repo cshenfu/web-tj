@@ -152,7 +152,7 @@
             <div class="line-break"></div>
             <!-- 高级参数设置 -->
             <div v-show="showMoreKey">
-                <a-form-item label="倾向使用的风机类型" name="fanClassify" class="self-input-width">
+                <a-form-item label="倾向风机类型" name="fanClassify" class="self-input-width">
                     <fanClassify
                         @checkValue="validateFanClassify()"
                         ref="fanClassifyRef"
@@ -620,7 +620,11 @@
             </div>
             <div class="show-more" v-show="!showMoreKey" @click="showMoreKey = true">
                 <span>高级参数设置</span>
-                <iconpark-icon :size="10" class="retract-icon" name="shuangjiantoushouqi"></iconpark-icon>
+                <iconpark-icon
+                    :size="10"
+                    class="retract-icon"
+                    name="shuangjiantoushouqi"
+                ></iconpark-icon>
                 <div class="show-more-illustrate">
                     <i>!</i>
                     <span>点击这里可进行更详细数据参数设置</span>
@@ -628,10 +632,7 @@
             </div>
             <div class="retract-more" v-show="showMoreKey" @click="showMoreKey = false">
                 <span>收起</span>
-                <iconpark-icon
-                    :size="10"
-                    name="shuangjiantoushouqi"
-                ></iconpark-icon>
+                <iconpark-icon :size="10" name="shuangjiantoushouqi"></iconpark-icon>
             </div>
             <div class="handle-submit-group">
                 <a-button
@@ -1013,12 +1014,17 @@
     };
     //  更新轮毂高度
     const updtaHeight = (val) => {
-        console.log(val);
+        console.log('进来了',val);
         preferHubHeightOptions.value = val.hubHeightList;
-        // formState.value.preferHubHeight = null;
-        const result = val.hubHeightList.find((item) => item.value === formState.value.preferHubHeight);
-        if(result) {
-            formState.value.preferHubHeight = result.value;
+        formState.value.preferHubHeight = null;
+        // const result = val.hubHeightList.find((item) => item.value === formState.value.preferHubHeight);
+        // if(result) {
+        //     formState.value.preferHubHeight = result.value;
+        // }
+        if (val?.height) {
+            formState.value.preferHubHeight = val.height;
+        } else {
+            formState.value.preferHubHeight = null;
         }
     };
     let validateFanClassify = async (_rule, value) => {
@@ -1202,7 +1208,7 @@
         // 风机类型
         fanClassify: [
             {
-                required: false,
+                required: true,
                 validator: validateFanClassify,
                 trigger: 'change',
             },
@@ -2139,7 +2145,7 @@
                         dataType: isNaN(Number(ele.split(',')[2])) ? 1 : Number(ele.split(',')[2]),
                     });
                 });
-                fanClassifyRef.value.updatePointData(result,infos.preferHubHeight);
+                fanClassifyRef.value.updatePointData(result, infos.preferHubHeight);
                 // 解决倾向风机类型数据渲染时候把轮毂高度数据清空问题
                 // setTimeout(() => {
                 //     formState.value.preferHubHeight = infos.preferHubHeight;
@@ -2147,9 +2153,8 @@
                 // nextTick(() => {
                 //     formState.value.preferHubHeight = infos.preferHubHeight;
                 //     console.log('需要更近',formState.value);
-                    
-                // })
 
+                // })
             }
 
             // 拿到详情传过来的文件数组，对应模块文件数据回填
