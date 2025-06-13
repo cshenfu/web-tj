@@ -1014,7 +1014,7 @@
     };
     //  更新轮毂高度
     const updtaHeight = (val) => {
-        console.log('更新轮毂高度', val);
+        console.log(val);
         preferHubHeightOptions.value = val.hubHeightList;
         // formState.value.preferHubHeight = null;
         const result = val.hubHeightList.find((item) => item.value === formState.value.preferHubHeight);
