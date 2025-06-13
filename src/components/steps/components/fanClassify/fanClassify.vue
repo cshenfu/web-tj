@@ -176,7 +176,7 @@
     };
     // 获取风机类型数据结果
     const getData = () => {
-        return absentData.value.filter((ele) => ele.power !== '');
+        return absentData.value.filter((ele) => ele.power);
     };
     // 表单调整时候风机数据结果回显
     const updatePointData = (data) => {
