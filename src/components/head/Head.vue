@@ -8,10 +8,11 @@
                 alt=""
                 @click="goJump(menu[0])"
             />
+            <img style="height: 24px; margin-top: 4px;margin-left: 16px;" src="@/assets/img/head/guoqi.png" alt="" />
             <div>
                 <div class="platform-template">
-                    <a-popover v-model:open="isShowPlatform" trigger="click" placement="bottomLeft">
-                        <template #content>
+                    <!-- <a-popover v-model:open="isShowPlatform" trigger="click" placement="bottomLeft"> -->
+                        <!-- <template #content>
                             <div class="platform-template-content" @click.stop="null">
                                 <ul>
                                     <li>
@@ -67,7 +68,7 @@
                             :class="isShowPlatform ? 'platform-template-iconpark-active' : ''"
                             name="sanjiaoxiala"
                             :size="8"
-                        ></iconpark-icon>
+                        ></iconpark-icon> -->
                         <!-- <template #content>
                             <a-row type="flex">
                                 <a-col
@@ -98,7 +99,7 @@
                                 </a-col>
                             </a-row>
                         </template> -->
-                    </a-popover>
+                    <!-- </a-popover> -->
                 </div>
 
                 <!-- <span
@@ -130,7 +131,32 @@
         <!-- <div class="head-menu">
             <img style="height: 24px" src="@/assets/img/head/guoqi.png" alt="" />
         </div> -->
-        <img style="height: 24px; margin-top: 4px" src="@/assets/img/head/guoqi.png" alt="" />
+        
+        <div class="head-menu">
+            <span
+                @click="goJump(item, itemIndex)"
+                v-for="(item, itemIndex) in menu"
+                :key="item.route"
+                :class="item.meta?.disabled ? '' : activeIndex == item.meta.activeKey ? 'active' : ''"
+            >
+            <template  v-if="!item.meta.isShowHeadMenu">
+                <div class="wind-head" v-if="item.meta.activeKey =='wind'">
+                    <img src="@/assets/img/head/wind.png" alt=""/>
+                    <img
+                        class="ment-icon"
+                        v-if="item.meta.isBeta"
+                        src="@/assets/img/index/beta.png"
+                        alt=""
+                    />
+                </div>
+                <div class="light-head" v-if="item.meta.activeKey =='light'">
+                    <img src="@/assets/img/head/light.png" alt=""/>
+                    <!-- <img src="@/assets/img/head/light-info.png" alt="" class="light-pop"/> -->
+                </div>
+            </template>
+            </span>
+        </div>
+
         <div class="head-user">
             <a-dropdown :trigger="['click']" placement="bottomRight" @openChange="visibleChange">
                 <div class="ant-dropdown-link" @click.prevent>

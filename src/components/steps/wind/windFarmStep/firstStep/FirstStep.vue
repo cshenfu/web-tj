@@ -1013,16 +1013,12 @@
     };
     //  更新轮毂高度
     const updtaHeight = (val) => {
-        console.log('进来了',val)
+        console.log(val);
         preferHubHeightOptions.value = val.hubHeightList;
-        // const result = val.find((item) => item.value === formState.value.preferHubHeight);
-        // if(result) {
-        //     formState.value.preferHubHeight = result.value;
-        // }
-        if(val?.height){
-            formState.value.preferHubHeight = val.height;
-        }else{
-            formState.value.preferHubHeight = null;
+        // formState.value.preferHubHeight = null;
+        const result = val.hubHeightList.find((item) => item.value === formState.value.preferHubHeight);
+        if(result) {
+            formState.value.preferHubHeight = result.value;
         }
     };
     let validateFanClassify = async (_rule, value) => {
