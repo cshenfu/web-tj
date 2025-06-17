@@ -286,14 +286,14 @@
                             formLoading.value = false;
                             btnDisabled.value = false;
                             Modal.error({
-                                title: '服务到期提示',
+                                title: '温馨提示',
                                 content: h(
                                     'div',
                                     {
                                         class: 'softdog-modal-content',
                                     },
                                     [
-                                        h('p', '您的服务已到期，暂不支持使用。'),
+                                        h('p', `${res.msg}`),
                                         h(
                                             'p',
                                             {
