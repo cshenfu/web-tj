@@ -621,6 +621,16 @@
 
                 // 风机重量数据
                 if (res.data.towerBarrelList) {
+                    const formatColumns = (WIND_WEIGHT, height) => {
+                        const newColumns = [...WIND_WEIGHT]
+                        for (let index = 0; index < newColumns.length; index++) {
+                            const column = newColumns[index];
+                            if (column.dataIndex == 'weight1' || column.dataIndex == 'weight2') {
+                                column.required = height > 120;
+                            }
+                        }
+                        return newColumns;
+                    }
                     let weightData = res.data.towerBarrelList.map((barrel) => ({
                         num: barrel.dataInfo.length - 1,
                         hubHeight: barrel.hubHeight,
@@ -629,7 +639,7 @@
                             barrelSeq:
                                 info.barrelSeq === 0 ? '风机机舱+叶轮' : `${info.barrelSeq}节`,
                         })),
-                        columns: WIND_WEIGHT
+                        columns: formatColumns(WIND_WEIGHT, barrel.hubHeight),
                     }));
                     windWeightRef.value.updateData(weightData);
                 }

@@ -42,7 +42,7 @@
                     </li>
                     <li v-if="props.desc" class="table-description"> 说明：{{ props.desc }} </li>
                 </ul>
-                
+
                 <iconpark-icon
                     v-if="formState.length > 1"
                     name="shanjian"
@@ -51,7 +51,7 @@
                 ></iconpark-icon>
                 <a-table
                     :dataSource="item.dataInfo"
-                    :columns="formatColumn(item.columns || props.columns, item.hubHeight)"
+                    :columns="item.columns"
                     bordered
                     size="small"
                     :pagination="false"
@@ -64,10 +64,20 @@
                     <template #bodyCell="{ column, record, index }">
                         <div
                             class="cell-wrapper"
-                            :style="{ height: errorState.visible && errorState.errors.findIndex(ele => ele.type=='CHILD') == index ? '50px' : 'auto' }"
+                            :style="{
+                                height:
+                                    errorState.visible &&
+                                    errorState.errors.findIndex((ele) => ele.type == 'CHILD') ==
+                                        index
+                                        ? '50px'
+                                        : 'auto',
+                            }"
                         >
                             <a-input
-                                v-if="column.required && column.dataIndex !== 'weight1' || column.dataIndex == 'weight'"
+                                v-if="
+                                    (column.required && column.dataIndex !== 'weight1') ||
+                                    column.dataIndex == 'weight'
+                                "
                                 :placeholder="column.placeholder"
                                 v-model:value="record[column.dataIndex]"
                                 @blur="handleBlur($event, parentIndex, index, column.dataIndex)"
@@ -94,11 +104,16 @@
                             >
                                 {{ column.placeholder || '该字段必填' }}
                             </div>
-                            <span v-if="!column.required && column.dataIndex !== 'weight'">{{ record[column.dataIndex] }}</span>
+                            <span v-if="!column.required && column.dataIndex !== 'weight'">{{
+                                record[column.dataIndex]
+                            }}</span>
                         </div>
                     </template>
                 </a-table>
-                <div v-if="hasError(parentIndex)" style="color: red;font-size: 12px;margin-top: 16px;">
+                <div
+                    v-if="hasError(parentIndex)"
+                    style="color: red; font-size: 12px; margin-top: 16px"
+                >
                     *轮毂高度>140m的塔筒材料必须满足前几节为Q355、后几节为C80，不能交叉且不能前面为C80后面为Q355分布
                 </div>
             </div>
@@ -220,49 +235,35 @@
     const isWindWeight = ref(0);
 
     const formatDataInfo = () => {
-        formState.value.forEach((item) => {
+        const formatFormState = JSON.parse(JSON.stringify(formState.value));
+        formatFormState.forEach((item) => {
+            item.columns.forEach((column) => {
+                if (column.dataIndex == 'weight1' || column.dataIndex == 'weight2') {
+                    column.required = item.hubHeight > 120;
+                }
+            });
+            console.log(item.columns);
             item.dataInfo.forEach((data) => {
                 if (item.hubHeight > 120) {
                     if (data.weight1 == '/') {
                         data.weight1 = null;
-                    } else if (data.weight2 == '/') {
+                    }
+                    if (data.weight2 == '/') {
                         data.weight2 = '';
                     }
                 } else {
                     if (!data.weight1) {
                         data.weight1 = '/';
-                    } else if (!data.weight2) {
+                    }
+                    if (!data.weight2) {
                         data.weight2 = '/';
                     }
                 }
             });
         });
-    };
-    // 轮毂高度控制‘重量、塔筒材料、塔筒壁厚’字段是否是必填项
-    const formatColumn = (column, hubHeight) => {
-        let newColumn = [...column];
-        if (hubHeight > 120) {
-            console.log(column);
-            newColumn.map((ele) => {
-                if (
-                    ele.dataIndex == 'weight1' ||
-                    ele.dataIndex == 'weight2'
-                ) {
-                    ele.required = true;
-                }
-            });
-        } else {
-            newColumn.map((ele) => {
-                if (
-                    ele.dataIndex == 'weight1' ||
-                    ele.dataIndex == 'weight2'
-                ) {
-                    ele.required = false;
-                }
-            });
-        }
-        formatDataInfo();
-        return newColumn;
+        console.log(formatFormState, '最后处理完的')
+        formState.value = [...formatFormState];
+        console.log(formState.value, 'formState.value');
     };
     // 选择是否有数据
     const changeIsWindWeight = (e) => {
@@ -289,6 +290,7 @@
             fillData(index);
         }
         updateHeightOptions();
+        formatDataInfo();
     };
     // 改变塔筒
     const changeTowerNum = (e, options, index) => {
@@ -332,6 +334,7 @@
             hubHeight: availableHeights[0],
             num: 5,
             dataInfo: [],
+            columns: props.columns,
         });
         fillData();
     };
@@ -471,22 +474,31 @@
     };
 
     // 失去焦点
-    const handleBlur = (event, parentIndex, childIndex, field) => { 
+    const handleBlur = (event, parentIndex, childIndex, field) => {
         console.log(event, parentIndex, childIndex, field);
         const index = props.columns.findIndex((col) => col.dataIndex === field);
-        console.log(index, formState.value[parentIndex], formState.value[parentIndex]['hubHeight'])
-        console.log(formState.value[parentIndex].dataInfo[childIndex][field], formState.value[parentIndex]['columns'][index].min)
-        if (index > -1 && formState.value[parentIndex]['columns'][index].required && formState.value[parentIndex]['columns'][index].min) {
+        console.log(index, formState.value[parentIndex], formState.value[parentIndex]['hubHeight']);
+        console.log(
+            formState.value[parentIndex].dataInfo[childIndex][field],
+            formState.value[parentIndex]['columns'][index].min,
+        );
+        if (
+            index > -1 &&
+            formState.value[parentIndex]['columns'][index].required &&
+            formState.value[parentIndex]['columns'][index].min
+        ) {
             if (
                 formState.value[parentIndex].dataInfo[childIndex][field] <
-                    formState.value[parentIndex]['columns'][index].min
+                formState.value[parentIndex]['columns'][index].min
             ) {
-                formState.value[parentIndex].dataInfo[childIndex][field] = formState.value[parentIndex]['columns'][index].min;
+                formState.value[parentIndex].dataInfo[childIndex][field] =
+                    formState.value[parentIndex]['columns'][index].min;
             } else if (
                 formState.value[parentIndex].dataInfo[childIndex][field] >
                 formState.value[parentIndex]['columns'][index].max
             ) {
-                formState.value[parentIndex].dataInfo[childIndex][field] = formState.value[parentIndex]['columns'][index].max;
+                formState.value[parentIndex].dataInfo[childIndex][field] =
+                    formState.value[parentIndex]['columns'][index].max;
             }
         }
     };
@@ -571,6 +583,7 @@
     // 填充数据
     const fillData = (index) => {
         let dataInfoIndex = index ? index : formState.value.length - 1;
+        console.log(dataInfoIndex, '索引值');
         const currentData = formState.value[dataInfoIndex];
         if (props.windType == 'weight') {
             // dataInfo的数组为空时直接赋值
@@ -598,6 +611,8 @@
                     currentData.dataInfo.splice(currentData.num + 1, -diff);
                 }
             }
+            console.log('currentData:', currentData);
+            formatDataInfo();
         } else {
             let keArr = {
                 0: '正常运行荷载工况',
@@ -620,6 +635,7 @@
                 hubHeight: 115,
                 num: 5,
                 dataInfo: [],
+                columns: [...props.columns],
             },
         ];
         formState.value = val && val.length > 0 ? val : [...obj];
