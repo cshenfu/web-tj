@@ -76,7 +76,7 @@
         onBeforeUnmount,
         watchEffect,
         computed,
-        h
+        h,
     } from 'vue';
     import { login } from '@/api/modules/login';
     import { getObsToken } from '@/api/modules/base';
@@ -84,7 +84,7 @@
     import { useRoute, useRouter } from 'vue-router';
     import { verifyPhone, verifyPwd } from '@/utils/verify';
     import CopyRight from '../../components/copyRight/CopyRight.vue';
-    import { message,Modal } from 'ant-design-vue';
+    import { message, Modal } from 'ant-design-vue';
     import { getCertificate, getCustomer } from '@/api/modules/base.js';
     import { obsClientInfo, dogKey } from '@/assets/js/static.js';
     import softDog from '../../directive/softDog';
@@ -253,7 +253,8 @@
                         }
                     } else {
                         router.push({
-                            path: process.env.PACK_NAME === 'photovoltaicAI' ? '/light' : '/styleAI',
+                            path:
+                                process.env.PACK_NAME === 'photovoltaicAI' ? '/light' : '/styleAI',
                         });
                     }
                 },
@@ -261,6 +262,10 @@
             },
         });
     };
+    const errMsg = {
+        1002000001: '您的账户被禁用',
+        1002000002: '您的服务已停用'
+    }
 
     const customLogin = useDebounceFn(() => {
         let data = {
@@ -285,37 +290,40 @@
                         } else {
                             formLoading.value = false;
                             btnDisabled.value = false;
-                            Modal.error({
-                                title: '温馨提示',
-                                content: h(
-                                    'div',
-                                    {
-                                        class: 'softdog-modal-content',
-                                    },
-                                    [
-                                        h('p', `${res.msg}`),
-                                        h(
-                                            'p',
-                                            {
-                                                class: 'softdog-modal-description',
-                                            },
-                                            [
-                                                '',
-                                                h('div', [
-                                                    '如有问题可联系平台客服：',
-                                                    h(
-                                                        'span',
-                                                        {
-                                                            class: 'self-bar',
-                                                        },
-                                                        '155-6259-8617',
-                                                    ),
-                                                ]),
-                                            ],
-                                        ),
-                                    ],
-                                ),
-                            });
+                            const regex = /^1002/;
+                            if (regex.test(res.code) && res.code !== 1002000000) {
+                                Modal.error({
+                                    title: '温馨提示',
+                                    content: h(
+                                        'div',
+                                        {
+                                            class: 'softdog-modal-content',
+                                        },
+                                        [
+                                            h('p', `${errMsg[res.code]}`),
+                                            h(
+                                                'p',
+                                                {
+                                                    class: 'softdog-modal-description',
+                                                },
+                                                [
+                                                    '',
+                                                    h('div', [
+                                                        '如有问题可联系平台客服：',
+                                                        h(
+                                                            'span',
+                                                            {
+                                                                class: 'self-bar',
+                                                            },
+                                                            '155-6259-8617',
+                                                        ),
+                                                    ]),
+                                                ],
+                                            ),
+                                        ],
+                                    ),
+                                });
+                            }
                         }
                     })
                     .catch((err) => {
@@ -324,8 +332,8 @@
                     });
             })
             .catch((error) => {
-                console.log('报错；额',error);
-                
+                console.log('报错；额', error);
+
                 formLoading.value = false;
                 btnDisabled.value = false;
                 // message.error('用户名或密码错误，请重新输入');
