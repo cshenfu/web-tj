@@ -80,6 +80,12 @@
             </a-row>
             <a-row>
                 <a-col :span="6">
+                    <span>发电机额定功率</span>
+                    <p>
+                        {{ devicePowerInfo?.power }}
+                    </p>
+                </a-col>
+                <a-col :span="6">
                     <span>额定频率(Hz)</span>
                     <p>
                         {{ devicePowerInfo?.ratedFrequency }}

@@ -127,8 +127,24 @@ const WIND_WEIGHT =[
         title: '重量(kg)',
         dataIndex: 'weight',
         placeholder: '请输入重量(kg)',
-        required: true,
+        required: false,
+        width: 230,
+    },
+    {
+        title: '塔筒材料',
+        dataIndex: 'weight1',
+        placeholder: '请选择塔筒材料',
+        required: false,
         width: 150,
+    },
+    {
+        title: '塔筒壁厚(mm)',
+        dataIndex: 'weight2',
+        placeholder: '请输入塔筒壁厚(kg)',
+        required: false,
+        width: 200,
+        min: 10,
+        max: 1000,
     },
     {
         title: '塔筒高度(m)',
@@ -144,17 +160,31 @@ const WIND_WEIGHT =[
         required: true,
         width: 200,
     },
+    // {
+    //     title: '重心处外径(m)',
+    //     dataIndex: 'outsideDiameter',
+    //     placeholder: '请输入重心处外径(m)',
+    //     required: true,
+    //     width: 200,
+    // },
+    // {
+    //     title: '重心处内径(m)',
+    //     dataIndex: 'insideDiameter',
+    //     placeholder: '请输入重心处内径(m)',
+    //     required: true,
+    //     width: 200,
+    // },
     {
-        title: '重心处外径(m)',
+        title: '底外径(m)',
         dataIndex: 'outsideDiameter',
-        placeholder: '请输入重心处外径(m)',
+        placeholder: '请输入底外径(m)',
         required: true,
         width: 200,
     },
     {
-        title: '重心处内径(m)',
+        title: '顶外径(m)',
         dataIndex: 'insideDiameter',
-        placeholder: '请输入重心处内径(m)',
+        placeholder: '请输入顶外径(m)',
         required: true,
         width: 200,
     },
@@ -231,6 +261,15 @@ const ICEOPTIONS = [
         value:'IEC S'
     },
 ]
+// 塔筒材料
+const TOWER_TUBE_MATERIAL = [{
+    label: 'Q335',
+    value: 'Q335'
+}, {
+    label: 'C80',
+    value: 'C80'
+}]
+
 // 映射字段
 const LOAD_TYPE_MAP = {
     '正常运行荷载工况': 1,
@@ -246,6 +285,14 @@ const LOAD_TYPE_MAP = {
     {
         title: '重量(kg)',
         dataIndex: 'weight',
+    },
+    {
+        title: '塔筒材料',
+        dataIndex: 'weight1',
+    },
+    {
+        title: '塔筒壁厚(mm)',
+        dataIndex: 'weight2',
     },
     {
         title: '轮机/塔筒高度(m)',
@@ -264,6 +311,14 @@ const LOAD_TYPE_MAP = {
         dataIndex: 'insideDiameter',
     },
     {
+        title: '底外径(m)',
+        dataIndex: 'outsideDiameter',
+    },
+    {
+        title: '顶外径(m)',
+        dataIndex: 'insideDiameter',
+    },
+    {
         title: '弹性模量E(N/m2)',
         dataIndex: 'elasticModulus',
     }
@@ -277,5 +332,6 @@ export {
     GENERATOR_TYPE,
     LOAD_TYPE_MAP,
     TOWER_INFORMATION_TABLE_LIST_CLOUMN,
-    ICEOPTIONS
+    ICEOPTIONS,
+    TOWER_TUBE_MATERIAL
 }
