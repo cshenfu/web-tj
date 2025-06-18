@@ -1,6 +1,6 @@
 <template>
     <div class="resourceMap-template">
-        <div id="tianditu" style="width: 100%; height: calc(100vh - 60px)"></div>
+        <div id="tianditu" style="width: 100%; height: calc(100vh)"></div>
         <!-- <div class="tiandituInfo">
             <a-input-group compact>
                 <a-input-number
@@ -578,7 +578,7 @@
             'http://t0.tianditu.gov.cn/img_w/wmts?' +
             'SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=img&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles' +
             '&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=429657aadca28e2e467243852a0b388d';
-        let lay = new T.TileLayer(imageURL, { minZoom: 1, maxZoom: 40 });
+        let lay = new T.TileLayer(imageURL, { minZoom: 1, maxZoom: 18 });
         let imageURL2 =
             'http://t0.tianditu.gov.cn/cia_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=cia&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=429657aadca28e2e467243852a0b388d';
         let lay2 = new T.TileLayer.TDT(imageURL2, { minZoom: 1, maxZoom: 18 });

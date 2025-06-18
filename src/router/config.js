@@ -135,15 +135,6 @@ const STYLEAI_ROUTES = [
                 },
             },
             {
-                path: '/resourceMap',
-                name: 'resourceMap',
-                component: () => import('@/pages/resourceMap/ResourceMap.vue'),
-                meta: {
-                    title: '项目生成中',
-                    parentActiveKey: 'wind',
-                },
-            },
-            {
                 path: '/windPackage',
                 name: 'windPackage',
                 component: () => import('@/pages/myPackage/MyPackage.vue'),
@@ -355,5 +346,14 @@ export const routes = [{
         path: '/guide',
         name: 'guide',
         component: () => import('@/pages/guide/Guide.vue'),
-    }
+    },
+    {
+        path: '/resourceMap',
+        name: 'resourceMap',
+        component: () => import('@/pages/resourceMap/ResourceMap.vue'),
+        meta: {
+            title: '项目生成中',
+            parentActiveKey: 'wind',
+        },
+    },
 ];
