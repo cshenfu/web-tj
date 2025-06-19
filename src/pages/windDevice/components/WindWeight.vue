@@ -67,8 +67,7 @@
                             :style="{
                                 height:
                                     errorState.visible &&
-                                    errorState.errors.findIndex((ele) => ele.type == 'CHILD') ==
-                                        index
+                                    errorState.errors.findIndex((ele) => ele.type == 'CHILD' && ele.parentIndex == parentIndex && ele.childIndex == index) > -1
                                         ? '50px'
                                         : 'auto',
                             }"
@@ -189,6 +188,17 @@
             value: 140,
             disabled: false,
         },
+        {
+            label: '160m',
+            value: 160,
+            disabled: false,
+        },
+        {
+            label: '180m',
+            value: 180,
+            disabled: false,
+        },
+        
     ]);
     const TOWER_NUMBER = ref([
         {
@@ -239,12 +249,13 @@
         formatFormState.forEach((item) => {
             item.columns.forEach((column) => {
                 if (column.dataIndex == 'weight1' || column.dataIndex == 'weight2') {
-                    column.required = item.hubHeight > 120;
+                    column.required = item.hubHeight > 140;
                 }
             });
             console.log(item.columns);
             item.dataInfo.forEach((data) => {
-                if (item.hubHeight > 120) {
+                // 超过140属于混塔
+                if (item.hubHeight > 140) {
                     if (data.weight1 == '/') {
                         data.weight1 = null;
                     }
@@ -252,12 +263,8 @@
                         data.weight2 = '';
                     }
                 } else {
-                    if (!data.weight1) {
-                        data.weight1 = '/';
-                    }
-                    if (!data.weight2) {
-                        data.weight2 = '/';
-                    }
+                    data.weight1 = '/'
+                    data.weight2 = '/';
                 }
             });
         });
@@ -291,6 +298,7 @@
         }
         updateHeightOptions();
         formatDataInfo();
+        validateFormState();
     };
     // 改变塔筒
     const changeTowerNum = (e, options, index) => {
@@ -406,13 +414,14 @@
             if (!parentItem.hubHeight) {
                 errors.push({ type: 'PARENT', index: parentIndex });
             }
-            console.log('parentItem', parentItem);
+            console.log('parentItem', parentItem.columns);
 
             // 验证子级dataInfo
             parentItem.dataInfo.forEach((childItem, childIndex) => {
+                console.log('childItem', childItem);
                 const emptyFields = Object.entries(childItem)
                     .filter(([key]) => {
-                        const column = props.columns.find((c) => c.dataIndex === key);
+                        const column = parentItem.columns.find((c) => c.dataIndex === key);
                         return column?.required !== false;
                     })
                     .filter(([_, value]) => !value && value !== 0)
@@ -428,7 +437,7 @@
             });
             const filterWeight1Datas = parentItem.dataInfo.filter((item) => item.weight1);
             if (
-                parentItem.hubHeight > 120 &&
+                parentItem.hubHeight > 140 &&
                 filterWeight1Datas.length == parentItem.dataInfo.length
             ) {
                 const checkResult = validateWeight1Order(parentItem.dataInfo);
@@ -476,7 +485,7 @@
     // 失去焦点
     const handleBlur = (event, parentIndex, childIndex, field) => {
         console.log(event, parentIndex, childIndex, field);
-        const index = props.columns.findIndex((col) => col.dataIndex === field);
+        const index = formState.value[parentIndex]['columns'].findIndex((col) => col.dataIndex === field);
         console.log(index, formState.value[parentIndex], formState.value[parentIndex]['hubHeight']);
         console.log(
             formState.value[parentIndex].dataInfo[childIndex][field],
@@ -522,7 +531,7 @@
             }
 
             // 获取可编辑列配置
-            const colKeys = props.columns.filter((col) => col.required).map((col) => col.dataIndex);
+            const colKeys = formState.value[parentIndex]['columns'].filter((col) => col.required).map((col) => col.dataIndex);
 
             const startColIndex = colKeys.indexOf(startColKey);
 
@@ -728,6 +737,9 @@
         }
         .cell-wrapper {
             position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
             // height: 50px;
         }
         .error-input {
@@ -736,9 +748,9 @@
         .error-tip {
             color: #ff4d4f;
             font-size: 12px;
-            position: absolute;
+            // position: absolute;
             // bottom: -18px;
-            left: 0;
+            // left: 0;
         }
         :deep(.error-select .ant-select-selector) {
             border-color: #ff4d4f !important;

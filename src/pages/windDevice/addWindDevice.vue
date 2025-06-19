@@ -345,7 +345,12 @@
                 <img src="@/assets/img/detail-title.png" alt="" />
                 风机相关重量
             </h4>
-            <wind-weight :desc="'第1节为塔筒最顶端，依次往下类推'" :columns="WIND_WEIGHT" windType="weight" ref="windWeightRef"></wind-weight>
+            <wind-weight
+                :desc="'第1节为塔筒最顶端，依次往下类推'"
+                :columns="WIND_WEIGHT"
+                windType="weight"
+                ref="windWeightRef"
+            ></wind-weight>
         </div>
         <!--  塔筒荷载-->
         <div class="add-wind-weight">
@@ -529,6 +534,8 @@
                             ? towerBottomLoadList
                             : [],
                 };
+                console.log('data', data);
+                return false;
                 let res = !route.query.id
                     ? await createWindDevice(data)
                     : await updateWindDevice(data);
@@ -622,15 +629,16 @@
                 // 风机重量数据
                 if (res.data.towerBarrelList) {
                     const formatColumns = (WIND_WEIGHT, height) => {
-                        const newColumns = [...WIND_WEIGHT]
+                        console.log('height', height);
+                        const newColumns = JSON.parse(JSON.stringify(WIND_WEIGHT));
                         for (let index = 0; index < newColumns.length; index++) {
                             const column = newColumns[index];
                             if (column.dataIndex == 'weight1' || column.dataIndex == 'weight2') {
-                                column.required = height > 120;
+                                column.required = height > 140;
                             }
                         }
                         return newColumns;
-                    }
+                    };
                     let weightData = res.data.towerBarrelList.map((barrel) => ({
                         num: barrel.dataInfo.length - 1,
                         hubHeight: barrel.hubHeight,
@@ -641,6 +649,7 @@
                         })),
                         columns: formatColumns(WIND_WEIGHT, barrel.hubHeight),
                     }));
+                    console.log('数据呢', weightData);
                     windWeightRef.value.updateData(weightData);
                 }
 
