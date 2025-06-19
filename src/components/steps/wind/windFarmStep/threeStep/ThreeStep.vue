@@ -97,7 +97,7 @@
         },
         {
             name: '混塔塔筒单价',
-            dataIndex: 'towerBarrelUnitPrice1',
+            dataIndex: 'mixTowerBarrelUnitPrice',
             unit: '元/kW',
             default: 800,
             price: null,
@@ -711,7 +711,7 @@
                     ele.show = !sessionStorage.getItem('preferHubHeight') || sessionStorage.getItem('preferHubHeight') <= 140;
                 }
                 // 混塔塔筒单价，倾向轮毂高度大于140，需要展示出来
-                if (ele.dataIndex == 'towerBarrelUnitPrice1') {
+                if (ele.dataIndex == 'mixTowerBarrelUnitPrice') {
                     ele.show = sessionStorage.getItem('preferHubHeight') > 140;
                 }
                 if (eleIndex == dataSource.value.length - 1) {
