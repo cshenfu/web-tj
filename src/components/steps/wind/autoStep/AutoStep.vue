@@ -772,6 +772,11 @@
         // }
 
         preferHubHeightOptions.value = val.hubHeightList;
+        if (val?.height) {
+            formState.value.preferHubHeight = val.height;
+        } else {
+            formState.value.preferHubHeight = null;
+        }
     };
     // 自定义验证逻辑
     const customValidate = () => {
@@ -1404,8 +1409,8 @@
                                 formState.value.anemometerTowerFile,
                             );
                             anemometerTowerFileRef.value.recordPointList(
-                                formState.value.cftPointList
-                                    ? JSON.parse(formState.value.cftPointList)
+                                infos.cftPointList
+                                    ? JSON.parse(infos.cftPointList)
                                     : [],
                             );
                         });
