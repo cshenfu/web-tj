@@ -1404,8 +1404,8 @@
                                 formState.value.anemometerTowerFile,
                             );
                             anemometerTowerFileRef.value.recordPointList(
-                                formState.value.cftPointList
-                                    ? JSON.parse(formState.value.cftPointList)
+                                infos.cftPointList
+                                    ? JSON.parse(infos.cftPointList)
                                     : [],
                             );
                         });
