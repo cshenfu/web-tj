@@ -122,43 +122,54 @@ const WIND_WEIGHT =[
         dataIndex: 'barrelSeq',
         width: 200,
         required: false,
+        formTypes:'fixedName',
     },
     {
         title: '重量(kg)',
         dataIndex: 'weight',
         placeholder: '请输入重量(kg)',
-        required: false,
+        required: true,
+        formTypes:'input',
         width: 230,
+        desc: '系统自动计算',
+        dataType: 'number'
     },
     {
         title: '塔筒材料',
-        dataIndex: 'weight1',
+        dataIndex: 'material',
         placeholder: '请选择塔筒材料',
         required: false,
+        formTypes: 'select',
         width: 150,
     },
     {
         title: '塔筒壁厚(mm)',
-        dataIndex: 'weight2',
+        dataIndex: 'thickness',
         placeholder: '请输入塔筒壁厚(kg)',
         required: false,
+        formTypes: 'input',
         width: 200,
         min: 10,
         max: 1000,
+        dataType: 'number'
     },
     {
         title: '塔筒高度(m)',
         dataIndex: 'barrelHeight',
         placeholder: '请输入塔筒高度(m)',
         required: true,
+        formTypes: 'input',
         width: 200,
+        dataType: 'number'
     },
     {
         title: '中心位置(m)',
         dataIndex: 'centerPosition',
         placeholder: '请输入中心位置(m)',
         required: true,
+        formTypes: 'input',
         width: 200,
+        dataType: 'number'
     },
     // {
     //     title: '重心处外径(m)',
@@ -179,14 +190,18 @@ const WIND_WEIGHT =[
         dataIndex: 'outsideDiameter',
         placeholder: '请输入底外径(m)',
         required: true,
+        formTypes: 'input',
         width: 200,
+        dataType: 'number'
     },
     {
         title: '顶外径(m)',
         dataIndex: 'insideDiameter',
         placeholder: '请输入顶外径(m)',
         required: true,
+        formTypes: 'input',
         width: 200,
+        dataType: 'number'
     },
 ]
 // 新增塔筒荷载
@@ -196,6 +211,7 @@ const LOAD_COLUMN= [
         dataIndex: 'towerLoadType',
         width: 200,
         required: false,
+        formTypes: 'fixedName',
     },
     {
         title: 'Fx或Fr(kN)',
@@ -288,11 +304,11 @@ const LOAD_TYPE_MAP = {
     },
     {
         title: '塔筒材料',
-        dataIndex: 'weight1',
+        dataIndex: 'material',
     },
     {
         title: '塔筒壁厚(mm)',
-        dataIndex: 'weight2',
+        dataIndex: 'thickness',
     },
     {
         title: '轮机/塔筒高度(m)',

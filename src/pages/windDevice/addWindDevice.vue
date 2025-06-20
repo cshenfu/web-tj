@@ -254,7 +254,7 @@
                 <a-col :span="8">
                     <a-form-item
                         label="发电机额定功率"
-                        name="airDensity"
+                        name="ratedPowerOfGenerator"
                         :rules="[
                             {
                                 required: true,
@@ -264,7 +264,7 @@
                     >
                         <a-input-number
                             style="width: 100%"
-                            v-model:value="formState.power"
+                            v-model:value="formState.ratedPowerOfGenerator"
                             placeholder="请输入"
                             :min="0.5"
                             :max="1.3"
@@ -478,7 +478,7 @@
         maxLiveEnvTemperature: 50,
         minOperateTemperature: -30,
         maxOperateTemperature: 40,
-        power: '', // 发电机额定功率
+        ratedPowerOfGenerator: '', // 发电机额定功率
         airDensity: '', //空气密度
     });
     // 功率曲线
@@ -503,7 +503,7 @@
                     hubHeight: m.hubHeight,
                     dataInfo: m.dataInfo.map((n, index) => {
                         return {
-                            ...convertValuesToNumbers(n),
+                            ...convertValuesToNumbers(n, ['weight','material','thickness']),
                             barrelSeq: index,
                         };
                     }),
@@ -582,7 +582,12 @@
         Object.keys(obj).forEach((key) => {
             // 特殊字段保留原始类型
             if (preservedKeys.includes(key)) {
-                numericObj[key] = obj[key];
+                const customKey = {
+                    'weight': null,
+                    'material': 'Q335',
+                    'thickness': 0.033
+                }
+                numericObj[key] = obj[key] ? (key == 'weight' ? Number(obj[key]) : obj[key]) : customKey[key];
             }
             // 其他字段转换数字
             else {
@@ -678,6 +683,7 @@
 
         formState.value.deviceModel = val.description || val.Description;
         formState.value.airDensity = val.performance.airDensity || val.performance.AirDensity;
+        formState.value.ratedPowerOfGenerator = val.performance.ratedPowerOfGenerator || val.performance.GeneratorRating;
         formState.value.wheelDiameter = val.rotorDiameter || val.RotorDiameter;
         formState.value.manufacturer = val.manufacturerName || val.ManufacturerName;
         let speedData = (val.performance?.dataTable || val.performance?.DataTable).map((m) => {
