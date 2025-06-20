@@ -67,7 +67,12 @@
                             :style="{
                                 height:
                                     errorState.visible &&
-                                    errorState.errors.findIndex((ele) => ele.type == 'CHILD' && ele.parentIndex == parentIndex && ele.childIndex == index) > -1
+                                    errorState.errors.findIndex(
+                                        (ele) =>
+                                            ele.type == 'CHILD' &&
+                                            ele.parentIndex == parentIndex &&
+                                            ele.childIndex == index,
+                                    ) > -1
                                         ? '50px'
                                         : 'auto',
                             }"
@@ -198,7 +203,6 @@
             value: 180,
             disabled: false,
         },
-        
     ]);
     const TOWER_NUMBER = ref([
         {
@@ -263,12 +267,12 @@
                         data.weight2 = '';
                     }
                 } else {
-                    data.weight1 = '/'
+                    data.weight1 = '/';
                     data.weight2 = '/';
                 }
             });
         });
-        console.log(formatFormState, '最后处理完的')
+        console.log(formatFormState, '最后处理完的');
         formState.value = [...formatFormState];
         console.log(formState.value, 'formState.value');
     };
@@ -485,7 +489,9 @@
     // 失去焦点
     const handleBlur = (event, parentIndex, childIndex, field) => {
         console.log(event, parentIndex, childIndex, field);
-        const index = formState.value[parentIndex]['columns'].findIndex((col) => col.dataIndex === field);
+        const index = formState.value[parentIndex]['columns'].findIndex(
+            (col) => col.dataIndex === field,
+        );
         console.log(index, formState.value[parentIndex], formState.value[parentIndex]['hubHeight']);
         console.log(
             formState.value[parentIndex].dataInfo[childIndex][field],
@@ -531,7 +537,9 @@
             }
 
             // 获取可编辑列配置
-            const colKeys = formState.value[parentIndex]['columns'].filter((col) => col.required).map((col) => col.dataIndex);
+            const colKeys = formState.value[parentIndex]['columns']
+                .filter((col) => col.required)
+                .map((col) => col.dataIndex);
 
             const startColIndex = colKeys.indexOf(startColKey);
 
