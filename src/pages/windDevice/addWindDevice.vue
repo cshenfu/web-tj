@@ -638,7 +638,7 @@
                         const newColumns = JSON.parse(JSON.stringify(WIND_WEIGHT));
                         for (let index = 0; index < newColumns.length; index++) {
                             const column = newColumns[index];
-                            if (column.dataIndex == 'weight1' || column.dataIndex == 'weight2') {
+                            if (column.dataIndex == 'material' || column.dataIndex == 'thickness') {
                                 column.required = height > 140;
                             }
                         }
