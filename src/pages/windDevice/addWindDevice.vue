@@ -1,6 +1,6 @@
 <template>
     <div class="add-wind-device">
-        <div class="decive-detail-bread"><span @click="goBack">风机设备</span> > 新增设备</div>
+        <div class="decive-detail-bread"><span @click="goBack">风机设备</span> > {{route.query.type ? '设备编辑' : '新增设备'}}</div>
         <h4 class="content-title">
             <img src="@/assets/img/detail-title.png" alt="" />
             基本信息
@@ -254,22 +254,20 @@
                 <a-col :span="8">
                     <a-form-item
                         label="发电机额定功率"
-                        name="airDensity"
+                        name="ratedPowerOfGenerator"
                         :rules="[
                             {
-                                required: true,
+                                required: false,
                                 trigger: 'blur',
                             },
                         ]"
                     >
                         <a-input-number
                             style="width: 100%"
-                            v-model:value="formState.power"
+                            v-model:value="formState.ratedPowerOfGenerator"
                             placeholder="请输入"
-                            :min="0.5"
-                            :max="1.3"
-                            :precision="1"
                             addon-after="kW"
+                            @blur="() => blurCheckRatedPower()"
                         >
                         </a-input-number>
                     </a-form-item>
@@ -345,7 +343,12 @@
                 <img src="@/assets/img/detail-title.png" alt="" />
                 风机相关重量
             </h4>
-            <wind-weight :desc="'第1节为塔筒最顶端，依次往下类推'" :columns="WIND_WEIGHT" windType="weight" ref="windWeightRef"></wind-weight>
+            <wind-weight
+                :desc="'第1节为塔筒最顶端，依次往下类推'"
+                :columns="WIND_WEIGHT"
+                windType="weight"
+                ref="windWeightRef"
+            ></wind-weight>
         </div>
         <!--  塔筒荷载-->
         <div class="add-wind-weight">
@@ -454,6 +457,12 @@
             operatingTempState.isFocus = false;
         }
     };
+    // 要求发电机额定功率要大于等于额定功率
+    const blurCheckRatedPower = () => {
+        if (formState.value.ratedPowerOfGenerator && formState.value.ratedPower && formState.value.ratedPowerOfGenerator < formState.value.ratedPower) {
+            formState.value.ratedPowerOfGenerator = formState.value.ratedPower;
+        }
+    }
     // 是否显示高级参数
     let showMoreKey = ref(false);
     const windDeviceForm = ref(null);
@@ -473,7 +482,7 @@
         maxLiveEnvTemperature: 50,
         minOperateTemperature: -30,
         maxOperateTemperature: 40,
-        power: '', // 发电机额定功率
+        ratedPowerOfGenerator: null, // 发电机额定功率
         airDensity: '', //空气密度
     });
     // 功率曲线
@@ -498,7 +507,7 @@
                     hubHeight: m.hubHeight,
                     dataInfo: m.dataInfo.map((n, index) => {
                         return {
-                            ...convertValuesToNumbers(n),
+                            ...convertValuesToNumbers(n, ['weight','material','tmm']),
                             barrelSeq: index,
                         };
                     }),
@@ -529,6 +538,8 @@
                             ? towerBottomLoadList
                             : [],
                 };
+                console.log('data', data);
+                // return false;
                 let res = !route.query.id
                     ? await createWindDevice(data)
                     : await updateWindDevice(data);
@@ -575,7 +586,12 @@
         Object.keys(obj).forEach((key) => {
             // 特殊字段保留原始类型
             if (preservedKeys.includes(key)) {
-                numericObj[key] = obj[key];
+                const customKey = {
+                    'weight': null,
+                    'material': 'Q355',
+                    'tmm': 0.033
+                }
+                numericObj[key] = obj[key] ? (key == 'weight' ? Number(obj[key]) : obj[key]) : customKey[key];
             }
             // 其他字段转换数字
             else {
@@ -622,15 +638,16 @@
                 // 风机重量数据
                 if (res.data.towerBarrelList) {
                     const formatColumns = (WIND_WEIGHT, height) => {
-                        const newColumns = [...WIND_WEIGHT]
+                        console.log('height', height);
+                        const newColumns = JSON.parse(JSON.stringify(WIND_WEIGHT));
                         for (let index = 0; index < newColumns.length; index++) {
                             const column = newColumns[index];
-                            if (column.dataIndex == 'weight1' || column.dataIndex == 'weight2') {
-                                column.required = height > 120;
+                            if (column.dataIndex == 'material' || column.dataIndex == 'thickness') {
+                                column.required = height > 140;
                             }
                         }
                         return newColumns;
-                    }
+                    };
                     let weightData = res.data.towerBarrelList.map((barrel) => ({
                         num: barrel.dataInfo.length - 1,
                         hubHeight: barrel.hubHeight,
@@ -641,6 +658,7 @@
                         })),
                         columns: formatColumns(WIND_WEIGHT, barrel.hubHeight),
                     }));
+                    console.log('数据呢', weightData);
                     windWeightRef.value.updateData(weightData);
                 }
 
@@ -654,6 +672,7 @@
                                 towerLoadType: convertLoadType(info.towerLoadType),
                             };
                         }),
+                        columns: LOAD_COLUMN,
                     }));
 
                     loadColumnRef.value.updateData(towerBottomLoadList);
@@ -669,6 +688,7 @@
 
         formState.value.deviceModel = val.description || val.Description;
         formState.value.airDensity = val.performance.airDensity || val.performance.AirDensity;
+        formState.value.ratedPowerOfGenerator = val.performance.ratedPowerOfGenerator || val.performance.GeneratorRating;
         formState.value.wheelDiameter = val.rotorDiameter || val.RotorDiameter;
         formState.value.manufacturer = val.manufacturerName || val.ManufacturerName;
         let speedData = (val.performance?.dataTable || val.performance?.DataTable).map((m) => {

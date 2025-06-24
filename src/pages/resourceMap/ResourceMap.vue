@@ -585,9 +585,12 @@
         let imageURL3 =
             'http://t0.tianditu.gov.cn/ibo_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=cia&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=429657aadca28e2e467243852a0b388d';
         let lay3 = new T.TileLayer.TDT(imageURL3, { minZoom: 1, maxZoom: 18 });
+        let imageURL4 = 'http://localhost:8080/geoserver/weather/wms?service=WMS&version=1.1.0&request=GetMap&layers=weather%3Aweather_43S_20230101-20240101&bbox=71.68045058053528%2C31.964594535201293%2C78.31954941946474%2C40.03876708123152&width=631&height=768&srs=EPSG%3A4326&format=image%2Fpng%3B%20mode%3D8bit'
+        let lay4 = new T.TileLayer(imageURL4, { minZoom: 1, maxZoom: 18 });
         map.addLayer(lay);
         map.addLayer(lay2);
         map.addLayer(lay3);
+        // map.addLayer(lay4);
         customGetGeoJsonData(geo_center_points).then((res) => { 
             console.log(res)
             const icon = new T.Icon({

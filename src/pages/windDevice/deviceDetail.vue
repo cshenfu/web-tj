@@ -82,7 +82,7 @@
                 <a-col :span="6">
                     <span>发电机额定功率</span>
                     <p>
-                        {{ devicePowerInfo?.power }}
+                        {{ devicePowerInfo?.ratedPowerOfGenerator }}
                     </p>
                 </a-col>
                 <a-col :span="6">
