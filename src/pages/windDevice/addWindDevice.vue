@@ -626,6 +626,7 @@
                     { ...formState.value },
                 );
                 formState.value.id = res.data.id;
+                formState.value.deviceCode = res.data.deviceCode;
                 // 功率曲线数据
                 if (res.data.powerThrustCurveList) {
                     let powerThrustCurveList = res.data.powerThrustCurveList;
