@@ -93,6 +93,7 @@
                             />
                             <a-select
                                 v-if="
+                                    column &&
                                     column.formTypes == 'select' &&
                                     !changeDisabled(column, record, index, item, parentIndex)
                                 "
@@ -111,23 +112,25 @@
                                 v-if="changeDisabled(column, record, index, item, parentIndex)"
                                 class="desc-tip"
                                 >{{
-                                    column.dataIndex == 'weight'
+                                    column && column.dataIndex == 'weight'
                                         ? column.desc || column.placeholder
-                                        : column.dataIndex !== 'barrelSeq'
+                                        : column && column.dataIndex !== 'barrelSeq'
                                           ? '/'
                                           : ''
                                 }}</span
                             >
                             <div
-                                v-if="hasError(parentIndex, index, column.dataIndex)"
+                                v-if="hasError(parentIndex, index, column ? column.dataIndex : 0)"
                                 class="error-tip"
                             >
                                 <!-- {{ column.placeholder || '该字段必填' }} -->
                                 {{ getFieldErrorMessage(parentIndex, index, column.dataIndex) }}
                             </div>
-                            <span style="font-size: 12px" v-if="column.formTypes === 'fixedName'">{{
-                                record[column.dataIndex]
-                            }}</span>
+                            <span
+                                style="font-size: 12px"
+                                v-if="column && column.formTypes === 'fixedName'"
+                                >{{ record[column.dataIndex] }}</span
+                            >
                         </div>
                     </template>
                 </a-table>
@@ -269,7 +272,7 @@
         const formatFormState = JSON.parse(JSON.stringify(formState.value));
         formatFormState.forEach((item) => {
             item.columns.forEach((column) => {
-                if (column.dataIndex == 'material' || column.dataIndex == 'thickness') {
+                if (column.dataIndex == 'material' || column.dataIndex == 'tmm') {
                     column.required = item.hubHeight > 140;
                 }
             });
@@ -280,12 +283,12 @@
                     // if (data.material == '/') {
                     //     data.material = null;
                     // }
-                    // if (data.thickness == '/') {
-                    //     data.thickness = '';
+                    // if (data.tmm == '/') {
+                    //     data.tmm = '';
                     // }
                 } else {
                     data.material = null;
-                    data.thickness = null;
+                    data.tmm = null;
                 }
             });
         });
@@ -314,21 +317,23 @@
     // 初始化是否禁用
     const changeDisabled = (column, record, index, partent, parentIndex) => {
         // console.log(partent,parentIndex,'我就是看看', column.dataIndex, record, index);
-        if (column.dataIndex == 'weight' && index !== 0) {
-            return true;
-        }
-        if (partent.hubHeight > 140) {
-            if (
-                (column.dataIndex == 'material' && index == 0) ||
-                (column.dataIndex == 'thickness' && index == 0)
-            ) {
+        if (column) {
+            if (column.dataIndex == 'weight' && index !== 0) {
                 return true;
             }
-        }
-        if (partent.hubHeight <= 140) {
-            // console.log(column.dataIndex, '我就是看看ssssss');
-            if (column.dataIndex == 'material' || column.dataIndex == 'thickness') {
-                return true;
+            if (partent.hubHeight > 140) {
+                if (
+                    (column.dataIndex == 'material' && index == 0) ||
+                    (column.dataIndex == 'tmm' && index == 0)
+                ) {
+                    return true;
+                }
+            }
+            if (partent.hubHeight <= 140) {
+                // console.log(column.dataIndex, '我就是看看ssssss');
+                if (column.dataIndex == 'material' || column.dataIndex == 'tmm') {
+                    return true;
+                }
             }
         }
         return false;
@@ -376,7 +381,7 @@
             errors: [],
         };
         validateFormState();
-        console.log(errorState.value, '错误情况')
+        console.log(errorState.value, '错误情况');
         if (errorState.value.errors.length > 0) return;
         updateHeightOptions();
         // 获取所有已选的高度值
@@ -413,11 +418,14 @@
         if (!Array.isArray(arr)) {
             throw new Error('输入必须是一个数组');
         }
-        if (arr.filter((ele) => ele.material == 'Q335').length == arr.length || arr.filter((ele) => ele.material == 'C80').length == arr.length) {
+        if (
+            arr.filter((ele) => ele.material == 'Q355').length == arr.length ||
+            arr.filter((ele) => ele.material == 'C80').length == arr.length
+        ) {
             return false;
         }
 
-        let hasSwitched = false; // 标记是否已经从 Q335 切换到 C80
+        let hasSwitched = false; // 标记是否已经从 Q355 切换到 C80
         let previousValue = null; // 记录前一个值
 
         for (const item of arr) {
@@ -429,8 +437,8 @@
             const currentValue = item.material;
 
             // 检查值是否有效
-            if (currentValue !== 'Q335' && currentValue !== 'C80') {
-                throw new Error('material 的值只能是 Q335 或 C80');
+            if (currentValue !== 'Q355' && currentValue !== 'C80') {
+                throw new Error('material 的值只能是 Q355 或 C80');
             }
 
             // 如果是第一个元素，只需记录值
@@ -447,11 +455,11 @@
                 }
             } else {
                 // 如果还没切换过
-                if (currentValue === 'C80' && previousValue === 'Q335') {
-                    // 从 Q335 切换到 C80
+                if (currentValue === 'C80' && previousValue === 'Q355') {
+                    // 从 Q355 切换到 C80
                     hasSwitched = true;
-                } else if (currentValue === 'Q335' && previousValue === 'C80') {
-                    // 出现 C80 在 Q335 前面的情况
+                } else if (currentValue === 'Q355' && previousValue === 'C80') {
+                    // 出现 C80 在 Q355 前面的情况
                     return false;
                 }
                 // 其他情况继续检查
@@ -481,7 +489,9 @@
                 errors.push({
                     title: '材料分布错误',
                     location: `${valName} - 第${changeIndex + 1}节`,
-                    description: `材料从 ${materials[changeIndex - 1]} 变为 ${materials[changeIndex]}`,
+                    description: `材料从 ${materials[changeIndex - 1]} 变为 ${
+                        materials[changeIndex]
+                    }`,
                     expected: '只允许一次材料变化（Q355→C80 或 C80→Q355）',
                     field: 'material',
                 });
@@ -524,7 +534,7 @@
                     if (key === 'weight' && childIndex !== 0) {
                         return false;
                     }
-                    if ((key === 'material' || key === 'thickness') && childIndex === 0) {
+                    if ((key === 'material' || key === 'tmm') && childIndex === 0) {
                         return false;
                     }
                     if (isRequired && (value === undefined || value === null || value === '')) {
@@ -584,7 +594,7 @@
     //                 .filter(([key]) => {
     //                     let column = null;
     //                     if (childIndex == 0) {
-    //                         column = parentItem.columns.find((c) => c.dataIndex === key && (key != 'material' || key == 'thickness'));
+    //                         column = parentItem.columns.find((c) => c.dataIndex === key && (key != 'material' || key == 'tmm'));
     //                     } else {
     //                         column = parentItem.columns.find((c) => c.dataIndex === key && key != 'weight');
     //                     }
@@ -678,7 +688,7 @@
         // 数字类型若输入非数字，则清空
         if (formState.value[parentIndex]['columns'][index]['dataType'] === 'number') {
             if (isNaN(Number(formState.value[parentIndex].dataInfo[childIndex][field]))) {
-                formState.value[parentIndex].dataInfo[childIndex][field] = null
+                formState.value[parentIndex].dataInfo[childIndex][field] = null;
                 return false;
             }
         }

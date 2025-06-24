@@ -1,6 +1,6 @@
 <template>
     <div class="add-wind-device">
-        <div class="decive-detail-bread"><span @click="goBack">风机设备</span> > 新增设备</div>
+        <div class="decive-detail-bread"><span @click="goBack">风机设备</span> > {{route.query.type ? '设备编辑' : '新增设备'}}</div>
         <h4 class="content-title">
             <img src="@/assets/img/detail-title.png" alt="" />
             基本信息
@@ -257,7 +257,7 @@
                         name="ratedPowerOfGenerator"
                         :rules="[
                             {
-                                required: true,
+                                required: false,
                                 trigger: 'blur',
                             },
                         ]"
@@ -266,10 +266,8 @@
                             style="width: 100%"
                             v-model:value="formState.ratedPowerOfGenerator"
                             placeholder="请输入"
-                            :min="0.5"
-                            :max="1.3"
-                            :precision="1"
                             addon-after="kW"
+                            @blur="() => blurCheckRatedPower()"
                         >
                         </a-input-number>
                     </a-form-item>
@@ -459,6 +457,12 @@
             operatingTempState.isFocus = false;
         }
     };
+    // 要求发电机额定功率要大于等于额定功率
+    const blurCheckRatedPower = () => {
+        if (formState.value.ratedPowerOfGenerator && formState.value.ratedPower && formState.value.ratedPowerOfGenerator < formState.value.ratedPower) {
+            formState.value.ratedPowerOfGenerator = formState.value.ratedPower;
+        }
+    }
     // 是否显示高级参数
     let showMoreKey = ref(false);
     const windDeviceForm = ref(null);
@@ -478,7 +482,7 @@
         maxLiveEnvTemperature: 50,
         minOperateTemperature: -30,
         maxOperateTemperature: 40,
-        ratedPowerOfGenerator: '', // 发电机额定功率
+        ratedPowerOfGenerator: null, // 发电机额定功率
         airDensity: '', //空气密度
     });
     // 功率曲线
@@ -503,7 +507,7 @@
                     hubHeight: m.hubHeight,
                     dataInfo: m.dataInfo.map((n, index) => {
                         return {
-                            ...convertValuesToNumbers(n, ['weight','material','thickness']),
+                            ...convertValuesToNumbers(n, ['weight','material','tmm']),
                             barrelSeq: index,
                         };
                     }),
@@ -535,7 +539,7 @@
                             : [],
                 };
                 console.log('data', data);
-                return false;
+                // return false;
                 let res = !route.query.id
                     ? await createWindDevice(data)
                     : await updateWindDevice(data);
@@ -584,8 +588,8 @@
             if (preservedKeys.includes(key)) {
                 const customKey = {
                     'weight': null,
-                    'material': 'Q335',
-                    'thickness': 0.033
+                    'material': 'Q355',
+                    'tmm': 0.033
                 }
                 numericObj[key] = obj[key] ? (key == 'weight' ? Number(obj[key]) : obj[key]) : customKey[key];
             }
@@ -668,6 +672,7 @@
                                 towerLoadType: convertLoadType(info.towerLoadType),
                             };
                         }),
+                        columns: LOAD_COLUMN,
                     }));
 
                     loadColumnRef.value.updateData(towerBottomLoadList);

@@ -144,7 +144,7 @@ const WIND_WEIGHT =[
     },
     {
         title: '塔筒壁厚(mm)',
-        dataIndex: 'thickness',
+        dataIndex: 'tmm',
         placeholder: '请输入塔筒壁厚(kg)',
         required: false,
         formTypes: 'input',
@@ -187,7 +187,7 @@ const WIND_WEIGHT =[
     // },
     {
         title: '底外径(m)',
-        dataIndex: 'outsideDiameter',
+        dataIndex: 'dxMm',
         placeholder: '请输入底外径(m)',
         required: true,
         formTypes: 'input',
@@ -196,7 +196,7 @@ const WIND_WEIGHT =[
     },
     {
         title: '顶外径(m)',
-        dataIndex: 'insideDiameter',
+        dataIndex: 'dsMm',
         placeholder: '请输入顶外径(m)',
         required: true,
         formTypes: 'input',
@@ -219,6 +219,7 @@ const LOAD_COLUMN= [
         width: 200,
         placeholder: '请输入Fx或Fr(kN)',
         required: true,
+        formTypes: 'input',
     },
     {
         title: 'Fy(kN)',
@@ -226,6 +227,7 @@ const LOAD_COLUMN= [
         width: 200,
         placeholder: '请输入Fy(kN)',
         required: true,
+        formTypes: 'input',
     },
     {
         title: 'Fz(kN)',
@@ -233,6 +235,7 @@ const LOAD_COLUMN= [
         width: 200,
         placeholder: '请输入Fz(kN)',
         required: true,
+        formTypes: 'input',
     },
 
     {
@@ -241,6 +244,7 @@ const LOAD_COLUMN= [
         width: 200,
         placeholder: '请输入Mx或Mr(kNm)',
         required: true,
+        formTypes: 'input',
     },
     {
         title: 'My(kNm)',
@@ -248,6 +252,7 @@ const LOAD_COLUMN= [
         width: 200,
         placeholder: '请输入My(kNm)',
         required: true,
+        formTypes: 'input',
     },
     {
         title: 'Mz(kNm)',
@@ -255,6 +260,7 @@ const LOAD_COLUMN= [
         width: 200,
         placeholder: '请输入Mz(kNm)',
         required: true,
+        formTypes: 'input',
     },
 ]
 // ICE等级
@@ -279,8 +285,8 @@ const ICEOPTIONS = [
 ]
 // 塔筒材料
 const TOWER_TUBE_MATERIAL = [{
-    label: 'Q335',
-    value: 'Q335'
+    label: 'Q355',
+    value: 'Q355'
 }, {
     label: 'C80',
     value: 'C80'
@@ -308,7 +314,7 @@ const LOAD_TYPE_MAP = {
     },
     {
         title: '塔筒壁厚(mm)',
-        dataIndex: 'thickness',
+        dataIndex: 'tmm',
     },
     {
         title: '轮机/塔筒高度(m)',
@@ -328,11 +334,11 @@ const LOAD_TYPE_MAP = {
     },
     {
         title: '底外径(m)',
-        dataIndex: 'outsideDiameter',
+        dataIndex: 'dxMm',
     },
     {
         title: '顶外径(m)',
-        dataIndex: 'insideDiameter',
+        dataIndex: 'dsMm',
     },
     {
         title: '弹性模量E(N/m2)',
