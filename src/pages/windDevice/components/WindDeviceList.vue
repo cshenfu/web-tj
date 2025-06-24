@@ -114,7 +114,7 @@
                     <span
                         @click="
                             downloadFile(
-                                'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/template/%E9%A3%8E%E6%9C%BA%E8%AE%BE%E5%A4%87%E5%BD%95%E5%85%A5%E6%A8%A1%E6%9D%BF.xlsx',
+                                templatePath['device'],
                             )
                         "
                         >下载模板
@@ -141,6 +141,7 @@
     import { parseWTGXML, readFileAsText } from '@/utils/readWtgFile';
     import { message } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
+    import { templatePath } from '@/assets/js/static.js';
     const props = defineProps({
         draftListTotal: {
             type: Number,
