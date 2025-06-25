@@ -324,14 +324,14 @@ const LOAD_TYPE_MAP = {
         title: '中心位置(m)',
         dataIndex: 'centerPosition',
     },
-    {
-        title: '重心处外径(m)',
-        dataIndex: 'outsideDiameter',
-    },
-    {
-        title: '重心处内径(m)',
-        dataIndex: 'insideDiameter',
-    },
+    // {
+    //     title: '重心处外径(m)',
+    //     dataIndex: 'outsideDiameter',
+    // },
+    // {
+    //     title: '重心处内径(m)',
+    //     dataIndex: 'insideDiameter',
+    // },
     {
         title: '底外径(m)',
         dataIndex: 'dxMm',

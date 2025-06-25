@@ -589,7 +589,7 @@
                 const customKey = {
                     'weight': null,
                     'material': 'Q355',
-                    'tmm': 0.033
+                    'tmm': 33
                 }
                 numericObj[key] = obj[key] ? (key == 'weight' ? Number(obj[key]) : obj[key]) : customKey[key];
             }
