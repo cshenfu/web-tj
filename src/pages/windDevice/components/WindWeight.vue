@@ -268,6 +268,7 @@
 
     const isWindWeight = ref(0);
 
+    // 处理表头是否必填
     const formatDataInfo = () => {
         const formatFormState = JSON.parse(JSON.stringify(formState.value));
         formatFormState.forEach((item) => {
@@ -276,25 +277,8 @@
                     column.required = item.hubHeight > 140;
                 }
             });
-            console.log(item.columns);
-            item.dataInfo.forEach((data) => {
-                // 超过140属于混塔
-                if (item.hubHeight > 140) {
-                    // if (data.material == '/') {
-                    //     data.material = null;
-                    // }
-                    // if (data.tmm == '/') {
-                    //     data.tmm = '';
-                    // }
-                } else {
-                    data.material = null;
-                    data.tmm = null;
-                }
-            });
         });
-        console.log(formatFormState, '最后处理完的');
         formState.value = [...formatFormState];
-        console.log(formState.value, 'formState.value');
     };
     // 选择是否有数据
     const changeIsWindWeight = (e) => {
@@ -330,7 +314,6 @@
                 }
             }
             if (partent.hubHeight <= 140) {
-                // console.log(column.dataIndex, '我就是看看ssssss');
                 if (column.dataIndex == 'material' || column.dataIndex == 'tmm') {
                     return true;
                 }
@@ -541,7 +524,6 @@
                         }
                     }
                     if (isRequired && (value === undefined || value === null || value === '')) {
-                        console.log(props.windType, parentItem)
                         errors.push({
                             title: '字段未填写',
                             location: sectionName,
@@ -561,19 +543,12 @@
                 filterMaterialDatas.length == parentItem.dataInfo.length - 1
             ) {
                 const checkResult = validateMaterialOrder(filterMaterialDatas);
-                console.log('checkResult', checkResult);
                 if (!checkResult) {
                     errors.push({ type: 'PARENT', index: parentIndex });
                 }
             }
         });
-        console.log('进入验证', errors);
-
-        // 附加塔筒重量类校验（材料、厚度等）
-        // if (errors.length === 0 && props.windType === 'weight') {
-        //     const towerErrors = validateTowerForm();
-        //     errors.push(...towerErrors);
-        // }
+        console.log('错误字段验证', errors);
 
         // 更新错误状态
         errorState.value = {
@@ -582,68 +557,6 @@
         };
         return errors;
     };
-    // const validateFormState = () => {
-    //     const errors = [];
-    //     if (!isWindWeight.value) return errors;
-    //     formState.value.forEach((parentItem, parentIndex) => {
-    //         if (!parentItem.hubHeight) {
-    //             errors.push({ type: 'PARENT', index: parentIndex });
-    //         }
-    //         console.log('parentItem', parentItem.columns);
-
-    //         // 验证子级dataInfo
-    //         parentItem.dataInfo.forEach((childItem, childIndex) => {
-    //             console.log('childItem', childItem, parentItem.columns, childIndex);
-    //             const emptyFields = Object.entries(childItem)
-    //                 .filter(([key]) => {
-    //                     let column = null;
-    //                     if (childIndex == 0) {
-    //                         column = parentItem.columns.find((c) => c.dataIndex === key && (key != 'material' || key == 'tmm'));
-    //                     } else {
-    //                         column = parentItem.columns.find((c) => c.dataIndex === key && key != 'weight');
-    //                     }
-    //                     // column = parentItem.columns.find((c) => c.dataIndex === key && !(c.dataIndex == 'weight' && childIndex == 0) && !(c.dataIndex == 'material' && childIndex > 0));
-    //                     return column?.required !== false;
-    //                 })
-    //                 .filter(([_, value]) => !value && value !== 0)
-    //                 .map(([key]) => key);
-    //             console.log(emptyFields)
-    //             if (emptyFields.length > 0) {
-    //                 errors.push({
-    //                     type: 'CHILD',
-    //                     parentIndex,
-    //                     childIndex,
-    //                     fields: emptyFields,
-    //                 });
-    //             }
-    //         });
-    //         const filterMaterialDatas = parentItem.dataInfo.filter((item) => item.material);
-    //         if (
-    //             parentItem.hubHeight > 140 &&
-    //             filterMaterialDatas.length == parentItem.dataInfo.length
-    //         ) {
-    //             const checkResult = validateMaterialOrder(parentItem.dataInfo);
-    //             console.log('checkResult', checkResult);
-    //             if (!checkResult) {
-    //                 errors.push({ type: 'PARENT', index: parentIndex });
-    //             }
-    //         }
-    //     });
-    //     if (errors.length > 0) {
-    //         errorState.value = {
-    //             visible: true,
-    //             errors: errors,
-    //         };
-    //     } else {
-    //         errorState.value = {
-    //             visible: false,
-    //             errors: [],
-    //         };
-    //     }
-    //     console.log('组件内', errors);
-
-    //     return errors;
-    // };
     // 页面提示错误
     const hasError = (parentIdx, childIdx, field) => {
         let result = false;
@@ -684,11 +597,6 @@
         const index = formState.value[parentIndex]['columns'].findIndex(
             (col) => col.dataIndex === field,
         );
-        // console.log(index, formState.value[parentIndex], formState.value[parentIndex]['hubHeight']);
-        // console.log(
-        //     formState.value[parentIndex].dataInfo[childIndex][field],
-        //     formState.value[parentIndex]['columns'][index].min,
-        // );
         // 数字类型若输入非数字，则清空
         if (formState.value[parentIndex]['columns'][index]['dataType'] === 'number') {
             if (isNaN(Number(formState.value[parentIndex].dataInfo[childIndex][field]))) {
