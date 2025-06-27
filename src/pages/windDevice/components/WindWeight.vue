@@ -355,13 +355,14 @@
             fillData(index);
         }
         updateHeightOptions();
-        formatDataInfo();
+        props.windType == 'weight' && formatDataInfo();
         validateFormState();
     };
     // 改变塔筒
     const changeTowerNum = (e, options, index) => {
         console.log(index, '塔筒节数', e, options);
         fillData(index);
+        validateFormState();
     };
     // 删除数据
     const deleteData = (parentIndex) => {
@@ -531,13 +532,16 @@
                 Object.entries(childItem).forEach(([key, value]) => {
                     const column = parentItem.columns.find((c) => c.dataIndex === key);
                     const isRequired = column?.required !== false;
-                    if (key === 'weight' && childIndex !== 0) {
-                        return false;
-                    }
-                    if ((key === 'material' || key === 'tmm') && childIndex === 0) {
-                        return false;
+                    if (props.windType === 'weight') {
+                        if (key === 'weight' && childIndex !== 0) {
+                            return false;
+                        }
+                        if ((key === 'material' || key === 'tmm') && childIndex === 0) {
+                            return false;
+                        }
                     }
                     if (isRequired && (value === undefined || value === null || value === '')) {
+                        console.log(props.windType, parentItem)
                         errors.push({
                             title: '字段未填写',
                             location: sectionName,
@@ -545,13 +549,13 @@
                             expected: `请输入${column?.title || key}`,
                             field: key,
                         });
-                    }
+                    } 
                 });
             });
 
             // 塔筒材料数据填写完整情况下需要验证塔筒材料填写顺序
             const filterMaterialDatas = parentItem.dataInfo.filter((item) => item.material);
-            console.log(filterMaterialDatas, '塔筒材料数据');
+            console.log(filterMaterialDatas, '塔筒材料数据', props.windType, parentItem.hubHeight, parentItem.dataInfo);
             if (
                 parentItem.hubHeight > 140 &&
                 filterMaterialDatas.length == parentItem.dataInfo.length - 1
@@ -794,9 +798,10 @@
     };
     // 填充数据
     const fillData = (index) => {
-        let dataInfoIndex = index ? index : formState.value.length - 1;
+        let dataInfoIndex = index || index == 0 ? index : formState.value.length - 1;
         console.log(dataInfoIndex, '索引值');
         const currentData = formState.value[dataInfoIndex];
+        console.log(currentData, '当前数据')
         if (props.windType == 'weight') {
             // dataInfo的数组为空时直接赋值
             if (currentData.dataInfo.length === 0) {
@@ -820,7 +825,7 @@
                 }
             }
             console.log('currentData:', currentData);
-            formatDataInfo();
+            props.windType == 'weight' && formatDataInfo();
         } else {
             let keArr = {
                 0: '正常运行荷载工况',
