@@ -656,6 +656,8 @@
                             ...info,
                             barrelSeq:
                                 info.barrelSeq === 0 ? '风机机舱+叶轮' : `${info.barrelSeq}节`,
+                            material: info.barrelSeq === 0 ? null : info.material,
+                            tmm: info.barrelSeq === 0 ? null : info.tmm,
                         })),
                         columns: formatColumns(WIND_WEIGHT, barrel.hubHeight),
                     }));
