@@ -33,6 +33,12 @@ const fileIconList = {
     'domain': $config_obs[process.env.NODE_ENV]['domain'],
     'publicBucketname': $config_obs[process.env.NODE_ENV]['publicBucketname'],
   }
+  const ossClientInfo = {
+    'bucketname': $config_obs[process.env.NODE_ENV]['bucketname'],
+    'endPoint': $config_obs[process.env.NODE_ENV]['endPoint'], // https://obs.cn-north-4.myhuaweicloud.com 北京四
+    'domain': $config_obs[process.env.NODE_ENV]['domain'],
+    'publicBucketname': $config_obs[process.env.NODE_ENV]['publicBucketname'],
+  }
   // 校验套餐 1.一键可研 2AI找风资源 3项目建议书
   const PACKAGE_TYPE = {
     'default':  1,
@@ -73,6 +79,7 @@ const fileIconList = {
 export {
     fileIconList,
     obsClientInfo,
+    ossClientInfo,
     dogKey,
     configurationPath,
     templatePath,
