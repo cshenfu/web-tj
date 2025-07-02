@@ -27,17 +27,17 @@ const fileIconList = {
   //   'domain': 'whln.obs.cn-north-4.myhuaweicloud.com',
   //   'publicBucketname': process.env.NODE_ENV == "production" ? 'whln-prod-public': 'whln-public',
   // }
+  // 华为云--地址
   const obsClientInfo = {
     'bucketname': $config_obs[process.env.NODE_ENV]['bucketname'],
     'endPoint': $config_obs[process.env.NODE_ENV]['endPoint'], // https://obs.cn-north-4.myhuaweicloud.com 北京四
     'domain': $config_obs[process.env.NODE_ENV]['domain'],
     'publicBucketname': $config_obs[process.env.NODE_ENV]['publicBucketname'],
   }
+  // 阿里云--地址
   const ossClientInfo = {
-    'bucketname': $config_obs[process.env.NODE_ENV]['bucketname'],
-    'endPoint': $config_obs[process.env.NODE_ENV]['endPoint'], // https://obs.cn-north-4.myhuaweicloud.com 北京四
-    'domain': $config_obs[process.env.NODE_ENV]['domain'],
-    'publicBucketname': $config_obs[process.env.NODE_ENV]['publicBucketname'],
+    'region':$config_oss[process.env.NODE_ENV]['bucketname'],
+    'bucketname': $config_oss[process.env.NODE_ENV]['bucketname'],
   }
   // 校验套餐 1.一键可研 2AI找风资源 3项目建议书
   const PACKAGE_TYPE = {
@@ -87,5 +87,6 @@ export {
     pdfViewConfigurationPath,
     PACKAGE_TYPE,
     tdKey,
-    TTPlatform
+    TTPlatform,
+    ossClientInfo, 
 }
