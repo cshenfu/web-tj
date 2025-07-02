@@ -79,7 +79,6 @@ const fileIconList = {
 export {
     fileIconList,
     obsClientInfo,
-    ossClientInfo,
     dogKey,
     configurationPath,
     templatePath,
