@@ -33,18 +33,18 @@ const $config_obs = {
 }
 const $config_oss = {
     development: {
-        bucketname: 'whln',
-        region: 'oss-cn-beijing.aliyuncs.com',
+        bucketname: 'whln-test-private',
+        region: 'oss-cn-beijing',
         publicBucketname: 'whln-public',
     },
     test: {
-        bucketname: 'whln',
-        region: 'oss-cn-beijing.aliyuncs.com',
+        bucketname: 'whln-test-private',
+        region: 'oss-cn-beijing',
         publicBucketname: 'whln-public',
     },
     production: {
         bucketname: 'whln-prod-private',
-        region: 'oss-cn-beijing.aliyuncs.com',
+        region: 'oss-cn-beijing',
         publicBucketname: 'whln-prod-public',
     },
 }

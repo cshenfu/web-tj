@@ -131,6 +131,7 @@ import { ref,nextTick} from 'vue';
 import Upload from './Upload.vue';
 import {checkWindTowerFileData,} from '@/api/modules/wind/secondStep';
 import { useObsUpload } from '@/components/obsClient/obsUpload';
+import { useOssUpload } from '@/components/ossClient/modifytUpload';
 import { fileIconList } from '@/assets/js/static.js';
 import { cloneDeep } from 'lodash-es';
 import { message, Modal } from 'ant-design-vue';
@@ -138,7 +139,7 @@ import { message, Modal } from 'ant-design-vue';
 const emit = defineEmits(['upAnemomentTowerFiles']);
 const fileType = 'jpeg,png,jpg';
 const fileSize = 5;
-const obsUpload = useObsUpload();
+const obsUpload = useOssUpload();
 const processSelf = ref(0);
 const formState = ref({
     anemometerTowerFile: [],

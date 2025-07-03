@@ -59,7 +59,8 @@
     import Upload from '@/components/steps/components/upload/Upload.vue';
     import handlePoint from '../handlePoint/handlePoint.vue';
     import eventBus from '@/utils/eventBus';
-    import { useObsUpload } from '@/components/obsClient/obsUpload';
+    // import { useObsUpload } from '@/components/obsClient/obsUpload';
+    import { useOssUpload } from '@/components/ossClient/modifytUpload';
     import { InfoCircleOutlined } from '@ant-design/icons-vue';
     import {
         checkAreaPointData, // 检测场区坐标文件上传
@@ -72,7 +73,7 @@
     let fieldFanDataStore = usefieldFanDataStore();
     const handlePointRef = ref(null);
     const pointLocationRef = ref(null);
-    const obsUpload = useObsUpload('fd/');
+    const obsUpload = useOssUpload('fd/');
     const pointAreaLoading = ref(false);
     const emits = defineEmits(['checkFormValidateFields']);
     const props = defineProps({

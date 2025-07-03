@@ -4,6 +4,20 @@ import { ossClientInfo } from '@/assets/js/static';
 import { getCertificate } from '@/api/modules/base.js'; // 需修改后端接口
 import { message } from 'ant-design-vue';
 
+/**
+ * 从OSS URL中提取路径部分
+ * @param {string} url - 完整的OSS URL
+ * @param {string} region - OSS区域名称（可选，默认为'oss-cn-beijing'）
+ * @returns {string|null} - 提取的路径部分，如果无法匹配则返回null
+ */
+function extractOssPath(url, region = 'oss-cn-beijing') {
+    // 转义区域名称中的特殊字符
+    const escapedRegion = region.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const regex = new RegExp(`${escapedRegion}\\.aliyuncs\\.com\\/(.*)`);
+    const match = url.match(regex);
+    
+    return match ? match[1] : null;
+}
 export function useOssUpload() {
     const processSize = ref(0);
     const urlPath = ref('');
@@ -17,17 +31,17 @@ export function useOssUpload() {
             const response = await getCertificate();
             if (response && response.data) {
                 const credentials = {
-                    accessKeyId: response.data.accessKeyId, // 
-                    accessKeySecret: response.data.accessKeySecret,
+                    accessKeyId: response.data.access, // 
+                    accessKeySecret: response.data.secret,
                     stsToken: response.data.securityToken,
+                    expiration: response.data.expiration,
                     bucket: bucketname,
                     region: region,
-                    expiration: response.data.expiration,
                     refreshSTSToken: async () => {
                         const res = await getCertificate();
                         return {
-                            accessKeyId: res.data.accessKeyId,
-                            accessKeySecret: res.data.accessKeySecret,
+                            accessKeyId: res.data.access,
+                            accessKeySecret: res.data.secret,
                             stsToken: res.data.securityToken
                         };
                     }
@@ -84,7 +98,7 @@ export function useOssUpload() {
     };
 
     // 文件上传主函数
-    const uploadFile = async (file, storePath = 'whln/fd/pro-xxxx/od/') => {
+    const uploadFile = async (file, storePath = 'whln-test-private/fd/pro-xxxx/od/') => {
         const objectName = `${storePath}${file.name}`;
         processSize.value = 0;
 
@@ -98,7 +112,7 @@ export function useOssUpload() {
                         processSize.value = Math.floor(p * 100);
                     }
                 });
-                urlPath.value = result.url.split('?')[0];
+                urlPath.value = extractOssPath(result.url)
                 return { 
                     obsPath: urlPath.value
                 };
@@ -127,8 +141,7 @@ export function useOssUpload() {
                     'filename': file.name
                 }
             });
-
-            urlPath.value = result.res.requestUrls[0].split('?')[0];
+            urlPath.value = extractOssPath(result.res.requestUrls[0])
             return {
                 obsPath: urlPath.value,
             };
