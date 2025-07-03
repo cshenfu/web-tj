@@ -281,7 +281,7 @@
 </template>
 
 <script setup>
-    import { ref, reactive, nextTick, onBeforeMount, onMounted, watch, computed } from 'vue';
+    import { ref, reactive, nextTick, onBeforeMount, onMounted, watch, computed, h } from 'vue';
     import ProjectSearchBar from './ProjectSearchBar.vue';
     import TableList from '@/components/tableList/TableList.vue';
     import DropDownList from '@/components/tableList/components/DropDownList.vue';
