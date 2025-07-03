@@ -25,7 +25,7 @@
                     @click.stop="goToResult(record)"
                 >
                     <div class="status-tag compute-icon">计算中</div>
-                    <div class="long-time"> 预计剩 {{ record.unDoneHours }} 小时 </div>
+                    <div class="long-time"> 预计剩 {{ record.unDoneHours || 21 }} 小时 </div>
                 </div>
                 <!-- 排队中 -->
                 <div
