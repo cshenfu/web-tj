@@ -463,7 +463,7 @@
     import Upload from '@/components/steps/components/upload/Upload.vue';
     import ClimateTip from '@/components/steps/components/ClimateTip.vue';
     import { message, Modal } from 'ant-design-vue';
-    import { useObsUpload } from '@/components/obsClient/obsUpload';
+    import { useOssUpload } from '@/components/ossClient/modifytUpload';
     import { selectProjectInfoById,saveFormData, updateFormData } from '@/api/modules/light/firstStep';
     import { cloneDeep } from 'lodash-es';
     import uploadFolder from '@/components/steps/components/UploadFolder.vue';
@@ -483,7 +483,7 @@
     const weatherStationFileRef = ref(null);
     const pointList = ref([]);
     const weatherStationFileIsPass = ref(false);
-    const obsUpload = useObsUpload();
+    const ossUpload = useOssUpload();
     const formLoading = ref(false);
     const dataObj = ref({
         id: 1,
@@ -1173,7 +1173,7 @@
             };
             return;
         }
-        obsUpload
+        ossUpload
             .getFileUrl(
                 decodeURIComponent(path.filePath),
                 sessionStorage.getItem('obsFilePath') || '',

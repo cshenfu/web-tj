@@ -130,7 +130,6 @@
 import { ref,nextTick} from 'vue';
 import Upload from './Upload.vue';
 import {checkWindTowerFileData,} from '@/api/modules/wind/secondStep';
-import { useObsUpload } from '@/components/obsClient/obsUpload';
 import { useOssUpload } from '@/components/ossClient/modifytUpload';
 import { fileIconList } from '@/assets/js/static.js';
 import { cloneDeep } from 'lodash-es';
@@ -139,7 +138,7 @@ import { message, Modal } from 'ant-design-vue';
 const emit = defineEmits(['upAnemomentTowerFiles']);
 const fileType = 'jpeg,png,jpg';
 const fileSize = 5;
-const obsUpload = useOssUpload();
+const ossUpload = useOssUpload();
 const processSelf = ref(0);
 const formState = ref({
     anemometerTowerFile: [],
@@ -184,13 +183,13 @@ const pointList = ref([]); // 校验测风塔文件之后返回的坐标
                         longitude: res.data.longitude,
                         alt: res.data.elevation,
                     });
-                    processSelf.value = Math.floor(obsUpload.processSize);
+                    processSelf.value = Math.floor(ossUpload.processSize);
                     formState.value.anemometerTowerFile.forEach((item, index) => {
                         if (item.uid === val.uid) {
-                            item.processSelf = obsUpload.processSize;
+                            item.processSelf = ossUpload.processSize;
                         }
                     });
-                    let uploadResult = await obsUpload.uploadFile(
+                    let uploadResult = await ossUpload.uploadFile(
                         val,
                         sessionStorage.getItem('obsFilePath') || '',
                     );
@@ -299,7 +298,7 @@ const pointList = ref([]); // 校验测风塔文件之后返回的坐标
             formState.value.anemometerTowerFile[index].children[childIndex] = path;
             return;
         }
-        obsUpload.getFileUrl(decodeURIComponent(path), sessionStorage.getItem('obsFilePath') || '')
+        ossUpload.getFileUrl(decodeURIComponent(path), sessionStorage.getItem('obsFilePath') || '')
             .then((res) => {
                 formState.value.anemometerTowerFile[index].children[childIndex] = res;
             });

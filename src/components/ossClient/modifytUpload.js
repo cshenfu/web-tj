@@ -154,7 +154,7 @@ export function useOssUpload() {
         }
     };
 
-    // 删除文件
+    // 删除文件（暂时没有用到）
     const delFile = async (objectName) => {
         try {
             if (!ossClient) ossClient = await initOssClient();

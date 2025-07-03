@@ -110,7 +110,6 @@
     import { message, Upload } from 'ant-design-vue';
     import { LoadingOutlined } from '@ant-design/icons-vue';
     import { fileIconList } from '@/assets/js/static.js';
-    import { useObsUpload } from '@/components/obsClient/obsUpload';
     import { useOssUpload } from '@/components/ossClient/modifytUpload';
     const props = defineProps({
         multiple: {
@@ -176,7 +175,7 @@
     const fileType = ref('');
     const showDelteBtnIndex = ref(null);
     let processSelf = ref(0);
-    let obsUpload = useOssUpload();
+    let ossUpload = useOssUpload();
 
     // watch(
     //     () => props.defaultFiles,
@@ -256,14 +255,13 @@
         });
         if (props.isImmediatelyUpload) {
             loading.value = true;
-            // let obsUpload = useObsUpload();
-            processSelf.value = obsUpload.processSize;
+            processSelf.value = ossUpload.processSize;
             fileList.value.forEach((item) => {
                 if (item.uid === file.file.uid) {
                     item.processSelf = processSelf.value;
                 }
             });
-            let uploadResult = await obsUpload.uploadFile(
+            let uploadResult = await ossUpload.uploadFile(
                 file.file,
                 sessionStorage.getItem('obsFilePath') || '',
             );
@@ -303,7 +301,7 @@
         } else {
             fileList.value.splice(index, 1);
             // 删除文件自动触发取消上传任务
-            obsUpload.abortUpload();
+            ossUpload.abortUpload();
         }
         emit('update:defaultFiles', fileList.value);
         emit('deleteFile');

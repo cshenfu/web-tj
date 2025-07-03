@@ -42,7 +42,7 @@
 <script setup>
     import { onMounted, nextTick, ref } from 'vue';
     import Upload from '@/components/steps/components/upload/Upload.vue';
-    import {useOssUpload} from '@/components/obsClient/ossUpload.js'
+    import {useOssUpload} from '@/components/ossClient/modifytUpload.js';
     const ossUpload = useOssUpload();
     const upFileList = async(file) => {
         console.log(file)

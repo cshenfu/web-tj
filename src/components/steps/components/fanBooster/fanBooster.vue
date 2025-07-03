@@ -39,7 +39,7 @@
     import { templatePath } from '@/assets/js/static.js';
     import Upload from '@/components/steps/components/upload/Upload.vue';
     import eventBus from '@/utils/eventBus';
-    import { useObsUpload } from '@/components/obsClient/obsUpload';
+    import { useOssUpload } from '@/components/ossClient/modifytUpload';
     import { InfoCircleOutlined } from '@ant-design/icons-vue';
     import {
         checkPointInArea, // 检测升压站/开关站点位文件
@@ -73,7 +73,7 @@
     const emits = defineEmits(['checkFormValidateFields']);
     const fanDisabled = ref(true);
     const boosterLocationRef = ref(null);
-    const obsUpload = useObsUpload('fd/');
+    const ossUpload = useOssUpload('fd/');
     const boosterPointLoading = ref(false);
     const boosterLocationErrorInfos = ref([]);
     const boosterFile = ref([]);
@@ -164,7 +164,7 @@
         // boosterFile.value = [file];
         fieldFanDataStore.boosterFile[props.mapKey] = file;
         // 上传至华为云获取文件线上路径
-        let uploadResult = await obsUpload.uploadFile(file, sessionStorage.getItem('obsFilePath'));
+        let uploadResult = await ossUpload.uploadFile(file, sessionStorage.getItem('obsFilePath'));
         console.log('+++++++++++++++++');
         boosterPointFileInfo.value.push({
             fileName: file.name,

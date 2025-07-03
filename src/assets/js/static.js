@@ -12,28 +12,6 @@ const fileIconList = {
     'kmz': 'txt',
     'ovkml': 'txt'
   }
-  // const obsClientInfo = {
-  //   'ak': 'YGSPIDOSBOOSQOT8HKBV',
-  //   'sk': 'SjF5OLvO3SyMuuenrTCGyK7jYLLNmdnPJPR2nuQx',
-  //   'bucketname': 'henry-test1',
-  //   'endPoint': 'https://obs.cn-east-3.myhuaweicloud.com' // https://obs.cn-north-4.myhuaweicloud.com 北京四
-  // }
-  // const obsClientInfo = {
-  //   // 'ak': 'XBZBISJOUET2SPCEAU2M',
-  //   // 'sk': 'omiyFXdQaMTBwykLRxoPHP2bkJezIgPE0z0MCAK2',
-  //   // 'bucketname': 'whln',
-  //   'bucketname':  process.env.NODE_ENV == "production" ? 'whln-prod-private': 'whln',
-  //   'endPoint': 'https://obs.cn-north-4.myhuaweicloud.com', // https://obs.cn-north-4.myhuaweicloud.com 北京四
-  //   'domain': 'whln.obs.cn-north-4.myhuaweicloud.com',
-  //   'publicBucketname': process.env.NODE_ENV == "production" ? 'whln-prod-public': 'whln-public',
-  // }
-  // 华为云--地址
-  const obsClientInfo = {
-    'bucketname': $config_obs[process.env.NODE_ENV]['bucketname'],
-    'endPoint': $config_obs[process.env.NODE_ENV]['endPoint'], // https://obs.cn-north-4.myhuaweicloud.com 北京四
-    'domain': $config_obs[process.env.NODE_ENV]['domain'],
-    'publicBucketname': $config_obs[process.env.NODE_ENV]['publicBucketname'],
-  }
   // 阿里云--地址
   const ossClientInfo = {
     'region':$config_oss[process.env.NODE_ENV]['region'],
@@ -64,7 +42,9 @@ const fileIconList = {
     // 风机点位模板
     fan: 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/template/%E9%A3%8E%E6%9C%BA%E5%9D%90%E6%A0%87%E6%A8%A1%E6%9D%BF.xlsx',
     // 气象数据导入模板
-    weather: 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/template/%E6%B0%94%E8%B1%A1%E6%95%B0%E6%8D%AE%E5%AF%BC%E5%85%A5%E6%A8%A1%E6%9D%BF.xlsx'
+    weather: 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/template/%E6%B0%94%E8%B1%A1%E6%95%B0%E6%8D%AE%E5%AF%BC%E5%85%A5%E6%A8%A1%E6%9D%BF.xlsx',
+    // 设备导入模板
+    device: 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/template/%E9%A3%8E%E6%9C%BA%E8%AE%BE%E5%A4%87%E5%BD%95%E5%85%A5%E6%A8%A1%E6%9D%BF.xlsx'
   }
   // 用户操作指南文件
   const guideReportPath = 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/configuration/%E4%B8%80%E9%94%AE%E9%A3%8E%E7%94%B5%E5%8F%AF%E7%A0%94%E4%BA%A7%E5%93%81%E6%93%8D%E4%BD%9C%E8%AF%B4%E6%98%8E%E6%89%8B%E5%86%8C.pdf';
@@ -78,7 +58,6 @@ const fileIconList = {
   }
 export {
     fileIconList,
-    obsClientInfo,
     dogKey,
     configurationPath,
     templatePath,

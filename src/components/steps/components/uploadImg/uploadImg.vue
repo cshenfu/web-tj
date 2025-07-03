@@ -31,15 +31,13 @@
 </style>
 <script setup>
     import { ref, onMounted } from 'vue';
-    // import { useObsUpload } from '@/components/obsClient/obsUpload';
     import { useOssUpload } from '@/components/ossClient/modifytUpload';
-    import { obsClientInfo } from '@/assets/js/static.js';
     import { getCertificate } from '@/api/modules/base.js';
 
     import { extractOssPath } from '@/utils/utils';
     const checkUpLoading = ref(false);
     onMounted(() => {});
-    let obsUpload = useOssUpload();
+    let ossUpload = useOssUpload();
     const props = defineProps({
         fileType: {
             deep: true,
@@ -62,7 +60,7 @@
     // 上传前验证
     const beforeUpload = async (file) => {
         checkUpLoading.value = true;
-        let uploadResult = await obsUpload.uploadFile(file, props.obsFilePath);
+        let uploadResult = await ossUpload.uploadFile(file, props.obsFilePath);
         fileList.value.push({
             url: uploadResult.obsPath,
             file: file,
@@ -109,10 +107,9 @@
                 const ele = data[index];
                 const path = ele.filePath;
                 const formatPath = decodeURIComponent(path.split('?')[0]);
-                // const filePath = formatPath.split(obsClientInfo.domain + ':443/')[1];
                 const filePath = extractOssPath(formatPath);
-                await obsUpload.getFileUrl(decodeURIComponent(formatPath ? formatPath : path));
-                const resultPath = obsUpload.urlPath;
+                await ossUpload.getFileUrl(decodeURIComponent(formatPath ? formatPath : path));
+                const resultPath = ossUpload.urlPath;
                 files.value.push({
                     file: null,
                     url: resultPath,
@@ -135,8 +132,8 @@
                 const path = ele.filePath;
                 const formatPath = decodeURIComponent(path.split('?')[0]);
                 const filePath = extractOssPath(formatPath);
-                await obsUpload.getFileUrl(decodeURIComponent(filePath ? filePath : path));
-                const resultPath = obsUpload.urlPath;
+                await ossUpload.getFileUrl(decodeURIComponent(filePath ? filePath : path));
+                const resultPath = ossUpload.urlPath;
                 fileListInfo.value[index] = {};
                 fileListInfo.value[index]['filePath'] = extractOssPath(
                     resultPath.value,

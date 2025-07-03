@@ -59,7 +59,6 @@
     import Upload from '@/components/steps/components/upload/Upload.vue';
     import handlePoint from '../handlePoint/handlePoint.vue';
     import eventBus from '@/utils/eventBus';
-    // import { useObsUpload } from '@/components/obsClient/obsUpload';
     import { useOssUpload } from '@/components/ossClient/modifytUpload';
     import { InfoCircleOutlined } from '@ant-design/icons-vue';
     import {
@@ -73,7 +72,7 @@
     let fieldFanDataStore = usefieldFanDataStore();
     const handlePointRef = ref(null);
     const pointLocationRef = ref(null);
-    const obsUpload = useOssUpload('fd/');
+    const ossUpload = useOssUpload('fd/');
     const pointAreaLoading = ref(false);
     const emits = defineEmits(['checkFormValidateFields']);
     const props = defineProps({
@@ -246,7 +245,7 @@
             pointFile.value.push(file);
             fieldFanDataStore.pointFile.push(file);
             // 上传至华为云获取文件线上路径
-            let uploadResult = await obsUpload.uploadFile(
+            let uploadResult = await ossUpload.uploadFile(
                 file,
                 sessionStorage.getItem('obsFilePath'),
             );

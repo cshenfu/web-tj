@@ -10,27 +10,6 @@ const $config_api = {
         publicServiceUrl: 'https://api.wh-ge.com/',
     }
 };
-
-const $config_obs = {
-    development: {
-        bucketname: 'whln',
-        domain: 'whln.obs.cn-north-4.myhuaweicloud.com',
-        endPoint: 'https://obs.cn-north-4.myhuaweicloud.com',
-        publicBucketname: 'whln-public',
-    },
-    test: {
-        bucketname: 'whln',
-        domain: 'whln.obs.cn-north-4.myhuaweicloud.com',
-        endPoint: 'https://obs.cn-north-4.myhuaweicloud.com',
-        publicBucketname: 'whln-public',
-    },
-    production: {
-        bucketname: 'whln-prod-private',
-        domain: 'whln.obs.cn-north-4.myhuaweicloud.com',
-        endPoint: 'https://obs.cn-north-4.myhuaweicloud.com',
-        publicBucketname: 'whln-prod-public',
-    },
-}
 const $config_oss = {
     development: {
         bucketname: 'whln-test-private',
