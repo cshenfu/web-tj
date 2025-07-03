@@ -72,8 +72,8 @@ export function useOssUpload() {
             
             credentials = await getOssCredentials();
             return new OSS({
-                accessKeyId: credentials.access,
-                accessKeySecret: credentials.secret,
+                accessKeyId: credentials.accessKeyId,
+                accessKeySecret: credentials.accessKeySecret,
                 stsToken: credentials.securityToken,
                 region: credentials.region,
                 bucket: credentials.bucket,
