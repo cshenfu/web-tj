@@ -8,6 +8,9 @@ export async function getProvince() {
 export async function getObsToken() {
     return await publicService.get('/web/obs/temporary/token');
 }
+export async function getOssToken() {
+    return await publicService.get('/web/obs/temporary/token');
+}
 // 查询用户客户经理
 export async function getCustomer() {
     return await publicService.get('/web/company/customer/manager');
