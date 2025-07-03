@@ -17,12 +17,12 @@ export function useOssUpload() {
             const response = await getCertificate();
             if (response && response.data) {
                 const credentials = {
-                    accessKeyId: response.data.accessKeyId,
-                    accessKeySecret: response.data.accessKeySecret,
+                    accessKeyId: response.data.access,
+                    accessKeySecret: response.data.secret,
                     stsToken: response.data.securityToken,
                     bucket: bucketname,
                     region: region,
-                    expiration: response.data.expiration
+                    expiration: response.data.expiresAt
                 };
                 sessionStorage.setItem('ossCredentials', JSON.stringify(credentials));
                 return credentials;
@@ -48,22 +48,22 @@ export function useOssUpload() {
                 }
             }
             
-            // credentials = await getOssCredentials();
-            // return new OSS({
-            //     accessKeyId: credentials.accessKeyId,
-            //     accessKeySecret: credentials.accessKeySecret,
-            //     stsToken: credentials.stsToken,
-            //     region: credentials.region,
-            //     bucket: credentials.bucket
-            // });
+            credentials = await getOssCredentials();
             return new OSS({
-                accessKeyId: 'STS.NZriYEjf3mqy6boRkqzzc3QN2',
-                accessKeySecret: 'DWgLSSaa3wBW836WU8eYnjEz2nuSLMy3LyMy8mLTQaor',
-                stsToken: 'CAIStwJ1q6Ft5B2yfSjIr5nHIuPxh7kS2rOSNETetmskdvVP3JTl0Dz2IHhMfnluB+0Ytfk0m2FQ5/0blqx6T55OSBQVkyDIes4Fnzm6aq/t5uaXj9Vd+rDHdEGXDxnkprywB8zyUNLafNq0dlnAjVUd6LDmdDKkLTfHWN/z/vwBVNkMWRSiZjdrHcpfIhAYyPUXLnzML/2gQHWI6yjydBM45FYn2TIit/TknZfMt0fk4QekmrNPlePYOYO5asRgBpB7Xuqu0fZ+H6i7i3YIsUgUqvoo1/Efpmaf74rEGTdW+A6cOu/EbXXP65flqcPQcowzT5iU/ZUQ0oS7HDQm0Iecas9/54XOlvFB0Ur5aXJkDKxNUZzRFRpD3D4hyFcb/a3qbww1Su1EGb4DbksUI3hK7llKWFMWpjiiChqAATLhh631WyignljOiESZ9RIXt7kYLNXUWSH2Omw9idqTLZjr3AErixfoaGtLxWSXaP4nTEaGtXufmpvMEEtfkvoQpKsbD/h6jYeq1azoAfxkOF/xlM4kfSAco0SnwZ7/8mLlfzuAREIHJgD11OlRahbm6PLKzsqoFzhIv7Sm9MTaIAA=',
-                region: 'oss-cn-beijing',
-                bucket: 'whln',
-                secure: true,
+                accessKeyId: credentials.accessKeyId,
+                accessKeySecret: credentials.accessKeySecret,
+                stsToken: credentials.stsToken,
+                region: credentials.region,
+                bucket: credentials.bucket
             });
+            // return new OSS({
+            //     accessKeyId: 'STS.NY2uf9zhRRAzi6r5TsFWxPSua',
+            //     accessKeySecret: '5wckP3EofGeJENMEtR5FAmRqgGVwnjpK35ULRL2jw6Yo',
+            //     stsToken: 'CAIS5gJ1q6Ft5B2yfSjIr5qHPtyNl7dz5YORaxDD0VQmSthUv5begzz2IHhMe3NgAuEdsPQ1lW5V5/0clrR0UIQAREncatFsq80IrFr9OdKf45Xts+FBl52hHzBp1P5HSJWADd/iRfbxJ92PCTmd5AIRrJL+cTK9JS/HVbSClZ9gaPkOQwC8dkAoLdxKJwxk2qR4XDmrQpTLCBPxhXfKB0dFoxd1jXgFiZ6y2cqB8BHT/jaYo603392sc8L8M5cybcwiDI/shbRMG/CfgHIK2X9j77xriaFIwzDDs+yGDkNZixf8aLKMrYc/d14iOPhgSvAZ/aOij4h/ofeWloHvzAxReLgKDn2DHtj+mJKcRr7sKdY9c6Yt/5cobkYOXHOckXTHARpzXGsiE7Kq+mN6t5F7ZBtui751VSErc4bSqlm/qtUS+7BboauW89Tk6bbBbVtXL9i2xPFeC2FsA3o8uQpFGojcpeQSGzsPGoABFxYrdl/y926w1OIEgKdmlu/4cLyyZ17FDYSeukvPibrp78jHSshUrAMHeCqaVyLNwxqtKPW5r8P5UoFgLnqFocIubUHtQdMkTMdmA7eIh7xzv3Y4unuDH8CrnER46LzrrTCqIR0LYoUWlDa+ngF0J2OXEYFLviaSC0GKLyIm6qAgAA==',
+            //     region: 'oss-cn-beijing',
+            //     bucket: 'whln-test-public',
+            //     secure: true,
+            // });
         } catch (error) {
             console.error('Error initializing OSS client:', error);
             throw error;

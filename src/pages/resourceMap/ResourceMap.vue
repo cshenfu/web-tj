@@ -46,7 +46,7 @@
     const ossUpload = useOssUpload();
     const upFileList = async(file) => {
         console.log(file)
-        let uploadResult = await ossUpload.uploadFile(file, 'whln/template/');
+        let uploadResult = await ossUpload.uploadFile(file, 'liyuezhou/template/');
         console.log(uploadResult)
     }
     const fanFile = ref([]);
@@ -638,8 +638,8 @@
         nextTick(async() => {
             // initMap();
             createCustomData();
-            // let uploadResult = await ossUpload.getFileUrl('whln/template/瓮安拐点坐标.xlsx');
-            // console.log(uploadResult)
+            let uploadResult = await ossUpload.getFileUrl('fd/reverse/app/20250626/reverse_1938052092607922176.dwg');
+            console.log(uploadResult)
         });
     });
 </script>
