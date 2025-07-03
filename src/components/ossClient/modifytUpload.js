@@ -31,8 +31,8 @@ export function useOssUpload() {
             const response = await getCertificate();
             if (response && response.data) {
                 const credentials = {
-                    accessKeyId: response.data.accessKeyId, // 
-                    accessKeySecret: response.data.accessKeySecret,
+                    accessKeyId: response.data.access, // 
+                    accessKeySecret: response.data.secret,
                     stsToken: response.data.securityToken,
                     expiration: response.data.expiration,
                     bucket: bucketname,
@@ -40,8 +40,8 @@ export function useOssUpload() {
                     refreshSTSToken: async () => {
                         const res = await getCertificate();
                         return {
-                            accessKeyId: res.data.accessKeyId,
-                            accessKeySecret: res.data.accessKeySecret,
+                            accessKeyId: res.data.access,
+                            accessKeySecret: res.data.secret,
                             stsToken: res.data.securityToken
                         };
                     }
@@ -72,9 +72,9 @@ export function useOssUpload() {
             
             credentials = await getOssCredentials();
             return new OSS({
-                accessKeyId: credentials.accessKeyId,
-                accessKeySecret: credentials.accessKeySecret,
-                stsToken: credentials.stsToken,
+                accessKeyId: credentials.access,
+                accessKeySecret: credentials.secret,
+                stsToken: credentials.securityToken,
                 region: credentials.region,
                 bucket: credentials.bucket,
                 refreshSTSToken: credentials.refreshSTSToken
