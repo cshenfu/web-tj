@@ -111,6 +111,7 @@
     import { LoadingOutlined } from '@ant-design/icons-vue';
     import { fileIconList } from '@/assets/js/static.js';
     import { useObsUpload } from '@/components/obsClient/obsUpload';
+    import { useOssUpload } from '@/components/ossClient/modifytUpload';
     const props = defineProps({
         multiple: {
             type: Boolean,
@@ -175,7 +176,7 @@
     const fileType = ref('');
     const showDelteBtnIndex = ref(null);
     let processSelf = ref(0);
-    let obsUpload = useObsUpload();
+    let obsUpload = useOssUpload();
 
     // watch(
     //     () => props.defaultFiles,

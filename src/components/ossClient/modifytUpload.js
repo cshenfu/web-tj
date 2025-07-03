@@ -3,21 +3,9 @@ import OSS from 'ali-oss';
 import { ossClientInfo } from '@/assets/js/static';
 import { getCertificate } from '@/api/modules/base.js'; // 需修改后端接口
 import { message } from 'ant-design-vue';
+import { extractOssPath} from '@/utils/utils'
 
-/**
- * 从OSS URL中提取路径部分
- * @param {string} url - 完整的OSS URL
- * @param {string} region - OSS区域名称（可选，默认为'oss-cn-beijing'）
- * @returns {string|null} - 提取的路径部分，如果无法匹配则返回null
- */
-function extractOssPath(url, region = 'oss-cn-beijing') {
-    // 转义区域名称中的特殊字符
-    const escapedRegion = region.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const regex = new RegExp(`${escapedRegion}\\.aliyuncs\\.com\\/(.*)`);
-    const match = url.match(regex);
-    
-    return match ? match[1] : null;
-}
+
 export function useOssUpload() {
     const processSize = ref(0);
     const urlPath = ref('');
@@ -31,10 +19,12 @@ export function useOssUpload() {
             const response = await getCertificate();
             if (response && response.data) {
                 const credentials = {
-                    accessKeyId: response.data.access, // 
-                    accessKeySecret: response.data.secret,
-                    stsToken: response.data.securityToken,
-                    expiration: response.data.expiration,
+                    // accessKeyId: response.data.access, // 
+                    // accessKeySecret: response.data.secret,
+                    // stsToken: response.data.securityToken,
+                    // expiration: response.data.expiration,
+                    accessKeyId:'LTAI5tSJAqRhUoAPCSeQWcpM' , // 
+                    accessKeySecret:'OB4XVKwsivfe9KLFpAy7w16lqZZErp' ,
                     bucket: bucketname,
                     region: region,
                     refreshSTSToken: async () => {
@@ -156,7 +146,7 @@ export function useOssUpload() {
         try {
             if (!ossClient) ossClient = await initOssClient();
             const result = await ossClient.signatureUrl(objectName);
-            urlPath.value = result.split('?')[0];
+            urlPath.value = result
             return urlPath.value;
         } catch (error) {
             console.error('Failed to get file URL:', error);

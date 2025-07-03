@@ -601,6 +601,7 @@
     import { coverPoints } from '@/api/modules/base.js';
     import usefieldFanDataStore from '@/pinia/modules/fieldFanData.js';
     import usePublicDataStore from '@/pinia/modules/public.js';
+    import { extractOssPath} from '@/utils/utils'
     const fieldFanDataStore = usefieldFanDataStore();
     const publicDataStore = usePublicDataStore();
     const route = useRoute();
@@ -1426,7 +1427,6 @@
     };
     // 进入第三步
     const nextThreetStep = useDebounceFn(async (type) => {
-        const regex = /:443\/(.*?)\?/;
         let isEdit = route.query.type;
         let result = await validateForm();
         if (!result) return;
@@ -1434,10 +1434,10 @@
             formState.value.weatherStationImageFile &&
             formState.value.weatherStationImageFile.length > 0
                 ? formState.value.weatherStationImageFile.map((item) => {
-                      let pathDetail = item.filePath.match(regex);
+                      let pathDetail = extractOssPath(item.filePath)
                       return {
                           ...item,
-                          filePath: pathDetail && pathDetail[1],
+                          filePath: pathDetail,
                           fileType: '12',
                       };
                   })
@@ -1491,8 +1491,8 @@
                 fileName: item.fileName,
                 filePath: item.filePath,
                 children: item?.children.map((child) => {
-                    let pathDetail = child.match(regex);
-                    return pathDetail && pathDetail[1];
+                    let pathDetail = extractOssPath(item.filePath)
+                    return pathDetail;
                 }),
             };
         });

@@ -471,6 +471,7 @@
     import { coverPoints,checkClimateFile } from '@/api/modules/base.js';
     import usefieldFanDataStore from '@/pinia/modules/fieldFanData.js';
     import { LAYING_METHOD_OPTIONS } from './secondStep';
+    import { extractOssPath} from '@/utils/utils'
     const fieldFanDataStore = usefieldFanDataStore();
     const route = useRoute();
     const router = useRouter();
@@ -1065,7 +1066,6 @@
     };
     // 进入第三步
     const nexThreetStep = useDebounceFn(async (type) => {
-        const regex = /:443\/(.*?)\?/;
         let isEdit = route.query.type;
         let result = await validateForm();
         if (!result) return;
@@ -1073,10 +1073,10 @@
             formState.value.weatherStationImageFile &&
             formState.value.weatherStationImageFile.length > 0
                 ? formState.value.weatherStationImageFile.map((item) => {
-                      let pathDetail = item.filePath.match(regex);
+                      let pathDetail = extractOssPath(item.filePath)
                       return {
                           ...item,
-                          filePath: pathDetail && pathDetail[1],
+                          filePath: pathDetail,
                           fileType: '12',
                       };
                   })

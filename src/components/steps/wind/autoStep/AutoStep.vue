@@ -270,6 +270,7 @@
     import { checkRadius } from '@/api/modules/wind/secondStep';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     import { checkAdjustProjectIsDeductTimesByAuto } from '@/api/modules/project.js';
+    import { extractOssPath} from '@/utils/utils'
     const router = useRouter();
     const route = useRoute();
 
@@ -1038,14 +1039,12 @@
             params.preferDeviceCodes = str;
         }
         // 测风塔
-        const regex = /:443\/(.*?)\?/;
         let anemometerTowerFile = formState.value.anemometerTowerFile.map((item) => {
             return {
                 fileName: item.fileName,
                 filePath: item.filePath,
                 children: item?.children.map((child) => {
-                    let pathDetail = child.match(regex);
-                    return pathDetail && pathDetail[1];
+                    return extractOssPath(child);
                 }),
             };
         });

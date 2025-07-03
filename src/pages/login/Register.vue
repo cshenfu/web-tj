@@ -425,9 +425,6 @@
     // 提交数据
     const submitData = async () => {
         // message.success(`恭喜您，已成功提交我们会尽快联系您！`);
-
-        const regex = /:443\/(.*?)\?/;
-        // const matchResult = uploadImgEle.value.getData()[0]['filePath'].match(regex);
         const matchResult = uploadImgEle.value.getData()[0]['filePath'];
         let {
             companyName,
