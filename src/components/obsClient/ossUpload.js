@@ -9,7 +9,7 @@ export function useOssUpload() {
     const urlPath = ref('');
     let ossClient = null;
     const bucketname = ossClientInfo.bucketname; // 替换为你的OSS桶名
-    const region = ossClientInfo.endPoint; // 替换为你的OSS区域
+    const region = ossClientInfo.region; // 替换为你的OSS区域
 
     // 获取OSS客户端凭证
     const getOssCredentials = async () => {
@@ -49,6 +49,7 @@ export function useOssUpload() {
             }
             
             credentials = await getOssCredentials();
+            console.log('credentials:', credentials)
             return new OSS({
                 accessKeyId: credentials.accessKeyId,
                 accessKeySecret: credentials.accessKeySecret,
