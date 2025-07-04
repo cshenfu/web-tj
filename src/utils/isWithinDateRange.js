@@ -7,7 +7,7 @@ import {
 
 export const isWithinDateRange = () => {
     const current = new Date();
-    const start = new Date(2025, 6, 5, 12, 0, 0); // 2025-05-28 12:00:00
+    const start = new Date(2025, 6, 4, 12, 0, 0); // 2025-05-28 12:00:00
     const end = new Date(2025, 6, 7); // 2025-06-03 00:00:00
 
     const result = (current >= start && current < end) && sessionStorage.getItem('userName') !== 'WHLN-YANSHI' && sessionStorage.getItem('userName') !== 'WHLN-EYS-TEST' && sessionStorage.getItem('userId') !== '25';
