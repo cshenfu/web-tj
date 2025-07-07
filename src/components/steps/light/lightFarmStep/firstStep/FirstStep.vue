@@ -368,7 +368,7 @@
                     </div>
                 </a-form-item>
                 <a-form-item label="地形现场照片">
-                    <uploadImg ref="uploadImgLandformRef" :obsFilePath="obsFilePath"></uploadImg>
+                    <uploadImg ref="uploadImgLandformRef" :ossFilePath="ossFilePath"></uploadImg>
                     <p class="form-item-illustrate">
                         非必填，支持 JPG、PNG格式，上限2个，单文件最大5M。用于报告中展示
                     </p>
@@ -433,15 +433,10 @@
     import { coverPoints, getDictionary } from '@/api/modules/base.js';
     import fieldPoint from '@/components/steps/components/fieldPoint/fieldPoint.vue';
     import usefieldFanDataStore from '@/pinia/modules/fieldFanData.js';
-    import { useObsUpload } from '@/components/obsClient/obsUpload.js';
-    import shp from '@/assets/js/shp.esm.js';
-    import { obsClientInfo } from '@/assets/js/static.js';
     import { checkPointInArea } from '@/utils/checkPointInArea.js';
     import { checkPointInAreaUtils } from '@/utils/checkPointInAreaUtils';
-    const obsClient = useObsUpload();
     const fieldFanDataStore = usefieldFanDataStore();
     const fieldPointRef = ref(null);
-    const fanPointRef = ref(null);
     const route = useRoute();
     // 表单REF
     const formRef = ref(); // 整体表单
@@ -530,8 +525,8 @@
     const boosterErrorMsg = ref('');
     // 验证表单的loading
     const checkFormLoading = ref(false);
-    // obs文件存储路径变量
-    const obsFilePath = ref('');
+    // oss文件存储路径变量
+    const ossFilePath = ref('');
     // 生成项目专属随机码
     const getProjectRandom = () => {
         return dayjs(new Date()).format('YYYYMMDDHHmmss').toString() + createRandom(6);
@@ -634,14 +629,14 @@
             getProjectInfoByID(sessionStorage.getItem('projectID'));
         } else {
             // 新增项目创建一个路径地址
-            obsFilePath.value =
+            ossFilePath.value =
                 sessionStorage.getItem('userName') +
                 '/fd/pro-' +
                 createRandom(6) +
                 '/' +
                 getProjectRandom() +
                 '/od/';
-            sessionStorage.setItem('obsFilePath', obsFilePath.value);
+            sessionStorage.setItem('ossFilePath', ossFilePath.value);
             // 新增情况下，直接生成一个新的唯一标识
             fieldFanDataStore.uniqueIdentificationUUID = uniqueIdentification();
         }
@@ -1193,7 +1188,7 @@
                 ? JSON.stringify(formatBoosterLocationData)
                 : '[]', // 升压站点位数据
             preferDeviceCodes: '',
-            obsPath: obsFilePath.value,
+            ossPath: ossFilePath.value,
             surfaceVegetation: formState.value.surfaceVegetation, // 地表植被
             preferPvModule:
                 formState.value.preferPvModule == 0
@@ -1443,9 +1438,9 @@
 
             console.log(formState.value.preferPvModuleGroup);
 
-            // obs文件上传路径处理（调整步骤调整第四级路径）
-            if (infos.obsPath) {
-                const pathArr = infos.obsPath.split('/');
+            // oss文件上传路径处理（调整步骤调整第四级路径）
+            if (infos.ossPath) {
+                const pathArr = infos.ossPath.split('/');
                 pathArr[3] = getProjectRandom();
                 let str = '';
                 pathArr.map((ele, eleIndex) => {
@@ -1454,8 +1449,8 @@
                         str += '/';
                     }
                 });
-                obsFilePath.value = str;
-                sessionStorage.setItem('obsFilePath', obsFilePath.value);
+                ossFilePath.value = str;
+                sessionStorage.setItem('ossFilePath', ossFilePath.value);
             }
 
             // 场区坐标点存放到pinia
@@ -1597,79 +1592,6 @@
         // 测风塔坐标回显
         if (infoDatas.cftPointList && JSON.parse(infoDatas.cftPointList).length) {
             eventBus.emit('uploadTower', JSON.parse(infoDatas.cftPointList));
-        }
-        // 避让区域回显
-        if (infoDatas.avoidAreaFileGroupList) {
-            for (let index = 0; index < infoDatas.avoidAreaFileGroupList.length; index++) {
-                const element = infoDatas.avoidAreaFileGroupList[index];
-                const subIndex = element.files.findIndex((ele) => ele.fileSuffix == 'shp');
-                if (subIndex > -1) {
-                    // const res = await obsClient.getFileUrl(element.files[subIndex]['filePath']);
-                    try {
-                        await obsClient.copyFile(
-                            'shpCopy/' + element.files[subIndex]['filePath'],
-                            obsClientInfo.bucketname + '/' + element.files[subIndex]['filePath'],
-                        );
-                        console.log(element.files[subIndex]['filePath']);
-                        // const geojson = await shp(
-                        //     'https://' +
-                        //         obsClientInfo.publicBucketname +
-                        //         '.obs.cn-north-4.myhuaweicloud.com/shpCopy/' +
-                        //         element.files[subIndex]['filePath'],
-                        // );
-                        shp(
-                            'https://' +
-                                obsClientInfo.publicBucketname +
-                                '.obs.cn-north-4.myhuaweicloud.com/shpCopy/' +
-                                element.files[subIndex]['filePath'],
-                        ).then((res) => {
-                            console.log(res);
-                        });
-                        // eventBus.emit('uploadAvoid', {
-                        //     data: geojson,
-                        //     name: 'name',
-                        //     type: 'AreaOfAvoidance',
-                        // });
-                        // 经纬度渲染完需要删除copy过的文件
-                        const rea = await obsClient.delFile(
-                            obsClientInfo.publicBucketname,
-                            'shpCopy/' + element.files[subIndex]['filePath'],
-                        );
-                    } catch (error) {}
-                }
-            }
-        }
-        // 可布机区域回显
-        if (infoDatas.canDeployableAreaGroupList) {
-            for (let index = 0; index < infoDatas.canDeployableAreaGroupList.length; index++) {
-                const element = infoDatas.canDeployableAreaGroupList[index];
-                const subIndex = element.files.findIndex((ele) => ele.fileSuffix == 'shp');
-                if (subIndex > -1) {
-                    console.log(index);
-                    const objectKey = element.files[subIndex]['filePath'].split('?')[0];
-                    try {
-                        const rew = await obsClient.copyFile(
-                            'shpCopy/' + objectKey,
-                            obsClientInfo.bucketname + '/' + objectKey,
-                        );
-                        const geojson = await shp(
-                            'https://' +
-                                obsClientInfo.publicBucketname +
-                                '.obs.cn-north-4.myhuaweicloud.com/shpCopy/' +
-                                objectKey,
-                        );
-                        eventBus.emit('uploadAvoid', {
-                            data: geojson,
-                            name: 'name',
-                            type: 'MachineArea',
-                        });
-                        const rea = await obsClient.delFile(
-                            obsClientInfo.publicBucketname,
-                            'shpCopy/' + objectKey,
-                        );
-                    } catch (error) {}
-                }
-            }
         }
     };
     const getPayDictionary = async () => {

@@ -731,9 +731,11 @@
     };
     onMounted(() => {
         console.log(gtag);
-        nextTick(() => {
+        nextTick(async() => {
             // initMap();
             createCustomData();
+            let uploadResult = await ossUpload.getFileUrl('fd/reverse/app/20250626/reverse_1938052092607922176.dwg');
+            console.log(uploadResult)
         });
     });
 </script>

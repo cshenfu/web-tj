@@ -124,7 +124,6 @@
         </import-file-modal>
     </div>
 </template>
-
 <script setup>
     import { ref, nextTick, onBeforeMount, onMounted, watch, computed } from 'vue';
     import WindDeviceSearchBar from './WindDeviceSearchBar.vue';
@@ -196,7 +195,7 @@
             }
             loading.value = false;
         } catch (error) {
-            loading.value = false
+            loading.value = false;
             console.log(error);
         }
     };

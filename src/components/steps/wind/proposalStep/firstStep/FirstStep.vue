@@ -168,7 +168,7 @@
     import { coverPoints, getDictionary,getCustomer} from '@/api/modules/base.js';
     import fieldPoint from '../../../components/fieldPoint/fieldPoint.vue';
     import usefieldFanDataStore from '@/pinia/modules/fieldFanData.js';
-    import { useObsUpload } from '@/components/obsClient/obsUpload.js';
+    import { useOssUpload } from '@/components/ossClient/modifytUpload.js';
     const fieldFanDataStore = usefieldFanDataStore();
     const fieldPointRef = ref(null);
     const route = useRoute();

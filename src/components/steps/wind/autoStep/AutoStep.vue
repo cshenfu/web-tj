@@ -258,22 +258,22 @@
         updateFormData, // 调整保存或者更新表单（调整）
         selectProjectInfoById, //根据项目ID进行信息回显
     } from '@/api/modules/wind/autoStep';
-    import { PACKAGE_TYPE, obsClientInfo } from '@/assets/js/static.js';
+    import { PACKAGE_TYPE } from '@/assets/js/static.js';
     import { coverPoints } from '@/api/modules/base.js';
     import fieldPoint from '@/components/steps/components/fieldPoint/fieldPoint.vue';
     import fanPoint from '@/components/steps/components/fanPoint/fanPoint.vue';
     import usefieldFanDataStore from '@/pinia/modules/fieldFanData.js';
-    import { useObsUpload } from '@/components/obsClient/obsUpload.js';
-    import shp from '@/assets/js/shp.esm.js';
+    import { useOssUpload } from '@/components/ossClient/modifytUpload.js';
     import Upload from '@/components/steps/components/upload/Upload.vue';
     import { cloneDeep } from 'lodash-es';
     import { checkRadius } from '@/api/modules/wind/secondStep';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     import { checkAdjustProjectIsDeductTimesByAuto } from '@/api/modules/project.js';
+    import { extractOssPath} from '@/utils/utils'
     const router = useRouter();
     const route = useRoute();
 
-    const obsClient = useObsUpload();
+    const ossUpload = useOssUpload();
     const fieldFanDataStore = usefieldFanDataStore();
 
     // 表单REF
@@ -1038,14 +1038,12 @@
             params.preferDeviceCodes = str;
         }
         // 测风塔
-        const regex = /:443\/(.*?)\?/;
         let anemometerTowerFile = formState.value.anemometerTowerFile.map((item) => {
             return {
                 fileName: item.fileName,
                 filePath: item.filePath,
                 children: item?.children.map((child) => {
-                    let pathDetail = child.match(regex);
-                    return pathDetail && pathDetail[1];
+                    return extractOssPath(child);
                 }),
             };
         });
@@ -1214,7 +1212,7 @@
             formState.value.anemometerTowerFile[index].children[childIndex] = path;
             return;
         }
-        obsClient
+        ossUpload
             .getFileUrl(decodeURIComponent(path), sessionStorage.getItem('obsFilePath') || '')
             .then((res) => {
                 formState.value.anemometerTowerFile[index].children[childIndex] = res;
@@ -1464,70 +1462,6 @@
         // 测风塔坐标回显
         if (infoDatas.cftPointList && JSON.parse(infoDatas.cftPointList).length) {
             eventBus.emit('uploadTower', JSON.parse(infoDatas.cftPointList));
-        }
-        // 避让区域回显
-        if (infoDatas.avoidAreaFileGroupList) {
-            for (let index = 0; index < infoDatas.avoidAreaFileGroupList.length; index++) {
-                const element = infoDatas.avoidAreaFileGroupList[index];
-                const subIndex = element.files.findIndex((ele) => ele.fileSuffix == 'shp');
-                if (subIndex > -1) {
-                    // const res = await obsClient.getFileUrl(element.files[subIndex]['filePath']);
-                    try {
-                        const rew = await obsClient.copyFile(
-                            'shpCopy/' + element.files[subIndex]['filePath'],
-                            obsClientInfo.bucketname + '/' + element.files[subIndex]['filePath'],
-                        );
-                        const path =
-                            'https://' +
-                            obsClientInfo.publicBucketname +
-                            '.obs.cn-north-4.myhuaweicloud.com/shpCopy/' +
-                            element.files[subIndex]['filePath'];
-                        const geojson = await shp(path);
-                        eventBus.emit('uploadAvoid', {
-                            data: geojson,
-                            name: 'name',
-                            type: 'AreaOfAvoidance',
-                        });
-                        // 经纬度渲染完需要删除copy过的文件
-                        const rea = await obsClient.delFile(
-                            obsClientInfo.publicBucketname,
-                            'shpCopy/' + element.files[subIndex]['filePath'],
-                        );
-                    } catch (error) {}
-                }
-            }
-        }
-        // 可布机区域回显
-        if (infoDatas.canDeployableAreaGroupList) {
-            for (let index = 0; index < infoDatas.canDeployableAreaGroupList.length; index++) {
-                const element = infoDatas.canDeployableAreaGroupList[index];
-                const subIndex = element.files.findIndex((ele) => ele.fileSuffix == 'shp');
-                if (subIndex > -1) {
-                    const objectKey = element.files[subIndex]['filePath'].split('?')[0];
-                    // const res = await obsClient.getFileUrl(element.files[subIndex]['filePath']);
-                    try {
-                        const rew = await obsClient.copyFile(
-                            'shpCopy/' + objectKey,
-                            obsClientInfo.bucketname + '/' + objectKey,
-                        );
-                        const path =
-                            'https://' +
-                            obsClientInfo.publicBucketname +
-                            '.obs.cn-north-4.myhuaweicloud.com/shpCopy/' +
-                            element.files[subIndex]['filePath'];
-                        const geojson = await shp(path);
-                        eventBus.emit('uploadAvoid', {
-                            data: geojson,
-                            name: 'name',
-                            type: 'MachineArea',
-                        });
-                        const rea = await obsClient.delFile(
-                            obsClientInfo.publicBucketname,
-                            'shpCopy/' + objectKey,
-                        );
-                    } catch (error) {}
-                }
-            }
         }
     };
 </script>
