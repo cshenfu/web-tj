@@ -49,8 +49,8 @@ module.exports = defineConfig({
         // https: true,
         proxy: {
             '/api': {
-                target: 'https://testapi.wh-ge.com/',
-                // target: 'http://120.46.205.206:10001/',
+                // target: 'https://testapi.wh-ge.com/',
+                target: 'http://47.94.242.53:10000/',
                 changeOrigin: true,
                 rewrite: (path) => path.replace(/^\/api/, '')
                 // secure: true, // 是否是https接口
