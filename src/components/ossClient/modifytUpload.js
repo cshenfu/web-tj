@@ -127,11 +127,8 @@ export function useOssUpload() {
                 progress: (p) => {
                     processSize.value = Math.floor(p * 100);
                 },
-                meta: {
-                    'filename': file.name
-                }
             });
-            urlPath.value = extractOssPath(result.res.requestUrls[0])
+            urlPath.value = extractOssPath(result.res.requestUrls[0], null, true)
             return {
                 obsPath: urlPath.value,
             };
