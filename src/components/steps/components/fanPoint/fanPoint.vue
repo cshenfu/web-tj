@@ -39,7 +39,7 @@
     import { templatePath } from '@/assets/js/static.js';
     import Upload from '@/components/steps/components/upload/Upload.vue';
     import eventBus from '@/utils/eventBus';
-    import { useObsUpload } from '@/components/obsClient/obsUpload';
+    import { useOssUpload } from '@/components/ossClient/modifytUpload';
     import { InfoCircleOutlined } from '@ant-design/icons-vue';
     import {
         checkPointInArea, // 检测风机点位文件
@@ -65,7 +65,7 @@
     const emits = defineEmits(['checkFormValidateFields']);
     const fanDisabled = ref(true);
     const fanLocationRef = ref(null);
-    const obsUpload = useObsUpload('fd/');
+    const ossUpload = useOssUpload('fd/');
     const fanPointLoading = ref(false);
     const fanLocationErrorInfos = ref([]);
     const fanFile = ref([]);
@@ -152,7 +152,7 @@
         fanFile.value.push(file);
         fieldFanDataStore.fanFile.push(file);
         // 上传至华为云获取文件线上路径
-        let uploadResult = await obsUpload.uploadFile(file, sessionStorage.getItem('obsFilePath'));
+        let uploadResult = await ossUpload.uploadFile(file, sessionStorage.getItem('obsFilePath'));
         console.log('+++++++++++++++++');
         fanPointFileInfo.value.push({
             fileName: file.name,

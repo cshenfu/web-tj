@@ -1,33 +1,31 @@
 const $config_api = {
     development: {
         publicServiceUrl: 'https://testapi.wh-ge.com/',
-        // publicServiceUrl: 'http://172.16.12.137:10011/' // 晓勇本地
+        // publicServiceUrl: 'https://47.94.242.53:10000/' // 晓勇本地
     },
     test: {
         publicServiceUrl: 'https://testapi.wh-ge.com/',
+        // publicServiceUrl: 'https://47.94.242.53:10000/',
     },
     production: {
-        publicServiceUrl: 'https://api.wh-ge.com/',
+        // publicServiceUrl: 'https://api.wh-ge.com/',
+        publicServiceUrl: 'https://api-ali.wh-ge.com/',
     }
 };
-
-const $config_obs = {
+const $config_oss = {
     development: {
-        bucketname: 'whln',
-        domain: 'whln.obs.cn-north-4.myhuaweicloud.com',
-        endPoint: 'https://obs.cn-north-4.myhuaweicloud.com',
+        bucketname: 'whln-test-private',
+        region: 'oss-cn-beijing',
         publicBucketname: 'whln-public',
     },
     test: {
-        bucketname: 'whln',
-        domain: 'whln.obs.cn-north-4.myhuaweicloud.com',
-        endPoint: 'https://obs.cn-north-4.myhuaweicloud.com',
+        bucketname: 'whln-test-private',
+        region: 'oss-cn-beijing',
         publicBucketname: 'whln-public',
     },
     production: {
         bucketname: 'whln-prod-private',
-        domain: 'whln.obs.cn-north-4.myhuaweicloud.com',
-        endPoint: 'https://obs.cn-north-4.myhuaweicloud.com',
+        region: 'oss-cn-beijing',
         publicBucketname: 'whln-prod-public',
     },
 }

@@ -46,7 +46,6 @@
     const publicDataStore = usePublicDataStore();
     const router = useRouter();
     const route = useRoute();
-    // import ObsClient from '@/components/obsClient/obsClient.vue';
     let stepCount = ref(0);
     let packageType = ref(0); // 0代表风电、1代表光伏
     const props = defineProps({

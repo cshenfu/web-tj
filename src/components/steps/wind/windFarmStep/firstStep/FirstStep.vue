@@ -680,12 +680,8 @@
     import fanBooster from '@/components/steps/components/fanBooster/fanBooster.vue';
     import usefieldFanDataStore from '@/pinia/modules/fieldFanData.js';
     import usePublicDataStore from '@/pinia/modules/public.js';
-    import { useObsUpload } from '@/components/obsClient/obsUpload.js';
-    import shp from '@/assets/js/shp.esm.js';
-    import { obsClientInfo } from '@/assets/js/static.js';
     import { checkPointInArea } from '@/utils/checkPointInArea.js';
     import { checkPointInAreaUtils } from '@/utils/checkPointInAreaUtils';
-    const obsClient = useObsUpload();
     const publicDataStore = usePublicDataStore();
     const fieldFanDataStore = usefieldFanDataStore();
     const fieldPointRef = ref(null);
@@ -2403,77 +2399,6 @@
         // 测风塔坐标回显
         if (infoDatas.cftPointList && JSON.parse(infoDatas.cftPointList).length) {
             eventBus.emit('uploadTower', JSON.parse(infoDatas.cftPointList));
-        }
-        // 避让区域回显
-        if (infoDatas.avoidAreaFileGroupList) {
-            for (let index = 0; index < infoDatas.avoidAreaFileGroupList.length; index++) {
-                const element = infoDatas.avoidAreaFileGroupList[index];
-                const subIndex = element.files.findIndex((ele) => ele.fileSuffix == 'shp');
-                if (subIndex > -1) {
-                    // const res = await obsClient.getFileUrl(element.files[subIndex]['filePath']);
-                    try {
-                        await obsClient.copyFile(
-                            'shpCopy/' + element.files[subIndex]['filePath'],
-                            obsClientInfo.bucketname + '/' + element.files[subIndex]['filePath'],
-                        );
-                        // const geojson = await shp(
-                        //     'https://' +
-                        //         obsClientInfo.publicBucketname +
-                        //         '.obs.cn-north-4.myhuaweicloud.com/shpCopy/' +
-                        //         element.files[subIndex]['filePath'],
-                        // );
-                        shp(
-                            'https://' +
-                                obsClientInfo.publicBucketname +
-                                '.obs.cn-north-4.myhuaweicloud.com/shpCopy/' +
-                                element.files[subIndex]['filePath'],
-                        ).then((res) => {
-                            console.log(res);
-                        });
-                        // eventBus.emit('uploadAvoid', {
-                        //     data: geojson,
-                        //     name: 'name',
-                        //     type: 'AreaOfAvoidance',
-                        // });
-                        // 经纬度渲染完需要删除copy过的文件
-                        const rea = await obsClient.delFile(
-                            obsClientInfo.publicBucketname,
-                            'shpCopy/' + element.files[subIndex]['filePath'],
-                        );
-                    } catch (error) {}
-                }
-            }
-        }
-        // 可布机区域回显
-        if (infoDatas.canDeployableAreaGroupList) {
-            for (let index = 0; index < infoDatas.canDeployableAreaGroupList.length; index++) {
-                const element = infoDatas.canDeployableAreaGroupList[index];
-                const subIndex = element.files.findIndex((ele) => ele.fileSuffix == 'shp');
-                if (subIndex > -1) {
-                    const objectKey = element.files[subIndex]['filePath'].split('?')[0];
-                    try {
-                        const rew = await obsClient.copyFile(
-                            'shpCopy/' + objectKey,
-                            obsClientInfo.bucketname + '/' + objectKey,
-                        );
-                        const geojson = await shp(
-                            'https://' +
-                                obsClientInfo.publicBucketname +
-                                '.obs.cn-north-4.myhuaweicloud.com/shpCopy/' +
-                                objectKey,
-                        );
-                        eventBus.emit('uploadAvoid', {
-                            data: geojson,
-                            name: 'name',
-                            type: 'MachineArea',
-                        });
-                        const rea = await obsClient.delFile(
-                            obsClientInfo.publicBucketname,
-                            'shpCopy/' + objectKey,
-                        );
-                    } catch (error) {}
-                }
-            }
         }
     };
     const getPayDictionary = async () => {

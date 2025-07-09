@@ -1,5 +1,17 @@
 <template>
     <div class="resourceMap-template">
+        <Upload
+            ref="fanLocationRef"
+            :fileTypes="'xlsx,kmz,kml,ovkml'"
+            v-model:defaultFiles="fanFile"
+            :fileTypeMessage="'请上传模板数据文件'"
+            :isImmediatelyUpload="false"
+            @upFileList="upFileList"
+        >
+            <template v-slot:tip>
+                <span class="illustrate">上传已填写的模板数据</span>
+            </template>
+        </Upload>
         <div id="tianditu" style="width: 100%; height: calc(100vh - 60px)"></div>
         <div class="tiandituInfo">
             <a-input-group compact>
@@ -29,6 +41,15 @@
 </template>
 <script setup>
     import { onMounted, nextTick, ref } from 'vue';
+    import Upload from '@/components/steps/components/upload/Upload.vue';
+    import {useOssUpload} from '@/components/ossClient/modifytUpload.js';
+    const ossUpload = useOssUpload();
+    const upFileList = async(file) => {
+        console.log(file)
+        let uploadResult = await ossUpload.uploadFile(file, 'liyuezhou/template/');
+        console.log(uploadResult)
+    }
+    const fanFile = ref([]);
     let data = [
         { name: '海门', value: 9 },
         { name: '鄂尔多斯', value: 12 },
@@ -614,9 +635,11 @@
     };
     onMounted(() => {
         console.log(gtag);
-        nextTick(() => {
+        nextTick(async() => {
             // initMap();
             createCustomData();
+            let uploadResult = await ossUpload.getFileUrl('fd/reverse/app/20250626/reverse_1938052092607922176.dwg');
+            console.log(uploadResult)
         });
     });
 </script>

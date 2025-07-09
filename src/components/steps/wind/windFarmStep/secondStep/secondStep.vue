@@ -593,7 +593,7 @@
         updateFormData,
         selectProjectInfoById,
     } from '@/api/modules/wind/firstStep';
-    import { useObsUpload } from '@/components/obsClient/obsUpload';
+    import { useOssUpload } from '@/components/ossClient/modifytUpload';
     const { imgShowBtnIndex, showImgDelteBtn, hideImgDelteBtn } = useShowBtn();
     import { cloneDeep } from 'lodash-es';
     import uploadFolder from '@/components/steps/components/UploadFolder.vue';
@@ -601,6 +601,7 @@
     import { coverPoints } from '@/api/modules/base.js';
     import usefieldFanDataStore from '@/pinia/modules/fieldFanData.js';
     import usePublicDataStore from '@/pinia/modules/public.js';
+    import { extractOssPath} from '@/utils/utils'
     const fieldFanDataStore = usefieldFanDataStore();
     const publicDataStore = usePublicDataStore();
     const route = useRoute();
@@ -614,7 +615,7 @@
     const weatherStationFileRef = ref(null);
     const pointList = ref([]);
     const weatherStationFileIsPass = ref(false);
-    const obsUpload = useObsUpload();
+    const ossUpload = useOssUpload();
     const formLoading = ref(false);
     const dataObj = ref({
         id: 1,
@@ -1426,7 +1427,6 @@
     };
     // 进入第三步
     const nextThreetStep = useDebounceFn(async (type) => {
-        const regex = /:443\/(.*?)\?/;
         let isEdit = route.query.type;
         let result = await validateForm();
         if (!result) return;
@@ -1434,10 +1434,10 @@
             formState.value.weatherStationImageFile &&
             formState.value.weatherStationImageFile.length > 0
                 ? formState.value.weatherStationImageFile.map((item) => {
-                      let pathDetail = item.filePath.match(regex);
+                      let pathDetail = extractOssPath(item.filePath)
                       return {
                           ...item,
-                          filePath: pathDetail && pathDetail[1],
+                          filePath: pathDetail,
                           fileType: '12',
                       };
                   })
@@ -1491,8 +1491,8 @@
                 fileName: item.fileName,
                 filePath: item.filePath,
                 children: item?.children.map((child) => {
-                    let pathDetail = child.match(regex);
-                    return pathDetail && pathDetail[1];
+                    let pathDetail = extractOssPath(item.filePath)
+                    return pathDetail;
                 }),
             };
         });
@@ -1682,7 +1682,7 @@
                 formState.value.anemometerTowerFile[index].children[childIndex] = path;
                 return;
             }
-            obsUpload
+            ossUpload
                 .getFileUrl(decodeURIComponent(path), sessionStorage.getItem('obsFilePath') || '')
                 .then((res) => {
                     formState.value.anemometerTowerFile[index].children[childIndex] = res;
@@ -1697,7 +1697,7 @@
                 };
                 return;
             }
-            obsUpload
+            ossUpload
                 .getFileUrl(
                     decodeURIComponent(path.filePath),
                     sessionStorage.getItem('obsFilePath') || '',
