@@ -68,8 +68,8 @@ const extractOssPath = (url, region = 'oss-cn-beijing', isSplice) => {
     const escapedRegion = isRegion.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const regex = new RegExp(`${escapedRegion}\\.aliyuncs\\.com\\/(.*)`);
     const match = url.match(regex);
-
-    isSplice ? (result = match && match[1].split('?')[0]) : (result = match&&match[1]);
+    result = match && match[1].split('?')[0]
+    // isSplice ? (result = match && match[1].split('?')[0]) : (result = match&&match[1]);
     return result;
 };
 export { checkLogIsOpen, isDisabledDevtool, extractOssPath };

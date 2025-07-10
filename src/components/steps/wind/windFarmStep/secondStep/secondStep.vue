@@ -1343,6 +1343,7 @@
                 formState.value.anemometerTowerFile.length > 0
                     ? JSON.parse(formState.value.anemometerTowerFile[0]['filePath'])
                     : [];
+                    console.log(formState.value.anemometerTowerFile);
             formState.value.weatherStationFile.length > 0
                 ? (weatherStationFileIsPass.value = true)
                 : (weatherStationFileIsPass.value = false);
@@ -1486,18 +1487,22 @@
             svg: formState.substationRatedVoltage == 10 ? 0 : 1, // 是否配置svg，10kV无，其他有
         };
         data.sendOutUnitPrice = data.sendOutUnitPrice * 1;
+        console.log(data.anemometerTowerFile);
         let anemometerTowerFile = data.anemometerTowerFile.map((item) => {
             return {
                 fileName: item.fileName,
                 filePath: item.filePath,
                 children: item?.children.map((child) => {
-                    let pathDetail = extractOssPath(item.filePath)
+                    let pathDetail = extractOssPath(child, null, true)
+                    console.log(pathDetail)
                     return pathDetail;
                 }),
             };
         });
         data.anemometerTowerFile = JSON.stringify(anemometerTowerFile);
-        console.log('避让区域', formState.value.avoidAreasDataJson);
+        // console.log('避让区域', formState.value.avoidAreasDataJson);
+        // console.log(data);
+        // return false;
         // 避让区域
         const avoidAreasDataJson = changeDataFormat(
             formState.value.avoidAreasDataJson,
