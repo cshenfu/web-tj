@@ -289,7 +289,7 @@
                             placeholder="请输入"
                             :min="0.5"
                             :max="1.3"
-                            :precision="1"
+                            :precision="3"
                             addon-after="kg/m³"
                         >
                         </a-input-number>
