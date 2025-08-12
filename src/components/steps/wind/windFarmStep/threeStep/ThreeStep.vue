@@ -905,7 +905,7 @@
         };
         editTableRef.value.dataList.map((ele) => {
             formateResult[ele.dataIndex] =
-                (ele.price && typeof ele.price !== 'string') || ele.price == 0
+                (ele.price && !isNaN(parseFloat(ele.price))) || ele.price == 0
                     ? ele.price * 1
                     : typeof ele.default == 'string'
                       ? null
