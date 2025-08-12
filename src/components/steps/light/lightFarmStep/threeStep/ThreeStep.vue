@@ -672,7 +672,12 @@
         };
         dataSource.value = [...editTableRef.value.dataList];
         editTableRef.value.dataList.map((ele) => {
-            formateResult[ele.dataIndex] = ele.price || ele.price == 0 ? ele.price : ele.default;
+            formateResult[ele.dataIndex] =
+                (ele.price && !isNaN(parseFloat(ele.price))) || ele.price == 0
+                    ? ele.price * 1
+                    : typeof ele.default == 'string'
+                      ? null
+                      : ele.default * 1;
         });
         const params = {
             id: sessionStorage.getItem('projectID'),
