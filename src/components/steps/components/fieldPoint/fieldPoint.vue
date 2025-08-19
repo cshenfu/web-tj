@@ -140,11 +140,14 @@
             kmlResultData.polygonData.map((ele, eleIndex) => {
                 ele.length &&
                     ele.map((subEle) => {
-                        datas.push({
-                            regionCode: eleIndex + 1,
-                            longitude: subEle[1],
-                            latitude: subEle[0],
-                        });
+                        if (isNaN(parseFloat(subEle[1])) || isNaN(parseFloat(subEle[0]))) {
+                        } else {
+                            datas.push({
+                                regionCode: eleIndex + 1,
+                                longitude: subEle[1],
+                                latitude: subEle[0],
+                            });
+                        }
                     });
             });
             getFileDataToHandle(file, {
