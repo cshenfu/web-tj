@@ -144,8 +144,8 @@
                         } else {
                             datas.push({
                                 regionCode: eleIndex + 1,
-                                longitude: subEle[1],
-                                latitude: subEle[0],
+                                longitude: parseFloat(subEle[1]),
+                                latitude: parseFloat(subEle[0]),
                             });
                         }
                     });
