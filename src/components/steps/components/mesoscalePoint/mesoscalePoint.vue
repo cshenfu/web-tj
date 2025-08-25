@@ -85,7 +85,8 @@
                            size="14px"
                            class="upload-error-icon"
                        ></iconpark-icon
-                       >{{ item.msg }}
+                       >
+                       <span style="line-height: 1.5;" v-html="item.msg"></span>
                    </div>
                </li>
            </ul>
@@ -145,7 +146,7 @@ const pointList = ref([]); // 校验中尺度文件之后返回的坐标
        let obj = {};
        await checkWindMesoscaleFileData(formData)
            .then(async (res) => {
-               if (res.data && !res.data.valid) {
+               if (res.data && res.data.valid) {
                     pointList.value.push({
                        latitude: res.data?.headerInfo.latitude,
                        longitude: res.data?.headerInfo.longitude
@@ -176,7 +177,7 @@ const pointList = ref([]); // 校验中尺度文件之后返回的坐标
                        {},
                        {
                            fileName: name,
-                           msg: res.msg || '文件校验失败',
+                           msg: res.msg || res.data.message || '文件校验失败',
                            filePath: '',
                            isCheckData: false,
                            isPassed: 'false',

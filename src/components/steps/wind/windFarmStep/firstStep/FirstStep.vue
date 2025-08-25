@@ -347,11 +347,10 @@
                                     </a-select>
                                 </a-form-item>
                             </a-flex>
-                            <p class="booster-error-msg" v-if="boosterErrorMsg.length">{{
+                            <p class="booster-error-msg" v-if="boosterErrorMsg">{{
                                 boosterErrorMsg
                             }}</p>
                         </div>
-
                         <!-- 文件导入形式——升压站 -->
                         <div
                             class="boosterStationLocations-group"
@@ -540,6 +539,9 @@
                                     </a-select> -->
                                 </a-form-item>
                             </a-flex>
+                            <p class="booster-error-msg" v-if="boosterErrorMsg">{{
+                                boosterErrorMsg
+                            }}</p>
                         </div>
                         <div class="boosterStationLocations-group" v-else>
                             <div v-for="(item, itemIndex) in formState.boosterStationLocations">
@@ -1358,6 +1360,9 @@
     };
     // 自定义验证逻辑
     const customValidate = async () => {
+        if (boosterErrorMsg.value) {
+            return false;
+        }
         // 手动触发自己封装组件的验证情况，不通过会显示报错信息
         fanClassifyRef.value.getData();
         uploadImgLandformRef.value.getData();
@@ -1925,7 +1930,7 @@
             // return isAllInArea; // 保留升压站点位是否在场区逻辑
             return distance < distanceLimit
         };
-
+        console.log('开关站点位', originBoosterData);
         for (let index = 0; index < originBoosterData.length; index++) {
             let ele = originBoosterData[index];
             if (ele.lng && ele.lat) {
@@ -1938,6 +1943,8 @@
                     };
                     // 验证是否在场区范围内
                     const isInAreaResult = await checkBoosterInArea(ele, index);
+                    console.log(isInAreaResult, 'isInAreaResult');
+                    console.log('看看循环走了几遍');
                     if (!isInAreaResult) {
                         // boosterErrorMsg.value = `第${
                         //     index + 1

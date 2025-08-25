@@ -53,6 +53,7 @@
     import {isPolygonSelfIntersecting} from '@/utils/isPolygonSelfIntersecting'; // 验证封闭区域是否存在自相交
     import { pointDistance } from '@/utils/pointDistance';
     import { findPolygonCenter } from '@/utils/findPolygonCenter.js';
+    import * as XLSX from 'xlsx';
     let fieldFanDataStore = usefieldFanDataStore();
     const props = defineProps({
         pointType: {
@@ -377,6 +378,75 @@
             clearFileAndData();
         }
     };
+    const proFormatExcelFileNew = async (file) => {
+        // 数据重置
+        const clearFileAndData = () => {
+            boosterPointLoading.value = false;
+            boosterPointFileList.value = [];
+            boosterPointFileData.value = [];
+            boosterPointPolygonFileData.value = [];
+            boosterLocationRef.value.deleteItem();
+        }
+        boosterPointFileData.value = '[]';
+        boosterPointPolygonFileData.value = '[]';
+        boosterLocationErrorInfos.value = [];
+        boosterFile.value = [];
+        fieldFanDataStore.boosterFile[props.mapKey] = null;
+        const reader = new FileReader();
+        reader.onload = async function (e) { 
+            const data = e.target.result;
+            const workbook = XLSX.read(data, { type: 'array' });
+            const fristSheet = workbook.Sheets[workbook.SheetNames[0]]
+            const jsonData = XLSX.utils.sheet_to_json(fristSheet);
+            console.log(jsonData, 'jsonData');
+            const resultData = [];
+            if (jsonData && jsonData.length) { 
+                for (let index = 0; index < jsonData.length; index++) { 
+                    resultData.push({
+                        longitude: jsonData[index]['经度/X'],
+                        latitude: jsonData[index]['纬度/Y'],
+                    })
+                }
+                    let resultPolygonData = [];
+                        if (props.boosterLocationHandleForm == 0) {
+                        // 代表中心点形式，文件内数据只能有一个点位
+                        if (resultData.length !== 1) {
+                            // 需要拦截后续操作，并且给用户提示
+                            message.error('导入数据需为单个点数据，请重新上传！');
+                            clearFileAndData();
+                            return false;
+                        }
+                    } else {
+                        // 代表封闭区域形式，文件内数据至少有三个点位
+                        if (resultData.length < 3) {
+                            // 需要拦截后续操作，并且给用户提示
+                            message.error('导入数据需至少为三个点数据，请重新上传！');
+                            clearFileAndData();
+                            return false;
+                        } else {
+                            // resultData数据需要改造
+                            console.log(resultData);
+                            for (let index = 0; index < resultData.length; index++) {
+                                const element = resultData[index];
+                                resultPolygonData.push([element.latitude * 1, element.longitude * 1])
+                            }
+                        }
+                    }
+                    boosterPointFileData.value = resultPolygonData.length ? [resultPolygonData] : resultData;
+                    console.log(boosterPointFileData.value);
+                        getFileDataToHandle(
+                        file,
+                        boosterPointFileData.value,
+                        resultData.length == 1,
+                    );
+            } else {
+                clearFileAndData();
+                fieldFanDataStore.boosterFile[props.mapKey] = null;
+                message.error('请上传正确的文件！');
+            }
+        };
+        reader.readAsArrayBuffer(file);
+    }
     // 升压站/开关站点位文件上传
     const upFileList = async (file) => {
         console.log('删除时候是否请求这个');
@@ -388,7 +458,8 @@
         }
         // boosterPointLoading.value = true;
         if (file.name.toLocaleLowerCase().indexOf('.xlsx') > -1) {
-            proFormatExcelFile(file);
+            // proFormatExcelFile(file);
+            proFormatExcelFileNew(file);
         } else {
             const result = await proFormatKMLFile(file);
             // console.log(result, '除excel文件外的数据情况');
