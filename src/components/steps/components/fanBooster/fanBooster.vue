@@ -51,6 +51,8 @@
     import { getPolygonCenterPoint } from '@/utils/getPolygonCenterPoint'; // 获取多边形中心点
     import { checkPointInAreaUtils } from '@/utils/checkPointInAreaUtils'; // 验证升压站/开关站点位是否在场区范围内
     import {isPolygonSelfIntersecting} from '@/utils/isPolygonSelfIntersecting'; // 验证封闭区域是否存在自相交
+    import { pointDistance } from '@/utils/pointDistance';
+    import { findPolygonCenter } from '@/utils/findPolygonCenter.js';
     let fieldFanDataStore = usefieldFanDataStore();
     const props = defineProps({
         pointType: {
@@ -107,20 +109,30 @@
         }
         // 验证升压站/开关站点位是否在场区范围内
         let isAllInArea = true;
-        
+        let distanceLimit = 20; // 升压站距离限制20公里
+        let distance = 0;
         if (isPoint) {
             for (let index = 0; index < data.length; index++) {
                 data[index]['longitude'] = data[index]['longitude'] * 1;
                 data[index]['latitude'] = data[index]['latitude'] * 1;
                 const pointEle = data[index];
-                const result = checkPointInAreaUtils(
-                    [pointEle['longitude'], pointEle['latitude']],
-                    polygonPointData,
-                );
-                if (!result) {
-                    isAllInArea = false;
-                    break;
-                }
+                // 先保留升压站/开关站点位是否在场区逻辑
+                // const result = checkPointInAreaUtils(
+                //     [pointEle['longitude'], pointEle['latitude']],
+                //     polygonPointData,
+                // );
+                
+                // if (!result) {
+                //     isAllInArea = false;
+                //     break;
+                // }
+                const centerPoint = findPolygonCenter(fieldFanDataStore.pointData);
+                distance = pointDistance({
+                    longitude: pointEle['longitude'],
+                    latitude: pointEle['latitude'],
+                }, centerPoint);
+                console.log('distance', distance);
+                isAllInArea = distance < distanceLimit;
             }
         } else {
             // console.log(centerPointArr, '----中心点');
@@ -128,19 +140,27 @@
                 centerPointArr[index]['longitude'] = centerPointArr[index]['longitude'] * 1;
                 centerPointArr[index]['latitude'] = centerPointArr[index]['latitude'] * 1;
                 const pointEle = centerPointArr[index];
-                const result = checkPointInAreaUtils(
-                    [pointEle['longitude'], pointEle['latitude']],
-                    polygonPointData,
-                );
-                if (!result) {
-                    isAllInArea = false;
-                    break;
-                }
+                // const result = checkPointInAreaUtils(
+                //     [pointEle['longitude'], pointEle['latitude']],
+                //     polygonPointData,
+                // );
+                // if (!result) {
+                //     isAllInArea = false;
+                //     break;
+                // }
+                const centerPoint = findPolygonCenter(fieldFanDataStore.pointData);
+                distance = pointDistance({
+                    longitude: pointEle['longitude'],
+                    latitude: pointEle['latitude'],
+                }, centerPoint);
+                console.log('distance', distance);
+                isAllInArea = distance < distanceLimit;
             }
         }
         if (!isAllInArea) {
             // 如果存在不在场区的点，需要拦截后续操作，并且给出提示信息
-            message.error('升压站/开关站点位不在场区范围内，请重新上传');
+            // message.error('升压站/开关站点位不在场区范围内，请重新上传');
+            message.error('升压站/开关站点位超过场区中心点20公里，请重新上传');
             boosterPointLoading.value = false;
             return false;
         }
@@ -216,12 +236,10 @@
         const kmzFileEvent = async (fileParams) => {
             const jszip = new JSZip();
             const jszipResult = await jszip.loadAsync(fileParams);
-            // console.log(jszipResult);
             // 找到kmz中kml文件索引值
             const kmlFileIndex = Object.keys(jszipResult.files).findIndex(
                 (ele) => ele.indexOf('.kml') > -1,
             );
-            // console.log(kmlFileIndex);
             if (kmlFileIndex == -1) {
                 message.error(`导入数据需为单个${props.boosterLocationHandleForm == 0 ? '点' : '封闭区域'}数据，请重新上传！`);
                 boosterLocationRef.value.deleteItem();

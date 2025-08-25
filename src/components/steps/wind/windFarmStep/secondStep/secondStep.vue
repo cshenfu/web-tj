@@ -270,115 +270,121 @@
                     </a-form-item>
                 </template>
             </a-form-item>
-            <a-form-item ref="name" name="isWeatherStationData">
-                <template v-slot:label>
-                    <div class="custom-bable">
-                        <span>气象站相关数据 </span>
-                        <a-popover trigger="hover" style="width: 400px">
-                            <template #content>
-                                <ClimateTip></ClimateTip>
-                            </template>
-                            <iconpark-icon
-                                name="bangzhu"
-                                size="14"
-                                class="tip-data"
-                            ></iconpark-icon>
-                        </a-popover>
-                    </div>
-                </template>
-                <a-radio-group
-                    v-model:value="formState.isWeatherStationData"
-                    @change="changeEmptyData('weatherStationFile')"
-                    :class="formState.isWeatherStationData == 1 ? 'position-margin' : ''"
-                >
-                    <a-radio :value="1">有</a-radio>
-                    <a-radio :value="0">暂无</a-radio>
-                </a-radio-group>
-                <a-form-item
-                    label=""
-                    name="weatherStationFile"
-                    v-if="formState.isWeatherStationData == 1"
-                >
-                    <div class="custom-content">
-                        <div class="custom-btn">
-                            <a href="javascript:;">点击这里先</a
-                            ><span @click="downTemplate">下载导入模版.xlsx</span>
-                        </div>
-                        <Upload
-                            ref="weatherStationFileRef"
-                            v-model:defaultFiles="formState.weatherStationFile"
-                            class="weather-file-content"
-                            fileTypes="xlsx,xls"
-                            :fileSize="200"
-                            :dataObj="dataObj"
-                            :maxCount="1"
-                            fileTypeMessage="文件类型只支持xlsx"
-                            fileSizeMessage="文件最大200M"
-                            @deleteFile="changeWeatherImgShow"
-                            @upFileList="(val) => getUploadFile(val, 'weatherStationFile')"
-                        >
-                            <template #tip>
-                                <div class="tip"
-                                    >目前支持 xlsx,xls格式<br />
-                                    最多上传1个文件，文件最大200M
-                                </div>
-                            </template>
-                        </Upload>
-                    </div>
-                </a-form-item>
-                <a-form-item
-                    label="气象图片"
-                    v-if="formState.isWeatherStationData == 1 && weatherStationFileIsPass"
-                    class="form-item-margin-zero"
-                >
-                    <div class="weather-content">
-                        <Upload
-                            v-model:defaultFiles="formState.weatherStationImageFile"
-                            name="pic"
-                            :showUploadList="false"
-                            class="input-margin-top"
-                            fileTypes="jpg,jpeg,png"
-                            :fileSize="5"
-                            :dataObj="dataObj"
-                            :maxCount="1"
-                            fileTypeMessage="文件类型只支持jpg,jpeg,png"
-                            fileSizeMessage="文件最大5M"
-                            @upFileList="(val) => getUploadFile(val, 'weatherStationImageFile')"
-                        >
-                        </Upload>
-                        <ul class="img-list">
-                            <li
-                                v-for="(item, childrenIndex) in formState.weatherStationImageFile"
-                                :key="childrenIndex"
-                            >
-                                <img :src="item.filePath" alt="" />
-                                <iconpark-icon
-                                    name="guanbi"
-                                    size="14"
-                                    class="upload-img-shanchu"
-                                    @click="changeEmptyData('weatherStationImageFile')"
-                                ></iconpark-icon>
-                            </li>
-                        </ul>
-                    </div>
-                    <div class="tip weather-tip"
-                        >目前支持jpg、jpeg、png 格式，最多上传1个文件，文件最大5M</div
-                    >
-                </a-form-item>
-            </a-form-item>
+
             <a-divider />
             <a-flex :justify="'center'" :align="'center'" v-if="!showContent">
                 <div class="show-more" v-show="!showContent" @click="changeAdvanced">
                     <span>高级参数设置</span>
-                    <iconpark-icon class="put-away-icon" :size="10" name="shuangjiantoushouqi"></iconpark-icon>
+                    <iconpark-icon
+                        class="put-away-icon"
+                        :size="10"
+                        name="shuangjiantoushouqi"
+                    ></iconpark-icon>
                     <div class="show-more-illustrate">
                         <i>!</i>
                         <span>点击这里可进行更详细数据参数设置</span>
                     </div>
                 </div>
             </a-flex>
-
             <template v-if="showContent">
+                <a-form-item ref="name" name="isWeatherStationData">
+                    <template v-slot:label>
+                        <div class="custom-bable">
+                            <span>气象站相关数据 </span>
+                            <a-popover trigger="hover" style="width: 400px">
+                                <template #content>
+                                    <ClimateTip></ClimateTip>
+                                </template>
+                                <iconpark-icon
+                                    name="bangzhu"
+                                    size="14"
+                                    class="tip-data"
+                                ></iconpark-icon>
+                            </a-popover>
+                        </div>
+                    </template>
+                    <a-radio-group
+                        v-model:value="formState.isWeatherStationData"
+                        @change="changeEmptyData('weatherStationFile')"
+                        :class="formState.isWeatherStationData == 1 ? 'position-margin' : ''"
+                    >
+                        <a-radio :value="1">有</a-radio>
+                        <a-radio :value="0">暂无</a-radio>
+                    </a-radio-group>
+                    <a-form-item
+                        label=""
+                        name="weatherStationFile"
+                        v-if="formState.isWeatherStationData == 1"
+                    >
+                        <div class="custom-content">
+                            <div class="custom-btn">
+                                <a href="javascript:;">点击这里先</a
+                                ><span @click="downTemplate">下载导入模版.xlsx</span>
+                            </div>
+                            <Upload
+                                ref="weatherStationFileRef"
+                                v-model:defaultFiles="formState.weatherStationFile"
+                                class="weather-file-content"
+                                fileTypes="xlsx,xls"
+                                :fileSize="200"
+                                :dataObj="dataObj"
+                                :maxCount="1"
+                                fileTypeMessage="文件类型只支持xlsx"
+                                fileSizeMessage="文件最大200M"
+                                @deleteFile="changeWeatherImgShow"
+                                @upFileList="(val) => getUploadFile(val, 'weatherStationFile')"
+                            >
+                                <template #tip>
+                                    <div class="tip"
+                                        >目前支持 xlsx,xls格式<br />
+                                        最多上传1个文件，文件最大200M
+                                    </div>
+                                </template>
+                            </Upload>
+                        </div>
+                    </a-form-item>
+                    <a-form-item
+                        label="气象图片"
+                        v-if="formState.isWeatherStationData == 1 && weatherStationFileIsPass"
+                        class="form-item-margin-zero"
+                    >
+                        <div class="weather-content">
+                            <Upload
+                                v-model:defaultFiles="formState.weatherStationImageFile"
+                                name="pic"
+                                :showUploadList="false"
+                                class="input-margin-top"
+                                fileTypes="jpg,jpeg,png"
+                                :fileSize="5"
+                                :dataObj="dataObj"
+                                :maxCount="1"
+                                fileTypeMessage="文件类型只支持jpg,jpeg,png"
+                                fileSizeMessage="文件最大5M"
+                                @upFileList="(val) => getUploadFile(val, 'weatherStationImageFile')"
+                            >
+                            </Upload>
+                            <ul class="img-list">
+                                <li
+                                    v-for="(
+                                        item, childrenIndex
+                                    ) in formState.weatherStationImageFile"
+                                    :key="childrenIndex"
+                                >
+                                    <img :src="item.filePath" alt="" />
+                                    <iconpark-icon
+                                        name="guanbi"
+                                        size="14"
+                                        class="upload-img-shanchu"
+                                        @click="changeEmptyData('weatherStationImageFile')"
+                                    ></iconpark-icon>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="tip weather-tip"
+                            >目前支持jpg、jpeg、png 格式，最多上传1个文件，文件最大5M</div
+                        >
+                    </a-form-item>
+                </a-form-item>
                 <a-form-item label="避让区域" name="isAvoidAreasData">
                     <a-radio-group
                         v-model:value="formState.isAvoidAreasData"
@@ -522,6 +528,44 @@
                         </Upload>
                     </a-form-item>
                 </a-form-item>
+                <a-form-item name="isMesoscaleFile" class="form-item-margin">
+                    <template v-slot:label>
+                        <div class="custom-bable">
+                            <span>中尺度数据 </span>
+                            <a-popover trigger="hover" style="width: 400px">
+                                <template #content>
+                                    <MesoscaleTip></MesoscaleTip>
+                                </template>
+                                <iconpark-icon
+                                    name="bangzhu"
+                                    size="14"
+                                    class="tip-data"
+                                ></iconpark-icon>
+                            </a-popover>
+                        </div>
+                    </template>
+
+                    <a-radio-group
+                        v-model:value="formState.isMesoscaleFile"
+                        @change="changeEmptyData('mesoscalePointFile')"
+                        :class="formState.isMesoscaleFile == 1 ? 'position-margin' : ''"
+                    >
+                        <a-radio :value="1">有</a-radio>
+                        <a-radio :value="0">暂无</a-radio>
+                    </a-radio-group>
+
+                    <div class="custom-content" v-if="formState.isMesoscaleFile == 1">
+                        <div class="custom-btn">
+                            <a href="javascript:;">点击这里先</a
+                            ><span @click="downMesoscaleTemplate">下载数据模版.txt</span>
+                        </div>
+                        <MesoscalePoint
+                            v-if="formState.isMesoscaleFile == 1"
+                            ref="mesoscalePointFileRef"
+                            @upMesoscaleFiles="getMesoscalePointFiles"
+                        ></MesoscalePoint>
+                    </div>
+                </a-form-item>
             </template>
             <a-flex :justify="'center'" :align="'center'" v-if="showContent">
                 <div class="put-away-btn" @click="changeAdvanced"
@@ -580,13 +624,16 @@
     import { useShowBtn } from '@/components/steps/step';
     import Upload from '@/components/steps/components/upload/Upload.vue';
     import AnemometerTower from '@/components/steps/components/upload/AnemometerTower.vue';
+    import MesoscalePoint from '@/components/steps/components/mesoscalePoint/mesoscalePoint.vue';
     import ClimateTip from '@/components/steps/components/ClimateTip.vue';
+    import MesoscaleTip from '@/components/steps/components/MesoscaleTip.vue';
     import { message, Modal } from 'ant-design-vue';
     import {
         checkWindTowerFileData,
         checkRadius,
         checkClimateFile,
         checkAccessAndBooster,
+        checkMesoscaleAndWindTowerAndRegion,
     } from '@/api/modules/wind/secondStep';
     import {
         saveFormData,
@@ -601,7 +648,8 @@
     import { coverPoints } from '@/api/modules/base.js';
     import usefieldFanDataStore from '@/pinia/modules/fieldFanData.js';
     import usePublicDataStore from '@/pinia/modules/public.js';
-    import { extractOssPath} from '@/utils/utils'
+    import { extractOssPath } from '@/utils/utils';
+    import { generateWindProfile } from '@/utils/generateWind.js';
     const fieldFanDataStore = usefieldFanDataStore();
     const publicDataStore = usePublicDataStore();
     const route = useRoute();
@@ -612,8 +660,10 @@
         },
     });
     const anemometerTowerFileRef = ref(null);
+    const mesoscalePointFileRef = ref(null);
     const weatherStationFileRef = ref(null);
-    const pointList = ref([]);
+    const pointList = ref([]); // 测风塔数据点位
+    const mesoscalePoint = ref([]); // 中尺度数据点位
     const weatherStationFileIsPass = ref(false);
     const ossUpload = useOssUpload();
     const formLoading = ref(false);
@@ -633,6 +683,7 @@
         8: 'eiaReportFile',
         9: 'waterConservationReportFile',
         12: 'weatherStationImageFile',
+        16: 'mesoscalePointFile',
     };
     const formRef = ref();
     const labelCol = {
@@ -700,6 +751,9 @@
         sendOutUnitPrice: '', // 送出工程单价
         sendOutType: 1, // 送出工程接入方式 1架空线路 2电缆铺设
         landAcquisitionType: 0, // 进站道路占地 0永久征地 1长期征地
+        isMesoscaleFile: 0, // 是否有中尺度数据
+        mesoscalePointFile: [], // 中尺度文件数据
+        eachHeightSpeed: [], // 降尺度风速数据
     });
     const waitHandle = [
         // 'anemometerTowerFile',
@@ -1017,12 +1071,26 @@
                 message: '请选择进站道路占地',
             },
         ],
+        isMesoscaleFile: [
+            {
+                required: true,
+                message: '请选择中尺度数据',
+                trigger: 'change',
+            },
+        ],
+        mesoscalePointFile: [
+            {
+                required: true,
+                trigger: ['blur'],
+                fieldMessage: '请上传中尺度数据文件',
+                validator: checkFilePathUpload,
+            },
+        ],
     };
     // 避让区域文件上传Ref
     const avoidAreasReportRef = ref(null);
     // 可选风机区域文件上传Ref
     const distributedMachineAreaRef = ref(null);
-    const processSelf = ref(0);
     // obs上传文件路径
     const obsFilePath = ref('');
 
@@ -1034,6 +1102,17 @@
         let isAllHasMsg = val.file.every((item) => !item.msg);
         if (isAllHasMsg) {
             formRef.value.validateFields(['anemometerTowerFile']);
+        }
+    };
+    // 获取中尺度数据
+    const getMesoscalePointFiles = (val) => {
+        console.log('获取中尺度数据', val);
+        formState.value.mesoscalePointFile = val.file;
+        mesoscalePoint.value = val.pointList;
+        eventBus.emit('uploadTower1', mesoscalePoint.value);
+        let isAllHasMsg = val.file.every((item) => !item.msg);
+        if (isAllHasMsg) {
+            formRef.value.validateFields(['mesoscalePointFile']);
         }
     };
     // 单选按钮更改时，需要变更数据
@@ -1151,18 +1230,75 @@
             return (result = false);
         }
     };
+    // 校验中尺度文件
+    const checkMesoscaleFileIsPass = async () => {
+        let result = false;
+        console.log('进入校验事件');
+        try {
+            let params = {
+                capacityMode: 1,
+                currentProjectCapacity: sessionStorage.getItem('currentProjectCapacity'),
+                coordinateList: fieldFanDataStore.pointData,
+                mesoscalePoint: mesoscalePoint.value,
+                projectId: sessionStorage.getItem('projectID'),
+            };
+
+            // 校验降尺度风速数据
+            const eachHeightSpeedData = mesoscalePointFileRef.value.getData();
+            console.log(eachHeightSpeedData, 'eachHeightSpeedData');
+            console.log(formState.value.mesoscalePointFile);
+            if (!eachHeightSpeedData) {
+                formState.value.mesoscalePointFile[0]['msg'] = '请至少完整填写3个降尺度风速数据';
+                mesoscalePointFileRef.value.recordData(formState.value.mesoscalePointFile);
+                message.error('请至少完整填写3个降尺度风速数据');
+                formState.value.eachHeightSpeed = [];
+                return false;
+            } else {
+                formState.value.eachHeightSpeed = eachHeightSpeedData;
+            }
+            console.log(mesoscalePoint.value, '中尺度点位数据');
+            console.log(fieldFanDataStore.pointData, '场区点位数据');
+            console.log(pointList.value, '测风塔点位数据');
+            const mesoscaleData = JSON.parse(JSON.stringify(mesoscalePoint.value[0]));
+            delete mesoscaleData.alt;
+            mesoscaleData.latitude = parseFloat(mesoscaleData.latitude);
+            mesoscaleData.longitude = parseFloat(mesoscaleData.longitude);
+            const rew = await checkMesoscaleAndWindTowerAndRegion({
+                towerPoints: pointList.value,
+                mesoscalePoint: mesoscaleData,
+                regionPoints: fieldFanDataStore.pointData,
+            });
+            if (rew.code !== 200) {
+                formState.value.mesoscalePointFile[0]['msg'] = rew.msg;
+                message.error(rew.msg);
+                mesoscalePointFileRef.value.recordData(formState.value.mesoscalePointFile);
+                return false;
+            }
+            console.log(rew, '结果数据');
+            return true;
+        } catch (err) {
+            return (result = false);
+        }
+    };
     // 校验表单数据
     const validateForm = async () => {
         let flag = false;
         return formRef.value
             .validate()
             .then(async () => {
+                if (!formState.value.isAnemometerTowerData && !formState.value.isMesoscaleData) {
+                    flag = true;
+                }
                 if (formState.value.isAnemometerTowerData == 1) {
                     let result = await checkWindTowerFileIsPass();
                     result ? (flag = true) : (flag = false);
-                } else {
-                    flag = true;
+                } 
+                if (formState.value.isMesoscaleFile == 1) {
+                    console.log('中尺度校验');
+                    let result = await checkMesoscaleFileIsPass();
+                    result ? (flag = true) : (flag = false);
                 }
+
                 return flag;
             })
             .catch((error) => {
@@ -1257,7 +1393,11 @@
         if (result.code === 200) {
             console.log(result.data);
             pointList.value = result.data.cftPointList ? JSON.parse(result.data.cftPointList) : [];
+            mesoscalePoint.value = result.data.mesoscalePoint
+                ? [JSON.parse(result.data.mesoscalePoint)]
+                : [];
             eventBus.emit('uploadTower', pointList.value);
+            eventBus.emit('uploadTower1', mesoscalePoint.value);
             let {
                 substationRatedVoltage,
                 isAnemometerTowerData,
@@ -1278,6 +1418,8 @@
                 sendOutUnitPrice,
                 sendOutType,
                 landAcquisitionType,
+                isMesoscaleFile,
+                eachHeightSpeed,
             } = result.data;
             formState.value = {
                 substationRatedVoltage: substationRatedVoltage,
@@ -1299,6 +1441,7 @@
                 sendOutUnitPrice: sendOutUnitPrice,
                 sendOutType: sendOutType || 1,
                 landAcquisitionType: landAcquisitionType || 0,
+                isMesoscaleFile: isMesoscaleFile || 0, // 中尺度数据
             };
             // 没有额定电压，选取默认
             if (!formState.value.substationRatedVoltage) {
@@ -1334,6 +1477,7 @@
                 });
                 formState.value[detailObj[key]] = dataKey ? checkData : [];
             }
+            console.log(formState.value);
             let points = result.data.accessSubstationPoints
                 ? JSON.parse(result.data.accessSubstationPoints)
                 : [];
@@ -1343,7 +1487,7 @@
                 formState.value.anemometerTowerFile.length > 0
                     ? JSON.parse(formState.value.anemometerTowerFile[0]['filePath'])
                     : [];
-                    console.log(formState.value.anemometerTowerFile);
+            console.log(formState.value.anemometerTowerFile);
             formState.value.weatherStationFile.length > 0
                 ? (weatherStationFileIsPass.value = true)
                 : (weatherStationFileIsPass.value = false);
@@ -1360,14 +1504,35 @@
                     });
                 }
             });
+            // 渲染测风塔数据
             if (formState.value.isAnemometerTowerData) {
                 nextTick(() => {
                     anemometerTowerFileRef.value.recordData(formState.value.anemometerTowerFile);
                     anemometerTowerFileRef.value.recordPointList(
-                        result.data.cftPointList
-                            ? JSON.parse(result.data.cftPointList)
-                            : [],
+                        result.data.cftPointList ? JSON.parse(result.data.cftPointList) : [],
                     );
+                });
+            }
+            // 渲染中尺度数据
+            if (formState.value.isMesoscaleFile) {
+                nextTick(() => {
+                    mesoscalePointFileRef.value.recordData(formState.value.mesoscalePointFile);
+                    mesoscalePointFileRef.value.recordPointList(
+                        result.data.mesoscalePoint ? JSON.parse(result.data.mesoscalePoint) : [],
+                    );
+                    formState.value.eachHeightSpeed = result.data.eachHeightSpeed
+                        ? JSON.parse(result.data.eachHeightSpeed)
+                        : [];
+                    setTimeout(() => {
+                        console.log(mesoscalePointFileRef.value);
+                        mesoscalePointFileRef.value.setData(result.data.eachHeightSpeed
+                                ? JSON.parse(result.data.eachHeightSpeed)
+                                : [])
+                        // mesoscalePointFileRef.value.mesoscaleListRef.value[0].mesoscaleListData =
+                        //     result.data.eachHeightSpeed
+                        //         ? JSON.parse(result.data.eachHeightSpeed)
+                        //         : [];
+                    }, 1000);
                 });
             }
             formState.value.avoidAreasDataJson = result.data.avoidAreaFileGroupList
@@ -1435,7 +1600,7 @@
             formState.value.weatherStationImageFile &&
             formState.value.weatherStationImageFile.length > 0
                 ? formState.value.weatherStationImageFile.map((item) => {
-                      let pathDetail = extractOssPath(item.filePath)
+                      let pathDetail = extractOssPath(item.filePath);
                       return {
                           ...item,
                           filePath: pathDetail,
@@ -1483,7 +1648,8 @@
                     : '[]',
             weatherStationImageFile: JSON.stringify(checkweatherImg),
             obsPath: obsFilePath.value,
-            cftPointList: JSON.stringify(pointList.value),
+            cftPointList: JSON.stringify(pointList.value), // 测风塔数据坐标
+            mesoscalePoint: JSON.stringify(mesoscalePoint.value.length ? mesoscalePoint.value[0] : []), // 中尺度数据坐标
             svg: formState.substationRatedVoltage == 10 ? 0 : 1, // 是否配置svg，10kV无，其他有
         };
         data.sendOutUnitPrice = data.sendOutUnitPrice * 1;
@@ -1493,13 +1659,37 @@
                 fileName: item.fileName,
                 filePath: item.filePath,
                 children: item?.children.map((child) => {
-                    let pathDetail = extractOssPath(child, null, true)
-                    console.log(pathDetail)
+                    let pathDetail = extractOssPath(child, null, true);
+                    console.log(pathDetail);
                     return pathDetail;
                 }),
             };
         });
         data.anemometerTowerFile = JSON.stringify(anemometerTowerFile);
+        console.log(data);
+        console.log(data.mesoscalePointFile);
+        let mesoscaleFile = data.mesoscalePointFile.map((item) => {
+            return {
+                fileName: item.fileName,
+                filePath: item.filePath,
+                fileSuffix: item.fileName.split('.')[item.fileName.split('.').length - 1],
+            };
+        });
+        data.mesoscaleFilePath = JSON.stringify(mesoscaleFile[0]); // 第一版中尺度
+        delete data.mesoscalePointFile;
+        // data.eachHeightSpeed = JSON.stringify(formState.value.eachHeightSpeed);
+        if (formState.value.eachHeightSpeed.length) {
+            // 存在降尺度风速情况下，需要计算出风切变数据
+            const alphaObj = generateWindProfile(formState.value.eachHeightSpeed);
+            console.log(alphaObj);
+            data.eachHeightSpeed = JSON.stringify(alphaObj.profile);
+        }
+        // 关闭中尺度需要把相关字段置为空
+        if (!formState.value.isMesoscaleFile) {
+            data.mesoscaleFilePath = '';
+            data.mesoscalePoint = null;
+            data.eachHeightSpeed = '[]';
+        }
         // console.log('避让区域', formState.value.avoidAreasDataJson);
         // console.log(data);
         // return false;
@@ -1522,7 +1712,7 @@
                 delete data.id;
             }
             console.log(formState.value.weatherStationFile, '提交数据', data);
-            // return
+            // return;
             if (type === 'next') {
                 isEdit == 'edit'
                     ? updateFormDataSubmit(data, 'next')
@@ -1719,6 +1909,9 @@
     const downTemplate = () => {
         window.open(templatePath['weather']);
     };
+    const downMesoscaleTemplate = () => {
+        window.open(templatePath['windMesoscale']);
+    };
     // 检测本期容量临界逻辑
     const checkCurrentProjectCapacity = (val) => {
         let maxCurrentProjectCapacity = 200;
@@ -1728,7 +1921,9 @@
         const logicObj = {
             110: {
                 msg: '110kV',
-                logic: currentProjectCapacity.value >= 30 && currentProjectCapacity.value <= maxCurrentProjectCapacity, // 110kv逻辑
+                logic:
+                    currentProjectCapacity.value >= 30 &&
+                    currentProjectCapacity.value <= maxCurrentProjectCapacity, // 110kv逻辑
             },
             220: {
                 msg: '220kV',
@@ -1820,6 +2015,7 @@
             'isAvoidAreasData',
             'isEiaReport',
             'isWaterConservationReport',
+            'isMesoscaleFile',
         ];
         result = flagArr.find((element) => {
             return formState.value[element] == 1;

@@ -49,8 +49,12 @@
             </div>
             <div class="project-map-footer">
                 <span>
-                    <iconpark-icon size="13" name="cefengta"></iconpark-icon>
+                    <iconpark-icon size="13" name="cefengta" style="color: #66E64A;"></iconpark-icon>
                     测风塔
+                </span>
+                <span>
+                    <iconpark-icon size="13" name="cefengta" style="color: #7999ff;"></iconpark-icon>
+                    中尺度
                 </span>
                 <a-divider type="vertical" />
                 <span>

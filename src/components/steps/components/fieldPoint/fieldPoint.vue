@@ -260,6 +260,8 @@
                 suffix: '.' + file.name.split('.')[file.name.split('.').length - 1],
             });
             eventBus.emit('uploadPoint', tdMapPointData.value);
+        } else {
+            message.error('未解析到有效数据！');
         }
         emits('checkFormValidateFields');
     };

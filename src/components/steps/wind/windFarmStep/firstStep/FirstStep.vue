@@ -682,6 +682,8 @@
     import usePublicDataStore from '@/pinia/modules/public.js';
     import { checkPointInArea } from '@/utils/checkPointInArea.js';
     import { checkPointInAreaUtils } from '@/utils/checkPointInAreaUtils';
+    import { pointDistance } from '@/utils/pointDistance';
+    import { findPolygonCenter } from '@/utils/findPolygonCenter.js';
     const publicDataStore = usePublicDataStore();
     const fieldFanDataStore = usefieldFanDataStore();
     const fieldPointRef = ref(null);
@@ -1511,6 +1513,7 @@
                 const ele = formatBoosterLocationData[i];
                 let subKey = false;
                 console.log(Object.values(areaData));
+                // findCenterPoint(areaData);
                 for (let index = 0; index < Object.values(areaData).length; index++) {
                     const area = Object.values(areaData)[index];
                     if (area.length == 1) {
@@ -1894,6 +1897,8 @@
         const originBoosterData = [...formState.value.boosterStationLocations];
         const checkBoosterInArea = async (point) => {
             let isAllInArea = true;
+            let distanceLimit = 20; // 升压站距离限制20公里
+            let distance = 0;
             const polygonAreaData = [];
             if (fieldFanDataStore.pointData.length) {
                 for (let index = 0; index < fieldFanDataStore.pointData.length; index++) {
@@ -1905,11 +1910,20 @@
                     [point['lng'], point['lat']],
                     polygonAreaData,
                 );
+                console.log(fieldFanDataStore.pointData, '场区数据');
+                // findCenterPoint([point['lng'], point['lat']], fieldFanDataStore.pointData, 20);
+                const centerPoint = findPolygonCenter(fieldFanDataStore.pointData);
+                distance = pointDistance({
+                    longitude: point['lng'],
+                    latitude: point['lat'],
+                }, centerPoint);
+                console.log(distance, '距离');
                 if (!result) {
                     isAllInArea = false;
                 }
             }
-            return isAllInArea;
+            // return isAllInArea; // 保留升压站点位是否在场区逻辑
+            return distance < distanceLimit
         };
 
         for (let index = 0; index < originBoosterData.length; index++) {
@@ -1925,9 +1939,12 @@
                     // 验证是否在场区范围内
                     const isInAreaResult = await checkBoosterInArea(ele, index);
                     if (!isInAreaResult) {
+                        // boosterErrorMsg.value = `第${
+                        //     index + 1
+                        // }个点位不在场区范围内，请重新调整点位坐标`;
                         boosterErrorMsg.value = `第${
                             index + 1
-                        }个点位不在场区范围内，请重新调整点位坐标`;
+                        }个点位距离场区中心点位超过20公里，请重新调整点位坐标`;
                         eventBus.emit('uploadBooster', { data: [], key: 'boosterMap' + index });
                         break;
                     } else {
@@ -2399,6 +2416,11 @@
         // 测风塔坐标回显
         if (infoDatas.cftPointList && JSON.parse(infoDatas.cftPointList).length) {
             eventBus.emit('uploadTower', JSON.parse(infoDatas.cftPointList));
+        }
+        // 中尺度坐标回显
+        if (infoDatas.mesoscalePoint) {
+            console.log(JSON.parse(infoDatas.mesoscalePoint));
+            eventBus.emit('uploadTower1', [JSON.parse(infoDatas.mesoscalePoint)]);
         }
     };
     const getPayDictionary = async () => {
