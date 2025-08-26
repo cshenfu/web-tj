@@ -46,6 +46,12 @@
                     class="windHover"
                 ></iconpark-icon>
             </div>
+            <div class="project-map-footer">
+                <span>
+                    <iconpark-icon size="13" name="cefengta" style="color: #7999ff;"></iconpark-icon>
+                    中尺度
+                </span>
+            </div>
             <div class="tdmap-control-header">
                 <span @click="tdMapNewRef.zoomMap(1)">
                     <iconpark-icon size="14" name="jia"></iconpark-icon>

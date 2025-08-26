@@ -363,3 +363,9 @@ $illustrate-color: #7C8294;
         color: #363b4d;
     }
 }
+.custom-bable {
+    display: flex;
+    >span {
+        margin-right: 8px;
+    }
+}

@@ -210,7 +210,7 @@
                                     name="bangzhu"
                                     size="14"
                                     class="tip-data"
-                                    style="color: #036B64;"
+                                    style="color: #999;"
                                 ></iconpark-icon>
                             </a-popover>
                         </div>
