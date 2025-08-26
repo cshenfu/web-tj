@@ -873,6 +873,19 @@
             return Promise.reject(`请输入送出工程单价`);
         }
     };
+    const checkIsMesoscaleFile = (_rule, value, callback) => {
+        console.log(value, 'value', _rule);
+        if (value) {
+            if (formState.value.mesoscalePointFile.length) {
+                return Promise.resolve();
+            } else {
+                message.error('请上传中尺度数据');
+                return Promise.reject('请上传中尺度数据');
+            }
+        } else {
+            return Promise.resolve();
+        }
+    }
     // 表单校验规则
     const rules = {
         substationRatedVoltage: [
@@ -1074,8 +1087,9 @@
         isMesoscaleFile: [
             {
                 required: true,
-                message: '请选择中尺度数据',
+                message: '请上传中尺度数据',
                 trigger: 'change',
+                validator: checkIsMesoscaleFile
             },
         ],
         mesoscalePointFile: [
@@ -1112,6 +1126,7 @@
         eventBus.emit('uploadTower1', mesoscalePoint.value);
         let isAllHasMsg = val.file.every((item) => !item.msg);
         if (isAllHasMsg) {
+            formRef.value.validateFields(['isMesoscaleFile']);
             formRef.value.validateFields(['mesoscalePointFile']);
         }
     };
@@ -1247,6 +1262,11 @@
             const eachHeightSpeedData = mesoscalePointFileRef.value.getData();
             console.log(eachHeightSpeedData, 'eachHeightSpeedData');
             console.log(formState.value.mesoscalePointFile);
+            if (!formState.value.mesoscalePointFile.length) {
+                formState.value.mesoscalePointFile[0]['msg'] = '请上传中尺度文件';
+                message.error('请上传中尺度文件');
+                return false;
+            }
             if (!eachHeightSpeedData) {
                 formState.value.mesoscalePointFile[0]['msg'] = '请至少完整填写3个降尺度风速数据';
                 mesoscalePointFileRef.value.recordData(formState.value.mesoscalePointFile);

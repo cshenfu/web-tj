@@ -208,3 +208,6 @@
 :deep(.form-item-margin-zero) {
     margin-bottom: 0px !important;
 }
+:deep(.mesocale-file-label .ant-form-show-help) {
+    margin-top: -12px;
+}
