@@ -341,3 +341,30 @@ $illustrate-color: #7C8294;
         }
     }
 }
+.custom-btn {
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+    cursor: pointer;
+    margin-top: 8px;
+    &:first-child {
+        margin-right: 10px;
+    }
+    span {
+        margin-left: 6px;
+        color: $primary-color;
+        line-height: 20px;
+    }
+    a {
+        color: #363b4d;
+    }
+}
+.custom-bable {
+    display: flex;
+    >span {
+        margin-right: 8px;
+    }
+}
+:deep(.mesocale-file-label .ant-form-show-help) {
+    margin-top: -18px;
+}

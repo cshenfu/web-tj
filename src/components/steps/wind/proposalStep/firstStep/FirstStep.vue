@@ -119,6 +119,45 @@
                 :pointType="formState.pointType"
                 @checkFormValidateFields="checkFormValidateFields"
             ></fieldPoint>
+            <a-form-item name="isMesoscaleFile" class="mesocale-file-label">
+                    <template v-slot:label>
+                        <div class="custom-bable">
+                            <span>中尺度数据 </span>
+                            <a-popover trigger="hover" style="width: 400px">
+                                <template #content>
+                                    <MesoscaleTip></MesoscaleTip>
+                                </template>
+                                <iconpark-icon
+                                    name="bangzhu"
+                                    size="14"
+                                    class="tip-data"
+                                    style="color: #036B64;"
+                                ></iconpark-icon>
+                            </a-popover>
+                        </div>
+                    </template>
+
+                    <a-radio-group
+                        v-model:value="formState.isMesoscaleFile"
+                        @change="changeEmptyData('mesoscalePointFile')"
+                        :class="formState.isMesoscaleFile == 1 ? 'position-margin' : ''"
+                    >
+                        <a-radio :value="1">有</a-radio>
+                        <a-radio :value="0">暂无</a-radio>
+                    </a-radio-group>
+
+                    <div class="custom-content" v-if="formState.isMesoscaleFile == 1">
+                        <div class="custom-btn">
+                            <a href="javascript:;">点击这里先</a
+                            ><span @click="downMesoscaleTemplate">下载数据模版.txt</span>
+                        </div>
+                        <MesoscalePoint
+                            v-if="formState.isMesoscaleFile == 1"
+                            ref="mesoscalePointFileRef"
+                            @upMesoscaleFiles="getMesoscalePointFiles"
+                        ></MesoscalePoint>
+                    </div>
+                </a-form-item>
             <a-form-item label="企业简介" name="companyProfile">
                 <a-textarea
                     disabled
@@ -164,17 +203,22 @@
         updateFormData, // 调整保存或者更新表单（调整）
         selectProjectInfoById, //根据项目ID进行信息回显
     } from '@/api/modules/wind/proposalStep';
+    import { checkMesoscaleAndWindTowerAndRegion } from '@/api/modules/wind/secondStep';
     import { PACKAGE_TYPE } from '@/assets/js/static.js';
     import { coverPoints, getDictionary,getCustomer} from '@/api/modules/base.js';
     import fieldPoint from '../../../components/fieldPoint/fieldPoint.vue';
     import usefieldFanDataStore from '@/pinia/modules/fieldFanData.js';
     import { useOssUpload } from '@/components/ossClient/modifytUpload.js';
+    import MesoscalePoint from '@/components/steps/components/mesoscalePoint/mesoscalePoint.vue';
+    import MesoscaleTip from '@/components/steps/components/MesoscaleTip.vue';
+    import { generateWindProfile } from '@/utils/generateWind.js';
     const fieldFanDataStore = usefieldFanDataStore();
     const fieldPointRef = ref(null);
     const route = useRoute();
     const router = useRouter();
     // 表单REF
     const formRef = ref(); // 整体表单
+    const mesoscalePointFileRef = ref();
     const handlePointRef = ref(null); // 手动填写场区坐标点组件
     const labelCol = { style: { width: '270px', marginRight: '16px' } };
     // 支付方式
@@ -193,7 +237,12 @@
         rentalPayType: null, // 费用支付方式
         pointType: 0, // 场区坐标类型 0批量导入 1手动录入
         companyProfile: JSON.parse(sessionStorage.getItem('customerInfo'))['companyProfile'] || '', //企业简介
+        isMesoscaleFile: 0,
+        mesoscalePointFile: [], // 中尺度文件数据
+        eachHeightSpeed: [], // 降尺度风速数据
     });
+    const mesoscalePoint = ref([]); // 中尺度数据点位
+
     // 验证表单的loading
     const checkFormLoading = ref(false);
     // obs文件存储路径变量
@@ -421,6 +470,51 @@
             }
         }
     };
+    // 获取中尺度数据
+    const getMesoscalePointFiles = (val) => {
+        console.log('获取中尺度数据', val);
+        formState.value.mesoscalePointFile = val.file;
+        mesoscalePoint.value = val.pointList;
+        eventBus.emit('uploadTower1', mesoscalePoint.value);
+        let isAllHasMsg = val.file.every((item) => !item.msg);
+        if (isAllHasMsg) {
+            formRef.value.validateFields(['isMesoscaleFile']);
+            formRef.value.validateFields(['mesoscalePointFile']);
+        }
+    };
+    const checkFilePathUpload = (rule, value, callback) => {
+        if (value.length > 0) {
+            return new Promise((resolve, reject) => {
+                let isAllHasPassed = value.some(
+                    (item) => item.isPassed && item.isPassed === 'false',
+                );
+                if (isAllHasPassed) {
+                    return reject('');
+                }
+                let isAllHasFilePath = value.every((item) => item.filePath);
+                if (!isAllHasFilePath) {
+                    return reject('请等待文件全部上传成功后再提交');
+                } else {
+                    resolve();
+                }
+            });
+        } else {
+            return Promise.reject(`${rule.fieldMessage}`);
+        }
+    };
+    const checkIsMesoscaleFile = (_rule, value, callback) => {
+        console.log(value, 'value', _rule);
+        if (value) {
+            if (formState.value.mesoscalePointFile.length) {
+                return Promise.resolve();
+            } else {
+                message.error('请上传中尺度数据');
+                return Promise.reject('请上传中尺度数据');
+            }
+        } else {
+            return Promise.resolve();
+        }
+    }
     const rules = reactive({
         projectName: [
             {
@@ -486,6 +580,22 @@
         rentalPayType: [
             {
                 required: true,
+            },
+        ],
+        isMesoscaleFile: [
+            {
+                required: true,
+                message: '请选择中尺度数据',
+                trigger: 'change',
+                validator: checkIsMesoscaleFile
+            },
+        ],
+        mesoscalePointFile: [
+            {
+                required: true,
+                trigger: ['blur'],
+                fieldMessage: '请上传中尺度数据文件',
+                validator: checkFilePathUpload,
             },
         ],
     });
@@ -556,6 +666,54 @@
             }
         } catch (error) {}
     };
+    // 校验中尺度文件
+    const checkMesoscaleFileIsPass = async () => {
+        let result = false;
+        console.log('进入校验事件');
+        // try {
+            // 校验降尺度风速数据
+            const eachHeightSpeedData = mesoscalePointFileRef.value.getData();
+            console.log(eachHeightSpeedData, 'eachHeightSpeedData');
+            console.log(formState.value.mesoscalePointFile);
+            if (!eachHeightSpeedData) {
+                message.error('请至少完整填写3个降尺度风速数据');
+                formState.value.mesoscalePointFile[0]['msg'] = '请至少完整填写3个降尺度风速数据';
+                mesoscalePointFileRef.value.recordData(formState.value.mesoscalePointFile);
+                
+                formState.value.eachHeightSpeed = [];
+                return false;
+            } else {
+                formState.value.eachHeightSpeed = eachHeightSpeedData;
+            }
+            console.log(mesoscalePoint.value, '中尺度点位数据');
+            console.log(fieldFanDataStore.pointData, '场区点位数据');
+            // console.log(pointList.value, '测风塔点位数据');
+            const mesoscaleData = JSON.parse(JSON.stringify(mesoscalePoint.value[0]));
+            delete mesoscaleData.alt;
+            mesoscaleData.latitude = parseFloat(mesoscaleData.latitude);
+            mesoscaleData.longitude = parseFloat(mesoscaleData.longitude);
+            // 中尺度假数据
+            // const mesoscaleData1 = {
+            //     latitude: 39.7562422623,
+            //     longitude: 99.6501255638,
+            // };
+            const rew = await checkMesoscaleAndWindTowerAndRegion({
+                towerPoints: [],
+                mesoscalePoint: mesoscaleData,
+                regionPoints: fieldFanDataStore.pointData,
+            });
+            if (rew.code !== 200) {
+                formState.value.mesoscalePointFile[0]['msg'] = rew.msg;
+                message.error(rew.msg);
+                mesoscalePointFileRef.value.recordData(formState.value.mesoscalePointFile);
+                return false;
+            }
+            console.log(rew, '结果数据');
+            return true;
+        // } catch (err) {
+        //     return (result = false);
+        // }
+    };
     // 自定义验证逻辑
     const customValidate = () => {
         console.log('没进来？');
@@ -604,13 +762,20 @@
         }
         return true;
     };
+    // 单选按钮更改时，需要变更数据
+    const changeEmptyData = (e) => {
+        formState.value[e] = [];
+    };
     // 手动提交表单
     const onSubmitForm = useDebounceFn((type) => {
         formRef.value
             .validate()
-            .then(() => {
+            .then(async() => {
                 // 如果没有通过组件自定义验证，直接拦截掉
                 if (!customValidate()) {
+                    return false;
+                }
+                if (formState.value.isMesoscaleFile && !(await checkMesoscaleFileIsPass())) {
                     return false;
                 }
                 // 表单验证通过,对入参数据进行处理
@@ -692,6 +857,8 @@
             preferDeviceCodes: '',
             obsPath: obsFilePath.value,
             terrainType: formState.value.terrainType, // 地形类型
+            isMesoscaleFile: formState.value.isMesoscaleFile,
+            mesoscalePoint: JSON.stringify(mesoscalePoint.value.length ? mesoscalePoint.value[0] : []), // 中尺度数据坐标
         };
         // 场区坐标数据格式处理
         if (formState.value.pointType == 0) {
@@ -719,6 +886,29 @@
             params.coordinate = JSON.stringify(resultPointData);
             params.regionFilePath = JSON.stringify([]);
         }
+
+        let mesoscaleFile = formState.value.mesoscalePointFile.map((item) => {
+            return {
+                fileName: item.fileName,
+                filePath: item.filePath,
+                fileSuffix: item.fileName.split('.')[item.fileName.split('.').length - 1],
+            };
+        });
+        params.mesoscaleFilePath = JSON.stringify(mesoscaleFile[0]); // 第一版中尺度
+        // delete data.mesoscalePointFile;
+        if (formState.value.eachHeightSpeed.length) {
+            // 存在降尺度风速情况下，需要计算出风切变数据
+            const alphaObj = generateWindProfile(formState.value.eachHeightSpeed);
+            console.log(alphaObj);
+            params.eachHeightSpeed = JSON.stringify(alphaObj.profile);
+        }
+        // 关闭中尺度需要把相关字段置为空
+        if (!formState.value.isMesoscaleFile) {
+            params.mesoscaleFilePath = '';
+            params.mesoscalePoint = null;
+            params.eachHeightSpeed = '[]';
+        }
+
         // 如果是项目调整(或者草稿编辑)的话，需要传项目ID
         params['adjustProposalId'] = sessionStorage.getItem('projectID');
         params['proposalId'] = sessionStorage.getItem('projectID');
@@ -750,6 +940,7 @@
         console.log(params);
         sessionStorage.setItem('energyStorage', formState.value.energyStorage);
         // debugger;
+        // return false;
         checkFormLoading.value = true;
         try {
             // const data =
@@ -828,10 +1019,14 @@
                     storageHours: infos.storageHours,
                     terrainType: infos.terrainType,
                     rentalPayType: infos.rentalPayType ? `${infos.rentalPayType}` : null, // 支付方式
+                    isMesoscaleFile: infos.isMesoscaleFile || 0,
                 },
                 {},
             );
-
+            mesoscalePoint.value = infos.mesoscalePoint
+                ? [JSON.parse(infos.mesoscalePoint)]
+                : [];  
+            eventBus.emit('uploadTower1', mesoscalePoint.value);  
             // obs文件上传路径处理（调整步骤调整第四级路径）
             if (infos.obsPath) {
                 const pathArr = infos.obsPath.split('/');
@@ -884,7 +1079,28 @@
                             fieldPointRef.value && (fieldPointRef.value.pointFileInfo = pointFile); // 用于组件文件信息提交
                         });
                     }
-
+                    // 中尺度文件回显
+                    if (formState.value.isMesoscaleFile) {
+                        nextTick(() => {
+                            const mesoscalePointFile = infos.projectFileList.filter((ele) => {
+                                return ele.fileType == 16;
+                            });
+                        formState.value.mesoscalePointFile = mesoscalePointFile;
+                            mesoscalePointFileRef.value.recordData(formState.value.mesoscalePointFile);
+                            mesoscalePointFileRef.value.recordPointList(
+                                infos.mesoscalePoint ? JSON.parse(infos.mesoscalePoint) : [],
+                            );
+                            formState.value.eachHeightSpeed = infos.eachHeightSpeed
+                                ? JSON.parse(infos.eachHeightSpeed)
+                                : [];
+                            setTimeout(() => {
+                                console.log(mesoscalePointFileRef.value);
+                                mesoscalePointFileRef.value.setData(infos.eachHeightSpeed
+                                        ? JSON.parse(infos.eachHeightSpeed)
+                                        : [])
+                            }, 1000);
+                        });
+                    }
                     // 天地图场区数据回显
                     let pointsFormat = [];
                     if (infos.coordinate && pointFile.length > 0) {
