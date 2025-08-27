@@ -1395,6 +1395,7 @@
                 }
             } else {
                 const result = await checkPointInAreaEvent();
+                // checkStationLocations
                 if (!result) {
                     message.error('升压站点位不在场区范围内，请重新录入');
                     return false;
@@ -1884,21 +1885,7 @@
     ];
     // 升压站坐标点数据变量
     const handlePointCount = ref(1);
-    // 切换拐点类型事const
-    const changePointCount = (count) => {
-        handlePointCount.value = count;
-        boosterErrorMsg.value = '';
-        if (count == 1) {
-            // 升压站个数为1时候需要把后面的文件数据在地图上清空
-            eventBus.emit('uploadBooster', { data: [], key: 'boosterMap1' });
-            eventBus.emit('uploadBoosterPolygon', { data: [], key: 'boosterMap1' });
-            formState.value.boosterStationLocations.splice(1, 1);
-            formState.value.boosterStationFilesList.splice(1, 1);
-            formState.value.userBoosterStationAreaPoint.splice(1, 1);
-        } else {
-            formState.value.boosterStationLocations[1] = {};
-        }
-    };
+    
     // 验证升压站坐标点数据(为了渲染给地图)
     const checkStationLocations = async (itemIndex) => {
         const originBoosterData = [...formState.value.boosterStationLocations];
@@ -1976,6 +1963,22 @@
                 eventBus.emit('uploadBooster', { data: [], key: 'boosterMap' + index });
             }
         }
+    };
+    // 切换拐点类型事const
+    const changePointCount = (count) => {
+        handlePointCount.value = count;
+        boosterErrorMsg.value = '';
+        if (count == 1) {
+            // 升压站个数为1时候需要把后面的文件数据在地图上清空
+            eventBus.emit('uploadBooster', { data: [], key: 'boosterMap1' });
+            eventBus.emit('uploadBoosterPolygon', { data: [], key: 'boosterMap1' });
+            formState.value.boosterStationLocations.splice(1, 1);
+            formState.value.boosterStationFilesList.splice(1, 1);
+            formState.value.userBoosterStationAreaPoint.splice(1, 1);
+        } else {
+            formState.value.boosterStationLocations[1] = {};
+        }
+        checkStationLocations();
     };
     // 手动触发表单场区验证\风机验证
     const checkFormValidateFields = () => {

@@ -1,5 +1,6 @@
 // 专门处理场区多边形区域数据
 export const findPolygonCenter = (polygon) => { 
+    console.log(polygon, '多边形数据');
     const regionData = [];
     let centerPoint = null;
     let maxLng = polygon[0]['longitude'];
@@ -41,9 +42,10 @@ export const findPolygonCenter = (polygon) => {
     } else {
         // 代表多个封闭多边形区域
         centerPoint = {
-            longitude: (minLng + maxLng) / 2,
-            latitude: (minLat + maxLat) / 2
+            longitude: (parseFloat(minLng) + parseFloat(maxLng)) / 2,
+            latitude: (parseFloat(minLat) + parseFloat(maxLat)) / 2
         }
     }
+    console.log(centerPoint, '场区中心点坐标');
     return centerPoint;
 };
