@@ -1174,9 +1174,6 @@
 <style scoped lang="scss">
     @import './FirstStep.scss';
     @import '../../../components/handlePoint/handlePoint.scss';
-    :deep(.mesocale-file-label .ant-form-show-help) {
-        margin-top: -12px;
-    }
 </style>
 <style>
     .modal-content-div p:first-child {

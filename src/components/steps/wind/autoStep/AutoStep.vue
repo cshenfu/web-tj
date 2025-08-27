@@ -467,7 +467,7 @@
     let validateFanLocation = async (_rule, value) => {
         if (formState.value.fanLocation) {
             if (fieldFanDataStore.fanFile && fieldFanDataStore.fanFile.length > 0) {
-                if (fanPointRef.value.fanPointFileInfo[0]['filePath']) {
+                if (fanPointRef.value && fanPointRef.value.fanPointFileInfo[0]['filePath']) {
                     return Promise.resolve();
                 } else {
                     return Promise.reject('风机点位文件上传异常，请删除后重新上传！');

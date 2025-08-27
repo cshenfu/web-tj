@@ -351,10 +351,6 @@ $illustrate-color: #7C8294;
         margin-right: 10px;
     }
     span {
-        font-family:
-            PingFangSC,
-            PingFang SC;
-        font-weight: 500;
         margin-left: 6px;
         color: $primary-color;
         line-height: 20px;
@@ -368,4 +364,7 @@ $illustrate-color: #7C8294;
     >span {
         margin-right: 8px;
     }
+}
+:deep(.mesocale-file-label .ant-form-show-help) {
+    margin-top: -18px;
 }
