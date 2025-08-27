@@ -1704,7 +1704,7 @@
             console.log(alphaObj);
             data.eachHeightSpeed = JSON.stringify(alphaObj.profile);
         } else {
-            params.eachHeightSpeed = '[]';
+            data.eachHeightSpeed = '[]';
         }
         // 关闭中尺度需要把相关字段置为空
         if (!formState.value.isMesoscaleFile) {
