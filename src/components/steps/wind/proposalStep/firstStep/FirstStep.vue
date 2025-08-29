@@ -236,7 +236,7 @@
         rentalUnitPrice: '', // 配置容量租借单价
         rentalPayType: null, // 费用支付方式
         pointType: 0, // 场区坐标类型 0批量导入 1手动录入
-        companyProfile: JSON.parse(sessionStorage.getItem('customerInfo'))['companyProfile'] || '', //企业简介
+        companyProfile: JSON.parse(sessionStorage.getItem('customerInfo'))?.['companyProfile'] || '', //企业简介
         isMesoscaleFile: 0,
         mesoscalePointFile: [], // 中尺度文件数据
         eachHeightSpeed: [], // 降尺度风速数据
