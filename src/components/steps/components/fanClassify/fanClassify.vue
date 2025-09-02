@@ -81,7 +81,7 @@
                         ></iconpark-icon>
                     </span>
                     <span class="cursor-point" v-show="fanClassifyCountMax">
-                        <iconpark-icon name="tianjia" @click="addAbsent()"></iconpark-icon>
+                        <iconpark-icon name="tianjia" @click="addAbsent()" style="color: #036B64;"></iconpark-icon>
                     </span>
                 </div>
             </div>
