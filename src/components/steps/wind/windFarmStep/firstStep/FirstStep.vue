@@ -1360,6 +1360,10 @@
     };
     // 自定义验证逻辑
     const customValidate = async () => {
+        // 如果升压站点位为系统自动选址，需清除之前的报错信息
+        if (formState.value.boosterLocation == 0) {
+            boosterErrorMsg.value = '';
+        }
         if (boosterErrorMsg.value) {
             return false;
         }
@@ -1555,6 +1559,7 @@
         formRef.value
             .validate()
             .then(() => {
+                console.log('通过');
                 // 如果没有通过组件自定义验证，直接拦截掉
                 customValidate().then((res) => {
                     if (res) {
@@ -2540,6 +2545,7 @@
             });
             eventBus.emit('uploadBooster', { data: [], key: 'boosterMap0' });
         }
+        console.log(value);
     };
     // 删除场区文件数据，升压站数据需要手动清空
     const clearBoosterDataEvent = () => {

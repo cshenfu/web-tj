@@ -79,7 +79,9 @@
                             size="14px"
                             class="upload-error-icon"
                         ></iconpark-icon>
-                        <span style="line-height: 1.5" v-html="item.msg"></span>
+                        <div>
+                            <div v-for="item in item.msg.split('\n')" style="line-height: 1.8">{{ item }}</div>
+                        </div>
                     </div>
                 </li>
             </ul>
