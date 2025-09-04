@@ -318,7 +318,7 @@
                         <uploadFolder
                             ref="distributedMachineAreaRef"
                             :maxGroupNum="1"
-                            :descTip="'支持shp文件，一个shp通常有.shp/.shx/.prj/.dbf（这4个格式必须有）等文件格式组成。最多上传1个shp文件，最大支持50M'"
+                            :descTip="'支持shp文件，一个shp通常有.shp/.shx/.prj/.dbf（这4个格式必须有）等文件格式组成。最多上传1个shp文件，最大支持100M'"
                             @getCheckData="
                                 (val) => getCheckAvoidData(val, 'canDeployableAreaDataJson')
                             "
