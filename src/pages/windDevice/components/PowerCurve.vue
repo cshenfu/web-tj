@@ -416,7 +416,7 @@
 
     const getErrorMessage = (index, field) => {
         const msg = field === 'power' ? '功率值' : 'Ct值';
-        return `格式错误，${field === 'power' ? '0~100000，整数' : '0~2，4位小数点'}`;
+        return `${field === 'power' ? '请输入0~100000之间的数（小数最多5位）' : '请输入0~2之间的数（小数最多4位）'}`;
     };
     const updateData = (val) => {
         formStateSpeed.value = Object.keys(formStateSpeed.value).reduce(

@@ -1,19 +1,7 @@
 <template>
     <div class="resourceMap-template">
-        <Upload
-            ref="fanLocationRef"
-            :fileTypes="'xlsx,kmz,kml,ovkml'"
-            v-model:defaultFiles="fanFile"
-            :fileTypeMessage="'请上传模板数据文件'"
-            :isImmediatelyUpload="false"
-            @upFileList="upFileList"
-        >
-            <template v-slot:tip>
-                <span class="illustrate">上传已填写的模板数据</span>
-            </template>
-        </Upload>
-        <div id="tianditu" style="width: 100%; height: calc(100vh - 60px)"></div>
-        <div class="tiandituInfo">
+        <div id="tianditu" style="width: 100%; height: calc(100vh)"></div>
+        <!-- <div class="tiandituInfo">
             <a-input-group compact>
                 <a-input-number
                     :controls="false"
@@ -29,27 +17,23 @@
             <a-button class="tiandituSearchBtn" type="primary" @click="searchMapFromLngLat"
                 >查询</a-button
             >
-        </div>
-        <div class="gradientInfo">
+        </div> -->
+        <!-- <div class="gradientInfo">
             <ul>
                 <li v-for="item in Object.keys(gradient)" :style="{ background: gradient[item] }">
                     {{ (item * 100).toFixed(0) }} %
                 </li>
             </ul>
-        </div>
+        </div> -->
     </div>
 </template>
 <script setup>
     import { onMounted, nextTick, ref } from 'vue';
-    import Upload from '@/components/steps/components/upload/Upload.vue';
-    import {useOssUpload} from '@/components/ossClient/modifytUpload.js';
-    const ossUpload = useOssUpload();
-    const upFileList = async(file) => {
-        console.log(file)
-        let uploadResult = await ossUpload.uploadFile(file, 'liyuezhou/template/');
-        console.log(uploadResult)
-    }
-    const fanFile = ref([]);
+    import geo_center_points from './geo_center_points.json'
+    import sys_fj_polygon from './sys_fj_polygon.json'
+    import { useGeoJsonData } from './useGeoJsonData';
+    import iconImg from '@/assets/img/fan.png';
+    const { geoJsonMapFormat, customGetGeoJsonData, geoJsonToMapAdaptiveAlgorithm, resetGeoJsonData } = useGeoJsonData()
     let data = [
         { name: '海门', value: 9 },
         { name: '鄂尔多斯', value: 12 },
@@ -538,10 +522,10 @@
         map.centerAndZoom(new T.LngLat(104.40769, 37.19945), zoom.value);
         map.enableScrollWheelZoom();
 
-        let cp = new T.CoordinatePickup(map, {
-            callback: getLngLat,
-        });
-        cp.addEvent();
+        // let cp = new T.CoordinatePickup(map, {
+        //     callback: getLngLat,
+        // });
+        // cp.addEvent();
 
         let points = convertData(data);
         // let points = customData.value;
@@ -551,8 +535,8 @@
             radius: 10,
             gradient: gradient,
         });
-        map.addOverLay(heatmapOverlay);
-        heatmapOverlay.setDataSet({ data: points, max: maxNum });
+        // map.addOverLay(heatmapOverlay);
+        // heatmapOverlay.setDataSet({ data: points, max: maxNum });
 
         map.addEventListener('zoomend', ({type, target}) => {
             // 监听缩放等级
@@ -591,15 +575,127 @@
         localsearch.search('中国', 1);
 
         let imageURL =
-            'http://t0.tianditu.gov.cn/ter_w/wmts?' +
+            'http://t0.tianditu.gov.cn/img_w/wmts?' +
             'SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=img&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles' +
-            '&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=bab41127cab528c9581bde04ecb4b614';
+            '&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=429657aadca28e2e467243852a0b388d';
         let lay = new T.TileLayer(imageURL, { minZoom: 1, maxZoom: 18 });
         let imageURL2 =
             'http://t0.tianditu.gov.cn/cia_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=cia&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=429657aadca28e2e467243852a0b388d';
         let lay2 = new T.TileLayer.TDT(imageURL2, { minZoom: 1, maxZoom: 18 });
-        // map.addLayer(lay);
-        // map.addLayer(lay2);
+        let imageURL3 =
+            'http://t0.tianditu.gov.cn/ibo_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=cia&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=429657aadca28e2e467243852a0b388d';
+        let lay3 = new T.TileLayer.TDT(imageURL3, { minZoom: 1, maxZoom: 18 });
+        let imageURL4 = 'http://localhost:8080/geoserver/weather/wms?service=WMS&version=1.1.0&request=GetMap&layers=weather%3Aweather_43S_20230101-20240101&bbox=71.68045058053528%2C31.964594535201293%2C78.31954941946474%2C40.03876708123152&width=631&height=768&srs=EPSG%3A4326&format=image%2Fpng%3B%20mode%3D8bit'
+        let lay4 = new T.TileLayer(imageURL4, { minZoom: 1, maxZoom: 18 });
+        map.addLayer(lay);
+        map.addLayer(lay2);
+        map.addLayer(lay3);
+        // map.addLayer(lay4);
+        customGetGeoJsonData(geo_center_points).then((res) => { 
+            console.log(res)
+            const icon = new T.Icon({
+                iconUrl: iconImg,
+                iconSize: new T.Point(20, 22),
+            });
+            console.log(geoJsonMapFormat)
+        //     if (res) {
+        //         console.log(res)
+                 // 点
+				    geoJsonMapFormat.point?.forEach((pointCoordinate) => {
+                        // console.log(pointCoordinate)
+    				    // addMapMarker(pointCoordinate)
+                        
+                        const point = new T.LngLat(pointCoordinate.split(',')[0], pointCoordinate.split(',')[1]);
+                        marker = new T.Marker(point, {
+                            type: 'point',
+                            icon: icon,
+                            zIndexOffset: 100,
+                        });
+                        map.addOverLay(marker);
+       				})
+                    // 线
+	    			geoJsonMapFormat.line?.forEach((lineCoordinate) => {
+    				    addMapLine(lineCoordinate)
+			    	})
+                    // 面
+				    geoJsonMapFormat.polygon?.forEach((polygonCoordinate) => {
+				        // addMapPolygon(polygonCoordinate)
+	    			})
+		    		// 调整自适应地图视角
+			    	// geoJsonToMapAdaptiveAlgorithm().then((res) => {
+				    //     let { coordinate, zoom } = res
+	    			// 	setMapScale(coordinate, zoom)
+		    		// })
+        //     }
+        });
+
+        customGetGeoJsonData(sys_fj_polygon).then((res) => { 
+            console.log(res)
+            const icon = new T.Icon({
+                iconUrl: iconImg,
+                iconSize: new T.Point(20, 22),
+            });
+            console.log(geoJsonMapFormat)
+        //     if (res) {
+        //         console.log(res)
+                 // 点
+				    geoJsonMapFormat.point?.forEach((pointCoordinate) => {
+                        // console.log(pointCoordinate)
+    				    // addMapMarker(pointCoordinate)
+                        
+                        const point = new T.LngLat(pointCoordinate.split(',')[0], pointCoordinate.split(',')[1]);
+                        marker = new T.Marker(point, {
+                            type: 'point',
+                            icon: icon,
+                            zIndexOffset: 100,
+                        });
+                        map.addOverLay(marker);
+       				})
+                    // 线
+	    			geoJsonMapFormat.line?.forEach((lineCoordinate) => {
+    				    addMapLine(lineCoordinate)
+			    	})
+                    const formatPolygonData = (data) => {
+                        console.log(data);
+                        const result = [];
+                        data &&
+                            data.length &&
+                            data.map((ele, eleIndex) => {
+                                result[eleIndex] = [];
+                                ele.map((p) => {
+                                    result[eleIndex].push(new T.LngLat(p['lng'], p['lat']));
+                                });
+                            });
+                        return result;
+                    };
+                    // 面
+				    geoJsonMapFormat.polygon?.forEach((polygonCoordinate) => {
+				        // addMapPolygon(polygonCoordinate)
+                        console.log(polygonCoordinate, '面')
+                        const points = formatPolygonData(polygonCoordinate);
+                        console.log(points);
+                        points.length && points.map(ele => {
+                            const polygon = new T.Polygon([ele], {
+                                color: '#fcba5f',
+                                weight: 2,
+                                opacity: 1,
+                                fillColor: '#fcba5f',
+                                fillOpacity: 0.15,
+                            });
+                            map.addOverLay(polygon);
+                        });
+                        // 多维数组情况下需要转换成一维数组
+                        map.setViewport(geoJsonMapFormat.polygon.flat(Infinity));
+	    			})
+		    		// 调整自适应地图视角
+			    	// geoJsonToMapAdaptiveAlgorithm().then((res) => {
+				    //     let { coordinate, zoom } = res
+	    			// 	setMapScale(coordinate, zoom)
+		    		// })
+        //     }
+        });
+        // var vectorLayer = T.GeoJSON(geo_center_points)
+        // map.addOverlay(vectorLayer)
     };
 
     const searchMapFromLngLat = () => {

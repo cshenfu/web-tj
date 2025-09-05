@@ -19,6 +19,7 @@
     import { useGeoJsonData } from './useGeoJsonData';
     import usePublicDataStore from '@/pinia/modules/public';
     import axios from 'axios';
+    let tdKey = tdKeyList[Math.floor(Math.random() * tdKeyList.length)];
     const publicDataStore = usePublicDataStore();
     const {
         geoJsonMapFormat,
@@ -320,7 +321,7 @@
                     if (target.options.info) {
                         // onShowWinInfo(target);
                         currentInfo.value = target.options.info;
-                        setWinInfo(target, marker);
+                        setWinInfo(target, this);
                     }
                 });
                 map.addOverLay(marker);
@@ -348,7 +349,7 @@
                 // console.log(target.options);
                 if (target.options.info) {
                     // onShowWinInfo(target);
-                    setWinInfo(target, marker);
+                    setWinInfo(target, this);
                 }
             });
 

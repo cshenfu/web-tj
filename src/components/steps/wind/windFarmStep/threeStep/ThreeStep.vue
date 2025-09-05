@@ -92,7 +92,20 @@
             min: 5000,
             max: 15000,
             type: '设备相关',
+            show: !sessionStorage.getItem('preferHubHeight') || sessionStorage.getItem('preferHubHeight') <= 140,
             codeNum: publicDataStore.createProjectMode == PACKAGE_TYPE.distributedDefault ? '000008' : '000006'
+        },
+        {
+            name: '混塔塔筒单价',
+            dataIndex: 'mixTowerBarrelUnitPrice',
+            unit: '元/kW',
+            default: 800,
+            price: null,
+            min: 500,
+            max: 1200,
+            type: '设备相关',
+            show: sessionStorage.getItem('preferHubHeight') && sessionStorage.getItem('preferHubHeight') > 140,
+            codeNum: '000022'
         },
         {
             name: '主变单价',
@@ -692,6 +705,14 @@
                 // 储能设备费，如果第一步是自建需要展示出来
                 if (ele.dataIndex == 'energyStorageDeviceFee') {
                     ele.show = sessionStorage.getItem('energyStorage') == 1;
+                }
+                // 塔筒单价，倾向轮毂高度小于等于140，需要展示出来
+                if (ele.dataIndex == 'towerBarrelUnitPrice') {
+                    ele.show = !sessionStorage.getItem('preferHubHeight') || sessionStorage.getItem('preferHubHeight') <= 140;
+                }
+                // 混塔塔筒单价，倾向轮毂高度大于140，需要展示出来
+                if (ele.dataIndex == 'mixTowerBarrelUnitPrice') {
+                    ele.show = sessionStorage.getItem('preferHubHeight') > 140;
                 }
                 if (eleIndex == dataSource.value.length - 1) {
                     const rowSpanData = computedRowSpan(

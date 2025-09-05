@@ -1817,6 +1817,8 @@
         checkFormLoading.value = true;
         // 临时缓存 存储类型(用于第三步控制储能设备费是否显示)
         sessionStorage.setItem('energyStorage', formState.value.energyStorage);
+        // 临时缓存 轮毂高度(用于第三步控制混塔塔筒单价是否显示)
+        sessionStorage.setItem('preferHubHeight', formState.value.preferHubHeight);
         try {
             const data =
                 route.query.type == 'edit'
@@ -2187,6 +2189,12 @@
 
             // 拿到详情传过来的文件数组，对应模块文件数据回填
             nextTick(() => {
+                // 倾向轮毂高度数据回显
+                if (infos.preferHubHeight) {
+                    setTimeout(() => {
+                        formState.value.preferHubHeight = infos.preferHubHeight;
+                    }, 500);
+                }
                 if (infos.projectFileList) {
                     // 地形现场照片回显
                     const imageData = infos.projectFileList.filter((ele) => {
