@@ -9,7 +9,7 @@
                 :disabled="disabled"
                 :isImmediatelyUpload="false"
                 :showUploadList="false"
-                :fileTypes="'txt,xlsx'"
+                :fileTypes="'txt,csv'"
                 :fileSize="100"
                 :maxCount="1"
                 :fileTypeMessage="'请选择正确的文件类型'"
@@ -19,8 +19,8 @@
                 <template #tip>
                     <div class="tip"
                         >目前支持NRG导出
-                       txt格式、平台模板xlsx格式的测风塔数据。1个文件仅包含1个测风塔数据，单个文件最大支持100M。
-                       下载 <span class="link-span" @click="downTemplate">测风塔导入模板.xlsx</span>
+                       txt格式、平台模板csv格式的测风塔数据。1个文件仅包含1个测风塔数据，单个文件最大支持100M。
+                       下载 <span class="link-span" @click="downTemplate">测风塔导入模板.csv</span>
                     </div>
                 </template>
             </Upload>
