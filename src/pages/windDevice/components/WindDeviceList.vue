@@ -111,14 +111,7 @@
                 </div>
                 <div class="tuning-example"
                     >导入前请先下载excel导入模板，
-                    <span
-                        @click="
-                            downloadFile(
-                                templatePath['device'],
-                            )
-                        "
-                        >下载模板
-                    </span>
+                    <span @click="downloadFile(templatePath['device'])">下载模板 </span>
                 </div>
             </template>
         </import-file-modal>
@@ -140,7 +133,7 @@
     import { parseWTGXML, readFileAsText } from '@/utils/readWtgFile';
     import { message } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
-    import { templatePath } from '@/assets/js/static.js';
+    import { templatePath } from '@/assets/js/static';
     const props = defineProps({
         draftListTotal: {
             type: Number,

@@ -25,7 +25,7 @@
                     @click.stop="goToResult(record)"
                 >
                     <div class="status-tag compute-icon">计算中</div>
-                    <div class="long-time"> 预计剩 {{ record.unDoneHours }} 小时 </div>
+                    <div class="long-time"> 预计剩 {{ record.unDoneHours || 21 }} 小时 </div>
                 </div>
                 <!-- 排队中 -->
                 <div
@@ -433,7 +433,7 @@
             return;
         }
         // 试用用户无法使用下载功能
-        checkPackage(1, true).then((res) => {
+        checkPackage(PACKAGE_TYPE.lightDefault, true).then((res) => {
             if (res.isEffective) {
                 file.pdfReportObjectKey &&
                     ossUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
@@ -457,7 +457,7 @@
             message.error('暂无生成报告');
             return;
         }
-        checkPackage(1, true).then((res) => {
+        checkPackage(PACKAGE_TYPE.lightDefault, true).then((res) => {
             if (res.isEffective) {
                 ossUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
                     printJS({
@@ -493,7 +493,7 @@
             return false;
         }
         console.log(file);
-        checkPackage(1, true).then((res) => {
+        checkPackage(PACKAGE_TYPE.lightDefault, true).then((res) => {
             if (res.isEffective) {
                 sessionStorage.setItem('projectID', file.id);
                 router.push({
@@ -529,7 +529,7 @@
         // nextTick(() => {
         //     openTuningModalRef.value.openTuningModalFn(file);
         // });
-        checkPackage(1).then((res) => {
+        checkPackage(PACKAGE_TYPE.lightDefault).then((res) => {
             if (res.isEffective) {
                 openTuningModal.value = true;
                 nextTick(() => {

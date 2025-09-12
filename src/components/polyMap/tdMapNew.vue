@@ -14,11 +14,12 @@
     import iconImg4 from '@/assets/img/customer-icon.png';
     import iconImg5 from '@/assets/img/mapIcon/fan.png';
     import iconImg6 from '@/assets/img/mapIcon/zhongchidu.png';
-    import { tdKey } from '@/assets/js/static';
+    import { tdKeyList } from '@/assets/js/static';
     import geoJsonData from './JBNT.json';
     import { useGeoJsonData } from './useGeoJsonData';
     import usePublicDataStore from '@/pinia/modules/public';
     import axios from 'axios';
+    let tdKey = tdKeyList[Math.floor(Math.random() * tdKeyList.length)];
     const publicDataStore = usePublicDataStore();
     const {
         geoJsonMapFormat,

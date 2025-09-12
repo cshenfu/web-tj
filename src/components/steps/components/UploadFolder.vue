@@ -89,7 +89,7 @@
         },
         descTip: {
             type: String,
-            default: '支持shp文件，一个shp通常有.shp/.shx/.prj/.dbf（这4个格式必须有）等文件格式组成。最多上传5个shp文件，最大支持50M。场区范围不能包含在避让区域内'
+            default: '支持shp文件，一个shp通常有.shp/.shx/.prj/.dbf（这4个格式必须有）等文件格式组成。最多上传5个shp文件，最大支持100M。场区范围不能包含在避让区域内'
         }
     })
     const emits = defineEmits(['getCheckData']);
@@ -135,10 +135,10 @@
             return false;
         }
 
-        const isLt50M = file.size / 1024 / 1024 < 50;
-        if (!isLt50M) {
+        const isLt100M = file.size / 1024 / 1024 < 100;
+        if (!isLt100M) {
             delete tempFileGroups[baseName];
-            message.warning('文件大小不能超过 50MB');
+            message.warning('文件大小不能超过 100MB');
             return false;
         }
         const tempFileGroupsKeys = Object.keys(tempFileGroups);

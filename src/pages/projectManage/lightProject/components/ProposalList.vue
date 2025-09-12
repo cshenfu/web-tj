@@ -419,7 +419,7 @@
             return;
         }
         // 试用用户无法使用下载功能
-        checkPackage(3).then((res) => {
+        checkPackage(PACKAGE_TYPE.lightProposal).then((res) => {
             if (res.isEffective) {
                 file.pdfReportObjectKey &&
                     ossUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
@@ -443,7 +443,7 @@
             message.error('暂无生成报告');
             return;
         }
-        checkPackage(3).then((res) => {
+        checkPackage(PACKAGE_TYPE.lightProposal).then((res) => {
             if (res.isEffective) {
                 ossUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
                     printJS({
@@ -478,7 +478,7 @@
             return false;
         }
         let { checkPackage } = await useProjectHandle();
-        checkPackage(3).then((res) => {
+        checkPackage(PACKAGE_TYPE.lightProposal).then((res) => {
             if (res.isEffective) {
                 sessionStorage.setItem('projectID', file.id);
                 router.push({
