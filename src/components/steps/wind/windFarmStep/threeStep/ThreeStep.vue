@@ -217,7 +217,7 @@
             min: 0.001,
             max: 2,
             type: '发电上网',
-            isParseFloat: 3
+            isParseFloat: 4
         },
         {
             name: '限电比例',
