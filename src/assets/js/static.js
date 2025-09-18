@@ -42,6 +42,8 @@ const fileIconList = {
     point: 'https://whln-prod-public.oss-cn-beijing.aliyuncs.com/template/%E5%9C%BA%E5%8C%BA%E5%9D%90%E6%A0%87%E6%A8%A1%E6%9D%BF.xlsx',
     // 风机点位模板
     fan: 'https://whln-prod-public.oss-cn-beijing.aliyuncs.com/template/%E9%A3%8E%E6%9C%BA%E5%9D%90%E6%A0%87%E6%A8%A1%E6%9D%BF.xlsx',
+    // 升压站、开关站点位模板
+    boosterStation: 'https://whln-prod-public.oss-cn-beijing.aliyuncs.com/template/%E5%8D%87%E5%8E%8B%E7%AB%99%28%E5%BC%80%E5%85%B3%E7%AB%99%29%E5%9D%90%E6%A0%87%E6%A8%A1%E6%9D%BF.xlsx',
     // 气象数据导入模板
     weather: 'https://whln-prod-public.oss-cn-beijing.aliyuncs.com/template/%E6%B0%94%E8%B1%A1%E6%95%B0%E6%8D%AE%E5%AF%BC%E5%85%A5%E6%A8%A1%E6%9D%BF.xlsx',
     // 设备导入模板
