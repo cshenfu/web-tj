@@ -9,7 +9,7 @@
                 :disabled="disabled"
                 :isImmediatelyUpload="false"
                 :showUploadList="false"
-                :fileTypes="'txt,xlsx'"
+                :fileTypes="'txt,csv'"
                 :fileSize="100"
                 :maxCount="1"
                 :fileTypeMessage="'请选择正确的文件类型'"
