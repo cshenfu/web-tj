@@ -9,7 +9,7 @@
                 :disabled="disabled"
                 :isImmediatelyUpload="false"
                 :showUploadList="false"
-                :fileTypes="'txt,xlsx'"
+                :fileTypes="'txt,csv'"
                 :fileSize="100"
                 :maxCount="1"
                 :fileTypeMessage="'请选择正确的文件类型'"
@@ -19,8 +19,8 @@
                 <template #tip>
                     <div class="tip"
                         >目前支持NRG导出
-                       txt格式、平台模板xlsx格式的测风塔数据。1个文件仅包含1个测风塔数据，单个文件最大支持100M。
-                       下载 <span class="link-span" @click="downTemplate">测风塔导入模板.xlsx</span>
+                       txt格式、平台模板csv格式的测风塔数据。1个文件仅包含1个测风塔数据，单个文件最大支持100M。
+                       下载 <span class="link-span" @click="downTemplate">测风塔导入模板.csv</span>
                     </div>
                 </template>
             </Upload>
@@ -129,7 +129,7 @@
 <script setup>
 import { ref,nextTick} from 'vue';
 import Upload from './Upload.vue';
-import {checkWindTowerFileData,} from '@/api/modules/wind/secondStep';
+import {checkWindTowerFileData, checkWindTowerFileCsvData} from '@/api/modules/wind/secondStep';
 import { useOssUpload } from '@/components/ossClient/modifytUpload';
 import { fileIconList } from '@/assets/js/static.js';
 import { cloneDeep } from 'lodash-es';
@@ -159,6 +159,8 @@ const pointList = ref([]); // 校验测风塔文件之后返回的坐标
     // 获取测风塔数据文件
     const getTowerUploadFileList = async (val) => {
         let { name } = val;
+        const suffix = name.substring(name.lastIndexOf('.') + 1);
+        console.log('suffix', suffix);
         const formData = new FormData();
         formData.append('file', val);
         // 判断测风塔中是否存在数据
@@ -176,7 +178,57 @@ const pointList = ref([]); // 校验测风塔文件之后返回的坐标
             isPassed: 'false',
         });
         let obj = {};
-        await checkWindTowerFileData(formData)
+        if (suffix === 'csv') {
+            await checkWindTowerFileCsvData(formData)
+            .then(async (res) => { 
+                console.log('res', res);
+                if (res.data) {
+                    pointList.value.push({
+                        latitude: res.data.latitude,
+                        longitude: res.data.longitude,
+                        alt: res.data.elevation,
+                    });
+                    processSelf.value = 100;
+                    formState.value.anemometerTowerFile.forEach((item, index) => {
+                        if (item.uid === val.uid) {
+                            item.processSelf = '100';
+                            console.log(item, 'item');
+                        }
+                    });
+                    disabled.value = false;
+                    obj = Object.assign(
+                        {},
+                        {
+                            fileName: name,
+                            msg: res.msg,
+                            filePath: res.data.objectKey,
+                            isCheckData: false,
+                            isPassed: 'true',
+                        },
+                    );
+                } else {
+                    obj = Object.assign(
+                        {},
+                        {
+                            fileName: name,
+                            msg: res.msg || '文件校验失败',
+                            filePath: '',
+                            isCheckData: false,
+                            isPassed: 'false',
+                        },
+                    );
+                }
+            }).catch(async (err) => {
+                obj = {
+                    msg: err.msg,
+                    filePath: '',
+                    fileName: val.name,
+                    isCheckData: false,
+                    isPassed: '',
+                };
+            });
+        } else {
+            await checkWindTowerFileData(formData)
             .then(async (res) => {
                 if (res.data) {
                     pointList.value.push({
@@ -188,6 +240,7 @@ const pointList = ref([]); // 校验测风塔文件之后返回的坐标
                     formState.value.anemometerTowerFile.forEach((item, index) => {
                         if (item.uid === val.uid) {
                             item.processSelf = ossUpload.processSize;
+                            console.log('item', item);
                         }
                     });
                     let uploadResult = await ossUpload.uploadFile(
@@ -227,6 +280,8 @@ const pointList = ref([]); // 校验测风塔文件之后返回的坐标
                     isPassed: '',
                 };
             })
+        }
+        
         formState.value.anemometerTowerFile.forEach((item, index) => {
             obj.children = item.children ? item.children : [];
             if (item.uid === val.uid) {
