@@ -56,8 +56,11 @@
                             <span @click="isLogin = false">新用户注册</span>
                             <span>忘记密码</span>
                         </p> -->
-                    </a-form-item>
+                    </a-form-item> 
                 </a-form>
+                <div id="wx-login" style="width: 200px;height: 200px;background: lightPink">
+
+                </div>
             </div>
         </div>
         <Register @toLogin="isLogin = true" class="register-component" v-else></Register>
@@ -78,6 +81,7 @@
         computed,
         h,
     } from 'vue';
+    import axios from 'axios';
     import { login } from '@/api/modules/login';
     import { getObsToken } from '@/api/modules/base';
 
@@ -193,6 +197,24 @@
         history.pushState(null, document.title, location.href);
     };
     onMounted(async () => {
+        const wxObj = new WxLogin({
+            id: 'wx-login',
+            appid: 'wx87e49a2f18f2f04f',
+            scope: 'snsapi_login',
+            redirect_uri: encodeURIComponent('http://localhost:3200/wh/login'),
+            state: Math.random(),
+            style: 'white',
+            fast_login: 1,
+            onRead: function (isReady) {
+                console.log('isReady', isReady); 
+            },
+            onQRcodeReady: function (qrcode) { 
+                console.log('qrcode', qrcode);
+                axios.get(`https://api.weixin.qq.com/sns/oauth2/access_token?appid=wx511735ba42f5777b&secret=SECRET&code=${qrcode}&grant_type=authorization_code`).then((res) => { 
+
+                });
+            },
+        });
         sessionStorage.setItem('dogKey', dogKey);
         window.addEventListener('resize', handleResize);
         eventBus.on('loginResult', updateLoginResult);
