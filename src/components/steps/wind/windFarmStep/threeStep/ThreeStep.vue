@@ -275,8 +275,8 @@
             desc: '说明：系统会根据实际项目容量自动计算。若调整价格，则以您调整的价格为准',
         },
         {
-            name: '水土保持工程',
-            dataIndex: 'waterSoilConservationFee',
+            name: '劳动安全与职业卫生工程',
+            dataIndex: 'laborSafetyOccupationalHygieneFee',
             unit: '万元',
             default: '系统自动计算',
             price: null,
@@ -286,8 +286,8 @@
             desc: '说明：系统会根据实际项目容量自动计算。若调整价格，则以您调整的价格为准',
         },
         {
-            name: '劳动安全与职业卫生工程',
-            dataIndex: 'laborSafetyOccupationalHygieneFee',
+            name: '水土保持工程（不含水土保持补偿费）',
+            dataIndex: 'waterSoilConservationFee',
             unit: '万元',
             default: '系统自动计算',
             price: null,
