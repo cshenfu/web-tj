@@ -11,53 +11,69 @@
                 alt=""
             />
             <div>
-                <h2></h2>
-                <a-form ref="loginFormRef" :model="loginForm" :rules="rules">
-                    <p class="login-form-title">账号</p>
-                    <a-form-item label="" name="username" class="input-mobile">
-                        <a-input
-                            :allowClear="true"
-                            autocomplete="off"
-                            v-model:value.trim="loginForm.username"
-                            placeholder="请输入账号"
-                            size="large"
-                        />
-                    </a-form-item>
-                    <p class="login-form-title">密码</p>
-                    <a-form-item label="" name="password">
-                        <a-input
-                            autocomplete="off"
-                            :type="isPassword ? 'password' : 'text'"
-                            size="large"
-                            v-model:value.trim="loginForm.password"
-                            placeholder="请输入密码"
-                        >
-                            <template #suffix>
-                                <iconpark-icon
-                                    style="cursor: pointer"
-                                    @click="isPassword = !isPassword"
-                                    :name="isPassword ? 'yincang' : 'xianshi'"
-                                ></iconpark-icon>
-                            </template>
-                        </a-input>
-                    </a-form-item>
-                    <a-form-item>
-                        <a-button
-                            :disabled="!(loginForm.password && loginForm.username)"
-                            class="submit-btn"
-                            html-type="submit"
-                            size="large"
-                            style="width: 100%"
-                            type="primary"
-                            @click="customLogin()"
-                            >登录
-                        </a-button>
-                        <!-- <p class="login-other">
-                            <span @click="isLogin = false">新用户注册</span>
-                            <span>忘记密码</span>
-                        </p> -->
-                    </a-form-item>
-                </a-form>
+                <template v-if="!isBindMobile">
+                    <div class="login-title">
+                        <h2 @click="loginType = 0" :class="loginType == 0 ? 'active' : ''"></h2>
+                        <h4 @click="loginType = 1" :class="loginType == 1 ? 'active' : ''"></h4>
+                    </div>
+                    <a-form ref="loginFormRef" :model="loginForm" :rules="rules" v-if="loginType == 0">
+                        <p class="login-form-title">账号</p>
+                        <a-form-item label="" name="username" class="input-mobile">
+                            <a-input
+                                :allowClear="true"
+                                autocomplete="off"
+                                v-model:value.trim="loginForm.username"
+                                placeholder="请输入账号"
+                                size="large"
+                            />
+                        </a-form-item>
+                        <p class="login-form-title">密码</p>
+                        <a-form-item label="" name="password">
+                            <a-input
+                                autocomplete="off"
+                                :type="isPassword ? 'password' : 'text'"
+                                size="large"
+                                v-model:value.trim="loginForm.password"
+                                placeholder="请输入密码"
+                            >
+                                <template #suffix>
+                                    <iconpark-icon
+                                        style="cursor: pointer"
+                                        @click="isPassword = !isPassword"
+                                        :name="isPassword ? 'yincang' : 'xianshi'"
+                                    ></iconpark-icon>
+                                </template>
+                            </a-input>
+                        </a-form-item>
+                        <a-form-item>
+                            <a-button
+                                :disabled="!(loginForm.password && loginForm.username)"
+                                class="submit-btn"
+                                html-type="submit"
+                                size="large"
+                                style="width: 100%"
+                                type="primary"
+                                @click="customLogin()"
+                                >登录
+                            </a-button>
+                            <!-- <p class="login-other">
+                                <span @click="isLogin = false">新用户注册</span>
+                                <span>忘记密码</span>
+                            </p> -->
+                        </a-form-item>
+                    </a-form>
+                    <div class="wx-login-content" v-if="loginType == 1">
+                        <div id="wx-login" style="width: 200px; height: 200px; background: #036b64">
+                        </div>
+                        <p> 请使用 <i class="msg-weixin">微信</i> 扫码进行注册或登录 </p>
+                    </div>
+                </template>
+                <template v-else>
+                    <div class="bind-mobile">
+                        <BindMobile @checkLogin="isBindMobile = false"></BindMobile>
+                    </div>
+                </template>
+                
             </div>
         </div>
         <Register @toLogin="isLogin = true" class="register-component" v-else></Register>
@@ -77,8 +93,11 @@
         watchEffect,
         computed,
         h,
+        watch,
+        nextTick,
     } from 'vue';
-    import { login } from '@/api/modules/login';
+    import axios from 'axios';
+    import { login, personalLogin } from '@/api/modules/login';
     import { getObsToken } from '@/api/modules/base';
 
     import { useRoute, useRouter } from 'vue-router';
@@ -92,11 +111,14 @@
     import useAreaDataStore from '@/pinia/modules/areaData';
     import { setThemeVariables, themes } from '@/utils/theme.js';
     import Register from './Register.vue';
+    import BindMobile from './BindMobile.vue';
     const bucketname = ossClientInfo.bucketname; // 替换为你的OSS桶名
     const region = ossClientInfo.region; // 替换为你的OSS区域
     let areaDataStore = useAreaDataStore();
     const btnDisabled = ref(true);
     const isLogin = ref(true);
+    const isBindMobile = ref(true);
+    const loginType = ref(0);
     // let CPU = 1;
 
     // const checkCPU = () => {
@@ -218,12 +240,12 @@
         getCertificate().then((res) => {
             if (res && res.data) {
                 const credentials = {
-                    // accessKeyId: response.data.access, // 
+                    // accessKeyId: response.data.access, //
                     // accessKeySecret: response.data.secret,
                     // stsToken: response.data.securityToken,
                     // expiration: response.data.expiration,
-                    accessKeyId:'LTAI5tSJAqRhUoAPCSeQWcpM' , // 
-                    accessKeySecret:'OB4XVKwsivfe9KLFpAy7w16lqZZErp' ,
+                    accessKeyId: 'LTAI5tSJAqRhUoAPCSeQWcpM', //
+                    accessKeySecret: 'OB4XVKwsivfe9KLFpAy7w16lqZZErp',
                     bucket: bucketname,
                     region: region,
                     refreshSTSToken: async () => {
@@ -231,9 +253,9 @@
                         return {
                             accessKeyId: res.data.access,
                             accessKeySecret: res.data.secret,
-                            stsToken: res.data.securityToken
+                            stsToken: res.data.securityToken,
                         };
-                    }
+                    },
                 };
                 sessionStorage.setItem('ossCredentials', JSON.stringify(credentials));
             }
@@ -277,8 +299,8 @@
     };
     const errMsg = {
         1002000001: '您的账户被禁用',
-        1002000002: '您的服务已停用'
-    }
+        1002000002: '您的服务已停用',
+    };
 
     const customLogin = useDebounceFn(() => {
         let data = {
@@ -352,6 +374,49 @@
                 // message.error('用户名或密码错误，请重新输入');
             });
     }, 300);
+    watch(
+        () => route.query,
+        () => {
+            // 监听到微信login成功，给后端传code
+        },
+        {
+            deep: true,
+        },
+    );
+    watch(
+        () => loginType.value,
+        () => {
+            if (loginType.value == 1) {
+                nextTick(() => {
+                    // 微信登录
+                    const wxObj = new WxLogin({
+                        id: 'wx-login',
+                        appid: 'wx888324314cc694bd',
+                        scope: 'snsapi_userinfo',
+                        redirect_uri: encodeURIComponent('https://testr.wh-ge.com/wh/login'),
+                        state: 'test_snsapi_userinfo_' + Date.now(),
+                        style: 'black',
+                        fast_login: 1,
+                        onRead: function (isReady) {
+                            console.log('isReady', isReady);
+                        },
+                        onQRcodeReady: function (qrcode) {
+                            console.log('qrcode', qrcode);
+                            axios
+                                .get(
+                                    `https://api.weixin.qq.com/sns/oauth2/access_token?appid=wx511735ba42f5777b&secret=SECRET&code=${qrcode}&grant_type=authorization_code`,
+                                )
+                                .then((res) => {});
+                        },
+                    });
+                });
+            }
+        },
+        {
+            deep: true,
+            immediate: true,
+        },
+    );
 </script>
 <style scoped lang="scss">
     @import './Login.scss';
@@ -359,4 +424,5 @@
         opacity: 0.25;
         color: #fff !important;
     }
+    
 </style>
