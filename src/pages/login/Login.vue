@@ -112,6 +112,7 @@
     import { setThemeVariables, themes } from '@/utils/theme.js';
     import Register from './Register.vue';
     import BindMobile from './BindMobile.vue';
+    import QRCode from 'qrcodejs2-fixes';
     const bucketname = ossClientInfo.bucketname; // 替换为你的OSS桶名
     const region = ossClientInfo.region; // 替换为你的OSS区域
     let areaDataStore = useAreaDataStore();
@@ -387,29 +388,42 @@
         () => loginType.value,
         () => {
             if (loginType.value == 1) {
-                nextTick(() => {
-                    // 微信登录
-                    const wxObj = new WxLogin({
-                        id: 'wx-login',
-                        appid: 'wx87e49a2f18f2f04f',
-                        scope: 'snsapi_userinfo',
-                        redirect_uri: encodeURIComponent('https://testr.wh-ge.com/wh/login'),
-                        state: 'test_snsapi_userinfo_' + Date.now(),
-                        style: 'black',
-                        fast_login: 1,
-                        onRead: function (isReady) {
-                            console.log('isReady', isReady);
-                        },
-                        onQRcodeReady: function (qrcode) {
-                            console.log('qrcode', qrcode);
-                            axios
-                                .get(
-                                    `https://api.weixin.qq.com/sns/oauth2/access_token?appid=wx511735ba42f5777b&secret=SECRET&code=${qrcode}&grant_type=authorization_code`,
-                                )
-                                .then((res) => {});
-                        },
+                nextTick(() => { 
+                    new QRCode(document.getElementById('wx-login'), {
+                        text: `https://open.weixin.qq.com/connect/oauth2/authorize?appid=wx87e49a2f18f2f04f&redirect_uri=https%3A%2F%2Ftestr.wh-ge.com%2Fwh%2Flogin&response_type=code&scope=snsapi_login&state=STATE#wechat_redirect`,
+                        width: 200,
+                        height: 200,
+                        correctLevel: 3,
+                        icon: 'https://www.baidu.com/img/flexible/logo/pc/result.png',
+                        iconSize: 50,
+                        type: 'image/png',
+                        colorDark: '#000000',
+                        colorLight: '#ffffff',
                     });
                 });
+                
+                // nextTick(() => {
+                //     // 微信登录
+                //     const wxObj = new WxLogin({
+                //         id: 'wx-login',
+                //         appid: 'wx87e49a2f18f2f04f',
+                //         scope: 'snsapi_login',
+                //         redirect_uri: encodeURIComponent('https://testr.wh-ge.com/wh/login'),
+                //         state: 'test_snsapi_userinfo',
+                //         style: 'black',
+                //         onRead: function (isReady) {
+                //             console.log('isReady', isReady);
+                //         },
+                //         onQRcodeReady: function (qrcode) {
+                //             console.log('qrcode', qrcode);
+                //             axios
+                //                 .get(
+                //                     `https://api.weixin.qq.com/sns/oauth2/access_token?appid=wx511735ba42f5777b&secret=SECRET&code=${qrcode}&grant_type=authorization_code`,
+                //                 )
+                //                 .then((res) => {});
+                //         },
+                //     });
+                // });
             }
         },
         {
