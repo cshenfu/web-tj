@@ -391,7 +391,7 @@
                     // 微信登录
                     const wxObj = new WxLogin({
                         id: 'wx-login',
-                        appid: 'wx888324314cc694bd',
+                        appid: 'wx87e49a2f18f2f04f',
                         scope: 'snsapi_userinfo',
                         redirect_uri: encodeURIComponent('https://testr.wh-ge.com/wh/login'),
                         state: 'test_snsapi_userinfo_' + Date.now(),
