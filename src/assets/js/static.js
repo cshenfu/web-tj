@@ -59,8 +59,8 @@ const fileIconList = {
   const pdfViewConfigurationPath = 'https://whln-prod-public.oss-cn-beijing.aliyuncs.com/configuration/viewer.properties';
   // 天同平台地址配置
   const TTPlatform = {
-    development: 'https://t-tt.wh-ge.com/wh/login',
-    test: 'https://t-tt.wh-ge.com/wh/login',
+    development: 'https://t-tt.wh-ge.com/platform/home',
+    test: 'https://t-tt.wh-ge.com/platform/home',
     production: 'https://tt.wh-ge.com/wh/login'
   }
 export {
