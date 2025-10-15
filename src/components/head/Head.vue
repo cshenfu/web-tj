@@ -445,7 +445,7 @@
     };
     const goPlatFrom = (item) => {
         targetWindow = window.open(platFormPath[item]);
-        targetWindow.postMessage(JSON.stringify(sessionStorage), '*');
+        // targetWindow.postMessage(JSON.stringify(sessionStorage), '*');
     };
     const visibleChange = (value) => {
         isShow.value = value;
@@ -481,7 +481,7 @@
         menu.value = routes[0]['children'].filter((item) => !item.meta.isShowHeadMenu);
     });
     onMounted(() => {
-        // window.addEventListener('message', getMessageEvent);
+        window.addEventListener('message', getMessageEvent);
         // 判断是否是开发环境
         isDevelopment.value = process.env.NODE_ENV === 'development';
         // 获取用户信息
