@@ -83,6 +83,8 @@
         :messageType="messageType"
         @changeShowKey="TipsDialogVisible = false"
     ></projectPackage>
+    <img style="height: 24px; position: fixed;bottom: 32px;left: 50%;margin-left: -16px;" src="@/assets/img/head/guoqi.png" alt="" />
+
 </template>
 
 <script setup>
