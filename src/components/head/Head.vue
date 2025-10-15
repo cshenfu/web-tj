@@ -254,6 +254,7 @@
     import tianjiPlatformIcon from '@/assets/img/head/tianji.png';
     import { TTPlatform } from '@/assets/js/static.js';
     import { Modal } from 'ant-design-vue';
+    import localforage from 'localforage';
     const publicDataStore = usePublicDataStore();
     const router = useRouter();
     const activeIndex = ref(-1);
