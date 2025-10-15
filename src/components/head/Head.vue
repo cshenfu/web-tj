@@ -444,6 +444,7 @@
         }
     };
     const goPlatFrom = (item) => {
+        localforage.setItem('platFormMSG', JSON.stringify(sessionStorage) )
         targetWindow = window.open(platFormPath[item]);
         // targetWindow.postMessage(JSON.stringify(sessionStorage), '*');
     };
