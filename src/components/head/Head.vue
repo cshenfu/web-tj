@@ -445,7 +445,7 @@
     };
     const goPlatFrom = (item) => {
         targetWindow = window.open(platFormPath[item]);
-        targetWindow.postMessage(JSON.stringify(sessionStorage), '*');
+        // targetWindow.postMessage(JSON.stringify(sessionStorage), '*');
     };
     const visibleChange = (value) => {
         isShow.value = value;
