@@ -254,7 +254,6 @@
     import tianjiPlatformIcon from '@/assets/img/head/tianji.png';
     import { TTPlatform } from '@/assets/js/static.js';
     import { Modal } from 'ant-design-vue';
-    import localforage from 'localforage';
     const publicDataStore = usePublicDataStore();
     const router = useRouter();
     const activeIndex = ref(-1);
@@ -445,11 +444,7 @@
         }
     };
     const goPlatFrom = (item) => {
-        localforage.setItem('platFormMSG', '12138').then(() => {
-            targetWindow = window.open(platFormPath[item]);
-        })
-        
-        // targetWindow.postMessage(JSON.stringify(sessionStorage), '*');
+        targetWindow = window.open(platFormPath[item]);
     };
     const visibleChange = (value) => {
         isShow.value = value;
@@ -485,13 +480,7 @@
         menu.value = routes[0]['children'].filter((item) => !item.meta.isShowHeadMenu);
     });
     onMounted(() => {
-        localforage.config({
-            driver: localforage.LOCALSTORAGE, // 指定使用的存储引擎，例如 localStorage
-            name: 'myApp', // 存储数据库的名称
-            version: 1.0, // 数据库版本号
-            storeName: 'keyvaluepairs', // 存储对象的仓库名称
-        });
-        // window.addEventListener('message', getMessageEvent);
+        window.addEventListener('message', getMessageEvent);
         // 判断是否是开发环境
         isDevelopment.value = process.env.NODE_ENV === 'development';
         // 获取用户信息
