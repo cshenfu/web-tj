@@ -478,6 +478,9 @@
     };
     onBeforeMount(() => {
         menu.value = routes[0]['children'].filter((item) => !item.meta.isShowHeadMenu);
+        eventBus.on('updateUserInfo', (name) => {
+            userName.value = name;
+        })
     });
     onMounted(() => {
         window.addEventListener('message', getMessageEvent);
@@ -525,5 +528,7 @@
         },
         { immediate: true, deep: true },
     );
-    onUnmounted(() => {});
+    onUnmounted(() => {
+        eventBus.off('updateUserInfo');
+    });
 </script>
