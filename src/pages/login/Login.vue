@@ -14,7 +14,7 @@
                 <template v-if="!isBindMobile">
                     <div class="login-title">
                         <h2 @click="loginType = 0" :class="loginType == 0 ? 'active' : ''"></h2>
-                        <h4 @click="loginType = 1" :class="loginType == 1 ? 'active' : ''"></h4>
+                        <!-- <h4 @click="loginType = 1" :class="loginType == 1 ? 'active' : ''"></h4> -->
                     </div>
                     <a-form ref="loginFormRef" :model="loginForm" :rules="rules" v-if="loginType == 0">
                         <p class="login-form-title">账号</p>
@@ -117,7 +117,7 @@
     let areaDataStore = useAreaDataStore();
     const btnDisabled = ref(true);
     const isLogin = ref(true);
-    const isBindMobile = ref(true);
+    const isBindMobile = ref(false);
     const loginType = ref(0);
     // let CPU = 1;
 
