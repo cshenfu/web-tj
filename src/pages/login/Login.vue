@@ -16,7 +16,12 @@
                         <h2 @click="loginType = 0" :class="loginType == 0 ? 'active' : ''"></h2>
                         <h4 @click="loginType = 1" :class="loginType == 1 ? 'active' : ''"></h4>
                     </div>
-                    <a-form ref="loginFormRef" :model="loginForm" :rules="rules" v-if="loginType == 0">
+                    <a-form
+                        ref="loginFormRef"
+                        :model="loginForm"
+                        :rules="rules"
+                        v-if="loginType == 0"
+                    >
                         <p class="login-form-title">账号</p>
                         <a-form-item label="" name="username" class="input-mobile">
                             <a-input
@@ -63,8 +68,7 @@
                         </a-form-item>
                     </a-form>
                     <div class="wx-login-content" v-if="loginType == 1">
-                        <div id="wx-login" style="width: 200px; height: 200px; background: #036b64">
-                        </div>
+                        <div id="wx-login" style="width: 200px; height: 200px"> </div>
                         <p> 请使用 <i class="msg-weixin">微信</i> 扫码进行注册或登录 </p>
                     </div>
                 </template>
@@ -73,7 +77,6 @@
                         <BindMobile @checkLogin="isBindMobile = false"></BindMobile>
                     </div>
                 </template>
-                
             </div>
         </div>
         <Register @toLogin="isLogin = true" class="register-component" v-else></Register>
@@ -180,25 +183,32 @@
         //console.log('2.组件挂载页面之前执行----onBeforeMount')
         areaDataStore.allDataCount = {};
         setThemeVariables(themes.dark);
-        // window.addEventListener('message', (e) => {
-        //     console.log('收到消息：' + e.data);
-        //     if (e.data) {
-        //         const sessionStorageData = JSON.parse(e.data);
-        //         for (const key in sessionStorageData) {
-        //             if (Object.hasOwnProperty.call(sessionStorageData, key)) {
-        //                 const element = sessionStorageData[key];
-        //                 sessionStorage.setItem(key, element);
-        //             }
-        //         }
-        //         formLoading.value = false;
-        //         loginSuccessEvent({
-        //             data: {
-        //                 userId: sessionStorage.userId,
-        //                 isExistPackage: false,
-        //             },
-        //         });
-        //     }
-        // });
+        let msgKey = true;
+        window.addEventListener('message', (e) => {
+            if (!msgKey) {
+                return false;
+            }
+            msgKey = true;
+            console.log('收到消息：' + e.data);
+            let data = e.data ? JSON.parse(e.data) : null;
+            if (data.state && data.state === 'test_snsapi_userinfo') {
+                axios
+                    .get(
+                        `https://api.weixin.qq.com/sns/oauth2/access_token?appid=wxd7d6813d52a9a521&secret=5d14260f22230f5bfe27125106902a14&code=${data.code}&grant_type=authorization_code`,
+                    )
+                    .then((res) => {
+                        console.log(res);
+                        let result = {"access_token":"97_KtRV4JrirbC4N0Tk9_q2QgvUxiI4_cY8bEz_xJie3lJ3oxHRMwj13u3H9zEF_GJBDwfc79KKL9_1fKENqpxugNRkAN3ZjEUQwQnGzzSbvFY","expires_in":7200,"refresh_token":"97_K1S6yy3B3aP0T6815DLzWwMWO7wpg-YwOAcpPRGn8_Z2IWBwWJ76t5h2E-6uJu42XbsB5qY8YZRjXXW8oHq9wGagN2gv0gosGujm1Vvw4Vw","openid":"oL6HV68WT5RkoL4TxqluG3qk5M08","scope":"snsapi_login","unionid":"oNmPV6-4EGYmCxF12wOUAQyJRHgQ"}
+                        // 拿到access_token 和 openId 请求用户信息
+                        axios.get(`https://api.weixin.qq.com/sns/userinfo?access_token=${res.access_token}&openid=${res.openid}&lang=zh_CN`).then(rew => {
+                            console.log('用户信息', rew);
+// {"openid":"oL6HV68WT5RkoL4TxqluG3qk5M08","nickname":"涔愭剰鏉�","sex":0,"language":"","city":"","province":"","country":"","headimgurl":"https:\/\/thirdwx.qlogo.cn\/mmopen\/vi_32\/zuGiay2Tevf2Ar6IWpwOcJ2qfjQZPc8s326bkQmaN5TUjnsKuJC3tdmxLGqaw1e0Bl47Uo7sSYiaYcYZBJpPmyAWRJ6u18ibq8AT5bF2Y6gibA0\/132","privilege":[],"unionid":"oNmPV6-4EGYmCxF12wOUAQyJRHgQ"}
+                        })
+                    }).finally(() => {
+                        msgKey = true;
+                    });
+            }
+        });
     });
 
     const loginBgLeft = ref(0);
@@ -388,42 +398,30 @@
         () => loginType.value,
         () => {
             if (loginType.value == 1) {
-                nextTick(() => { 
-                    new QRCode(document.getElementById('wx-login'), {
-                        text: `https://open.weixin.qq.com/connect/oauth2/authorize?appid=wx87e49a2f18f2f04f&redirect_uri=https%3A%2F%2Ftestr.wh-ge.com%2Fwh%2Flogin&response_type=code&scope=snsapi_login&state=STATE#wechat_redirect`,
-                        width: 200,
-                        height: 200,
-                        correctLevel: 3,
-                        icon: 'https://www.baidu.com/img/flexible/logo/pc/result.png',
-                        iconSize: 50,
-                        type: 'image/png',
-                        colorDark: '#000000',
-                        colorLight: '#ffffff',
+                nextTick(() => {
+                    // 微信登录
+                    const wxObj = new WxLogin({
+                        id: 'wx-login',
+                        appid: 'wxd7d6813d52a9a521',
+                        scope: 'snsapi_login',
+                        redirect_uri: encodeURIComponent('https://wh-ge.com/TJLogin'),
+                        state: 'test_snsapi_userinfo',
+                        style: 'black',
+                        self_redirect: true,
+                        href: 'https://whln-prod-public.oss-cn-beijing.aliyuncs.com/website/wx.css',
+                        onRead: function (isReady) {
+                            console.log('isReady', isReady);
+                        },
+                        onQRcodeReady: function (qrcode) {
+                            console.log('qrcode', qrcode);
+                            // axios
+                            //     .get(
+                            //         `https://api.weixin.qq.com/sns/oauth2/access_token?appid=wx511735ba42f5777b&secret=SECRET&code=${qrcode}&grant_type=authorization_code`,
+                            //     )
+                            //     .then((res) => {});
+                        },
                     });
                 });
-                
-                // nextTick(() => {
-                //     // 微信登录
-                //     const wxObj = new WxLogin({
-                //         id: 'wx-login',
-                //         appid: 'wx87e49a2f18f2f04f',
-                //         scope: 'snsapi_login',
-                //         redirect_uri: encodeURIComponent('https://testr.wh-ge.com/wh/login'),
-                //         state: 'test_snsapi_userinfo',
-                //         style: 'black',
-                //         onRead: function (isReady) {
-                //             console.log('isReady', isReady);
-                //         },
-                //         onQRcodeReady: function (qrcode) {
-                //             console.log('qrcode', qrcode);
-                //             axios
-                //                 .get(
-                //                     `https://api.weixin.qq.com/sns/oauth2/access_token?appid=wx511735ba42f5777b&secret=SECRET&code=${qrcode}&grant_type=authorization_code`,
-                //                 )
-                //                 .then((res) => {});
-                //         },
-                //     });
-                // });
             }
         },
         {
@@ -438,5 +436,4 @@
         opacity: 0.25;
         color: #fff !important;
     }
-    
 </style>
