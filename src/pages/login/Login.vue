@@ -115,13 +115,12 @@
     import { setThemeVariables, themes } from '@/utils/theme.js';
     import Register from './Register.vue';
     import BindMobile from './BindMobile.vue';
-    import QRCode from 'qrcodejs2-fixes';
     const bucketname = ossClientInfo.bucketname; // 替换为你的OSS桶名
     const region = ossClientInfo.region; // 替换为你的OSS区域
     let areaDataStore = useAreaDataStore();
     const btnDisabled = ref(true);
     const isLogin = ref(true);
-    const isBindMobile = ref(true);
+    const isBindMobile = ref(false);
     const loginType = ref(0);
     // let CPU = 1;
 
@@ -179,34 +178,36 @@
      * 数据部分
      */
     const data = reactive({});
+    let msgKey = true;
     onBeforeMount(() => {
         //console.log('2.组件挂载页面之前执行----onBeforeMount')
         areaDataStore.allDataCount = {};
         setThemeVariables(themes.dark);
-        let msgKey = true;
         window.addEventListener('message', (e) => {
             if (!msgKey) {
                 return false;
             }
-            msgKey = true;
+            
             console.log('收到消息：' + e.data);
             let data = e.data ? JSON.parse(e.data) : null;
             if (data.state && data.state === 'test_snsapi_userinfo') {
-                axios
-                    .get(
-                        `https://api.weixin.qq.com/sns/oauth2/access_token?appid=wxd7d6813d52a9a521&secret=5d14260f22230f5bfe27125106902a14&code=${data.code}&grant_type=authorization_code`,
-                    )
-                    .then((res) => {
-                        console.log(res);
-                        let result = {"access_token":"97_KtRV4JrirbC4N0Tk9_q2QgvUxiI4_cY8bEz_xJie3lJ3oxHRMwj13u3H9zEF_GJBDwfc79KKL9_1fKENqpxugNRkAN3ZjEUQwQnGzzSbvFY","expires_in":7200,"refresh_token":"97_K1S6yy3B3aP0T6815DLzWwMWO7wpg-YwOAcpPRGn8_Z2IWBwWJ76t5h2E-6uJu42XbsB5qY8YZRjXXW8oHq9wGagN2gv0gosGujm1Vvw4Vw","openid":"oL6HV68WT5RkoL4TxqluG3qk5M08","scope":"snsapi_login","unionid":"oNmPV6-4EGYmCxF12wOUAQyJRHgQ"}
-                        // 拿到access_token 和 openId 请求用户信息
-                        axios.get(`https://api.weixin.qq.com/sns/userinfo?access_token=${res.access_token}&openid=${res.openid}&lang=zh_CN`).then(rew => {
-                            console.log('用户信息', rew);
-// {"openid":"oL6HV68WT5RkoL4TxqluG3qk5M08","nickname":"涔愭剰鏉�","sex":0,"language":"","city":"","province":"","country":"","headimgurl":"https:\/\/thirdwx.qlogo.cn\/mmopen\/vi_32\/zuGiay2Tevf2Ar6IWpwOcJ2qfjQZPc8s326bkQmaN5TUjnsKuJC3tdmxLGqaw1e0Bl47Uo7sSYiaYcYZBJpPmyAWRJ6u18ibq8AT5bF2Y6gibA0\/132","privilege":[],"unionid":"oNmPV6-4EGYmCxF12wOUAQyJRHgQ"}
-                        })
-                    }).finally(() => {
-                        msgKey = true;
-                    });
+                msgKey = false;
+                // 给后端传appid、secret和返回的code用来换区换access_token和openId
+                
+                // const urls = `https://api.weixin.qq.com/sns/oauth2/access_token?appid=wxd7d6813d52a9a521&secret=5d14260f22230f5bfe27125106902a14&code=${data.code}&grant_type=authorization_code`
+                // console.log(urls)
+//                 axios.get(`https://api.weixin.qq.com/sns/oauth2/access_token?appid=wxd7d6813d52a9a521&secret=5d14260f22230f5bfe27125106902a14&code=${data.code}&grant_type=authorization_code`)
+//                     .then((res) => {
+//                         console.log(res);
+//                         let result = {"access_token":"97_KtRV4JrirbC4N0Tk9_q2QgvUxiI4_cY8bEz_xJie3lJ3oxHRMwj13u3H9zEF_GJBDwfc79KKL9_1fKENqpxugNRkAN3ZjEUQwQnGzzSbvFY","expires_in":7200,"refresh_token":"97_K1S6yy3B3aP0T6815DLzWwMWO7wpg-YwOAcpPRGn8_Z2IWBwWJ76t5h2E-6uJu42XbsB5qY8YZRjXXW8oHq9wGagN2gv0gosGujm1Vvw4Vw","openid":"oL6HV68WT5RkoL4TxqluG3qk5M08","scope":"snsapi_login","unionid":"oNmPV6-4EGYmCxF12wOUAQyJRHgQ"}
+//                         // 拿到access_token 和 openId 请求用户信息
+//                         axios.get(`https://api.weixin.qq.com/sns/userinfo?access_token=${res.access_token}&openid=${res.openid}&lang=zh_CN`).then(rew => {
+//                             console.log('用户信息', rew);
+// // {"openid":"oL6HV68WT5RkoL4TxqluG3qk5M08","nickname":"涔愭剰鏉�","sex":0,"language":"","city":"","province":"","country":"","headimgurl":"https:\/\/thirdwx.qlogo.cn\/mmopen\/vi_32\/zuGiay2Tevf2Ar6IWpwOcJ2qfjQZPc8s326bkQmaN5TUjnsKuJC3tdmxLGqaw1e0Bl47Uo7sSYiaYcYZBJpPmyAWRJ6u18ibq8AT5bF2Y6gibA0\/132","privilege":[],"unionid":"oNmPV6-4EGYmCxF12wOUAQyJRHgQ"}
+//                         })
+//                     }).finally(() => {
+//                         msgKey = true;
+//                     });
             }
         });
     });
