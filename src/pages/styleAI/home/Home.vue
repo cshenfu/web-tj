@@ -83,13 +83,15 @@
         :messageType="messageType"
         @changeShowKey="TipsDialogVisible = false"
     ></projectPackage>
+    <img style="height: 24px; position: fixed;bottom: 32px;left: 50%;margin-left: -16px;" src="@/assets/img/head/guoqi.png" alt="" />
+
 </template>
 
 <script setup>
     // 生成报告
     import { useDebounceFn } from '@vueuse/core';
-    import { onMounted, ref, h } from 'vue';
-    import { useRouter } from 'vue-router';
+    import { onMounted, ref, h, onBeforeMount, onBeforeUnmount } from 'vue';
+    import { useRouter, useRoute } from 'vue-router';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     import projectPackage from '../../../components/projectPackage/projectPackage.vue';
     import { PACKAGE_TYPE } from '@/assets/js/static.js';
@@ -111,9 +113,11 @@
 
     import usePublicDataStore from '@/pinia/modules/public';
     import { isWithinDateRange } from '@/utils/isWithinDateRange';
+    import eventBus from '@/utils/eventBus';
     const publicDataStore = usePublicDataStore();
     console.log('---数据---', publicDataStore);
     const router = useRouter();
+    const route = useRoute();
     const messageType = ref(4);
     const customInfos = ref();
     const isShowLoading = ref(false);
@@ -285,6 +289,30 @@
             customInfos.value = JSON.parse(sessionStorage.getItem('customerInfo'));
         }
     });
+    onBeforeMount(() => {
+        window.addEventListener('message', (e) => {
+            console.log('收到消息：' + e.data);
+            if (e.data) {
+                const sessionStorageData = JSON.parse(e.data);
+                for (const key in sessionStorageData) {
+                    if (Object.hasOwnProperty.call(sessionStorageData, key)) {
+                        const element = sessionStorageData[key];
+                        sessionStorage.setItem(key, element);
+                    }
+                }
+                eventBus.emit('updateUserInfo', sessionStorage.getItem('userName'))
+            }
+        });
+        if (route.query.origin) {
+            console.log('登录来源', route.query.origin);
+            window.opener.postMessage('wh', '*');
+        }
+    })
+    onBeforeUnmount(() => {
+        window.removeEventListener('message', (e) => {
+            console.log('收到消息：' + e.data);
+        });
+    })
 </script>
 <style scoped lang="scss">
     @import './home.scss';
