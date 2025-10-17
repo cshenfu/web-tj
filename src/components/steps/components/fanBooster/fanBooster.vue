@@ -2,7 +2,7 @@
     <div v-loading="[boosterPointLoading, true]">
         <p class="line-download">
             <span>说明：支持xlsx/kmz/kml/ovkml格式数据，xlsx数据需</span>
-            <a href="javascript:;" @click.stop="downLoadFile(templatePath['fan'])"
+            <a href="javascript:;" @click.stop="downLoadFile(templatePath['boosterStation'])"
                 >下载数据模板.xlsx
             </a>
         </p>
