@@ -56,7 +56,7 @@
                                             </div>
                                         </span>
                                     </li>
-                                    <li v-if="isDevelopment">
+                                    <li>
                                         <!-- <i>天同平台</i> -->
                                         <span @click="(isShowPlatform = !isShowPlatform),goPlatFrom('weather')">
                                             <div class="weather-head platform-head">
