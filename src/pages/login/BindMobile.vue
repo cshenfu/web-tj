@@ -38,7 +38,6 @@
                     <a-button
                         type="primary"
                         class="submit-btn"
-                        @click="onFinish"
                         html-type="submit"
                         :disabled="!(form.phone && form.code)"
                         >提交绑定</a-button
@@ -46,8 +45,12 @@
                 </a-form-item>
             </a-form>
             <p class="back-login" @click="emit('checkLogin')">
-                <iconpark-icon name="shuangjiantoushouqi" size="10" style="transform: rotate(90deg);color: #036b64;"></iconpark-icon>
-                <span>返回登录</span> 
+                <iconpark-icon
+                    name="shuangjiantoushouqi"
+                    size="10"
+                    style="transform: rotate(90deg); color: #036b64"
+                ></iconpark-icon>
+                <span>返回登录</span>
             </p>
         </div>
     </div>
@@ -56,7 +59,10 @@
     import { ref } from 'vue';
     import { checkPersonalPhone, sendPersonalPhoneCode } from '@/api/modules/login';
     import { message } from 'ant-design-vue';
-    const emit = defineEmits(['checkLogin']);
+    const emit = defineEmits(['checkLogin', 'loginSuccess']);
+    const props = defineProps({
+        openId: { type: String, default: '' },
+    });
     const formRef = ref();
     const form = ref({
         phone: '',
@@ -87,38 +93,47 @@
     });
     const onFinish = (values) => {
         console.log('Success:', values);
+        sendPersonalPhoneCode({
+            phone: form.value.phone,
+            verifyCode: form.value.code,
+            openId: props.openId,
+            wechatName: '',
+        }).then((res) => {
+            if (res.code === 200) {
+                sessionStorage.setItem('accessToken', res.data?.accessToken);
+                sessionStorage.setItem('refreshToken', res.data?.refreshToken);
+                sessionStorage.setItem('userId', res.data?.userId);
+                sessionStorage.setItem('userName', loginForm.username);
+                emit('loginSuccess', res);
+            } else {
+                message.error(res.msg);
+            }
+        });
     };
 
     const sendCodeEvent = () => {
         if (!form.value.phone) {
             const result = formRef.value.validateFields(['phone']);
-            result
+            result;
             return false;
         }
-        checkPersonalPhone({ phone: form.value.phone }).then((res) => { 
+        checkPersonalPhone({ phone: form.value.phone }).then((res) => {
             if (res.code === 200) {
                 if (res.data) {
-                    sendPersonalPhoneCode({ phone: form.value.phone }).then((res) => { 
-                        if (res.code === 200) {
-                            btnDisabled.value = true;
-                            console.log('发送验证码');
-                            // 发送验证码，按钮禁用，倒计时60秒，每秒减一
-                            codeMsg.value = '（' + 60 + 's）后重新获取';
-                            let time = 60;
-                            const timer = setInterval(() => {
-                                time--;
-                                codeMsg.value = '（' + time + 's）后重新获取';
-                                if (time <= 0) {
-                                    clearInterval(timer);
-                                    btnDisabled.value = false;
-                                    codeMsg.value = '获取验证码';
-                                }
-                            }, 1000);
-                        } else {
-                            message.error(res.msg);
+                    btnDisabled.value = true;
+                    console.log('发送验证码');
+                    // 发送验证码，按钮禁用，倒计时60秒，每秒减一
+                    codeMsg.value = '（' + 60 + 's）后重新获取';
+                    let time = 60;
+                    const timer = setInterval(() => {
+                        time--;
+                        codeMsg.value = '（' + time + 's）后重新获取';
+                        if (time <= 0) {
+                            clearInterval(timer);
+                            btnDisabled.value = false;
+                            codeMsg.value = '获取验证码';
                         }
-                    });
-                    
+                    }, 1000);
                 } else {
                     message.error(res.msg);
                     // message.warning('该手机号已在本平台绑定，请更换其他手机号重试');
@@ -128,7 +143,6 @@
                 message.error(res.msg);
             }
         });
-        
     };
 </script>
 <style scoped lang="scss">

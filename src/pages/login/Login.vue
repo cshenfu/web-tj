@@ -74,7 +74,7 @@
                 </template>
                 <template v-else>
                     <div class="bind-mobile">
-                        <BindMobile @checkLogin="isBindMobile = false"></BindMobile>
+                        <BindMobile :openId="openId" @checkLogin="isBindMobile = false" @loginSuccess="loginSuccessEvent"></BindMobile>
                     </div>
                 </template>
             </div>
@@ -100,7 +100,7 @@
         nextTick,
     } from 'vue';
     import axios from 'axios';
-    import { login, personalLogin } from '@/api/modules/login';
+    import { login, personalLogin, checkPersonalPhone, sendPersonalPhoneCode } from '@/api/modules/login';
     import { getObsToken } from '@/api/modules/base';
 
     import { useRoute, useRouter } from 'vue-router';
@@ -122,6 +122,7 @@
     const isLogin = ref(true);
     const isBindMobile = ref(false);
     const loginType = ref(0);
+    const openId = ref('');
     // let CPU = 1;
 
     // const checkCPU = () => {
@@ -187,27 +188,48 @@
             if (!msgKey) {
                 return false;
             }
-            
+
             console.log('收到消息：' + e.data);
             let data = e.data ? JSON.parse(e.data) : null;
             if (data.state && data.state === 'test_snsapi_userinfo') {
                 msgKey = false;
+                // 拿到openid 和 userNick
+                personalLogin({
+                    openId: 'oL6HV68WT5RkoL4TxqluG3qk5M08',
+                }).then(res => {
+                    console.log(res);
+                    if (res.code === 200 && res.data) {
+                        if (res.data.isExistUserAccount) {
+                            // 已经存在用户账号
+                            sessionStorage.setItem('accessToken', res.data?.accessToken);
+                            sessionStorage.setItem('refreshToken', res.data?.refreshToken);
+                            sessionStorage.setItem('userId', res.data?.userId);
+                            sessionStorage.setItem('userName', '个人');
+                            loginSuccessEvent(res);
+                        } else {
+                            // 没有存在，先去绑定手机号
+                            isBindMobile.value = true;
+                        }
+                    } else {
+
+                    }
+                })
                 // 给后端传appid、secret和返回的code用来换区换access_token和openId
-                
+
                 // const urls = `https://api.weixin.qq.com/sns/oauth2/access_token?appid=wxd7d6813d52a9a521&secret=5d14260f22230f5bfe27125106902a14&code=${data.code}&grant_type=authorization_code`
                 // console.log(urls)
-//                 axios.get(`https://api.weixin.qq.com/sns/oauth2/access_token?appid=wxd7d6813d52a9a521&secret=5d14260f22230f5bfe27125106902a14&code=${data.code}&grant_type=authorization_code`)
-//                     .then((res) => {
-//                         console.log(res);
-//                         let result = {"access_token":"97_KtRV4JrirbC4N0Tk9_q2QgvUxiI4_cY8bEz_xJie3lJ3oxHRMwj13u3H9zEF_GJBDwfc79KKL9_1fKENqpxugNRkAN3ZjEUQwQnGzzSbvFY","expires_in":7200,"refresh_token":"97_K1S6yy3B3aP0T6815DLzWwMWO7wpg-YwOAcpPRGn8_Z2IWBwWJ76t5h2E-6uJu42XbsB5qY8YZRjXXW8oHq9wGagN2gv0gosGujm1Vvw4Vw","openid":"oL6HV68WT5RkoL4TxqluG3qk5M08","scope":"snsapi_login","unionid":"oNmPV6-4EGYmCxF12wOUAQyJRHgQ"}
-//                         // 拿到access_token 和 openId 请求用户信息
-//                         axios.get(`https://api.weixin.qq.com/sns/userinfo?access_token=${res.access_token}&openid=${res.openid}&lang=zh_CN`).then(rew => {
-//                             console.log('用户信息', rew);
-// // {"openid":"oL6HV68WT5RkoL4TxqluG3qk5M08","nickname":"涔愭剰鏉�","sex":0,"language":"","city":"","province":"","country":"","headimgurl":"https:\/\/thirdwx.qlogo.cn\/mmopen\/vi_32\/zuGiay2Tevf2Ar6IWpwOcJ2qfjQZPc8s326bkQmaN5TUjnsKuJC3tdmxLGqaw1e0Bl47Uo7sSYiaYcYZBJpPmyAWRJ6u18ibq8AT5bF2Y6gibA0\/132","privilege":[],"unionid":"oNmPV6-4EGYmCxF12wOUAQyJRHgQ"}
-//                         })
-//                     }).finally(() => {
-//                         msgKey = true;
-//                     });
+                //                 axios.get(`https://api.weixin.qq.com/sns/oauth2/access_token?appid=wxd7d6813d52a9a521&secret=5d14260f22230f5bfe27125106902a14&code=${data.code}&grant_type=authorization_code`)
+                //                     .then((res) => {
+                //                         console.log(res);
+                //                         let result = {"access_token":"97_KtRV4JrirbC4N0Tk9_q2QgvUxiI4_cY8bEz_xJie3lJ3oxHRMwj13u3H9zEF_GJBDwfc79KKL9_1fKENqpxugNRkAN3ZjEUQwQnGzzSbvFY","expires_in":7200,"refresh_token":"97_K1S6yy3B3aP0T6815DLzWwMWO7wpg-YwOAcpPRGn8_Z2IWBwWJ76t5h2E-6uJu42XbsB5qY8YZRjXXW8oHq9wGagN2gv0gosGujm1Vvw4Vw","openid":"oL6HV68WT5RkoL4TxqluG3qk5M08","scope":"snsapi_login","unionid":"oNmPV6-4EGYmCxF12wOUAQyJRHgQ"}
+                //                         // 拿到access_token 和 openId 请求用户信息
+                //                         axios.get(`https://api.weixin.qq.com/sns/userinfo?access_token=${res.access_token}&openid=${res.openid}&lang=zh_CN`).then(rew => {
+                //                             console.log('用户信息', rew);
+                // // {"openid":"oL6HV68WT5RkoL4TxqluG3qk5M08","nickname":"涔愭剰鏉�","sex":0,"language":"","city":"","province":"","country":"","headimgurl":"https:\/\/thirdwx.qlogo.cn\/mmopen\/vi_32\/zuGiay2Tevf2Ar6IWpwOcJ2qfjQZPc8s326bkQmaN5TUjnsKuJC3tdmxLGqaw1e0Bl47Uo7sSYiaYcYZBJpPmyAWRJ6u18ibq8AT5bF2Y6gibA0\/132","privilege":[],"unionid":"oNmPV6-4EGYmCxF12wOUAQyJRHgQ"}
+                //                         })
+                //                     }).finally(() => {
+                //                         msgKey = true;
+                //                     });
             }
         });
     });
@@ -419,6 +441,7 @@
                         },
                         onQRcodeReady: function (qrcode) {
                             console.log('qrcode', qrcode);
+                            // qrCodeTemplate.value = true;
                             // axios
                             //     .get(
                             //         `https://api.weixin.qq.com/sns/oauth2/access_token?appid=wx511735ba42f5777b&secret=SECRET&code=${qrcode}&grant_type=authorization_code`,
