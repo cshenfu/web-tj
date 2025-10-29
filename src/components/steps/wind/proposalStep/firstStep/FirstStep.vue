@@ -119,45 +119,88 @@
                 :pointType="formState.pointType"
                 @checkFormValidateFields="checkFormValidateFields"
             ></fieldPoint>
-            <a-form-item name="isMesoscaleFile" class="mesocale-file-label">
-                    <template v-slot:label>
-                        <div class="custom-bable">
-                            <span>中尺度数据 </span>
-                            <a-popover trigger="hover" style="width: 400px">
-                                <template #content>
-                                    <MesoscaleTip></MesoscaleTip>
-                                </template>
-                                <iconpark-icon
-                                    name="bangzhu"
-                                    size="14"
-                                    class="tip-data"
-                                    style="color: #036B64;"
-                                ></iconpark-icon>
-                            </a-popover>
-                        </div>
-                    </template>
-
-                    <a-radio-group
-                        v-model:value="formState.isMesoscaleFile"
-                        @change="changeEmptyData('mesoscalePointFile')"
-                        :class="formState.isMesoscaleFile == 1 ? 'position-margin' : ''"
+            <a-form-item label="倾向风机类型" name="fanClassify" class="self-input-width">
+                <fanClassify
+                    :isCanAdd="false"
+                    @checkValue="validateFanClassify()"
+                    ref="fanClassifyRef"
+                    @updtaHeight="updtaHeight"
+                />
+            </a-form-item>
+            <a-form-item class="auto-form-item" label="倾向轮毂高度" name="hubType">
+                <a-radio-group
+                    @change="onChangePreferHubHeightType"
+                    style="margin-top: 6px; margin-bottom: 16px"
+                    v-model:value="formState.hubType"
+                    :options="hubTypeOptions"
+                />
+                <a-form-item
+                    style="margin-bottom: -24px"
+                    class="auto-form-item"
+                    label=""
+                    name="preferHubHeight"
+                >
+                    <a-select
+                        style="width: 190px"
+                        v-model:value="formState.preferHubHeight"
+                        placeholder="请选择轮毂高度"
+                        :getPopupContainer="(trigger) => trigger.parentNode"
                     >
-                        <a-radio :value="1">有</a-radio>
-                        <a-radio :value="0">暂无</a-radio>
-                    </a-radio-group>
-
-                    <div class="custom-content" v-if="formState.isMesoscaleFile == 1">
-                        <div class="custom-btn">
-                            <a href="javascript:;">点击这里先</a
-                            ><span @click="downMesoscaleTemplate">下载数据模版.txt</span>
-                        </div>
-                        <MesoscalePoint
-                            v-if="formState.isMesoscaleFile == 1"
-                            ref="mesoscalePointFileRef"
-                            @upMesoscaleFiles="getMesoscalePointFiles"
-                        ></MesoscalePoint>
-                    </div>
+                        <a-select-option
+                            v-for="item in formState.hubType == 0
+                                ? preferHubHeightOptions
+                                : preferHubHeightOptions.filter((ele) => ele.value >= 115)"
+                            :value="item['value']"
+                            >{{ item['label'] }}</a-select-option
+                        >
+                    </a-select>
                 </a-form-item>
+                <p class="illustrate" style="padding-top: 8px" v-if="formState.hubType == 1"
+                    >若您指定轮毂高度，系统不进行轮毂高度比选</p
+                >
+                <p class="illustrate" style="padding-top: 8px" v-if="formState.hubType == 0"
+                    >系统会优先使用您倾向的轮毂高度进行比选</p
+                >
+            </a-form-item>
+            <a-form-item name="isMesoscaleFile" class="mesocale-file-label">
+                <template v-slot:label>
+                    <div class="custom-bable">
+                        <span>中尺度数据 </span>
+                        <a-popover trigger="hover" style="width: 400px">
+                            <template #content>
+                                <MesoscaleTip></MesoscaleTip>
+                            </template>
+                            <iconpark-icon
+                                name="bangzhu"
+                                size="14"
+                                class="tip-data"
+                                style="color: #036b64"
+                            ></iconpark-icon>
+                        </a-popover>
+                    </div>
+                </template>
+
+                <a-radio-group
+                    v-model:value="formState.isMesoscaleFile"
+                    @change="changeEmptyData('mesoscalePointFile')"
+                    :class="formState.isMesoscaleFile == 1 ? 'position-margin' : ''"
+                >
+                    <a-radio :value="1">有</a-radio>
+                    <a-radio :value="0">暂无</a-radio>
+                </a-radio-group>
+
+                <div class="custom-content" v-if="formState.isMesoscaleFile == 1">
+                    <div class="custom-btn">
+                        <a href="javascript:;">点击这里先</a
+                        ><span @click="downMesoscaleTemplate">下载数据模版.txt</span>
+                    </div>
+                    <MesoscalePoint
+                        v-if="formState.isMesoscaleFile == 1"
+                        ref="mesoscalePointFileRef"
+                        @upMesoscaleFiles="getMesoscalePointFiles"
+                    ></MesoscalePoint>
+                </div>
+            </a-form-item>
             <a-form-item label="企业简介" name="companyProfile">
                 <a-textarea
                     disabled
@@ -205,13 +248,16 @@
     } from '@/api/modules/wind/proposalStep';
     import { checkMesoscaleAndWindTowerAndRegion } from '@/api/modules/wind/secondStep';
     import { PACKAGE_TYPE } from '@/assets/js/static.js';
-    import { coverPoints, getDictionary,getCustomer} from '@/api/modules/base.js';
+    import { coverPoints, getDictionary, getCustomer } from '@/api/modules/base.js';
     import fieldPoint from '../../../components/fieldPoint/fieldPoint.vue';
     import usefieldFanDataStore from '@/pinia/modules/fieldFanData.js';
     import { useOssUpload } from '@/components/ossClient/modifytUpload.js';
     import MesoscalePoint from '@/components/steps/components/mesoscalePoint/mesoscalePoint.vue';
     import MesoscaleTip from '@/components/steps/components/MesoscaleTip.vue';
     import { generateWindProfile } from '@/utils/generateWind.js';
+
+    import fanClassify from '../../../components/fanClassify/fanClassify.vue';
+
     const fieldFanDataStore = usefieldFanDataStore();
     const fieldPointRef = ref(null);
     const route = useRoute();
@@ -219,6 +265,7 @@
     // 表单REF
     const formRef = ref(); // 整体表单
     const mesoscalePointFileRef = ref();
+    const fanClassifyRef = ref(null); // 风机类型填写组件
     const handlePointRef = ref(null); // 手动填写场区坐标点组件
     const labelCol = { style: { width: '270px', marginRight: '16px' } };
     // 支付方式
@@ -236,11 +283,28 @@
         rentalUnitPrice: '', // 配置容量租借单价
         rentalPayType: null, // 费用支付方式
         pointType: 0, // 场区坐标类型 0批量导入 1手动录入
-        companyProfile: JSON.parse(sessionStorage.getItem('customerInfo'))?.['companyProfile'] || '', //企业简介
+        companyProfile:
+            JSON.parse(sessionStorage.getItem('customerInfo'))?.['companyProfile'] || '', //企业简介
         isMesoscaleFile: 0,
         mesoscalePointFile: [], // 中尺度文件数据
         eachHeightSpeed: [], // 降尺度风速数据
+        preferHubHeight: 120, // 倾向轮毂高度
+        hubType: 0, // 倾向轮毂高度类型 0倾向 1指定
+        preferDeviceCodes: '', // 倾向风机编号
     });
+    // 倾向轮毂高度常量
+    const hubTypeOptions = [
+        {
+            label: '倾向',
+            value: 0,
+        },
+        {
+            label: '指定',
+            value: 1,
+        },
+    ];
+    // 倾向轮毂高度数据
+    const preferHubHeightOptions = ref([]);
     const mesoscalePoint = ref([]); // 中尺度数据点位
 
     // 验证表单的loading
@@ -291,10 +355,11 @@
         if (fieldFanDataStore.pointData.length == 1 && formState.value.pointType == 1) {
             console.log(fieldFanDataStore.pointData);
             const originData = JSON.parse(JSON.stringify(fieldFanDataStore.pointData));
-            originData.length && originData.map(ele => {
-                ele.lng = ele.longitude * 1;
-                ele.lat = ele.latitude * 1;
-            });
+            originData.length &&
+                originData.map((ele) => {
+                    ele.lng = ele.longitude * 1;
+                    ele.lat = ele.latitude * 1;
+                });
             let formatData = [];
             const resultData = [];
             fieldFanDataStore.pointData = [];
@@ -317,8 +382,8 @@
     // 客服信息
     const customInfos = ref();
     onBeforeMount(() => {
-        updateCompanyName()
-    })
+        updateCompanyName();
+    });
     onMounted(() => {
         getPayDictionary();
         if (sessionStorage.getItem('customerInfo')) {
@@ -514,7 +579,44 @@
         } else {
             return Promise.resolve();
         }
-    }
+    };
+    let validateFanClassify = async (_rule, value) => {
+        formRef.value.clearValidate(['fanClassify']);
+        // 检查风机类型
+        if (fanClassifyRef.value.existType * 1 && !fanClassifyRef.value.getData().length) {
+            return Promise.reject(`请输入一组有效的风机类型信息`);
+        } else {
+            let errorKey = false;
+            const data = fanClassifyRef.value.getData();
+            let messgFlag = data.filter((m) => {
+                return m.errorMsg;
+            });
+            if (messgFlag.length) {
+                return Promise.reject(`请输入一组有效的风机类型信息`);
+            }
+            data.map((ele) => {
+                const filterResult = data.filter(
+                    (item) => item.classify === ele.classify && item.power === ele.power,
+                );
+                if (filterResult.length > 1) {
+                    errorKey = true;
+                }
+            });
+            if (errorKey) {
+                return Promise.reject('风机类型信息中存在重复项');
+            } else {
+                let resultStr = '';
+                data.map((ele, eleIndex) => {
+                    resultStr += ele.classify + ',' + ele.power + ',' + ele.dataType;
+                    if (eleIndex !== data.length - 1) {
+                        resultStr += ';';
+                    }
+                });
+                formState.value.preferDeviceCodes = resultStr;
+                return Promise.resolve();
+            }
+        }
+    };
     const rules = reactive({
         projectName: [
             {
@@ -587,7 +689,7 @@
                 required: true,
                 message: '请选择中尺度数据',
                 trigger: 'change',
-                validator: checkIsMesoscaleFile
+                validator: checkIsMesoscaleFile,
             },
         ],
         mesoscalePointFile: [
@@ -596,6 +698,27 @@
                 trigger: ['blur'],
                 fieldMessage: '请上传中尺度数据文件',
                 validator: checkFilePathUpload,
+            },
+        ],
+        // 倾向轮毂高度类型
+        hubType: [
+            {
+                required: true,
+            },
+        ],
+        // 倾向轮毂高度
+        preferHubHeight: [
+            {
+                required: true,
+                message: '请选择轮毂高度',
+            },
+        ],
+        // 风机类型
+        fanClassify: [
+            {
+                required: true,
+                validator: validateFanClassify,
+                trigger: 'change',
             },
         ],
     });
@@ -671,45 +794,45 @@
         let result = false;
         console.log('进入校验事件');
         // try {
-            // 校验降尺度风速数据
-            const eachHeightSpeedData = mesoscalePointFileRef.value.getData();
-            console.log(eachHeightSpeedData, 'eachHeightSpeedData');
-            console.log(formState.value.mesoscalePointFile);
-            if (!eachHeightSpeedData) {
-                message.error('请至少完整填写3个降尺度风速数据');
-                formState.value.mesoscalePointFile[0]['msg'] = '请至少完整填写3个降尺度风速数据';
-                mesoscalePointFileRef.value.recordData(formState.value.mesoscalePointFile);
-                
-                formState.value.eachHeightSpeed = [];
-                return false;
-            } else {
-                formState.value.eachHeightSpeed = eachHeightSpeedData;
-            }
-            console.log(mesoscalePoint.value, '中尺度点位数据');
-            console.log(fieldFanDataStore.pointData, '场区点位数据');
-            // console.log(pointList.value, '测风塔点位数据');
-            const mesoscaleData = JSON.parse(JSON.stringify(mesoscalePoint.value[0]));
-            delete mesoscaleData.alt;
-            mesoscaleData.latitude = parseFloat(mesoscaleData.latitude);
-            mesoscaleData.longitude = parseFloat(mesoscaleData.longitude);
-            // 中尺度假数据
-            // const mesoscaleData1 = {
-            //     latitude: 39.7562422623,
-            //     longitude: 99.6501255638,
-            // };
-            const rew = await checkMesoscaleAndWindTowerAndRegion({
-                towerPoints: [],
-                mesoscalePoint: mesoscaleData,
-                regionPoints: fieldFanDataStore.pointData,
-            });
-            if (rew.code !== 200) {
-                formState.value.mesoscalePointFile[0]['msg'] = rew.msg;
-                message.error(rew.msg);
-                mesoscalePointFileRef.value.recordData(formState.value.mesoscalePointFile);
-                return false;
-            }
-            console.log(rew, '结果数据');
-            return true;
+        // 校验降尺度风速数据
+        const eachHeightSpeedData = mesoscalePointFileRef.value.getData();
+        console.log(eachHeightSpeedData, 'eachHeightSpeedData');
+        console.log(formState.value.mesoscalePointFile);
+        if (!eachHeightSpeedData) {
+            message.error('请至少完整填写3个降尺度风速数据');
+            formState.value.mesoscalePointFile[0]['msg'] = '请至少完整填写3个降尺度风速数据';
+            mesoscalePointFileRef.value.recordData(formState.value.mesoscalePointFile);
+
+            formState.value.eachHeightSpeed = [];
+            return false;
+        } else {
+            formState.value.eachHeightSpeed = eachHeightSpeedData;
+        }
+        console.log(mesoscalePoint.value, '中尺度点位数据');
+        console.log(fieldFanDataStore.pointData, '场区点位数据');
+        // console.log(pointList.value, '测风塔点位数据');
+        const mesoscaleData = JSON.parse(JSON.stringify(mesoscalePoint.value[0]));
+        delete mesoscaleData.alt;
+        mesoscaleData.latitude = parseFloat(mesoscaleData.latitude);
+        mesoscaleData.longitude = parseFloat(mesoscaleData.longitude);
+        // 中尺度假数据
+        // const mesoscaleData1 = {
+        //     latitude: 39.7562422623,
+        //     longitude: 99.6501255638,
+        // };
+        const rew = await checkMesoscaleAndWindTowerAndRegion({
+            towerPoints: [],
+            mesoscalePoint: mesoscaleData,
+            regionPoints: fieldFanDataStore.pointData,
+        });
+        if (rew.code !== 200) {
+            formState.value.mesoscalePointFile[0]['msg'] = rew.msg;
+            message.error(rew.msg);
+            mesoscalePointFileRef.value.recordData(formState.value.mesoscalePointFile);
+            return false;
+        }
+        console.log(rew, '结果数据');
+        return true;
         // } catch (err) {
         //     return (result = false);
         // }
@@ -766,11 +889,34 @@
     const changeEmptyData = (e) => {
         formState.value[e] = [];
     };
+    //  更新轮毂高度
+    const updtaHeight = (val) => {
+        console.log('进来了', val);
+        preferHubHeightOptions.value = val.hubHeightList;
+        formState.value.preferHubHeight = null;
+        // const result = val.hubHeightList.find((item) => item.value === formState.value.preferHubHeight);
+        // if(result) {
+        //     formState.value.preferHubHeight = result.value;
+        // }
+        if (val?.height) {
+            formState.value.preferHubHeight = val.height;
+        } else {
+            formState.value.preferHubHeight = null;
+        }
+    };
+
+    // 切换倾向轮毂高度类型
+    const onChangePreferHubHeightType = (e) => {
+        console.log(e.target.value);
+        if (e.target.value == 1 && formState.value.preferHubHeight < 115) {
+            formState.value.preferHubHeight = null;
+        }
+    };
     // 手动提交表单
     const onSubmitForm = useDebounceFn((type) => {
         formRef.value
             .validate()
-            .then(async() => {
+            .then(async () => {
                 // 如果没有通过组件自定义验证，直接拦截掉
                 if (!customValidate()) {
                     return false;
@@ -858,7 +1004,12 @@
             obsPath: obsFilePath.value,
             terrainType: formState.value.terrainType, // 地形类型
             isMesoscaleFile: formState.value.isMesoscaleFile,
-            mesoscalePoint: JSON.stringify(mesoscalePoint.value.length ? mesoscalePoint.value[0] : []), // 中尺度数据坐标
+            mesoscalePoint: JSON.stringify(
+                mesoscalePoint.value.length ? mesoscalePoint.value[0] : [],
+            ), // 中尺度数据坐标
+            preferDeviceCodes: '',
+            preferHubHeight: formState.value.preferHubHeight, // 倾向轮毂高度
+            hubType: formState.value.hubType, // 轮毂类型
         };
         // 场区坐标数据格式处理
         if (formState.value.pointType == 0) {
@@ -885,6 +1036,19 @@
                 });
             params.coordinate = JSON.stringify(resultPointData);
             params.regionFilePath = JSON.stringify([]);
+        }
+
+        // 倾向使用的风机类型数据格式处理
+        if (fanClassifyRef.value.existType * 1 && fanClassifyRef.value.getData().length) {
+            let str = '';
+            const data = fanClassifyRef.value.getData();
+            data.map((ele, eleIndex) => {
+                str += ele.classify + ',' + ele.power + ',' + ele.dataType;
+                if (eleIndex != data.length - 1) {
+                    str += ';';
+                }
+            });
+            params.preferDeviceCodes = str;
         }
 
         let mesoscaleFile = formState.value.mesoscalePointFile.map((item) => {
@@ -1022,13 +1186,13 @@
                     terrainType: infos.terrainType,
                     rentalPayType: infos.rentalPayType ? `${infos.rentalPayType}` : null, // 支付方式
                     isMesoscaleFile: infos.isMesoscaleFile || 0,
+                    hubType: infos.hubType || 0, // 轮毂类型
+                    preferHubHeight: infos.preferHubHeight || 120, // 轮毂高度
                 },
                 {},
             );
-            mesoscalePoint.value = infos.mesoscalePoint
-                ? [JSON.parse(infos.mesoscalePoint)]
-                : [];  
-            eventBus.emit('uploadTower1', mesoscalePoint.value);  
+            mesoscalePoint.value = infos.mesoscalePoint ? [JSON.parse(infos.mesoscalePoint)] : [];
+            eventBus.emit('uploadTower1', mesoscalePoint.value);
             // obs文件上传路径处理（调整步骤调整第四级路径）
             if (infos.obsPath) {
                 const pathArr = infos.obsPath.split('/');
@@ -1062,8 +1226,38 @@
                     : [];
             }
 
+            // 推荐使用的风机类型数据回显
+            formState.value.preferDeviceCodes = infos.preferDeviceCodes;
+            if (infos.preferDeviceCodes) {
+                const data = infos.preferDeviceCodes.split(';');
+                const result = [];
+                data.map((ele) => {
+                    result.push({
+                        classify: ele.split(',')[0],
+                        power: ele.split(',')[1],
+                        dataType: isNaN(Number(ele.split(',')[2])) ? 1 : Number(ele.split(',')[2]),
+                    });
+                });
+                fanClassifyRef.value.updatePointData(result, infos.preferHubHeight);
+                // 解决倾向风机类型数据渲染时候把轮毂高度数据清空问题
+                // setTimeout(() => {
+                //     formState.value.preferHubHeight = infos.preferHubHeight;
+                // }, 500);
+                // nextTick(() => {
+                //     formState.value.preferHubHeight = infos.preferHubHeight;
+                //     console.log('需要更近',formState.value);
+
+                // })
+            }
+
             // 拿到详情传过来的文件数组，对应模块文件数据回填
             nextTick(() => {
+                // 倾向轮毂高度数据回显
+                if (infos.preferHubHeight) {
+                    setTimeout(() => {
+                        formState.value.preferHubHeight = infos.preferHubHeight;
+                    }, 500);
+                }
                 if (infos.projectFileList) {
                     // 场区文件回显
                     const pointFile = infos.projectFileList.filter((ele) => {
@@ -1087,8 +1281,10 @@
                             const mesoscalePointFile = infos.projectFileList.filter((ele) => {
                                 return ele.fileType == 16;
                             });
-                        formState.value.mesoscalePointFile = mesoscalePointFile;
-                            mesoscalePointFileRef.value.recordData(formState.value.mesoscalePointFile);
+                            formState.value.mesoscalePointFile = mesoscalePointFile;
+                            mesoscalePointFileRef.value.recordData(
+                                formState.value.mesoscalePointFile,
+                            );
                             mesoscalePointFileRef.value.recordPointList(
                                 infos.mesoscalePoint ? JSON.parse(infos.mesoscalePoint) : [],
                             );
@@ -1097,9 +1293,9 @@
                                 : [];
                             setTimeout(() => {
                                 console.log(mesoscalePointFileRef.value);
-                                mesoscalePointFileRef.value.setData(infos.eachHeightSpeed
-                                        ? JSON.parse(infos.eachHeightSpeed)
-                                        : [])
+                                mesoscalePointFileRef.value.setData(
+                                    infos.eachHeightSpeed ? JSON.parse(infos.eachHeightSpeed) : [],
+                                );
                             }, 1000);
                         });
                     }
@@ -1162,16 +1358,13 @@
                 const customerInfo = {
                     name: res.data.customerManagerName,
                     phone: res.data.customerManagerPhone,
-                    companyProfile: res.data.companyProfile
+                    companyProfile: res.data.companyProfile,
                 };
                 formState.value.companyProfile = res.data.companyProfile;
-                sessionStorage.setItem(
-                    'customerInfo',
-                    JSON.stringify(customerInfo),
-                );
+                sessionStorage.setItem('customerInfo', JSON.stringify(customerInfo));
             }
         });
-    }
+    };
 </script>
 <style scoped lang="scss">
     @import './FirstStep.scss';

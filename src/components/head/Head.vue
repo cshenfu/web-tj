@@ -12,7 +12,7 @@
                 <div class="platform-template">
                     <a-popover v-model:open="isShowPlatform" trigger="click" placement="bottomLeft">
                         <template #content>
-                            <div class="platform-template-content" @click.stop="null">
+                            <div class="platform-template-content">
                                 <ul>
                                     <li>
                                         <!-- <i>天机平台</i> -->
@@ -56,9 +56,9 @@
                                             </div>
                                         </span>
                                     </li>
-                                    <li v-if="isDevelopment">
+                                    <li>
                                         <!-- <i>天同平台</i> -->
-                                        <span @click="goPlatFrom('weather')">
+                                        <span @click="(isShowPlatform = !isShowPlatform),goPlatFrom('weather')">
                                             <div class="weather-head platform-head">
                                                 <img src="@/assets/img/head/tiantong.png" alt="" />
                                             </div>
