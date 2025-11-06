@@ -1430,14 +1430,13 @@
                 }
             }
             console.log(formState.value.boosterStationLocations);
-            let isBestKey = true;
+            
             if (formState.value.boosterStationFilesList.length) {
+                let isBestKey = true;
                 // 如果存在升压站文件，需要把isBest放到里面
                 formState.value.boosterStationLocations.map((ele, eleIndex) => {
                     if (ele['isBest'] == null) {
                         isBestKey = false;
-                        message.error('请选择升压站点位是否最优！');
-                        return false;
                     }
                     formState.value.boosterStationFilesList[eleIndex].isBest = ele['isBest'] == null ? 1 : ele['isBest'];
                     if (formState.value.userBoosterStationAreaPoint.length) {
@@ -1445,6 +1444,10 @@
                         ele['isBest'] == null ? 1 : ele['isBest'];
                     }
                 });
+                if (!isBestKey) {
+                    message.error('请选择升压站点位是否最优！');
+                    return false;
+                }
             }
         }
         // 集中式总规划容量大于200MW情况下，不支持配置自建储能，需要弹窗拦截
