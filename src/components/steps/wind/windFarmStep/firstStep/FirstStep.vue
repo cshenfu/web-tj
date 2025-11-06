@@ -1430,13 +1430,19 @@
                 }
             }
             console.log(formState.value.boosterStationLocations);
+            let isBestKey = true;
             if (formState.value.boosterStationFilesList.length) {
                 // 如果存在升压站文件，需要把isBest放到里面
                 formState.value.boosterStationLocations.map((ele, eleIndex) => {
-                    formState.value.boosterStationFilesList[eleIndex].isBest = ele['isBest'];
+                    if (ele['isBest'] == null) {
+                        isBestKey = false;
+                        message.error('请选择升压站点位是否最优！');
+                        return false;
+                    }
+                    formState.value.boosterStationFilesList[eleIndex].isBest = ele['isBest'] == null ? 1 : ele['isBest'];
                     if (formState.value.userBoosterStationAreaPoint.length) {
                         formState.value.userBoosterStationAreaPoint[eleIndex].isBest =
-                            ele['isBest'];
+                        ele['isBest'] == null ? 1 : ele['isBest'];
                     }
                 });
             }
