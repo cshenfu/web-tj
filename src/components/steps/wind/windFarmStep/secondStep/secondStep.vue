@@ -1267,15 +1267,16 @@
                 message.error('请上传中尺度文件');
                 return false;
             }
-            if (!eachHeightSpeedData) {
-                formState.value.mesoscalePointFile[0]['msg'] = '请至少完整填写3个降尺度风速数据';
-                mesoscalePointFileRef.value.recordData(formState.value.mesoscalePointFile);
-                message.error('请至少完整填写3个降尺度风速数据');
-                formState.value.eachHeightSpeed = [];
-                return false;
-            } else {
-                formState.value.eachHeightSpeed = eachHeightSpeedData;
-            }
+            // if (!eachHeightSpeedData) {
+            //     formState.value.mesoscalePointFile[0]['msg'] = '请至少完整填写3个降尺度风速数据';
+            //     mesoscalePointFileRef.value.recordData(formState.value.mesoscalePointFile);
+            //     message.error('请至少完整填写3个降尺度风速数据');
+            //     formState.value.eachHeightSpeed = [];
+            //     return false;
+            // } else {
+            //     formState.value.eachHeightSpeed = eachHeightSpeedData;
+            // }
+            formState.value.eachHeightSpeed = eachHeightSpeedData;
             console.log(mesoscalePoint.value, '中尺度点位数据');
             console.log(fieldFanDataStore.pointData, '场区点位数据');
             console.log(pointList.value, '测风塔点位数据');
