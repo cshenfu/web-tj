@@ -1,6 +1,6 @@
 <template>
     <div class="mesoscale-list-container">
-        <header>降尺度风速数据</header>
+        <header>降尺度风速数据（用于推算轮毂高度风速，非必填）</header>
         <ul>
             <li v-for="(item,itemIndex) in mesoscaleListData" :key="itemIndex">
                 <a-input-group compact>
