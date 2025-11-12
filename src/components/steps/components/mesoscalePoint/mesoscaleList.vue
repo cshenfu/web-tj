@@ -4,7 +4,7 @@
         <ul>
             <li v-for="(item,itemIndex) in mesoscaleListData" :key="itemIndex">
                 <a-input-group compact>
-                <a-select placeholder="请选择" v-model:value="item.height" style="width: 50%" :options="heightOptions" @change="changHeight" />
+                <a-select placeholder="请选择" :allowClear="true" v-model:value="item.height" style="width: 50%" :options="heightOptions" @change="changHeight" />
                 <a-input placeholder="请输入" v-model:value="item.speed" @blur="sessionSaveWindSpeed(itemIndex)" style="width: 50%" suffix="m/s"/>
                 </a-input-group>
                 <div class="item-handle">
