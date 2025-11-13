@@ -17,6 +17,7 @@
 </template>
 <script setup>
 import { ref, onBeforeMount } from 'vue';
+import { message } from 'ant-design-vue';
 const mesoscaleListData = ref([{
     height: null,
     speed: null
@@ -71,6 +72,14 @@ const getData = () => {
         item.height && item.speed
     )
     console.log(emptyData, 'emptyData');
+    const hasIncompleteData = mesoscaleListData.value.filter((item) => 
+        item.height && !item.speed || !item.height && item.speed
+    )
+    console.log(hasIncompleteData, 'hasIncompleteData')
+    if (hasIncompleteData.length) {
+        message.error('降尺度数据存在不完整数据，请填写完整或删除');
+        return null;
+    }
     // return !emptyData.length ? mesoscaleListData.value : null;
     return hasValueData.length ? hasValueData : [];
 }
