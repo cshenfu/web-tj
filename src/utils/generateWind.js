@@ -17,6 +17,12 @@ function fitAlpha(data, href) {
       Y.push(Math.log(d.speed / Vref));
     }
   });
+  console.log(data, href, Vref, X, Y)
+
+  // 只有一条或者两条数据
+  if (data.length <= 2) {
+    return 1 / 7;
+  }
 
   // 最小二乘法回归 α
   const n = X.length;
@@ -32,7 +38,9 @@ function fitAlpha(data, href) {
     den += (X[i] - meanX) ** 2;
   }
 
-  const alpha = den === 0 ? 0 : (data.length > 2 ?  (num / den) : (1 / 7));
+  let alpha = den === 0 ? 0 : (num / den);
+  
+  console.log('alpha:', alpha);
   return alpha;
 }
 
