@@ -860,9 +860,9 @@
             console.log(eachHeightSpeedData, 'eachHeightSpeedData');
             console.log(formState.value.mesoscalePointFile);
             if (!eachHeightSpeedData) {
-                formState.value.mesoscalePointFile[0]['msg'] = '请至少完整填写3个降尺度风速数据';
+                // formState.value.mesoscalePointFile[0]['msg'] = '请至少完整填写3个降尺度风速数据';
                 mesoscalePointFileRef.value.recordData(formState.value.mesoscalePointFile);
-                message.error('请至少完整填写3个降尺度风速数据');
+                // message.error('请至少完整填写3个降尺度风速数据');
                 formState.value.eachHeightSpeed = [];
                 return false;
             } else {
