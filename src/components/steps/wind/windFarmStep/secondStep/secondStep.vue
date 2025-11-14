@@ -1698,7 +1698,7 @@
         data.mesoscaleFilePath = JSON.stringify(mesoscaleFile[0]); // 第一版中尺度
         delete data.mesoscalePointFile;
         // data.eachHeightSpeed = JSON.stringify(formState.value.eachHeightSpeed);
-        if (typeOf(formState.value.eachHeightSpeed) == 'string') {
+        if (typeof formState.value.eachHeightSpeed == 'string') {
             formState.value.eachHeightSpeed = JSON.parse(formState.value.eachHeightSpeed);
         }
         if (formState.value.eachHeightSpeed?.length) {
