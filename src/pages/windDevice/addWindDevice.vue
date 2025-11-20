@@ -694,12 +694,17 @@
         formState.value.ratedPowerOfGenerator = val.performance.ratedPowerOfGenerator || val.performance.GeneratorRating;
         formState.value.wheelDiameter = val.rotorDiameter || val.RotorDiameter;
         formState.value.manufacturer = val.manufacturerName || val.ManufacturerName;
+        let maxPower = 0;
+        if (val.performance?.dataTable.length) {
+            maxPower = Math.max(...val.performance.dataTable.map((item) => item.powerOutput));
+        }
         let speedData = (val.performance?.dataTable || val.performance?.DataTable).map((m) => {
             return {
                 speed: m.windSpeed || m.WindSpeed,
-                power:
-                    (m.powerOutput > 100000 ? m.powerOutput / 1000 : m.powerOutput) ||
-                    (m.PowerOutput > 100000 ? m.PowerOutput / 1000 : m.PowerOutput),
+                power: maxPower && maxPower > 100000 ? m.powerOutput / 1000 : m.powerOutput,
+                // power:
+                    // (m.powerOutput > 100000 ? m.powerOutput / 1000 : m.powerOutput) ||
+                    // (m.PowerOutput > 100000 ? m.PowerOutput / 1000 : m.PowerOutput),
                 thrust: m.thrustCoEfficient,
             };
         });
