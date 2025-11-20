@@ -1699,6 +1699,9 @@
         data.mesoscaleFilePath = JSON.stringify(mesoscaleFile[0]); // 第一版中尺度
         delete data.mesoscalePointFile;
         // data.eachHeightSpeed = JSON.stringify(formState.value.eachHeightSpeed);
+        if (typeof formState.value.eachHeightSpeed == 'string') {
+            formState.value.eachHeightSpeed = JSON.parse(formState.value.eachHeightSpeed);
+        }
         if (formState.value.eachHeightSpeed?.length) {
             // 存在降尺度风速情况下，需要计算出风切变数据
             const alphaObj = generateWindProfile(formState.value.eachHeightSpeed);
