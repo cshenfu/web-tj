@@ -184,6 +184,8 @@
     import {
         getHistoryList,
     } from '@/api/modules/project';
+    import {postLog} from '@/api/modules/userLog.js';
+    import { useProjectHandle } from '../useProject.js';
     const props = defineProps({
         automaticTotal: {
             type: Number,
