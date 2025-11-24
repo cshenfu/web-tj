@@ -84,6 +84,27 @@
                     <iconpark-icon size="14" name="huidaoyuandian"></iconpark-icon>
                 </span>
             </div>
+            <div class="topographic-rendering" :class="isHide ? 'hide-topographic-rendering' : ''">
+                <header>地形图</header>
+                <div style="margin-bottom: 16px;">
+                    <ul>
+                        <li>
+                            <span>状态</span>
+                            <span>类型</span>
+                            <span>数据</span>
+                        </li>
+                        <li v-for="item in 5">
+                            <span>
+                                <eye-outlined style="color: #036B64;" />
+                                <eye-invisible-outlined style="color: #aaaaaa;" />
+                            </span>
+                            <span>{{ item }}</span>
+                            <span>{{ item }}</span>
+                        </li>
+                    </ul>
+                </div>
+                <footer @click="isHide = !isHide"><vertical-align-top-outlined v-if="!isHide" /><vertical-align-bottom-outlined v-else /></footer>
+            </div>
         </tdMapNew>
     </div>
 </template>
@@ -99,9 +120,11 @@
     import tdMapNew from '@/components/polyMap/tdMapNew.vue';
     import usePublicDataStore from '@/pinia/modules/public.js';
 import { PACKAGE_TYPE } from '../../../assets/js/static';
+    import {VerticalAlignTopOutlined, VerticalAlignBottomOutlined, EyeOutlined, EyeInvisibleOutlined} from '@ant-design/icons-vue';
     const publicDataStore = usePublicDataStore();
     const tdMapNewRef = ref(null);
     const isFull = ref(false);
+    const isHide = ref(false);
     const isMouseOver = ref(false);
     const userStore = useUserStore();
     console.log('---userStore--', userStore.firstName);
@@ -171,6 +194,7 @@ import { PACKAGE_TYPE } from '../../../assets/js/static';
         width: 40%;
         transition: width 0.1s linear;
         right: 0;
+        overflow: hidden;
         .handle-icon-template {
             position: absolute;
             top: 50%;
@@ -181,6 +205,65 @@ import { PACKAGE_TYPE } from '../../../assets/js/static';
             justify-content: center;
             z-index: 999;
             cursor: pointer;
+        }
+        .topographic-rendering {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 400px;
+            border: 1px solid rgba(0, 0, 0, 0.24);
+            border-right: none;
+            border-bottom: none;
+            background: rgba(255, 255, 255, 0.92);
+            z-index: 999;
+            transition: all 0.5s;
+            header {
+                padding: 16px 8px;
+                font-weight: 600;
+            }
+            footer {
+                text-align: center;
+                padding: 8px;
+                cursor: pointer;
+                font-size: 20px;
+                background: $primary-color;
+                color: #fff;
+            }
+            ul {
+                margin: 0 8px;
+                li {
+                    display: flex;
+                    text-align: center;
+                    &:first-child {
+                        font-weight: 500;
+                        background-color: #f2f7f8;
+                    }
+                    >span {
+                        flex: 1;
+                        padding: 10px 4px;
+                        border: 1px solid rgba(0, 0, 0, 0.24);
+                        border-bottom: none;
+                        border-right: none;
+                        &:first-child {
+                            flex: none;
+                            width: 80px;
+                        }
+                        &:nth-child(2) {
+                            flex: none;
+                            width: 80px;
+                        }
+                        &:last-child {
+                            border-right: 1px solid rgba(0, 0, 0, 0.24);
+                        }
+                    }
+                    &:last-child {
+                        border-bottom: 1px solid rgba(0, 0, 0, 0.24);
+                    }
+                }
+            }
+        }
+        .hide-topographic-rendering {
+            transform: translateY(-90%);
         }
     }
     .tdMap-full-template {
