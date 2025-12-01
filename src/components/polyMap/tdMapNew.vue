@@ -19,6 +19,7 @@
     import { useGeoJsonData } from './useGeoJsonData';
     import usePublicDataStore from '@/pinia/modules/public';
     import axios from 'axios';
+    
     let tdKey = tdKeyList[Math.floor(Math.random() * tdKeyList.length)];
     const publicDataStore = usePublicDataStore();
     const {
@@ -389,6 +390,51 @@
             map.centerAndZoom(new T.LngLat(lineData[0][0][0], lineData[0][0][1]), zoom.value);
     };
 
+
+    // 添加geojson数据
+    const handleAddGeoJsonData = async (data) => {
+        console.log(data, 'geojson数据');
+        data.data && data.data.geometries.forEach((feature) => {
+            var coordinates = feature.coordinates;
+            // 根据几何类型创建不同的覆盖物
+            switch (feature.type) {
+                case 'Polygon':
+                    // 创建多边形覆盖物
+                    var paths = coordinates[0].map(function (coord) {
+                        return new T.LngLat(coord[0], coord[1]);
+                    });
+                    var polygon = new T.Polygon(paths, {
+                        color: data.color,
+                        weight: 2,
+                        opacity: 0.5,
+                        fillColor: data.color,
+                        fillOpacity: 0.2,
+                    });
+                    map.addOverLay(polygon);
+                    break;
+                case 'LineString':
+                    // 创建折线覆盖物
+                    var points = coordinates.map(function (coord) {
+                        return new T.LngLat(coord[0], coord[1]);
+                    });
+                    var polyline = new T.Polyline(points, {
+                        color: 'red',
+                        weight: 3,
+                        opacity: 0.7,
+                    });
+                    map.addOverLay(polyline);
+                    break;
+                case 'Point':
+                    // 创建点标记覆盖物
+                    var marker = new T.Marker(new T.LngLat(coordinates[0], coordinates[1]));
+                    map.addOverLay(marker);
+                    break;
+                // 可以继续处理其他几何类型...
+            }
+        });
+    }
+
+
     const onInitMap = async () => {
         map = new T.Map('tianditu', {
             maxZoom: 18,
@@ -515,11 +561,14 @@
                 console.log(data, '事件传过来的升压站多边形data', data.key);
                 data && addPolygon(data.data, 'boosterPolygon', data.key);
             });
+
+            eventBus.on('uploadTopographic', (data) => {
+                data && handleAddGeoJsonData(data.data, 'topographic', data.key)
+            })
         });
     });
     onBeforeUnmount(() => {
         if (map) {
-            console.log('地图销毁');
             map = null;
             const parentEle = document.getElementsByClassName('tdMap-template')[0];
             const childEle = document.getElementById('tianditu');
@@ -546,6 +595,7 @@
         eventBus.off('uploadLine');
         eventBus.off('uploadFanPolygon');
         eventBus.off('uploadBoosterPolygon');
+        eventBus.off('uploadTopographic');
     });
     defineExpose({
         resizeMapView,

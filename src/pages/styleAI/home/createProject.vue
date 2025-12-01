@@ -17,6 +17,8 @@
                     <second-step
                         v-show="slotProps.stepCount == 1"
                         :stepProps="slotProps.stepCount"
+                        @showTopographicRendering="showTopographicRenderingEvent"
+                        @getTopographicRenderingData="getTopographicRenderingData"
                     ></second-step>
                     <ThreeStep v-show="slotProps.stepCount == 2"></ThreeStep>
                 </template>
@@ -84,24 +86,40 @@
                     <iconpark-icon size="14" name="huidaoyuandian"></iconpark-icon>
                 </span>
             </div>
-            <div class="topographic-rendering" :class="isHide ? 'hide-topographic-rendering' : ''">
-                <header>地形图</header>
+            <div class="topographic-rendering" v-if="showTopographicRendering" :class="isHide ? 'hide-topographic-rendering' : ''">
+                <header>
+                    <img src="@/assets/img/customer-icon.png" alt="">
+                    <span>地形图自动解析结果确认</span>
+                </header>
+                <p class="tip">
+                    说明：您可调整图层的数据类型，对于无需参与项目计算（规划道路、线路、风机选址、升压站选址）的数据可设置是否参与计算。如对数据解析有问题可联系平台客服
+                </p>
                 <div style="margin-bottom: 16px;">
                     <ul>
                         <li>
-                            <span>状态</span>
+                            <span>渲染展示</span>
+                            <span>图层名称</span>
                             <span>类型</span>
-                            <span>数据</span>
+                            <span>是否参与计算</span>
                         </li>
-                        <li v-for="item in 5">
-                            <span>
-                                <eye-outlined style="color: #036B64;" />
-                                <eye-invisible-outlined style="color: #aaaaaa;" />
+                        <li v-for="item in topographicRenderingData">
+                            <span @click="item.isShow = !item.isShow" style="cursor: pointer">
+                                <eye-outlined v-if="item.isShow" style="color: #036B64;font-size: 14px;" />
+                                <eye-invisible-outlined v-else style="color: #aaaaaa;font-size: 14px;" />
                             </span>
-                            <span>{{ item }}</span>
-                            <span>{{ item }}</span>
+                            <span>{{ item.name }}</span>
+                            <span>
+                                <a-select :popupClassName="'smallCustomClassName'" size="small" :bordered="false" style="width: 90%" v-model:value="item.type" :options="LayerType"></a-select>
+                            </span>
+                            <span>
+                                <a-switch size="small" v-model:checked="item.isCalculate"></a-switch>
+                            </span>
                         </li>
                     </ul>
+                </div>
+                <div class="confirm-btn">
+                    <a-button style="width: 80px;font-size: 12px;" size="small" type="primary">确认</a-button>
+                    <p><check-circle-outlined style="margin-right: 8px" />您已确认解析结果，在提交项目计算前可进行调整</p>
                 </div>
                 <footer @click="isHide = !isHide"><vertical-align-top-outlined v-if="!isHide" /><vertical-align-bottom-outlined v-else /></footer>
             </div>
@@ -119,8 +137,8 @@
     import useUserStore from '@/pinia/modules/login';
     import tdMapNew from '@/components/polyMap/tdMapNew.vue';
     import usePublicDataStore from '@/pinia/modules/public.js';
-import { PACKAGE_TYPE } from '../../../assets/js/static';
-    import {VerticalAlignTopOutlined, VerticalAlignBottomOutlined, EyeOutlined, EyeInvisibleOutlined} from '@ant-design/icons-vue';
+    import { PACKAGE_TYPE } from '../../../assets/js/static';
+    import {VerticalAlignTopOutlined, VerticalAlignBottomOutlined, EyeOutlined, EyeInvisibleOutlined, CheckCircleOutlined} from '@ant-design/icons-vue';
     const publicDataStore = usePublicDataStore();
     const tdMapNewRef = ref(null);
     const isFull = ref(false);
@@ -129,6 +147,81 @@ import { PACKAGE_TYPE } from '../../../assets/js/static';
     const userStore = useUserStore();
     console.log('---userStore--', userStore.firstName);
     const router = useRouter();
+    const topographicRenderingData = ref([{
+        isShow: true,
+        name: 'DLSS',
+        type: 6,
+        isCalculate: true
+    },{
+        isShow: true,
+        name: 'DLSS',
+        type: 6,
+        isCalculate: true
+    },{
+        isShow: true,
+        name: 'DLSS',
+        type: 6,
+        isCalculate: true
+    },{
+        isShow: true,
+        name: 'DLSS',
+        type: 6,
+        isCalculate: true
+    },{
+        isShow: true,
+        name: 'DLSS',
+        type: 6,
+        isCalculate: true
+    },{
+        isShow: true,
+        name: 'DLSS',
+        type: 6,
+        isCalculate: true
+    },{
+        isShow: true,
+        name: 'DLSS',
+        type: 6,
+        isCalculate: true
+    },{
+        isShow: true,
+        name: 'DLSS',
+        type: 6,
+        isCalculate: true
+    }])
+    const LayerType = ref([{
+        label: '水系设施',
+        value: 1
+    },{
+        label: '管线设施',
+        value: 2
+    }, {
+        label: '居民地',
+        value: 3
+    },  {
+        label: '独立地物',
+        value: 4
+    }, {
+        label: '道路设施3.5m及以上',
+        value: 5
+    }, {
+        label: '道路设施3.5m以下',
+        value: 6
+    }, {
+        label: '植被',
+        value: 7
+    }, {
+        label: '地貌',
+        value: 8
+    }, {
+        label: '风机设施',
+        value: 9
+    }, {
+        label: '光伏设施',
+        value: 10
+    }, {
+        label: '未定义',
+        value: 11
+    }])
     const goHome = () => {
         router.go(-1);
     };
@@ -149,6 +242,15 @@ import { PACKAGE_TYPE } from '../../../assets/js/static';
     //     window.removeEventListener('beforeunload', handleBeforeUnload);
     //     window.removeEventListener('unload', handleBeforeUnload);
     // });
+    const showTopographicRendering = ref(false);
+    // 地形图解析
+    const showTopographicRenderingEvent = (value) => {
+        showTopographicRendering.value = value;
+        isHide.value = false;
+    }
+    // 获取地形图解析数据
+    const getTopographicRenderingData = async () => {
+    }
 </script>
 <style scoped lang="scss">
  $primary-color: var(--theme);
@@ -208,18 +310,29 @@ import { PACKAGE_TYPE } from '../../../assets/js/static';
         }
         .topographic-rendering {
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 400px;
-            border: 1px solid rgba(0, 0, 0, 0.24);
-            border-right: none;
-            border-bottom: none;
-            background: rgba(255, 255, 255, 0.92);
+            top: 20px;
+            left: 32px;
+            width: 420px;
+            background: #ffffff;
             z-index: 999;
+            border-radius: 8px;
+            overflow: hidden;
             transition: all 0.5s;
+            box-shadow: 0px 2px 25px 0px rgba(27,51,112,0.1);
             header {
                 padding: 16px 8px;
                 font-weight: 600;
+                display: flex;
+                align-items: center;
+                img {
+                    height: 32px;
+                    margin-right: 8px;
+                }
+            }
+            .tip {
+                font-size: 12px;
+                color: #999;
+                padding: 0 8px 16px 8px;
             }
             footer {
                 text-align: center;
@@ -228,42 +341,56 @@ import { PACKAGE_TYPE } from '../../../assets/js/static';
                 font-size: 20px;
                 background: $primary-color;
                 color: #fff;
+                margin-top: 16px;
             }
             ul {
                 margin: 0 8px;
+                font-size: 12px;
                 li {
                     display: flex;
                     text-align: center;
                     &:first-child {
                         font-weight: 500;
                         background-color: #f2f7f8;
+                        height: 32px;
                     }
                     >span {
                         flex: 1;
-                        padding: 10px 4px;
-                        border: 1px solid rgba(0, 0, 0, 0.24);
+                        padding: 6px 4px;
+                        border: 1px solid rgba(0, 0, 0, 0.14);
                         border-bottom: none;
                         border-right: none;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
                         &:first-child {
                             flex: none;
-                            width: 80px;
+                            width: 60px;
                         }
                         &:nth-child(2) {
+                            background: #f2f7f8;
+                        }
+                        &:nth-child(3) {
                             flex: none;
-                            width: 80px;
+                            width: 160px;
                         }
                         &:last-child {
-                            border-right: 1px solid rgba(0, 0, 0, 0.24);
+                            flex: none;
+                            width: 90px;
+                            border-right: 1px solid rgba(0, 0, 0, 0.14);
+                        }
+                        :deep(.ant-select-selection-item) {
+                            font-size: 12px;
                         }
                     }
                     &:last-child {
-                        border-bottom: 1px solid rgba(0, 0, 0, 0.24);
+                        border-bottom: 1px solid rgba(0, 0, 0, 0.14);
                     }
                 }
             }
         }
         .hide-topographic-rendering {
-            transform: translateY(-90%);
+            transform: translateY(calc(-100% + 20px));
         }
     }
     .tdMap-full-template {
@@ -328,6 +455,17 @@ import { PACKAGE_TYPE } from '../../../assets/js/static';
             &:nth-child(2) {
                 border-radius: 0 4px 4px 0;
             }
+        }
+    }
+    .confirm-btn {
+        text-align: center;
+        button {
+            box-shadow: none;
+        }
+        p {
+            margin-top: 16px;
+            color: $primary-color;
+            font-size: 12px;
         }
     }
 </style>

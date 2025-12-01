@@ -650,6 +650,20 @@
     import usePublicDataStore from '@/pinia/modules/public.js';
     import { extractOssPath } from '@/utils/utils';
     import { generateWindProfile } from '@/utils/generateWind.js';
+    import geo_center_points from '@/pages/resourceMap/geo_center.json';
+
+
+    import DLDWjson from './geojson/DLDW.json';
+    import DLSSjson from './geojson/DLSS.json';
+    import DMTZjson from './geojson/DMTZ.json';
+    import GXYZjson from './geojson/GXYZ.json';
+    import JMDjson from './geojson/JMD.json';
+    import SXSSjson from './geojson/SXSS.json';
+    import ZBTZjson from './geojson/ZBTZ.json';
+
+    const geoJsonArr = [{
+        
+    }];
     const fieldFanDataStore = usefieldFanDataStore();
     const publicDataStore = usePublicDataStore();
     const route = useRoute();
@@ -659,6 +673,7 @@
             type: Number,
         },
     });
+    const emit = defineEmits(['showTopographicRendering']);
     const anemometerTowerFileRef = ref(null);
     const mesoscalePointFileRef = ref(null);
     const weatherStationFileRef = ref(null);
@@ -1172,6 +1187,16 @@
 
             // console.log(formState.value[type],'--校验文件---',result);
             return false;
+        }
+        // 地形图需要请求gis解析，返回我想要的数据
+        if (type == 'topographicMapFile') {
+            emit('showTopographicRendering', true);
+            eventBus.emit('uploadTopographic', [{
+              fileType: 1,
+              filePath: '',
+              fileName: '',
+              fileData: geo_center_points  
+            }]);
         }
         formState.value[type] = [val];
         formRef.value.validateFields([type]);
