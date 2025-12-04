@@ -49,43 +49,6 @@
                     ref="anemometerTowerFileRef"
                     @upAnemomentTowerFiles="getAnemomentTowerFiles"
                 ></AnemometerTower>
-                <!-- <a-form-item
-                    label=""
-                    name="anemometerTowerFile"
-                    v-if="formState.isAnemometerTowerData == 1"
-                    class="input-margin"
-                >
-                    <div class="upload-tower-content">
-                        <Upload
-                            :disabled="disabled"
-                            :isImmediatelyUpload="false"
-                            :showUploadList="false"
-                            v-model:defaultFiles="formState.anemometerTowerFile"
-                            :fileTypes="'txt'"
-                            :fileSize="100"
-                            :dataObj="dataObj"
-                            :maxCount="1"
-                            :fileTypeMessage="'请选择正确的文件类型'"
-                            fileSizeMessage="请选择大小限制范围内的文件进行操作"
-                            @upFileList="getTowerUploadFileList"
-                        >
-                            <template #tip>
-                                <div class="tip"
-                                    >可上传多个文件。目前支持NRG导出
-                                    txt格式的测风塔数据。1个txt仅含1个测风塔数据，单个文件最大支持100M。
-                                    如有其他格式的测风塔数据，可联系客服处理
-                                </div>
-                            </template>
-                        </Upload>
-                        <anemometer-tower-upload
-                            ref="anemometerTowerFileRef"
-                            :filesList="formState.anemometerTowerFile"
-                            @upImgLists="uploadTowerImgList"
-                            @deleteTowerUploadFileItem="deleteTowerUploadFileItem"
-                            @deleteTowerImgItem="deleteTowerImgItem"
-                        ></anemometer-tower-upload>
-                    </div>
-                </a-form-item> -->
             </a-form-item>
             <a-form-item
                 label="地质勘查报告"
@@ -612,7 +575,7 @@
 
 <script setup>
     import { useDebounceFn } from '@vueuse/core';
-    import { reactive, ref, toRaw, nextTick, onMounted, watch, h, createVNode } from 'vue';
+    import { ref, nextTick, onMounted, watch, h, createVNode } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import eventBus from '@/utils/eventBus';
     import {
@@ -634,6 +597,8 @@
         checkClimateFile,
         checkAccessAndBooster,
         checkMesoscaleAndWindTowerAndRegion,
+        postTerrainData,
+        getTerrainData,
     } from '@/api/modules/wind/secondStep';
     import {
         saveFormData,
@@ -644,26 +609,20 @@
     const { imgShowBtnIndex, showImgDelteBtn, hideImgDelteBtn } = useShowBtn();
     import { cloneDeep } from 'lodash-es';
     import uploadFolder from '@/components/steps/components/UploadFolder.vue';
-    import { templatePath, PACKAGE_TYPE } from '@/assets/js/static.js';
+    import {
+        templatePath,
+        PACKAGE_TYPE,
+        topographicType,
+        isCalculateTopographicType,
+    } from '@/assets/js/static.js';
     import { coverPoints } from '@/api/modules/base.js';
     import usefieldFanDataStore from '@/pinia/modules/fieldFanData.js';
     import usePublicDataStore from '@/pinia/modules/public.js';
     import { extractOssPath } from '@/utils/utils';
     import { generateWindProfile } from '@/utils/generateWind.js';
-    import geo_center_points from '@/pages/resourceMap/geo_center.json';
-
-
-    import DLDWjson from './geojson/DLDW.json';
-    import DLSSjson from './geojson/DLSS.json';
-    import DMTZjson from './geojson/DMTZ.json';
-    import GXYZjson from './geojson/GXYZ.json';
-    import JMDjson from './geojson/JMD.json';
-    import SXSSjson from './geojson/SXSS.json';
-    import ZBTZjson from './geojson/ZBTZ.json';
-
-    const geoJsonArr = [{
-        
-    }];
+    import axios from 'axios';
+    const degree3EPSG = ref(); // 地理度带信息
+    const areaPoints = ref(); // 场区地理坐标数据集
     const fieldFanDataStore = usefieldFanDataStore();
     const publicDataStore = usePublicDataStore();
     const route = useRoute();
@@ -900,7 +859,7 @@
         } else {
             return Promise.resolve();
         }
-    }
+    };
     // 表单校验规则
     const rules = {
         substationRatedVoltage: [
@@ -1104,7 +1063,7 @@
                 required: true,
                 message: '请上传中尺度数据',
                 trigger: 'change',
-                validator: checkIsMesoscaleFile
+                validator: checkIsMesoscaleFile,
             },
         ],
         mesoscalePointFile: [
@@ -1161,6 +1120,165 @@
         // 手动触发送出工程单价验证
         formRef.value.validateFields(['sendOutUnitPrice']);
     };
+    // 拿到gis解析完的数据进行渲染化处理
+    const handleGisDataToRender = async (result) => {
+        // 拿到gis传过来的数据进行格式化判断处理
+        const gisData = result.data;
+        const formatGisShpData = [];
+        if (gisData.code == 200 && gisData.data) {
+            const shpOriginPath = gisData.data.result.shpOutputDir;
+            const tifOriginPath = gisData.data.result.tifOutputDir;
+            const gisFileProjectId = gisData.data.projectId;
+            const gisFileData = gisData.data.result.extractResults || [];
+            const gisShpData = gisFileData.filter((item) => item.outputFormat == 'shp');
+            const gisTifData = gisFileData.filter((item) => item.outputFormat == 'tif');
+            const params = {
+                projectId: gisFileProjectId,
+                shpFileDataJson: '',
+            };
+            const shpFileDataJson = [];
+            const tifFileDataJson = [];
+            if (gisTifData && gisTifData.length) {
+                for (let i = 0; i < gisTifData.length; i++) {
+                    const item = gisTifData[i];
+                    const tifFileDataItem = {
+                        shpFileList: [
+                            {
+                                fileName: item.layerName,
+                                filePath: tifOriginPath + '/' + item.layerName + '.tif',
+                                fileSuffix: '.tif',
+                            },
+                        ],
+                        shpFileName: item.layerName,
+                        isShow: 0,
+                        fileType: 11,
+                        isCalculate: 0,
+                        shpGeoDataFilePath: item.geojsonFilePath,
+                    };
+                    tifFileDataJson.push(tifFileDataItem);
+                }
+            }
+            if (gisShpData && gisShpData.length) {
+                for (let i = 0; i < gisShpData.length; i++) {
+                    const item = gisShpData[i];
+                    const shpData = await getLineGeoJsonData(item.geojsonFilePath);
+                    const shpFileData = {
+                        shpFileName: item.layerName,
+                        fileType: topographicType[item.layerName] ? topographicType[item.layerName]['fileType'] : 5, // 没有的认定为避让区域
+                        subFileType: topographicType[item.layerName] ? topographicType[item.layerName]['subFileType'] : 1, // 没有的认定为未定义不可用
+                        isCalculate: isCalculateTopographicType.includes(item.layerName),
+                        isShow: true,
+                        shpData: shpData,
+                        shpGeoDataFilePath: item.geojsonFilePath,
+                    };
+                    formatGisShpData.push(shpFileData);
+
+                    // 给后端的
+
+                    const fileListType = ['shp', 'shx', 'prj', 'dbf'];
+                    const filePath = [];
+                    for (let index = 0; index < fileListType.length; index++) {
+                        const fileItem = fileListType[index];
+                        const shpFileDataItem = {
+                            fileName: item.layerName,
+                            filePath: shpOriginPath + '/' + item.layerName + '.' + fileItem,
+                            fileSuffix: '.' + fileItem,
+                        };
+                        filePath.push(shpFileDataItem);
+                    }
+                    const shpFileDataItem = {
+                        shpFileList: filePath,
+                        shpFileName: item.layerName,
+                        isShow: 1,
+                        fileType: Object.keys(topographicType).includes(item.layerName)
+                            ? topographicType[item.layerName]
+                            : 11,
+                        isCalculate: 1,
+                        shpGeoDataFilePath: item.geojsonFilePath || '',
+                    };
+                    shpFileDataJson.push(shpFileDataItem);
+                }
+                formLoading.value = false;
+                console.log('formatGisShpData', formatGisShpData);
+            } else {
+                if (gisTifData && gisTifData.length) {
+                    emit('showTopographicRendering', {
+                        isShow: true,
+                        data: formatGisShpData,
+                    });
+                    // message.error('系统仅解析到高程相关数据，未解析其他可用的图层数据');
+                } else {
+                    message.error('未解析到地形数据，请检查文件内容或联系客服处理');
+                }
+                formLoading.value = false;
+                return false;
+            }
+            console.log(shpFileDataJson, tifFileDataJson, '----格式话后的数据');
+            params.shpFileDataJson = JSON.stringify([...shpFileDataJson, ...tifFileDataJson]);
+            // console.log('最终给到后端的', params);
+            // const postResult = await postTerrainData(params);
+            // console.log('后端后返回的结果');
+            // if (postResult.code == 200) {
+            //     const getResult = await getTerrainData({
+            //         projectId: sessionStorage.getItem('projectID'),
+            //     });
+            //     console.log(getResult);
+            // }
+        }
+        formatGisShpData.length &&
+            emit('showTopographicRendering', {
+                isShow: true,
+                data: formatGisShpData,
+            });
+        eventBus.emit('uploadTopographic', formatGisShpData);
+    };
+    // 请求线上geojson数据
+    const getLineGeoJsonData = async (path) => {
+        const result = await axios.get('/gisApi' + path.split('https://gis.wh-ge.com/')[1]);
+        console.log('result', result);
+        if (result.status == 200) {
+            return result.data;
+        }
+    };
+    // 轮询查看任务状态
+    const getTaskStatus = async (taskId) => {
+        const pollInterval = setInterval(async () => {
+            try {
+                const result = await axios.get('/gisApi/whln-cad-service/map/task/' + taskId);
+                console.log('result', result);
+                if (result.data.code == 200) {
+                    if (result.data.data.status == 'completed') {
+                        // 任务完成
+                        clearInterval(pollInterval);
+                        handleGisDataToRender(result);
+                    } else if (result.data.data.status == 'processing') {
+                        // 任务进行时
+                    } else if (result.data.data.status == 'failed') {
+                        // 获取任务失败
+                        formLoading.value = false;
+                        message.error(result.data.data.message);
+                        console.log('任务失败');
+                        formState.value.topographicMapFile = [];
+                        // 需要删除地形图文件
+                        changeEmptyData('topographicMapFile');
+                        clearInterval(pollInterval);
+                    }
+                }
+            } catch (error) {
+                formLoading.value = false;
+                console.log('请求异常：' + error);
+            }
+        }, 2000);
+        setTimeout(() => {
+            if (pollInterval) {
+                console.log(pollInterval, '定时器');
+                message.error('任务超时');
+                clearInterval(pollInterval);
+                formLoading.value = false;
+            }
+        }, 600000);
+    };
+
     // 获取上传文件
     const getUploadFile = async (val, type) => {
         console.log('val', val);
@@ -1190,13 +1308,40 @@
         }
         // 地形图需要请求gis解析，返回我想要的数据
         if (type == 'topographicMapFile') {
-            emit('showTopographicRendering', true);
-            eventBus.emit('uploadTopographic', [{
-              fileType: 1,
-              filePath: '',
-              fileName: '',
-              fileData: geo_center_points  
-            }]);
+            console.log('进来', val);
+            // 拿到地形图线上链接给gis去解析
+            ossUpload.getFileUrl(decodeURIComponent(val.filePath)).then((path) => {
+                formLoading.value = true;
+                // const params = {
+                //         dwgUrl: path,
+                //         epsgCode: degree3EPSG.value,
+                //         fileTif: 0,
+                //         demResolution: 30,
+                //         projectId: sessionStorage.getItem('projectID'),
+                //         regions: areaPoints.value,
+                //     }
+                //     console.log(params, '所有的参数');
+                //     return;
+                axios
+                    .post('/gisApi/whln-cad-service/map/extract', {
+                        dwgUrl: path,
+                        epsgCode: degree3EPSG.value,
+                        fileTif: 0,
+                        demResolution: 30,
+                        projectId: sessionStorage.getItem('projectID'),
+                        regions: areaPoints.value,
+                    })
+                    .then((res) => {
+                        console.log('res', res);
+                        if (res.data.code == 200) {
+                            // 解析任务已经创建开始轮询查看状态
+                            res.data.data.taskId && getTaskStatus(res.data.data.taskId);
+                        } else {
+                            formLoading.value = false;
+                            message.error(res.message);
+                        }
+                    });
+            });
         }
         formState.value[type] = [val];
         formRef.value.validateFields([type]);
@@ -1285,8 +1430,6 @@
 
             // 校验降尺度风速数据
             const eachHeightSpeedData = mesoscalePointFileRef.value.getData();
-            console.log(eachHeightSpeedData, 'eachHeightSpeedData');
-            console.log(formState.value.mesoscalePointFile);
             if (!formState.value.mesoscalePointFile.length) {
                 formState.value.mesoscalePointFile[0]['msg'] = '请上传中尺度文件';
                 message.error('请上传中尺度文件');
@@ -1301,9 +1444,6 @@
             } else {
                 formState.value.eachHeightSpeed = eachHeightSpeedData;
             }
-            console.log(mesoscalePoint.value, '中尺度点位数据');
-            console.log(fieldFanDataStore.pointData, '场区点位数据');
-            console.log(pointList.value, '测风塔点位数据');
             const mesoscaleData = JSON.parse(JSON.stringify(mesoscalePoint.value[0]));
             delete mesoscaleData.alt;
             mesoscaleData.latitude = parseFloat(mesoscaleData.latitude);
@@ -1337,7 +1477,7 @@
                 if (formState.value.isAnemometerTowerData == 1) {
                     let result = await checkWindTowerFileIsPass();
                     result ? (flag = true) : (flag = false);
-                } 
+                }
                 if (formState.value.isMesoscaleFile == 1) {
                     console.log('中尺度校验');
                     let result = await checkMesoscaleFileIsPass();
@@ -1488,6 +1628,38 @@
                 landAcquisitionType: landAcquisitionType || 0,
                 isMesoscaleFile: isMesoscaleFile || 0, // 中尺度数据
             };
+            degree3EPSG.value = result.data?.degree3EPSG
+                ? result.data.degree3EPSG.match(/\d+/g)[0]
+                : null;
+            const regionsData =
+                result.data && result.data?.coordinate ? JSON.parse(result.data.coordinate) : [];
+            areaPoints.value = [];
+            if (regionsData.length) {
+                const regionObject = {};
+                regionsData.forEach((ele) => {
+                    if (!regionObject[ele['regionCode']]) {
+                        regionObject[ele['regionCode']] = [];
+                    }
+                    regionObject[ele['regionCode']].push({
+                        longitude: ele['longitude'],
+                        latitude: ele['latitude'],
+                    });
+                });
+                console.log('regionObject', regionObject);
+                if (Object.keys(regionObject).length) {
+                    // 代表有场区坐标数据
+                    for (const key in regionObject) {
+                        if (Object.hasOwnProperty.call(regionObject, key)) {
+                            const element = regionObject[key];
+                            areaPoints.value.push({
+                                regionCode: key,
+                                coordinates: element,
+                            });
+                        }
+                    }
+                }
+            }
+
             // 没有额定电压，选取默认
             if (!formState.value.substationRatedVoltage) {
                 setDefaultsubstationRatedVoltage();
@@ -1570,9 +1742,11 @@
                         : [];
                     setTimeout(() => {
                         console.log(mesoscalePointFileRef.value);
-                        mesoscalePointFileRef.value.setData(result.data.eachHeightSpeed
+                        mesoscalePointFileRef.value.setData(
+                            result.data.eachHeightSpeed
                                 ? JSON.parse(result.data.eachHeightSpeed)
-                                : [])
+                                : [],
+                        );
                         // mesoscalePointFileRef.value.mesoscaleListRef.value[0].mesoscaleListData =
                         //     result.data.eachHeightSpeed
                         //         ? JSON.parse(result.data.eachHeightSpeed)
@@ -1694,7 +1868,9 @@
             weatherStationImageFile: JSON.stringify(checkweatherImg),
             obsPath: obsFilePath.value,
             cftPointList: JSON.stringify(pointList.value), // 测风塔数据坐标
-            mesoscalePoint: JSON.stringify(mesoscalePoint.value.length ? mesoscalePoint.value[0] : []), // 中尺度数据坐标
+            mesoscalePoint: JSON.stringify(
+                mesoscalePoint.value.length ? mesoscalePoint.value[0] : [],
+            ), // 中尺度数据坐标
             svg: formState.substationRatedVoltage == 10 ? 0 : 1, // 是否配置svg，10kV无，其他有
         };
         data.sendOutUnitPrice = data.sendOutUnitPrice * 1;
@@ -1914,11 +2090,68 @@
                         sessionStorage.removeItem('stepCountBack');
                     }
                     getProjectInfo();
+                } else {
+                    // 用来获取坐标度带信息
+                    let result = await selectProjectInfoById({
+                        id: sessionStorage.getItem('projectID'),
+                    });
+                    console.log(result);
+                    degree3EPSG.value = result.data?.degree3EPSG
+                        ? result.data.degree3EPSG.match(/\d+/g)[0]
+                        : null;
+                    const regionsData =
+                        result.data && result.data?.coordinate
+                            ? JSON.parse(result.data.coordinate)
+                            : [];
+                    areaPoints.value = [];
+                    if (regionsData.length) {
+                        const regionObject = {};
+                        regionsData.forEach((ele) => {
+                            if (!regionObject[ele['regionCode']]) {
+                                regionObject[ele['regionCode']] = [];
+                            }
+                            regionObject[ele['regionCode']].push({
+                                longitude: ele['longitude'],
+                                latitude: ele['latitude'],
+                            });
+                        });
+                        console.log('regionObject', regionObject);
+                        if (Object.keys(regionObject).length) {
+                            // 代表有场区坐标数据
+                            for (const key in regionObject) {
+                                if (Object.hasOwnProperty.call(regionObject, key)) {
+                                    const element = regionObject[key];
+                                    areaPoints.value.push({
+                                        regionCode: key,
+                                        coordinates: element,
+                                    });
+                                }
+                            }
+                        }
+                    }
                 }
                 console.log(fieldFanDataStore, '存储的风机场区数据');
             }
         },
         { immediate: true },
+    );
+    watch(
+        () => formState.value.topographicMapFile,
+        () => {
+            console.log('地质文件', formState.value.topographicMapFile);
+            if (formState.value.topographicMapFile.length == 0) {
+                // 代表文件被清除
+                emit('showTopographicRendering', {
+                    isShow: false,
+                    data: [],
+                });
+                eventBus.emit('uploadTopographic', []);
+            }
+        },
+        {
+            deep: true,
+            immediate: true,
+        },
     );
     const getObsImgPath2 = (path, index, childIndex, type) => {
         if (type == 'anemometerTowerFile') {

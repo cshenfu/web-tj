@@ -63,6 +63,103 @@ const fileIconList = {
     test: 'https://t-tt.wh-ge.com/platform/home',
     production: 'https://tt.wh-ge.com/wh/login'
   }
+  // 地形图解析类型
+  const topographicType = {
+    SXSS: {
+      fileType: 5,
+      subFileType: 4,
+    }, // 水系设施
+    GXYZ: {
+      fileType: 5,
+      subFileType: 3,
+    }, // 管线设施
+    JMD: {
+      fileType: 5,
+      subFileType: 2,
+    }, // 居民地
+    DLDW: {
+      fileType: 5,
+      subFileType: 5,
+    }, // 独立地物
+    DLSS: {
+      fileType: 7,
+      subFileType: 4,
+    }, // 道路设施3.5m及以上
+    DLSS_LOW: {
+      fileType: 7,
+      subFileType: 6,
+    }, // 道路设施3.5m以下
+    ZBTZ: {
+      fileType: 5,
+      subFileType: 1,
+    }, // 植被
+    DMTZ: {
+      fileType: 5,
+      subFileType: 1,
+    }, // 地貌
+    FJSS: {
+      fileType: 5,
+      subFileType: 1,
+    }, // 风机设施
+    GFSS: {
+      fileType: 5,
+      subFileType: 1,
+    }, // 光伏设施
+    WDY: {
+      fileType: 5,
+      subFileType: 1,
+    }, // 未定义
+  }
+  const topographicTypeOptions = [{
+    label: '水系设施',
+    value: 'SXSS'
+  }, {
+    label: '管线设施',
+    value: 'GXYZ'
+  }, {
+    label: '居民地',
+    value: 'JMD'
+  }, {
+    label: '独立地物',
+    value: 'DLDW'
+  }, {
+    label: '道路设施3.5m及以上',
+    value: 'DLSS'
+  }, {
+    label: '道路设施3.5m以下',
+    value: 'DLSS_LOW'
+  }, {
+    label: '植被',
+    value: 'ZBTZ'
+  }, {
+    label: '地貌',
+    value: 'DMTZ'
+  }, {
+    label: '风机设施',
+    value: 'FJSS'
+  }, {
+    label: '光伏设施',
+    value: 'GFSS'
+  }, {
+    label: '未定义',
+    value: 'WDY'
+  }]
+  // 默认参与计算地形图类型
+  const isCalculateTopographicType = ['SXSS', 'GXYZ', 'JMD', 'DLDW', 'DLSS', 'DLSS_LOW'];
+  // 地形图元素样式
+  const topographicTypeColor = {
+    SXSS: '#2E6DB4',
+    GXYZ: '#FF9900',
+    JMD: '#E36C7F',
+    DLDW: '#C000C5',
+    DLSS: '#A0522D',
+    DLSS_LOW: '#A0522D',
+    ZBTZ: '#32A350',
+    DMTZ: '#B0893D',
+    FJSS: '#036B64',
+    GFSS: '#FF8411',
+    WDY: '#bbbbbb',
+};
 export {
     fileIconList,
     dogKey,
@@ -74,5 +171,9 @@ export {
     tdKey,
     tdKeyList,
     TTPlatform,
-    ossClientInfo, 
+    ossClientInfo,
+    topographicType,
+    topographicTypeOptions,
+    isCalculateTopographicType,
+    topographicTypeColor
 }

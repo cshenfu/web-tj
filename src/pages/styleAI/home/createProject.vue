@@ -95,7 +95,7 @@
                     说明：您可调整图层的数据类型，对于无需参与项目计算（规划道路、线路、风机选址、升压站选址）的数据可设置是否参与计算。如对数据解析有问题可联系平台客服
                 </p>
                 <div style="margin-bottom: 16px;">
-                    <ul>
+                    <ul  v-if="topographicRenderingData.length">
                         <li>
                             <span>渲染展示</span>
                             <span>图层名称</span>
@@ -103,23 +103,26 @@
                             <span>是否参与计算</span>
                         </li>
                         <li v-for="item in topographicRenderingData">
-                            <span @click="item.isShow = !item.isShow" style="cursor: pointer">
+                            <span @click="changeViewEvent(item)" style="cursor: pointer">
                                 <eye-outlined v-if="item.isShow" style="color: #036B64;font-size: 14px;" />
                                 <eye-invisible-outlined v-else style="color: #aaaaaa;font-size: 14px;" />
                             </span>
-                            <span>{{ item.name }}</span>
+                            <span>{{ item.shpFileName }}</span>
                             <span>
-                                <a-select :popupClassName="'smallCustomClassName'" size="small" :bordered="false" style="width: 90%" v-model:value="item.type" :options="LayerType"></a-select>
+                                <a-select :popupClassName="'smallCustomClassName'" size="small" :bordered="false" style="width: 90%" v-model:value="item.fileType" @change="changeShpFileTypeEvent(item.fileType, item)" :options="topographicTypeOptions"></a-select>
                             </span>
                             <span>
                                 <a-switch size="small" v-model:checked="item.isCalculate"></a-switch>
                             </span>
                         </li>
                     </ul>
+                    <p v-else class="no-shp-file-tip">
+                        系统仅解析到高程相关数据，未解析其他可用的图层数据
+                    </p>
                 </div>
                 <div class="confirm-btn">
-                    <a-button style="width: 80px;font-size: 12px;" size="small" type="primary">确认</a-button>
-                    <p><check-circle-outlined style="margin-right: 8px" />您已确认解析结果，在提交项目计算前可进行调整</p>
+                    <a-button v-if="!topographicSureKey" @click="topographicSureKey = true" style="width: 80px;font-size: 12px;" size="small" type="primary">确认</a-button>
+                    <p v-else><check-circle-outlined style="margin-right: 8px" />您已确认解析结果，在提交项目计算前可进行调整</p>
                 </div>
                 <footer @click="isHide = !isHide"><vertical-align-top-outlined v-if="!isHide" /><vertical-align-bottom-outlined v-else /></footer>
             </div>
@@ -137,8 +140,9 @@
     import useUserStore from '@/pinia/modules/login';
     import tdMapNew from '@/components/polyMap/tdMapNew.vue';
     import usePublicDataStore from '@/pinia/modules/public.js';
-    import { PACKAGE_TYPE } from '../../../assets/js/static';
+    import { PACKAGE_TYPE, topographicTypeOptions } from '@/assets/js/static';
     import {VerticalAlignTopOutlined, VerticalAlignBottomOutlined, EyeOutlined, EyeInvisibleOutlined, CheckCircleOutlined} from '@ant-design/icons-vue';
+    import eventBus from '@/utils/eventBus';
     const publicDataStore = usePublicDataStore();
     const tdMapNewRef = ref(null);
     const isFull = ref(false);
@@ -147,81 +151,8 @@
     const userStore = useUserStore();
     console.log('---userStore--', userStore.firstName);
     const router = useRouter();
-    const topographicRenderingData = ref([{
-        isShow: true,
-        name: 'DLSS',
-        type: 6,
-        isCalculate: true
-    },{
-        isShow: true,
-        name: 'DLSS',
-        type: 6,
-        isCalculate: true
-    },{
-        isShow: true,
-        name: 'DLSS',
-        type: 6,
-        isCalculate: true
-    },{
-        isShow: true,
-        name: 'DLSS',
-        type: 6,
-        isCalculate: true
-    },{
-        isShow: true,
-        name: 'DLSS',
-        type: 6,
-        isCalculate: true
-    },{
-        isShow: true,
-        name: 'DLSS',
-        type: 6,
-        isCalculate: true
-    },{
-        isShow: true,
-        name: 'DLSS',
-        type: 6,
-        isCalculate: true
-    },{
-        isShow: true,
-        name: 'DLSS',
-        type: 6,
-        isCalculate: true
-    }])
-    const LayerType = ref([{
-        label: '水系设施',
-        value: 1
-    },{
-        label: '管线设施',
-        value: 2
-    }, {
-        label: '居民地',
-        value: 3
-    },  {
-        label: '独立地物',
-        value: 4
-    }, {
-        label: '道路设施3.5m及以上',
-        value: 5
-    }, {
-        label: '道路设施3.5m以下',
-        value: 6
-    }, {
-        label: '植被',
-        value: 7
-    }, {
-        label: '地貌',
-        value: 8
-    }, {
-        label: '风机设施',
-        value: 9
-    }, {
-        label: '光伏设施',
-        value: 10
-    }, {
-        label: '未定义',
-        value: 11
-    }])
+    const topographicRenderingData = ref([]);
+    const topographicSureKey = ref(false);
     const goHome = () => {
         router.go(-1);
     };
@@ -245,15 +176,34 @@
     const showTopographicRendering = ref(false);
     // 地形图解析
     const showTopographicRenderingEvent = (value) => {
-        showTopographicRendering.value = value;
+        console.log(value, '解析完应该渲染的数据');
+        showTopographicRendering.value = value.isShow || false;
         isHide.value = false;
+        topographicRenderingData.value = value.data || {};
+        topographicSureKey.value = false;
+        console.log(topographicRenderingData.value, '用于渲染的数据结构');
     }
     // 获取地形图解析数据
     const getTopographicRenderingData = async () => {
     }
+    // 控制地形图某个图层是否显示
+    const changeViewEvent = (item) => {
+        item.isShow = !item.isShow;
+        console.log(item);
+        eventBus.emit('viewTopographic', item.shpFileName);
+    }
+    // 更新shp文件类型
+    const changeShpFileTypeEvent = (val, item) => {
+        console.log(val, item);
+        eventBus.emit('updateTopographicType', {
+            shpKey: item.shpFileName,
+            fileType: val
+        })
+    }
 </script>
 <style scoped lang="scss">
  $primary-color: var(--theme);
+ $primary-color-light: var(--themeLight);
  .windHover{
     color: #31D998;
 }
@@ -467,5 +417,13 @@
             color: $primary-color;
             font-size: 12px;
         }
+    }
+    .no-shp-file-tip {
+        text-align: center;
+        padding: 24px 16px;
+        background-color: $primary-color-light;
+        color: orange;
+        font-size: 12px;
+        margin: 0 8px;
     }
 </style>

@@ -14,12 +14,12 @@
     import iconImg4 from '@/assets/img/customer-icon.png';
     import iconImg5 from '@/assets/img/mapIcon/fan.png';
     import iconImg6 from '@/assets/img/mapIcon/zhongchidu.png';
-    import { tdKeyList } from '@/assets/js/static';
+    import { tdKeyList, topographicTypeColor } from '@/assets/js/static';
     import geoJsonData from './JBNT.json';
     import { useGeoJsonData } from './useGeoJsonData';
     import usePublicDataStore from '@/pinia/modules/public';
     import axios from 'axios';
-    
+
     let tdKey = tdKeyList[Math.floor(Math.random() * tdKeyList.length)];
     const publicDataStore = usePublicDataStore();
     const {
@@ -389,55 +389,108 @@
         lineData.length &&
             map.centerAndZoom(new T.LngLat(lineData[0][0][0], lineData[0][0][1]), zoom.value);
     };
-
-
-    // 添加geojson数据
-    const handleAddGeoJsonData = async (data) => {
-        console.log(data, 'geojson数据');
-        data.data && data.data.geometries.forEach((feature) => {
-            var coordinates = feature.coordinates;
-            // 根据几何类型创建不同的覆盖物
-            switch (feature.type) {
-                case 'Polygon':
-                    // 创建多边形覆盖物
-                    var paths = coordinates[0].map(function (coord) {
-                        return new T.LngLat(coord[0], coord[1]);
-                    });
-                    var polygon = new T.Polygon(paths, {
-                        color: data.color,
-                        weight: 2,
-                        opacity: 0.5,
-                        fillColor: data.color,
-                        fillOpacity: 0.2,
-                    });
-                    map.addOverLay(polygon);
-                    break;
-                case 'LineString':
-                    // 创建折线覆盖物
-                    var points = coordinates.map(function (coord) {
-                        return new T.LngLat(coord[0], coord[1]);
-                    });
-                    var polyline = new T.Polyline(points, {
-                        color: 'red',
-                        weight: 3,
-                        opacity: 0.7,
-                    });
-                    map.addOverLay(polyline);
-                    break;
-                case 'Point':
-                    // 创建点标记覆盖物
-                    var marker = new T.Marker(new T.LngLat(coordinates[0], coordinates[1]));
-                    map.addOverLay(marker);
-                    break;
-                // 可以继续处理其他几何类型...
-            }
-        });
+    // 控制地形图元素视图显示隐藏
+    const handleViewGeoJsonData = async (shpKey) => {
+        const allMarkers = map.getOverlays();
+        allMarkers.length &&
+            allMarkers.forEach((item) => {
+                if (item.options && item.options.shpKey === shpKey) {
+                    item.isHidden() ? item.show() : item.hide();
+                }
+            });
+    };
+    // 地形图元素更换类型需要重置
+    const handleSetOptions = async (data) => {
+        if (!map) {
+            await onInitMap();
+        }
+        const allMarkers = map.getOverlays();
+        allMarkers.length &&
+            allMarkers.forEach((item) => {
+                if (item.options && item.options.shpKey === data.shpKey) {
+                    console.log(item);
+                    // item.setOptions({
+                    //     color: topographicTypeColor[data.fileType],
+                    //     fillColor: topographicTypeColor[data.fileType]
+                    // })
+                }
+            });
     }
-
+    // 添加geojson数据
+    const handleAddGeoJsonData = async (data, type) => {
+        if (!map) {
+            await onInitMap();
+        }
+        // 有这个类型，在渲染新数据前需要清空所有数据
+        // const allMarkers = map.getOverlays();
+        // allMarkers.length &&
+        //     allMarkers.forEach((item) => {
+        //         if (item.options && item.options.type === type) {
+        //             map.removeOverLay(item);
+        //         }
+        //     });
+        if (type == 'topographic') {
+            // 代表地形图解析
+            const shpData = data['shpData']['features'] || [];
+            const shpKey = data['shpFileName']; // 文件名作为图层唯一标识
+            const shpType = data['fileType']; // shp类型作为图层渲染样式区分标识
+            shpData &&
+                shpData.forEach((feature) => {
+                    var coordinates = feature.geometry.coordinates;
+                    // 根据几何类型创建不同的覆盖物
+                    switch (feature.geometry.type) {
+                        case 'Polygon':
+                            // 创建多边形覆盖物
+                            var paths = coordinates[0].map(function (coord) {
+                                return new T.LngLat(coord[0], coord[1]);
+                            });
+                            var polygon = new T.Polygon(paths, {
+                                type: type,
+                                color: topographicTypeColor[shpType],
+                                weight: 2,
+                                opacity: 0.5,
+                                fillColor: topographicTypeColor[shpType],
+                                fillOpacity: 0.2,
+                                shpKey: shpKey,
+                            });
+                            map.addOverLay(polygon);
+                            break;
+                        case 'LineString':
+                            // 创建折线覆盖物
+                            var points = coordinates.map(function (coord) {
+                                return new T.LngLat(coord[0], coord[1]);
+                            });
+                            var polyline = new T.Polyline(points, {
+                                type: type,
+                                color: topographicTypeColor[shpType],
+                                weight: 3,
+                                opacity: 0.7,
+                                shpKey: shpKey,
+                            });
+                            map.addOverLay(polyline);
+                            break;
+                        case 'Point':
+                            // 创建点标记覆盖物
+                            var marker = new T.Marker(
+                                new T.LngLat(coordinates[0], coordinates[1]),
+                                {
+                                    type: type,
+                                    // zIndexOffset: 100,
+                                    shpKey: key,
+                                },
+                            );
+                            map.addOverLay(marker);
+                            break;
+                        // 可以继续处理其他几何类型...
+                    }
+                });
+        }
+        console.log(data, 'geojson数据');
+    };
 
     const onInitMap = async () => {
         map = new T.Map('tianditu', {
-            maxZoom: 18,
+            maxZoom: 16,
             minZoom: 1,
         });
         map.centerAndZoom(new T.LngLat(104.40769, 37.19945), zoom.value);
@@ -475,10 +528,10 @@
 
     // 地图可视范围变化需要检测渲染
     const resizeMapView = () => {
-        // console.log('resizeMapView');
+        console.log('resizeMapView');
         setTimeout(() => {
             map.checkResize();
-        }, 100);
+        }, 500);
     };
     // 手动地图缩放
     const zoomMap = (zoomType) => {
@@ -562,8 +615,34 @@
                 data && addPolygon(data.data, 'boosterPolygon', data.key);
             });
 
-            eventBus.on('uploadTopographic', (data) => {
-                data && handleAddGeoJsonData(data.data, 'topographic', data.key)
+            eventBus.on('uploadTopographic', async (data) => {
+                console.log(data, '事件传过来的地形data');
+                if (data && data.length) {
+                    for (let index = 0; index < data.length; index++) {
+                        const element = data[index];
+                        element && handleAddGeoJsonData(element, 'topographic');
+                    }
+                } else {
+                    // 清除地形geojson数据
+                    if (!map) {
+                        await onInitMap();
+                    }
+                    // 有这个类型，在渲染新数据前需要清空所有数据
+                    const allMarkers = map.getOverlays();
+                    allMarkers.length &&
+                        allMarkers.forEach((item) => {
+                            if (item.options && item.options.type === 'topographic') {
+                                map.removeOverLay(item);
+                            }
+                        });
+                }
+            });
+            eventBus.on('viewTopographic', (shpKey) => {
+                shpKey && handleViewGeoJsonData(shpKey);
+            });
+
+            eventBus.on('updateTopographicType', (data) => {
+                data && handleSetOptions(data);
             })
         });
     });
@@ -596,6 +675,8 @@
         eventBus.off('uploadFanPolygon');
         eventBus.off('uploadBoosterPolygon');
         eventBus.off('uploadTopographic');
+        eventBus.off('viewTopographic');
+        eventBus.off('updateTopographicType');
     });
     defineExpose({
         resizeMapView,
