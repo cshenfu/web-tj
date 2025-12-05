@@ -15,8 +15,10 @@
                 <template #header="slotProps">
                     <FirstStep v-show="slotProps.stepCount == 0"></FirstStep>
                     <second-step
+                        ref="selectStepRef"
                         v-show="slotProps.stepCount == 1"
                         :stepProps="slotProps.stepCount"
+                        :topographicRenderingData="topographicRenderingData"
                         @showTopographicRendering="showTopographicRenderingEvent"
                         @getTopographicRenderingData="getTopographicRenderingData"
                     ></second-step>
@@ -95,14 +97,15 @@
                     说明：您可调整图层的数据类型，对于无需参与项目计算（规划道路、线路、风机选址、升压站选址）的数据可设置是否参与计算。如对数据解析有问题可联系平台客服
                 </p>
                 <div style="margin-bottom: 16px;">
-                    <ul  v-if="topographicRenderingData.length">
+                    <!-- 只展示shp文件数据 -->
+                    <ul v-if="topographicRenderingData.filter(item => item.fileType != 4).length">
                         <li>
                             <span>渲染展示</span>
                             <span>图层名称</span>
                             <span>类型</span>
                             <span>是否参与计算</span>
                         </li>
-                        <li v-for="item in topographicRenderingData">
+                        <li v-for="item in topographicRenderingData.filter(item => item.fileType != 4)">
                             <span @click="changeViewEvent(item)" style="cursor: pointer">
                                 <eye-outlined v-if="item.isShow" style="color: #036B64;font-size: 14px;" />
                                 <eye-invisible-outlined v-else style="color: #aaaaaa;font-size: 14px;" />
@@ -112,7 +115,7 @@
                                 <a-select :popupClassName="'smallCustomClassName'" size="small" :bordered="false" style="width: 90%" v-model:value="item.fileType" @change="changeShpFileTypeEvent(item.fileType, item)" :options="topographicTypeOptions"></a-select>
                             </span>
                             <span>
-                                <a-switch size="small" v-model:checked="item.isCalculate"></a-switch>
+                                <a-switch :disabled="item.fileType == 'WDY'" :checkedValue="1" :unCheckedValue="0" size="small" v-model:checked="item.isCalculate"></a-switch>
                             </span>
                         </li>
                     </ul>
@@ -131,7 +134,7 @@
 </template>
 
 <script setup>
-    import { onBeforeMount, onMounted, watchEffect, onBeforeUnmount, ref } from 'vue';
+    import { onBeforeMount, onMounted, watchEffect, createVNode, ref } from 'vue';
     import secondStep from '@/components/steps/wind/windFarmStep/secondStep/secondStep.vue';
     import steps from '@/components/steps/wind/Steps.vue';
     import ThreeStep from '@/components/steps/wind/windFarmStep/threeStep/ThreeStep.vue';
@@ -140,9 +143,11 @@
     import useUserStore from '@/pinia/modules/login';
     import tdMapNew from '@/components/polyMap/tdMapNew.vue';
     import usePublicDataStore from '@/pinia/modules/public.js';
-    import { PACKAGE_TYPE, topographicTypeOptions } from '@/assets/js/static';
+    import { PACKAGE_TYPE, topographicType, topographicTypeOptions } from '@/assets/js/static';
     import {VerticalAlignTopOutlined, VerticalAlignBottomOutlined, EyeOutlined, EyeInvisibleOutlined, CheckCircleOutlined} from '@ant-design/icons-vue';
     import eventBus from '@/utils/eventBus';
+import { message, Modal } from 'ant-design-vue';
+import { ExclamationCircleOutlined } from '@ant-design/icons-vue';
     const publicDataStore = usePublicDataStore();
     const tdMapNewRef = ref(null);
     const isFull = ref(false);
@@ -153,6 +158,7 @@
     const router = useRouter();
     const topographicRenderingData = ref([]);
     const topographicSureKey = ref(false);
+    const selectStepRef = ref(false);
     const goHome = () => {
         router.go(-1);
     };
@@ -185,16 +191,26 @@
     }
     // 获取地形图解析数据
     const getTopographicRenderingData = async () => {
+        if (topographicSureKey.value) {
+            selectStepRef.value && selectStepRef.value.getTerrainDataInfo(topographicRenderingData.value)
+        } else {
+            message.warning('地形图解析数据待确认！');
+            return false;
+        }
     }
     // 控制地形图某个图层是否显示
     const changeViewEvent = (item) => {
-        item.isShow = !item.isShow;
+        item.isShow = item.isShow ? 0 : 1;
         console.log(item);
         eventBus.emit('viewTopographic', item.shpFileName);
     }
     // 更新shp文件类型
     const changeShpFileTypeEvent = (val, item) => {
         console.log(val, item);
+        if (item.fileType == 'WDY') {
+            item.isCalculate = 0;
+        }
+        item.subFileType = topographicType[item['fileType']]?.subFileType || 1;
         eventBus.emit('updateTopographicType', {
             shpKey: item.shpFileName,
             fileType: val

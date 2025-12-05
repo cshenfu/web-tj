@@ -408,11 +408,10 @@
         allMarkers.length &&
             allMarkers.forEach((item) => {
                 if (item.options && item.options.shpKey === data.shpKey) {
-                    console.log(item);
-                    // item.setOptions({
-                    //     color: topographicTypeColor[data.fileType],
-                    //     fillColor: topographicTypeColor[data.fileType]
-                    // })
+                    item.setStyle({
+                        color: topographicTypeColor[data.fileType],
+                        fillColor: topographicTypeColor[data.fileType],
+                    })
                 }
             });
     }
