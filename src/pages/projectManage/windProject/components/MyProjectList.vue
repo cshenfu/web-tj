@@ -434,7 +434,7 @@
         }
         // 试用用户无法使用下载功能
         checkPackage(props.itemType, true).then((res) => {
-            if (res.isEffective) {
+            if (res.isEffective || res.isTry == 0) {
                 file.pdfReportObjectKey &&
                     ossUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
                         window.open(res);

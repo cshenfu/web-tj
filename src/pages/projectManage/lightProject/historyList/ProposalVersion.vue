@@ -441,7 +441,7 @@
         }
         // 试用用户无法使用下载功能
         checkPackage(PACKAGE_TYPE.lightProposal).then((res) => {
-            if (res.isEffective) {
+            if (res.isEffective || res.isTry) {
                 file.pdfReportObjectKey &&
                     ossUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
                         window.open(res);

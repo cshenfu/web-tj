@@ -1708,13 +1708,13 @@
             console.log(alphaObj);
             data.eachHeightSpeed = JSON.stringify(alphaObj.profile);
         } else {
-            data.eachHeightSpeed = '[]';
+            data.eachHeightSpeed = null;
         }
         // 关闭中尺度需要把相关字段置为空
         if (!formState.value.isMesoscaleFile) {
             data.mesoscaleFilePath = '';
             data.mesoscalePoint = null;
-            data.eachHeightSpeed = '[]';
+            data.eachHeightSpeed = null;
         }
         // console.log('避让区域', formState.value.avoidAreasDataJson);
         // console.log(data);

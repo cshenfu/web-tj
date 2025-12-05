@@ -377,7 +377,7 @@
         }
         // 试用用户无法使用下载功能
         checkPackage(publicDataStore.createProjectMode, true).then((res) => {
-            if (res.isEffective) {
+            if (res.isEffective || res.isTry == 0) {
                 file.pdfReportObjectKey &&
                 ossUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
                     window.open(res);
