@@ -1621,14 +1621,17 @@
                 return false;
             }
             if (!eachHeightSpeedData) {
-                formState.value.mesoscalePointFile[0]['msg'] = '请至少完整填写3个降尺度风速数据';
-                mesoscalePointFileRef.value.recordData(formState.value.mesoscalePointFile);
-                message.error('请至少完整填写3个降尺度风速数据');
+            //     formState.value.mesoscalePointFile[0]['msg'] = '请至少完整填写3个降尺度风速数据';
+            //     mesoscalePointFileRef.value.recordData(formState.value.mesoscalePointFile);
+            //     message.error('请至少完整填写3个降尺度风速数据');
                 formState.value.eachHeightSpeed = [];
                 return false;
             } else {
                 formState.value.eachHeightSpeed = eachHeightSpeedData;
             }
+            console.log(mesoscalePoint.value, '中尺度点位数据');
+            console.log(fieldFanDataStore.pointData, '场区点位数据');
+            console.log(pointList.value, '测风塔点位数据');
             const mesoscaleData = JSON.parse(JSON.stringify(mesoscalePoint.value[0]));
             delete mesoscaleData.alt;
             mesoscaleData.latitude = parseFloat(mesoscaleData.latitude);
@@ -2105,13 +2108,13 @@
             console.log(alphaObj);
             data.eachHeightSpeed = JSON.stringify(alphaObj.profile);
         } else {
-            data.eachHeightSpeed = '[]';
+            data.eachHeightSpeed = null;
         }
         // 关闭中尺度需要把相关字段置为空
         if (!formState.value.isMesoscaleFile) {
             data.mesoscaleFilePath = '';
             data.mesoscalePoint = null;
-            data.eachHeightSpeed = '[]';
+            data.eachHeightSpeed = null;
         }
         // console.log('避让区域', formState.value.avoidAreasDataJson);
         // console.log(data);

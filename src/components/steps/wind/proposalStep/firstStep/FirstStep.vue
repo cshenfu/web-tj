@@ -793,45 +793,45 @@
         let result = false;
         console.log('进入校验事件');
         // try {
-        // 校验降尺度风速数据
-        const eachHeightSpeedData = mesoscalePointFileRef.value.getData();
-        console.log(eachHeightSpeedData, 'eachHeightSpeedData');
-        console.log(formState.value.mesoscalePointFile);
-        if (!eachHeightSpeedData) {
-            message.error('请至少完整填写3个降尺度风速数据');
-            formState.value.mesoscalePointFile[0]['msg'] = '请至少完整填写3个降尺度风速数据';
-            mesoscalePointFileRef.value.recordData(formState.value.mesoscalePointFile);
-
-            formState.value.eachHeightSpeed = [];
-            return false;
-        } else {
-            formState.value.eachHeightSpeed = eachHeightSpeedData;
-        }
-        console.log(mesoscalePoint.value, '中尺度点位数据');
-        console.log(fieldFanDataStore.pointData, '场区点位数据');
-        // console.log(pointList.value, '测风塔点位数据');
-        const mesoscaleData = JSON.parse(JSON.stringify(mesoscalePoint.value[0]));
-        delete mesoscaleData.alt;
-        mesoscaleData.latitude = parseFloat(mesoscaleData.latitude);
-        mesoscaleData.longitude = parseFloat(mesoscaleData.longitude);
-        // 中尺度假数据
-        // const mesoscaleData1 = {
-        //     latitude: 39.7562422623,
-        //     longitude: 99.6501255638,
-        // };
-        const rew = await checkMesoscaleAndWindTowerAndRegion({
-            towerPoints: [],
-            mesoscalePoint: mesoscaleData,
-            regionPoints: fieldFanDataStore.pointData,
-        });
-        if (rew.code !== 200) {
-            formState.value.mesoscalePointFile[0]['msg'] = rew.msg;
-            message.error(rew.msg);
-            mesoscalePointFileRef.value.recordData(formState.value.mesoscalePointFile);
-            return false;
-        }
-        console.log(rew, '结果数据');
-        return true;
+            // 校验降尺度风速数据
+            const eachHeightSpeedData = mesoscalePointFileRef.value.getData();
+            console.log(eachHeightSpeedData, 'eachHeightSpeedData');
+            console.log(formState.value.mesoscalePointFile);
+            if (!eachHeightSpeedData) {
+                // message.error('请至少完整填写3个降尺度风速数据');
+                // formState.value.mesoscalePointFile[0]['msg'] = '请至少完整填写3个降尺度风速数据';
+                mesoscalePointFileRef.value.recordData(formState.value.mesoscalePointFile);
+                
+                formState.value.eachHeightSpeed = [];
+                return false;
+            } else {
+                formState.value.eachHeightSpeed = eachHeightSpeedData;
+            }
+            console.log(mesoscalePoint.value, '中尺度点位数据');
+            console.log(fieldFanDataStore.pointData, '场区点位数据');
+            // console.log(pointList.value, '测风塔点位数据');
+            const mesoscaleData = JSON.parse(JSON.stringify(mesoscalePoint.value[0]));
+            delete mesoscaleData.alt;
+            mesoscaleData.latitude = parseFloat(mesoscaleData.latitude);
+            mesoscaleData.longitude = parseFloat(mesoscaleData.longitude);
+            // 中尺度假数据
+            // const mesoscaleData1 = {
+            //     latitude: 39.7562422623,
+            //     longitude: 99.6501255638,
+            // };
+            const rew = await checkMesoscaleAndWindTowerAndRegion({
+                towerPoints: [],
+                mesoscalePoint: mesoscaleData,
+                regionPoints: fieldFanDataStore.pointData,
+            });
+            if (rew.code !== 200) {
+                formState.value.mesoscalePointFile[0]['msg'] = rew.msg;
+                message.error(rew.msg);
+                mesoscalePointFileRef.value.recordData(formState.value.mesoscalePointFile);
+                return false;
+            }
+            console.log(rew, '结果数据');
+            return true;
         // } catch (err) {
         //     return (result = false);
         // }
@@ -1068,13 +1068,13 @@
             console.log(alphaObj);
             params.eachHeightSpeed = JSON.stringify(alphaObj.profile);
         } else {
-            params.eachHeightSpeed = '[]';
+            params.eachHeightSpeed = null;
         }
         // 关闭中尺度需要把相关字段置为空
         if (!formState.value.isMesoscaleFile) {
             params.mesoscaleFilePath = '';
             params.mesoscalePoint = null;
-            params.eachHeightSpeed = '[]';
+            params.eachHeightSpeed = null;
         }
 
         // 如果是项目调整(或者草稿编辑)的话，需要传项目ID

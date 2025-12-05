@@ -1,10 +1,10 @@
 <template>
     <div class="mesoscale-list-container">
-        <header>降尺度风速数据（至少填写3个高度层风速）</header>
+        <header>降尺度风速数据（用于推算轮毂高度风速，非必填）</header>
         <ul>
             <li v-for="(item,itemIndex) in mesoscaleListData" :key="itemIndex">
                 <a-input-group compact>
-                <a-select placeholder="请选择" v-model:value="item.height" style="width: 50%" :options="heightOptions" @change="changHeight" />
+                <a-select placeholder="请选择" :allowClear="true" v-model:value="item.height" style="width: 50%" :options="heightOptions" @change="changHeight" />
                 <a-input placeholder="请输入" v-model:value="item.speed" @blur="sessionSaveWindSpeed(itemIndex)" style="width: 50%" suffix="m/s"/>
                 </a-input-group>
                 <div class="item-handle">
@@ -17,6 +17,7 @@
 </template>
 <script setup>
 import { ref, onBeforeMount } from 'vue';
+import { message } from 'ant-design-vue';
 const mesoscaleListData = ref([{
     height: null,
     speed: null
@@ -67,11 +68,37 @@ const getData = () => {
     const emptyData = mesoscaleListData.value.filter((item) => 
         !item.height || !item.speed
     )
+    const hasValueData = mesoscaleListData.value.filter((item) => 
+        item.height && item.speed
+    )
     console.log(emptyData, 'emptyData');
-    return !emptyData.length ? mesoscaleListData.value : null;
+    const hasIncompleteData = mesoscaleListData.value.filter((item) => 
+        item.height && !item.speed || !item.height && item.speed
+    )
+    console.log(hasIncompleteData, 'hasIncompleteData')
+    if (hasIncompleteData.length) {
+        message.error('降尺度数据存在不完整数据，请填写完整或删除');
+        return null;
+    }
+    // return !emptyData.length ? mesoscaleListData.value : null;
+    return hasValueData.length ? hasValueData : [];
 }
 const setData = (data) => {
-    mesoscaleListData.value = data;
+    console.log('设置数据',data);
+    if (data && data.length) {
+        mesoscaleListData.value = data;
+    } else {
+        mesoscaleListData.value = [{
+            height: null,
+            speed: null
+        }, {
+            height: null,
+            speed: null
+        }, {
+            height: null,
+            speed: null
+        }]
+    }
 }
 onBeforeMount(() => {
     initHeightOptions()
