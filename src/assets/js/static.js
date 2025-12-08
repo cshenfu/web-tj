@@ -81,11 +81,11 @@ const fileIconList = {
       fileType: 5,
       subFileType: 5,
     }, // 独立地物
-    DLSS: {
+    DLSS_CENTERLINE_WIDE: {
       fileType: 7,
       subFileType: 4,
     }, // 道路设施3.5m及以上
-    DLSS_LOW: {
+    DLSS_CENTERLINE_NARROW: {
       fileType: 7,
       subFileType: 6,
     }, // 道路设施3.5m以下
@@ -124,10 +124,10 @@ const fileIconList = {
     value: 'DLDW'
   }, {
     label: '道路设施3.5m及以上',
-    value: 'DLSS'
+    value: 'DLSS_CENTERLINE_WIDE'
   }, {
     label: '道路设施3.5m以下',
-    value: 'DLSS_LOW'
+    value: 'DLSS_CENTERLINE_NARROW'
   }, 
   // {
   //   label: '植被',
@@ -147,7 +147,7 @@ const fileIconList = {
     value: 'WDY'
   }]
   // 默认参与计算地形图类型
-  const isCalculateTopographicType = ['SXSS', 'GXYZ', 'JMD', 'DLDW', 'DLSS', 'DLSS_LOW'];
+  const isCalculateTopographicType = ['SXSS', 'GXYZ', 'JMD', 'DLDW', 'DLSS_CENTERLINE_WIDE', 'DLSS_CENTERLINE_NARROW'];
   // 地形图元素样式
   const topographicTypeColor = {
     SXSS: '#2E6DB4',
@@ -155,7 +155,8 @@ const fileIconList = {
     JMD: '#E36C7F',
     DLDW: '#C000C5',
     DLSS: '#A0522D',
-    DLSS_LOW: '#A0522D',
+    DLSS_CENTERLINE_WIDE: '#A0522D',
+    DLSS_CENTERLINE_NARROW: '#A0522D',
     ZBTZ: '#32A350',
     DMTZ: '#B0893D',
     FJSS: '#036B64',

@@ -112,8 +112,9 @@
                                 <eye-invisible-outlined v-else style="color: #aaaaaa;font-size: 14px;" />
                             </span>
                             <span>{{ item.shpFileName }}</span>
-                            <span>
+                            <span class="select-topographic-type-span">
                                 <a-select :popupClassName="'smallCustomClassName'" size="small" :bordered="false" style="width: 90%" v-model:value="item.fileType" @change="changeShpFileTypeEvent(item.fileType, item)" :options="topographicTypeOptions"></a-select>
+                                <i :style="{color:topographicTypeColor[item.fileType]}">/</i>
                             </span>
                             <span>
                                 <a-switch :disabled="item.fileType == 'WDY'" :checkedValue="1" :unCheckedValue="0" size="small" v-model:checked="item.isCalculate"></a-switch>
@@ -144,7 +145,7 @@
     import useUserStore from '@/pinia/modules/login';
     import tdMapNew from '@/components/polyMap/tdMapNew.vue';
     import usePublicDataStore from '@/pinia/modules/public.js';
-    import { PACKAGE_TYPE, topographicType, topographicTypeOptions } from '@/assets/js/static';
+    import { PACKAGE_TYPE, topographicType, topographicTypeOptions, topographicTypeColor } from '@/assets/js/static';
     import {VerticalAlignTopOutlined, VerticalAlignBottomOutlined, EyeOutlined, EyeInvisibleOutlined, CheckCircleOutlined} from '@ant-design/icons-vue';
     import eventBus from '@/utils/eventBus';
 import { message, Modal } from 'ant-design-vue';
@@ -339,7 +340,7 @@ import { ExclamationCircleOutlined } from '@ant-design/icons-vue';
                         }
                         &:nth-child(3) {
                             flex: none;
-                            width: 160px;
+                            width: 180px;
                         }
                         &:last-child {
                             flex: none;
@@ -442,5 +443,14 @@ import { ExclamationCircleOutlined } from '@ant-design/icons-vue';
         color: orange;
         font-size: 12px;
         margin: 0 8px;
+    }
+    .select-topographic-type-span {
+        i {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+            font-weight: bolder;
+        }
     }
 </style>

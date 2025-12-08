@@ -1422,6 +1422,12 @@
                         changeEmptyData('topographicMapFile');
                         clearInterval(pollInterval);
                     }
+                } else {
+                    formLoading.value = false;
+                    message.error(result.data.data.message);
+                    formState.value.topographicMapFile = [];
+                    // 需要删除地形图文件
+                    changeEmptyData('topographicMapFile');
                 }
             } catch (error) {
                 formLoading.value = false;
@@ -1481,11 +1487,24 @@
                 //     }
                 //     console.log(params, '所有的参数');
                 //     return;
+                // 需要把场区数据格式处理成数字格式
+                if (areaPoints.value.length > 0) {
+                    areaPoints.value = areaPoints.value.map((item) => {
+                        item.regionCode = item.regionCode * 1;
+                        item.coordinates = item.coordinates.map((item) => {
+                            return {
+                                longitude: item['longitude'] * 1,
+                                latitude: item['latitude'] * 1,
+                            }
+                        });
+                        return item;
+                    });
+                }
                 axios
                     .post('/gisApi/whln-cad-service/map/extract', {
                         dwgUrl: path,
                         epsgCode: degree3EPSG.value,
-                        fileTif: 0,
+                        fillTif: 0,
                         demResolution: 30,
                         projectId: sessionStorage.getItem('projectID'),
                         regions: areaPoints.value,
@@ -1497,8 +1516,11 @@
                             res.data.data.taskId && getTaskStatus(res.data.data.taskId);
                         } else {
                             formLoading.value = false;
-                            message.error(res.message);
+                            message.error(res.data.message);
                         }
+                    }).catch((err) => {
+                        formLoading.value = false;
+                        message.error(err);
                     });
             });
         }
