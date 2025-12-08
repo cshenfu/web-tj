@@ -2444,6 +2444,14 @@
         console.log(shpFileData, 'shp数据集');
         sessionStorage.setItem('topographicData', JSON.stringify([...tifFileData, ...showShpFileData]));
         eventBus.emit('uploadTopographic', shpFileData);
+        // 如果没有显示需要把对应的图层进行隐藏
+        for (let index = 0; index < shpFileData.length; index++) {
+            const element = shpFileData[index];
+            if (!element.isShow) {
+                eventBus.emit('viewTopographic', element.shpFileName);
+            }
+        }
+
     };
     // 根据项目回显数据进行天地图坐标渲染(为了显示第二步中坐标数据)
     const reloadMapData = async (infoDatas) => {
