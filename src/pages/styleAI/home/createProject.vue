@@ -19,6 +19,7 @@
                         v-show="slotProps.stepCount == 1"
                         :stepProps="slotProps.stepCount"
                         :topographicRenderingData="topographicRenderingData"
+                        :topographicSureKey="topographicSureKey"
                         @showTopographicRendering="showTopographicRenderingEvent"
                         @getTopographicRenderingData="getTopographicRenderingData"
                     ></second-step>
@@ -185,7 +186,7 @@ import { ExclamationCircleOutlined } from '@ant-design/icons-vue';
         console.log(value, '解析完应该渲染的数据');
         showTopographicRendering.value = value.isShow || false;
         isHide.value = false;
-        topographicRenderingData.value = value.data || {};
+        topographicRenderingData.value = value.data || [];
         topographicSureKey.value = false;
         console.log(topographicRenderingData.value, '用于渲染的数据结构');
     }

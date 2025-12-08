@@ -89,25 +89,25 @@ const fileIconList = {
       fileType: 7,
       subFileType: 6,
     }, // 道路设施3.5m以下
-    ZBTZ: {
-      fileType: 5,
-      subFileType: 1,
-    }, // 植被
-    DMTZ: {
-      fileType: 5,
-      subFileType: 1,
-    }, // 地貌
-    FJSS: {
-      fileType: 5,
-      subFileType: 1,
-    }, // 风机设施
-    GFSS: {
-      fileType: 5,
-      subFileType: 1,
-    }, // 光伏设施
+    // ZBTZ: {
+    //   fileType: 5,
+    //   subFileType: 8,
+    // }, // 植被
+    // DMTZ: {
+    //   fileType: 5,
+    //   subFileType: 9,
+    // }, // 地貌
+    // FJSS: {
+    //   fileType: 5,
+    //   subFileType: 10,
+    // }, // 风机设施
+    // GFSS: {
+    //   fileType: 5,
+    //   subFileType: 11,
+    // }, // 光伏设施
     WDY: {
       fileType: 5,
-      subFileType: 1,
+      subFileType: 99,
     }, // 未定义
   }
   const topographicTypeOptions = [{
@@ -128,19 +128,21 @@ const fileIconList = {
   }, {
     label: '道路设施3.5m以下',
     value: 'DLSS_LOW'
-  }, {
-    label: '植被',
-    value: 'ZBTZ'
-  }, {
-    label: '地貌',
-    value: 'DMTZ'
-  }, {
-    label: '风机设施',
-    value: 'FJSS'
-  }, {
-    label: '光伏设施',
-    value: 'GFSS'
-  }, {
+  }, 
+  // {
+  //   label: '植被',
+  //   value: 'ZBTZ'
+  // }, {
+  //   label: '地貌',
+  //   value: 'DMTZ'
+  // }, {
+  //   label: '风机设施',
+  //   value: 'FJSS'
+  // }, {
+  //   label: '光伏设施',
+  //   value: 'GFSS'
+  // }, 
+  {
     label: '未定义',
     value: 'WDY'
   }]
