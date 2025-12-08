@@ -22,6 +22,7 @@
                         :topographicSureKey="topographicSureKey"
                         @showTopographicRendering="showTopographicRenderingEvent"
                         @getTopographicRenderingData="getTopographicRenderingData"
+                        @handleHideTopographicRendering="isHide = false"
                     ></second-step>
                     <ThreeStep v-show="slotProps.stepCount == 2"></ThreeStep>
                 </template>
@@ -196,6 +197,7 @@ import { ExclamationCircleOutlined } from '@ant-design/icons-vue';
         if (topographicSureKey.value) {
             selectStepRef.value && selectStepRef.value.getTerrainDataInfo(topographicRenderingData.value)
         } else {
+            isHide.value = false;
             message.warning('地形图解析数据待确认！');
             return false;
         }

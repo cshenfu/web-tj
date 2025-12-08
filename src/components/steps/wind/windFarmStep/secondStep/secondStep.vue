@@ -125,6 +125,7 @@
                         :fileSize="500"
                         :dataObj="dataObj"
                         :maxCount="1"
+                        ref="uploadTopographicMapFileRef"
                         fileTypeMessage="请选择正确的文件类型"
                         fileSizeMessage="请选择大小限制范围内的文件进行操作"
                         @upFileList="(val) => getUploadFile(val, 'topographicMapFile')"
@@ -650,6 +651,7 @@
     const anemometerTowerFileRef = ref(null);
     const mesoscalePointFileRef = ref(null);
     const weatherStationFileRef = ref(null);
+    const uploadTopographicMapFileRef = ref(null);
     const pointList = ref([]); // 测风塔数据点位
     const mesoscalePoint = ref([]); // 中尺度数据点位
     const weatherStationFileIsPass = ref(false);
@@ -1254,153 +1256,12 @@
     // 请求线上geojson数据
     const getLineGeoJsonData = async (path) => {
         const result = await axios.get('/gisApi' + path.split('https://gis.wh-ge.com/')[1]);
-        console.log('result', result);
         if (result.status == 200) {
             return result.data;
         }
     };
     // 轮询查看任务状态
     const getTaskStatus = async (taskId) => {
-        // formLoading.value = false;
-//         const gisResult = {data:{
-//             code: 200,
-//             data: {
-//     "taskId": "2036",
-//     "projectId": 2036,
-//     "status": "completed",
-//     "message": "任务处理完成",
-//     "createdAt": "2025-12-04 09:01:07",
-//     "completedAt": "2025-12-04 09:02:35",
-//     "result": {
-//         "projectId": 2036,
-//         "totalLayers": 9,
-//         "successCount": 11,
-//         "failedCount": 0,
-//         "tifOutputDir": "https://gis.wh-ge.com/data/cad/output/tif/2036",
-//         "shpOutputDir": "https://gis.wh-ge.com/data/cad/output/shp/2036",
-//         "geojsonOutputDir": "https://gis.wh-ge.com/data/cad/output/geojson/2036",
-//         "extractResults": [
-//             {
-//                 "layerName": "GCD",
-//                 "layerType": "高程点",
-//                 "outputFormat": "tif",
-//                 "filePath": "https://gis.wh-ge.com/data/cad/output/tif/2036/DEM.tif",
-//                 "geojsonFilePath": null,
-//                 "featureCount": 0,
-//                 "success": true,
-//                 "errorMessage": null
-//             },
-//             {
-//                 "layerName": "DGX",
-//                 "layerType": "等高线",
-//                 "outputFormat": "tif",
-//                 "filePath": "https://gis.wh-ge.com/data/cad/output/tif/2036/DEM.tif",
-//                 "geojsonFilePath": null,
-//                 "featureCount": 0,
-//                 "success": true,
-//                 "errorMessage": null
-//             },
-//             {
-//                 "layerName": "SXSS",
-//                 "layerType": "水系设施",
-//                 "outputFormat": "shp",
-//                 "filePath": "https://gis.wh-ge.com/data/cad/output/shp/2036/SXSS.shp",
-//                 "geojsonFilePath": "https://gis.wh-ge.com/data/cad/output/geojson/2036/SXSS.geojson",
-//                 "featureCount": 181,
-//                 "success": true,
-//                 "errorMessage": null
-//             },
-//             {
-//                 "layerName": "GXYZ",
-//                 "layerType": "管线设施",
-//                 "outputFormat": "shp",
-//                 "filePath": "https://gis.wh-ge.com/data/cad/output/shp/2036/GXYZ.shp",
-//                 "geojsonFilePath": "https://gis.wh-ge.com/data/cad/output/geojson/2036/GXYZ.geojson",
-//                 "featureCount": 3745,
-//                 "success": true,
-//                 "errorMessage": null
-//             }
-// ,
-//             {
-//                 "layerName": "JMD",
-//                 "layerType": "居民地",
-//                 "outputFormat": "shp",
-//                 "filePath": "https://gis.wh-ge.com/data/cad/output/shp/2036/JMD.shp",
-//                 "geojsonFilePath": "https://gis.wh-ge.com/data/cad/output/geojson/2036/JMD.geojson",
-//                 "featureCount": 153,
-//                 "success": true,
-//                 "errorMessage": null
-//             },
-//             {
-//                 "layerName": "DLDW",
-//                 "layerType": "独立地物",
-//                 "outputFormat": "shp",
-//                 "filePath": "https://gis.wh-ge.com/data/cad/output/shp/2036/DLDW.shp",
-//                 "geojsonFilePath": "https://gis.wh-ge.com/data/cad/output/geojson/2036/DLDW.geojson",
-//                 "featureCount": 944,
-//                 "success": true,
-//                 "errorMessage": null
-//             },
-//             {
-//                 "layerName": "DLSS",
-//                 "layerType": "道路设施",
-//                 "outputFormat": "shp",
-//                 "filePath": "https://gis.wh-ge.com/data/cad/output/shp/2036/DLSS.shp",
-//                 "geojsonFilePath": "https://gis.wh-ge.com/data/cad/output/geojson/2036/DLSS.geojson",
-//                 "featureCount": 2299,
-//                 "success": true,
-//                 "errorMessage": null
-//             },
-//             {
-//                 "layerName": "DLSS_POLYGON",
-//                 "layerType": "道路面",
-//                 "outputFormat": "shp",
-//                 "filePath": "https://gis.wh-ge.com/data/cad/output/shp/2036/DLSS_POLYGON.shp",
-//                 "geojsonFilePath": "https://gis.wh-ge.com/data/cad/output/geojson/2036/DLSS_POLYGON.geojson",
-//                 "featureCount": 925,
-//                 "success": true,
-//                 "errorMessage": null
-//             },
-//             {
-//                 "layerName": "DLSS_CENTERLINE",
-//                 "layerType": "道路中心线",
-//                 "outputFormat": "shp",
-//                 "filePath": "https://gis.wh-ge.com/data/cad/output/shp/2036/DLSS_CENTERLINE.shp",
-//                 "geojsonFilePath": "https://gis.wh-ge.com/data/cad/output/geojson/2036/DLSS_CENTERLINE.geojson",
-//                 "featureCount": 925,
-//                 "success": true,
-//                 "errorMessage": null
-//             },
-//             {
-//                 "layerName": "ZBTZ",
-//                 "layerType": "植被",
-//                 "outputFormat": "shp",
-//                 "filePath": "https://gis.wh-ge.com/data/cad/output/shp/2036/ZBTZ.shp",
-//                 "geojsonFilePath": "https://gis.wh-ge.com/data/cad/output/geojson/2036/ZBTZ.geojson",
-//                 "featureCount": 25910,
-//                 "success": true,
-//                 "errorMessage": null
-//             },
-//             {
-//                 "layerName": "DMTZ",
-//                 "layerType": "地貌",
-//                 "outputFormat": "shp",
-//                 "filePath": "https://gis.wh-ge.com/data/cad/output/shp/2036/DMTZ.shp",
-//                 "geojsonFilePath": "https://gis.wh-ge.com/data/cad/output/geojson/2036/DMTZ.geojson",
-//                 "featureCount": 526,
-//                 "success": true,
-//                 "errorMessage": null
-//             }
-//         ]
-//     }
-// }
-//         }}
-//         handleGisDataToRender(gisResult);
-//         return false;
-
-
-
-
         const pollInterval = setInterval(async () => {
             try {
                 const result = await axios.get('/gisApi/whln-cad-service/map/task/' + taskId);
@@ -1417,17 +1278,18 @@
                         formLoading.value = false;
                         message.error(result.data.data.message);
                         console.log('任务失败');
-                        formState.value.topographicMapFile = [];
                         // 需要删除地形图文件
                         changeEmptyData('topographicMapFile');
+                        uploadTopographicMapFileRef.value.deleteItem(0);
                         clearInterval(pollInterval);
                     }
                 } else {
                     formLoading.value = false;
                     message.error(result.data.data.message);
-                    formState.value.topographicMapFile = [];
                     // 需要删除地形图文件
                     changeEmptyData('topographicMapFile');
+                    uploadTopographicMapFileRef.value.deleteItem(0);
+                    
                 }
             } catch (error) {
                 formLoading.value = false;
@@ -1477,16 +1339,6 @@
             ossUpload.getFileUrl(decodeURIComponent(val.filePath)).then((path) => {
                 formLoading.value = true;
                 loadingTip.value = '地形图文件解析中，请勿关闭页面'
-                // const params = {
-                //         dwgUrl: path,
-                //         epsgCode: degree3EPSG.value,
-                //         fileTif: 0,
-                //         demResolution: 30,
-                //         projectId: sessionStorage.getItem('projectID'),
-                //         regions: areaPoints.value,
-                //     }
-                //     console.log(params, '所有的参数');
-                //     return;
                 // 需要把场区数据格式处理成数字格式
                 if (areaPoints.value.length > 0) {
                     areaPoints.value = areaPoints.value.map((item) => {
@@ -1504,7 +1356,7 @@
                     .post('/gisApi/whln-cad-service/map/extract', {
                         dwgUrl: path,
                         epsgCode: degree3EPSG.value,
-                        fillTif: 0,
+                        fillTif: 1,
                         demResolution: 30,
                         projectId: sessionStorage.getItem('projectID'),
                         regions: areaPoints.value,
@@ -1516,11 +1368,15 @@
                             res.data.data.taskId && getTaskStatus(res.data.data.taskId);
                         } else {
                             formLoading.value = false;
+                            changeEmptyData('topographicMapFile');
+                            uploadTopographicMapFileRef.value.deleteItem(0);
                             message.error(res.data.message);
                         }
                     }).catch((err) => {
                         formLoading.value = false;
                         message.error(err);
+                        changeEmptyData('topographicMapFile');
+                        uploadTopographicMapFileRef.value.deleteItem(0);
                     });
             });
         }
@@ -2148,6 +2004,8 @@
             if (formState.value.topographicMapFile.length) {
                console.log(props.topographicRenderingData);
                if (!props.topographicSureKey) {
+                    // 如果弹窗被隐藏了，需要显示弹窗
+                    emit('handleHideTopographicRendering');
                     message.warning('请确认地形图解析结果！');
                     formLoading.value = false;
                     return false;
