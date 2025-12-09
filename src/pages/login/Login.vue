@@ -214,108 +214,175 @@
                 console.log(process.env.NODE_ENV, '环境变量');
                 let baseUrl = 'https://api.weixin.qq.com';
                 if (process.env.NODE_ENV === 'development') {
-                    baseUrl = '/wxApi'
+                    baseUrl = '/wxApi';
                 }
-                axios
-                    .get(
-                        `${baseUrl}/sns/oauth2/access_token?appid=wxd7d6813d52a9a521&secret=5d14260f22230f5bfe27125106902a14&code=${data.code}&grant_type=authorization_code`,
-                    )
-                    .then((res) => {
-                        if (res.status == 200 && res.data?.access_token) {
-                            let result = {
-                                access_token: res.data.access_token,
-                                expires_in: res.data.expires_in,
-                                refresh_token: res.data.refresh_token,
-                                openid: res.data.openid,
-                                scope: res.data.scope,
-                                unionid: res.data.unionid,
-                            };
-                            openId.value = res.data.openid;
-                            // 拿到access_token 和 openId 请求用户信息
-                            axios
-                                .get(
-                                    `/wxApi/sns/userinfo?access_token=${result.access_token}&openid=${result.openid}&lang=zh_CN`,
-                                )
-                                .then((rew) => {
-                                    console.log('用户信息', rew);
-                                    if (rew.status == 200 && rew.data?.openid) {
-                                        // 拿到openId 去请求后端接口判断是否需要绑定手机号
-                                        wxName.value = rew.data.nickname;
-                                        personalLogin({
-                                            openId: openId.value,
-                                        }).then((rek) => {
-                                            console.log(rek);
-                                            formLoading.value = false;
-                                            if (rek.code === 200 && rek.data) {
-                                                if (rek.data.isExistUserAccount) {
-                                                    // 已经存在用户账号
-                                                    sessionStorage.setItem(
-                                                        'accessToken',
-                                                        rek.data?.accessToken,
-                                                    );
-                                                    sessionStorage.setItem(
-                                                        'refreshToken',
-                                                        rek.data?.refreshToken,
-                                                    );
-                                                    sessionStorage.setItem(
-                                                        'userId',
-                                                        rek.data?.userId,
-                                                    );
-                                                    sessionStorage.setItem(
-                                                        'userName',
-                                                        wxName.value,
-                                                    );
-                                                    loginSuccessEvent(rek);
-                                                } else {
-                                                    // 没有存在，先去绑定手机号
-                                                    isBindMobile.value = true;
-                                                }
-                                            } else {
-                                                formLoading.value = false;
-                                                message.error(rek.msg);
-                                            }
-                                        });
-                                    }
-                                    // {"openid":"oL6HV68WT5RkoL4TxqluG3qk5M08","nickname":"涔愭剰鏉�","sex":0,"language":"","city":"","province":"","country":"","headimgurl":"https:\/\/thirdwx.qlogo.cn\/mmopen\/vi_32\/zuGiay2Tevf2Ar6IWpwOcJ2qfjQZPc8s326bkQmaN5TUjnsKuJC3tdmxLGqaw1e0Bl47Uo7sSYiaYcYZBJpPmyAWRJ6u18ibq8AT5bF2Y6gibA0\/132","privilege":[],"unionid":"oNmPV6-4EGYmCxF12wOUAQyJRHgQ"}
-                                })
-                                .catch((err) => {
-                                    console.log(err);
+                fetch(
+                    `${baseUrl}/sns/oauth2/access_token?appid=wxd7d6813d52a9a521&secret=5d14260f22230f5bfe27125106902a14&code=${data.code}&grant_type=authorization_code`,
+                ).then((res) => {
+                    console.log(res, 'fetch接口');
+                    res.json().then((result) => {
+                        console.log(result);
+                        openId.value = result.openid;
+                        // 拿到access_token 和 openId 请求用户信息
+                        fetch(
+                            `${baseUrl}/sns/userinfo?access_token=${result.access_token}&openid=${result.openid}&lang=zh_CN`,
+                        ).then((rewResult) => {
+                            rewResult.json().then((rew) => {
+                                wxName.value = rew.nickname;
+                                personalLogin({
+                                    openId: openId.value,
+                                }).then((rek) => {
+                                    console.log(rek);
                                     formLoading.value = false;
-                                    loginType.value = 1;
-                                    message.error('微信登录失败:' + err);
+                                    if (rek.code === 200 && rek.data) {
+                                        if (rek.data.isExistUserAccount) {
+                                            // 已经存在用户账号
+                                            sessionStorage.setItem(
+                                                'accessToken',
+                                                rek.data?.accessToken,
+                                            );
+                                            sessionStorage.setItem(
+                                                'refreshToken',
+                                                rek.data?.refreshToken,
+                                            );
+                                            sessionStorage.setItem('userId', rek.data?.userId);
+                                            sessionStorage.setItem('userName', wxName.value);
+                                            loginSuccessEvent(rek);
+                                        } else {
+                                            // 没有存在，先去绑定手机号
+                                            isBindMobile.value = true;
+                                        }
+                                    } else {
+                                        formLoading.value = false;
+                                        message.error(rek.msg);
+                                    }
                                 });
-                        } else {
-                            formLoading.value = false;
-                            message.error('微信登录失败:' + res.data.errmsg);
-                        }
-                    })
-                    .finally(() => {
-                        msgKey = true;
+                            });
+                        });
+                        // axios
+                        //     .get(
+                        //         `/wxApi/sns/userinfo?access_token=${result.access_token}&openid=${result.openid}&lang=zh_CN`,
+                        //     )
+                        //     .then((rew) => {
+                        //         console.log('用户信息', rew);
+                        //         if (rew.status == 200 && rew.data?.openid) {
+                        //             // 拿到openId 去请求后端接口判断是否需要绑定手机号
+                        //             wxName.value = rew.data.nickname;
+                        //             personalLogin({
+                        //                 openId: openId.value,
+                        //             }).then((rek) => {
+                        //                 console.log(rek);
+                        //                 formLoading.value = false;
+                        //                 if (rek.code === 200 && rek.data) {
+                        //                     if (rek.data.isExistUserAccount) {
+                        //                         // 已经存在用户账号
+                        //                         sessionStorage.setItem(
+                        //                             'accessToken',
+                        //                             rek.data?.accessToken,
+                        //                         );
+                        //                         sessionStorage.setItem(
+                        //                             'refreshToken',
+                        //                             rek.data?.refreshToken,
+                        //                         );
+                        //                         sessionStorage.setItem('userId', rek.data?.userId);
+                        //                         sessionStorage.setItem('userName', wxName.value);
+                        //                         loginSuccessEvent(rek);
+                        //                     } else {
+                        //                         // 没有存在，先去绑定手机号
+                        //                         isBindMobile.value = true;
+                        //                     }
+                        //                 } else {
+                        //                     formLoading.value = false;
+                        //                     message.error(rek.msg);
+                        //                 }
+                        //             });
+                        //         }
+                        //         // {"openid":"oL6HV68WT5RkoL4TxqluG3qk5M08","nickname":"涔愭剰鏉�","sex":0,"language":"","city":"","province":"","country":"","headimgurl":"https:\/\/thirdwx.qlogo.cn\/mmopen\/vi_32\/zuGiay2Tevf2Ar6IWpwOcJ2qfjQZPc8s326bkQmaN5TUjnsKuJC3tdmxLGqaw1e0Bl47Uo7sSYiaYcYZBJpPmyAWRJ6u18ibq8AT5bF2Y6gibA0\/132","privilege":[],"unionid":"oNmPV6-4EGYmCxF12wOUAQyJRHgQ"}
+                        //     })
+                        //     .catch((err) => {
+                        //         console.log(err);
+                        //         formLoading.value = false;
+                        //         loginType.value = 1;
+                        //         message.error('微信登录失败:' + err);
+                        //     });
                     });
-                // 拿到openid 和 userNick
-                // personalLogin({
-                //     openId: 'oL6HV68WT5RkoL4TxqluG3qk5M08',
-                // }).then((res) => {
-                //     console.log(res);
-                //     if (res.code === 200 && res.data) {
-                //         if (res.data.isExistUserAccount) {
-                //             // 已经存在用户账号
-                //             sessionStorage.setItem('accessToken', res.data?.accessToken);
-                //             sessionStorage.setItem('refreshToken', res.data?.refreshToken);
-                //             sessionStorage.setItem('userId', res.data?.userId);
-                //             sessionStorage.setItem('userName', '个人');
-                //             loginSuccessEvent(res);
+                });
+                // axios
+                //     .get(
+                //         `${baseUrl}/sns/oauth2/access_token?appid=wxd7d6813d52a9a521&secret=5d14260f22230f5bfe27125106902a14&code=${data.code}&grant_type=authorization_code`,
+                //     )
+                //     .then((res) => {
+                //         if (res.status == 200 && res.data?.access_token) {
+                //             let result = {
+                //                 access_token: res.data.access_token,
+                //                 expires_in: res.data.expires_in,
+                //                 refresh_token: res.data.refresh_token,
+                //                 openid: res.data.openid,
+                //                 scope: res.data.scope,
+                //                 unionid: res.data.unionid,
+                //             };
+                //             openId.value = res.data.openid;
+                //             // 拿到access_token 和 openId 请求用户信息
+                //             axios
+                //                 .get(
+                //                     `/wxApi/sns/userinfo?access_token=${result.access_token}&openid=${result.openid}&lang=zh_CN`,
+                //                 )
+                //                 .then((rew) => {
+                //                     console.log('用户信息', rew);
+                //                     if (rew.status == 200 && rew.data?.openid) {
+                //                         // 拿到openId 去请求后端接口判断是否需要绑定手机号
+                //                         wxName.value = rew.data.nickname;
+                //                         personalLogin({
+                //                             openId: openId.value,
+                //                         }).then((rek) => {
+                //                             console.log(rek);
+                //                             formLoading.value = false;
+                //                             if (rek.code === 200 && rek.data) {
+                //                                 if (rek.data.isExistUserAccount) {
+                //                                     // 已经存在用户账号
+                //                                     sessionStorage.setItem(
+                //                                         'accessToken',
+                //                                         rek.data?.accessToken,
+                //                                     );
+                //                                     sessionStorage.setItem(
+                //                                         'refreshToken',
+                //                                         rek.data?.refreshToken,
+                //                                     );
+                //                                     sessionStorage.setItem(
+                //                                         'userId',
+                //                                         rek.data?.userId,
+                //                                     );
+                //                                     sessionStorage.setItem(
+                //                                         'userName',
+                //                                         wxName.value,
+                //                                     );
+                //                                     loginSuccessEvent(rek);
+                //                                 } else {
+                //                                     // 没有存在，先去绑定手机号
+                //                                     isBindMobile.value = true;
+                //                                 }
+                //                             } else {
+                //                                 formLoading.value = false;
+                //                                 message.error(rek.msg);
+                //                             }
+                //                         });
+                //                     }
+                //                     // {"openid":"oL6HV68WT5RkoL4TxqluG3qk5M08","nickname":"涔愭剰鏉�","sex":0,"language":"","city":"","province":"","country":"","headimgurl":"https:\/\/thirdwx.qlogo.cn\/mmopen\/vi_32\/zuGiay2Tevf2Ar6IWpwOcJ2qfjQZPc8s326bkQmaN5TUjnsKuJC3tdmxLGqaw1e0Bl47Uo7sSYiaYcYZBJpPmyAWRJ6u18ibq8AT5bF2Y6gibA0\/132","privilege":[],"unionid":"oNmPV6-4EGYmCxF12wOUAQyJRHgQ"}
+                //                 })
+                //                 .catch((err) => {
+                //                     console.log(err);
+                //                     formLoading.value = false;
+                //                     loginType.value = 1;
+                //                     message.error('微信登录失败:' + err);
+                //                 });
                 //         } else {
-                //             // 没有存在，先去绑定手机号
-                //             isBindMobile.value = true;
+                //             formLoading.value = false;
+                //             message.error('微信登录失败:' + res.data.errmsg);
                 //         }
-                //     } else {
-                //     }
-                // });
-                // 给后端传appid、secret和返回的code用来换区换access_token和openId
-
-                // const urls = `https://api.weixin.qq.com/sns/oauth2/access_token?appid=wxd7d6813d52a9a521&secret=5d14260f22230f5bfe27125106902a14&code=${data.code}&grant_type=authorization_code`
-                // console.log(urls)
+                //     })
+                //     .finally(() => {
+                //         msgKey = true;
+                //     });
             }
         };
     });
