@@ -57,11 +57,17 @@
 </template>
 <script setup>
     import { ref } from 'vue';
-    import { checkPersonalPhone, sendPersonalPhoneCode } from '@/api/modules/login';
+    import {
+        checkPersonalPhone,
+        sendPersonalPhoneCode,
+        registerPersonalPhone,
+        personalLogin
+    } from '@/api/modules/login';
     import { message } from 'ant-design-vue';
-    const emit = defineEmits(['checkLogin', 'loginSuccess']);
+    const emit = defineEmits(['checkLogin', 'loginSuccess', 'showOrHideLoading']);
     const props = defineProps({
         openId: { type: String, default: '' },
+        wxName: { type: String, default: '' },
     });
     const formRef = ref();
     const form = ref({
@@ -73,14 +79,30 @@
     const rules = ref({
         phone: [
             {
+                validator: (rule, value, callback) => {
+                    console.log(value, '手机号的值');
+                    if (!value) {
+                        callback(new Error('请输入手机号'));
+                    } else if (!/^1[3456789]\d{9}$/.test(value)) {
+                        callback(new Error('请输入正确的手机号'));
+                    } else {
+                        checkPersonalPhone({ phoneNum: value + '' }).then((res) => {
+                            if (res.code === 200) {
+                                if (res.data) {
+                                    callback(
+                                        new Error('该手机号已在本平台绑定，请更换其他手机号重试'),
+                                    );
+                                } else {
+                                    callback();
+                                }
+                            } else {
+                                callback(new Error(res.msg));
+                            }
+                        });
+                    }
+                },
+                trigger: 'blur',
                 required: true,
-                message: '请输入手机号',
-                trigger: 'blur',
-            },
-            {
-                pattern: /^1[3456789]\d{9}$/,
-                message: '请输入正确的手机号',
-                trigger: 'blur',
             },
         ],
         code: [
@@ -91,21 +113,37 @@
             },
         ],
     });
-    const onFinish = (values) => {
-        console.log('Success:', values);
-        sendPersonalPhoneCode({
-            phone: form.value.phone,
+    const onFinish = () => {
+        if (!props.openId) {
+            message.error('绑定失败，请重新扫码登录');
+            emit('checkLogin');
+            return false;
+        }
+        emit('showOrHideLoading', true);
+        // 注册
+        registerPersonalPhone({
+            phoneNum: form.value.phone,
             verifyCode: form.value.code,
             openId: props.openId,
-            wechatName: '',
+            wechatName: props.wxName,
         }).then((res) => {
             if (res.code === 200) {
-                sessionStorage.setItem('accessToken', res.data?.accessToken);
-                sessionStorage.setItem('refreshToken', res.data?.refreshToken);
-                sessionStorage.setItem('userId', res.data?.userId);
-                sessionStorage.setItem('userName', loginForm.username);
-                emit('loginSuccess', res);
-            } else {
+                // 登录
+                personalLogin({ openId: props.openId }).then(rew => {
+                    if (rew.code == 200 && rew.data) {
+                        sessionStorage.setItem('accessToken', rew.data?.accessToken);
+                        sessionStorage.setItem('refreshToken', rew.data?.refreshToken);
+                        sessionStorage.setItem('userId', rew.data?.userId);
+                        sessionStorage.setItem('userName', props.wxName);
+                        // 登录成功
+                        emit('loginSuccess', rew);
+                    } else {
+                        emit('showOrHideLoading', false);
+                        message.error(rew.msg);
+                    }
+                })
+            } else if (res.code !== 400 && res.code !== 500) {
+                emit('showOrHideLoading', false);
                 message.error(res.msg);
             }
         });
@@ -117,30 +155,22 @@
             result;
             return false;
         }
-        checkPersonalPhone({ phone: form.value.phone }).then((res) => {
-            if (res.code === 200) {
-                if (res.data) {
-                    btnDisabled.value = true;
-                    console.log('发送验证码');
-                    // 发送验证码，按钮禁用，倒计时60秒，每秒减一
-                    codeMsg.value = '（' + 60 + 's）后重新获取';
-                    let time = 60;
-                    const timer = setInterval(() => {
-                        time--;
-                        codeMsg.value = '（' + time + 's）后重新获取';
-                        if (time <= 0) {
-                            clearInterval(timer);
-                            btnDisabled.value = false;
-                            codeMsg.value = '获取验证码';
-                        }
-                    }, 1000);
-                } else {
-                    message.error(res.msg);
-                    // message.warning('该手机号已在本平台绑定，请更换其他手机号重试');
-                }
-            } else {
-                console.log('发送验证码失败');
-                message.error(res.msg);
+        btnDisabled.value = true;
+        sendPersonalPhoneCode({
+            phoneNum: form.value.phone,
+        }).then((res) => {
+            if (res.code == 200) {
+                codeMsg.value = '（' + 60 + 's）后重新获取';
+                let time = 60;
+                const timer = setInterval(() => {
+                    time--;
+                    codeMsg.value = '（' + time + 's）后重新获取';
+                    if (time <= 0) {
+                        clearInterval(timer);
+                        btnDisabled.value = false;
+                        codeMsg.value = '获取验证码';
+                    }
+                }, 1000);
             }
         });
     };
