@@ -1,20 +1,18 @@
 const $config_api = {
     development: {
-        publicServiceUrl: 'https://testapi.wh-ge.com/',
-        publicWXServiceUrl: 'https://api.weixin.qq.com/',
+        publicServiceUrl: 'https://testapi.wh-ge.com/'
         // publicServiceUrl: 'https://47.94.242.53:10000/' // 晓勇本地
     },
     test: {
-        publicServiceUrl: 'https://testapi.wh-ge.com/',
-        publicWXServiceUrl: 'https://api.weixin.qq.com/',
+        publicServiceUrl: 'https://testapi.wh-ge.com/'
         // publicServiceUrl: 'https://47.94.242.53:10000/',
     },
     production: {
         // publicServiceUrl: 'https://api.wh-ge.com/',
-        publicServiceUrl: 'https://api-ali.wh-ge.com/',
-        publicWXServiceUrl: 'https://api.weixin.qq.com/',
+        publicServiceUrl: 'https://api-ali.wh-ge.com/'
     }
 };
+const $config_wx_api = 'https://api.weixin.qq.com/';
 const $config_oss = {
     development: {
         bucketname: 'whln-test-private',
