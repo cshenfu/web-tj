@@ -7,7 +7,7 @@ import router from '@/router/router.js';
 
 export async function requestInterceptor(config) {
     console.log(config, '接口config');
-    if (config.url.includes('/sns/') && config.baseURL == $config_api[process.env.NODE_ENV]['publicServiceUrl']) {
+    if (config.url.includes('/sns/')) {
         console.log('进入替换逻辑');
         config.baseURL = $config_wx_api;
     }

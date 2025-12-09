@@ -212,7 +212,9 @@
                 formLoading.value = true;
                 msgKey = false;
                 console.log(process.env.NODE_ENV, '环境变量');
-                let baseUrl = '/wxApi';
+                // let baseUrl = '/wxApi';
+                // let baseUrl = '/wxApi';
+                let baseUrl = 'https://api.weixin.qq.com';
                 axios
                     .get(
                         `${baseUrl}/sns/oauth2/access_token?appid=wxd7d6813d52a9a521&secret=5d14260f22230f5bfe27125106902a14&code=${data.code}&grant_type=authorization_code`,
