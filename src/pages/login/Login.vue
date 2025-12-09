@@ -277,6 +277,7 @@
                                 .catch((err) => {
                                     console.log(err);
                                     formLoading.value = false;
+                                    loginType.value = 1;
                                     message.error('微信登录失败:' + err);
                                 });
                         } else {
