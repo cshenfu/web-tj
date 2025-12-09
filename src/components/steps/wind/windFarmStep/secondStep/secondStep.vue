@@ -1268,14 +1268,15 @@
                 return false;
             }
             if (!eachHeightSpeedData) {
-                formState.value.mesoscalePointFile[0]['msg'] = '请至少完整填写3个降尺度风速数据';
-                mesoscalePointFileRef.value.recordData(formState.value.mesoscalePointFile);
-                message.error('请至少完整填写3个降尺度风速数据');
+            //     formState.value.mesoscalePointFile[0]['msg'] = '请至少完整填写3个降尺度风速数据';
+            //     mesoscalePointFileRef.value.recordData(formState.value.mesoscalePointFile);
+            //     message.error('请至少完整填写3个降尺度风速数据');
                 formState.value.eachHeightSpeed = [];
                 return false;
             } else {
                 formState.value.eachHeightSpeed = eachHeightSpeedData;
             }
+            formState.value.eachHeightSpeed = eachHeightSpeedData;
             console.log(mesoscalePoint.value, '中尺度点位数据');
             console.log(fieldFanDataStore.pointData, '场区点位数据');
             console.log(pointList.value, '测风塔点位数据');
@@ -1698,19 +1699,22 @@
         data.mesoscaleFilePath = JSON.stringify(mesoscaleFile[0]); // 第一版中尺度
         delete data.mesoscalePointFile;
         // data.eachHeightSpeed = JSON.stringify(formState.value.eachHeightSpeed);
+        if (typeof formState.value.eachHeightSpeed == 'string') {
+            formState.value.eachHeightSpeed = JSON.parse(formState.value.eachHeightSpeed);
+        }
         if (formState.value.eachHeightSpeed?.length) {
             // 存在降尺度风速情况下，需要计算出风切变数据
             const alphaObj = generateWindProfile(formState.value.eachHeightSpeed);
             console.log(alphaObj);
             data.eachHeightSpeed = JSON.stringify(alphaObj.profile);
         } else {
-            data.eachHeightSpeed = '[]';
+            data.eachHeightSpeed = null;
         }
         // 关闭中尺度需要把相关字段置为空
         if (!formState.value.isMesoscaleFile) {
             data.mesoscaleFilePath = '';
             data.mesoscalePoint = null;
-            data.eachHeightSpeed = '[]';
+            data.eachHeightSpeed = null;
         }
         // console.log('避让区域', formState.value.avoidAreasDataJson);
         // console.log(data);

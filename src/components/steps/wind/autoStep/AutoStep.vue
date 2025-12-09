@@ -860,9 +860,9 @@
             console.log(eachHeightSpeedData, 'eachHeightSpeedData');
             console.log(formState.value.mesoscalePointFile);
             if (!eachHeightSpeedData) {
-                formState.value.mesoscalePointFile[0]['msg'] = '请至少完整填写3个降尺度风速数据';
+                // formState.value.mesoscalePointFile[0]['msg'] = '请至少完整填写3个降尺度风速数据';
                 mesoscalePointFileRef.value.recordData(formState.value.mesoscalePointFile);
-                message.error('请至少完整填写3个降尺度风速数据');
+                // message.error('请至少完整填写3个降尺度风速数据');
                 formState.value.eachHeightSpeed = [];
                 return false;
             } else {
@@ -1202,19 +1202,22 @@
         });
         params.mesoscaleFilePath = JSON.stringify(mesoscaleFile[0]); // 第一版中尺度
         // delete data.mesoscalePointFile;
+        if (typeof formState.value.eachHeightSpeed == 'string') {
+            formState.value.eachHeightSpeed = JSON.parse(formState.value.eachHeightSpeed);
+        }
         if (formState.value.eachHeightSpeed?.length) {
             // 存在降尺度风速情况下，需要计算出风切变数据
             const alphaObj = generateWindProfile(formState.value.eachHeightSpeed);
             console.log(alphaObj);
             params.eachHeightSpeed = JSON.stringify(alphaObj.profile);
         } else {
-            params.eachHeightSpeed = '[]';
+            params.eachHeightSpeed = null;
         }
         // 关闭中尺度需要把相关字段置为空
         if (!formState.value.isMesoscaleFile) {
             params.mesoscaleFilePath = '';
             params.mesoscalePoint = null;
-            params.eachHeightSpeed = '[]';
+            params.eachHeightSpeed = null;
         }
         // 避让区域
         const avoidAreasDataJson = changeDataFormat(
