@@ -206,15 +206,19 @@
             if (!msgKey) {
                 return false;
             }
-
             console.log('收到消息：' + e.data);
             let data = e.data ? JSON.parse(e.data) : null;
             if (data.state && data.state === 'test_snsapi_userinfo') {
                 formLoading.value = true;
                 msgKey = false;
+                console.log(process.env.NODE_ENV, '环境变量');
+                let baseUrl = 'https://api.weixin.qq.com';
+                if (process.env.NODE_ENV === 'development') {
+                    baseUrl = '/wxApi'
+                }
                 axios
                     .get(
-                        `/wxApi/sns/oauth2/access_token?appid=wxd7d6813d52a9a521&secret=5d14260f22230f5bfe27125106902a14&code=${data.code}&grant_type=authorization_code`,
+                        `${baseUrl}/sns/oauth2/access_token?appid=wxd7d6813d52a9a521&secret=5d14260f22230f5bfe27125106902a14&code=${data.code}&grant_type=authorization_code`,
                     )
                     .then((res) => {
                         if (res.status == 200 && res.data?.access_token) {
