@@ -484,7 +484,7 @@
                     }
                 });
         }
-        console.log(data, 'geojson数据');
+        // console.log(data, 'geojson数据');
     };
 
     const onInitMap = async () => {

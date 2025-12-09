@@ -1455,7 +1455,6 @@
     // 校验中尺度文件
     const checkMesoscaleFileIsPass = async () => {
         let result = false;
-        console.log('进入校验事件');
         try {
             let params = {
                 capacityMode: 1,
@@ -1481,9 +1480,9 @@
             } else {
                 formState.value.eachHeightSpeed = eachHeightSpeedData;
             }
-            console.log(mesoscalePoint.value, '中尺度点位数据');
-            console.log(fieldFanDataStore.pointData, '场区点位数据');
-            console.log(pointList.value, '测风塔点位数据');
+            // console.log(mesoscalePoint.value, '中尺度点位数据');
+            // console.log(fieldFanDataStore.pointData, '场区点位数据');
+            // console.log(pointList.value, '测风塔点位数据');
             const mesoscaleData = JSON.parse(JSON.stringify(mesoscalePoint.value[0]));
             delete mesoscaleData.alt;
             mesoscaleData.latitude = parseFloat(mesoscaleData.latitude);
@@ -1519,7 +1518,6 @@
                     result ? (flag = true) : (flag = false);
                 }
                 if (formState.value.isMesoscaleFile == 1) {
-                    console.log('中尺度校验');
                     let result = await checkMesoscaleFileIsPass();
                     result ? (flag = true) : (flag = false);
                 }
@@ -1547,7 +1545,6 @@
                 data['fileType'] = topographicType[data['fileType']]['fileType'] || 5;
                 delete data['shpData'];
             })
-            console.log(datas, '能不能获取到呢？');
             return datas;
         }
     }
@@ -1585,7 +1582,7 @@
                             ]),
                             okText: '我知道了',
                             onOk: () => {
-                                console.log('关闭，并回到第一步！');
+                                // console.log('关闭，并回到第一步！');
                             },
                         });
                     }
@@ -1703,7 +1700,6 @@
                         latitude: ele['latitude'],
                     });
                 });
-                console.log('regionObject', regionObject);
                 if (Object.keys(regionObject).length) {
                     // 代表有场区坐标数据
                     for (const key in regionObject) {
@@ -1733,7 +1729,6 @@
                     sessionStorage.getItem('currentProjectCapacity') * 1
             ) {
                 setDefaultsubstationRatedVoltage();
-                console.log('进这里面了？');
                 setDefaultSendOutUnitPrice(formState.value.substationRatedVoltage);
             }
             // formState.value.sendOutUnitPrice = sendOutUnitPrice || setDefaultSendOutUnitPrice(formState.value.substationRatedVoltage);
@@ -1752,7 +1747,6 @@
                 });
                 formState.value[detailObj[key]] = dataKey ? checkData : [];
             }
-            console.log(formState.value);
             let points = result.data.accessSubstationPoints
                 ? JSON.parse(result.data.accessSubstationPoints)
                 : [];
@@ -1762,7 +1756,6 @@
                 formState.value.anemometerTowerFile.length > 0
                     ? JSON.parse(formState.value.anemometerTowerFile[0]['filePath'])
                     : [];
-            console.log(formState.value.anemometerTowerFile);
             formState.value.weatherStationFile.length > 0
                 ? (weatherStationFileIsPass.value = true)
                 : (weatherStationFileIsPass.value = false);
@@ -1799,7 +1792,6 @@
                         ? JSON.parse(result.data.eachHeightSpeed)
                         : [];
                     setTimeout(() => {
-                        console.log(mesoscalePointFileRef.value);
                         mesoscalePointFileRef.value.setData(
                             result.data.eachHeightSpeed
                                 ? JSON.parse(result.data.eachHeightSpeed)
@@ -1831,7 +1823,6 @@
                 }
                 // 回显地质文件解析数据
                 if (sessionStorage.getItem('topographicData')) {
-                    console.log('拿到了数据')
                     emit('showTopographicRendering', {
                         isShow: true,
                         data: JSON.parse(sessionStorage.getItem('topographicData')),
@@ -1852,11 +1843,9 @@
                     latitude: ele[latStr] + '',
                 });
             });
-        console.log({ points: formatData });
 
         try {
             const res = await coverPoints({ points: formatData });
-            console.log(res);
             if (res.code == 200) {
                 if (res.data && JSON.parse(res.data).length) {
                     JSON.parse(res.data).map((item) => {
@@ -1865,7 +1854,6 @@
                         objItem[latStr] = item.latitude;
                         result.push(objItem);
                     });
-                    console.log(result, '转完的结果');
                     return result;
                 }
             } else {
@@ -1942,7 +1930,6 @@
             svg: formState.substationRatedVoltage == 10 ? 0 : 1, // 是否配置svg，10kV无，其他有
         };
         data.sendOutUnitPrice = data.sendOutUnitPrice * 1;
-        console.log(data.anemometerTowerFile);
         let anemometerTowerFile = data.anemometerTowerFile.map((item) => {
             return {
                 fileName: item.fileName,

@@ -126,7 +126,7 @@ const fileIconList = {
     label: '道路设施3.5m及以上',
     value: 'DLSS_CENTERLINE_WIDE'
   }, {
-    label: '道路设施3.5m以下',
+    label: '道路设施2.5m~3.5m',
     value: 'DLSS_CENTERLINE_NARROW'
   }, 
   // {

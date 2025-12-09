@@ -205,12 +205,10 @@ import { ExclamationCircleOutlined } from '@ant-design/icons-vue';
     // 控制地形图某个图层是否显示
     const changeViewEvent = (item) => {
         item.isShow = item.isShow ? 0 : 1;
-        console.log(item);
         eventBus.emit('viewTopographic', item.shpFileName);
     }
     // 更新shp文件类型
     const changeShpFileTypeEvent = (val, item) => {
-        console.log(val, item);
         if (item.fileType == 'WDY') {
             item.isCalculate = 0;
         }
