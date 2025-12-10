@@ -2434,7 +2434,7 @@
                 eventBus.emit('viewTopographic', element.shpFileName);
             }
         }
-
+        checkFormLoading.value = false;
     };
     // 根据项目回显数据进行天地图坐标渲染(为了显示第二步中坐标数据)
     const reloadMapData = async (infoDatas) => {
@@ -2461,6 +2461,7 @@
             })
             if (terrainDataResult.code == 200 && terrainDataResult.data?.shpFileDataJson?.length) {
                 // 存在地形解析数据，需要渲染到地图上
+                checkFormLoading.value = true;
                 handleTerrainDataRender(terrainDataResult.data.shpFileDataJson)
             }
         }
