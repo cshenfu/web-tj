@@ -1272,9 +1272,25 @@
         //     path.split('https://gis.wh-ge.com/data/whln-cad-service/')[1],
         // );
         // const result = await axios.get('/gisApi/' + path.split('https://gis.wh-ge.com/')[1]);
-        fetch('/gisApi/' + path.split('https://gis.wh-ge.com/')[1]).then(response => response.json()).then(geojson => {
-            console.log('获取json数据', geojson);
-        })
+        // fetch('/gisApi/' + path.split('https://gis.wh-ge.com/')[1]).then(response => response.json()).then(geojson => {
+        //     console.log('获取json数据', geojson);
+        // })
+        var config = {
+            method: 'get',
+            url: path,
+            headers: {
+                'User-Agent': 'Apifox/1.0.0 (https://apifox.com)',
+                'Accept': '*/*',
+                'Host': 'gis.wh-ge.com',
+                'Connection': 'keep-alive'
+            }
+        };
+
+        const result =  await axios(config)
+        console.log(result);
+        return result.data;
+
+        
         // console.log(result);
         // // console.log('newResult', newResult);
         // console.log('在线geojson数据返回值', result);
