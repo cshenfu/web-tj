@@ -605,6 +605,7 @@
         postTerrainData,
         getTerrainData,
     } from '@/api/modules/wind/secondStep';
+    import { extractCreateTask, extractTaskStatus, extractGeojson } from '@/api/modules/wind/gis.js'; 
     import {
         saveFormData,
         updateFormData,
@@ -626,6 +627,7 @@
     import { extractOssPath } from '@/utils/utils';
     import { generateWindProfile } from '@/utils/generateWind.js';
     import axios from 'axios';
+    import { gisService } from '@/api/base';
     const degree3EPSG = ref(); // 地理度带信息
     const areaPoints = ref(); // 场区地理坐标数据集
     const fieldFanDataStore = usefieldFanDataStore();
@@ -1140,7 +1142,7 @@
     // 拿到gis解析完的数据进行渲染化处理
     const handleGisDataToRender = async (result) => {
         // 拿到gis传过来的数据进行格式化判断处理
-        const gisData = result.data;
+        const gisData = result;
         // 只要道路中心线数据
         const hasDLSS_POLYGONIndex = gisData.data.result.extractResults.findIndex(
             (item) => item.outputFormat == 'shp' && item.layerName == 'DLSS_POLYGON',
@@ -1255,7 +1257,11 @@
     };
     // 请求线上geojson数据
     const getLineGeoJsonData = async (path) => {
-        const result = await axios.get('/gisApi' + path.split('https://gis.wh-ge.com/')[1]);
+        const result = await axios.get('/gisApi/' + path.split('https://gis.wh-ge.com/')[1]);
+        // const result = await extractGeojson(path.split('https://gis.wh-ge.com/')[1]);
+        // const newResult = gisService.get(path.split('https://gis.wh-ge.com/')[1]);
+        // console.log('newResult', newResult);
+        console.log('在线geojson数据返回值', result);
         if (result.status == 200) {
             return result.data;
         }
@@ -1264,19 +1270,20 @@
     const getTaskStatus = async (taskId) => {
         const pollInterval = setInterval(async () => {
             try {
-                const result = await axios.get('/gisApi/whln-cad-service/map/task/' + taskId);
+                // const result = await axios.get('/gisApi/whln-cad-service/map/task/' + taskId);
+                const result = await extractTaskStatus(taskId);
                 console.log('result', result);
-                if (result.data.code == 200) {
-                    if (result.data.data.status == 'completed') {
+                if (result.code == 200) {
+                    if (result.data.status == 'completed') {
                         // 任务完成
                         clearInterval(pollInterval);
                         handleGisDataToRender(result);
-                    } else if (result.data.data.status == 'processing') {
+                    } else if (result.data.status == 'processing') {
                         // 任务进行时
-                    } else if (result.data.data.status == 'failed') {
+                    } else if (result.data.status == 'failed') {
                         // 获取任务失败
                         formLoading.value = false;
-                        message.error(result.data.data.message);
+                        message.error(result.data.message);
                         console.log('任务失败');
                         // 需要删除地形图文件
                         changeEmptyData('topographicMapFile');
@@ -1285,11 +1292,10 @@
                     }
                 } else {
                     formLoading.value = false;
-                    message.error(result.data.data.message);
+                    message.error(result.data.message);
                     // 需要删除地形图文件
                     changeEmptyData('topographicMapFile');
                     uploadTopographicMapFileRef.value.deleteItem(0);
-                    
                 }
             } catch (error) {
                 formLoading.value = false;
@@ -1352,32 +1358,51 @@
                         return item;
                     });
                 }
-                axios
-                    .post('/gisApi/whln-cad-service/map/extract', {
+                extractCreateTask({
                         dwgUrl: path,
                         epsgCode: degree3EPSG.value,
                         fillTif: 1,
                         demResolution: 30,
                         projectId: sessionStorage.getItem('projectID'),
                         regions: areaPoints.value,
-                    })
-                    .then((res) => {
+                    }).then(res => {
                         console.log('res', res);
-                        if (res.data.code == 200) {
-                            // 解析任务已经创建开始轮询查看状态
-                            res.data.data.taskId && getTaskStatus(res.data.data.taskId);
+                        if (res.code == 200 && res.data?.taskId) {
+                            // 任务创建成功，后续轮询查看任务进度
+                            getTaskStatus(res.data.taskId);
                         } else {
                             formLoading.value = false;
                             changeEmptyData('topographicMapFile');
                             uploadTopographicMapFileRef.value.deleteItem(0);
                             message.error(res.data.message);
                         }
-                    }).catch((err) => {
-                        formLoading.value = false;
-                        message.error(err);
-                        changeEmptyData('topographicMapFile');
-                        uploadTopographicMapFileRef.value.deleteItem(0);
-                    });
+                    })
+                // axios
+                //     .post('/gisApi/whln-cad-service/map/extract', {
+                //         dwgUrl: path,
+                //         epsgCode: degree3EPSG.value,
+                //         fillTif: 1,
+                //         demResolution: 30,
+                //         projectId: sessionStorage.getItem('projectID'),
+                //         regions: areaPoints.value,
+                //     })
+                //     .then((res) => {
+                //         console.log('res', res);
+                //         if (res.data.code == 200) {
+                //             // 解析任务已经创建开始轮询查看状态
+                //             res.data.data.taskId && getTaskStatus(res.data.data.taskId);
+                //         } else {
+                //             formLoading.value = false;
+                //             changeEmptyData('topographicMapFile');
+                //             uploadTopographicMapFileRef.value.deleteItem(0);
+                //             message.error(res.data.message);
+                //         }
+                //     }).catch((err) => {
+                //         formLoading.value = false;
+                //         message.error(err);
+                //         changeEmptyData('topographicMapFile');
+                //         uploadTopographicMapFileRef.value.deleteItem(0);
+                //     });
             });
         }
         formState.value[type] = [val];
