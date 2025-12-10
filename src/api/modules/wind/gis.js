@@ -1,0 +1,13 @@
+import { gisService } from '@/api/base';
+// gis接口传地形图文件地址创建任务
+export async function extractCreateTask(data) {
+    return await gisService.post('/whln-cad-service/map/extract', data);
+}
+// gis接口查看任务进度状态
+export async function extractTaskStatus(taskId) {
+    return await gisService.get('/whln-cad-service/map/task/' + taskId);
+}
+// gis接口请求线上geojson数据
+export async function extractGeojson(url) {
+    return await gisService.get(url);
+}
