@@ -8,6 +8,6 @@ export async function extractTaskStatus(taskId) {
     return await gisService.get('/whln-cad-service/map/task/' + taskId);
 }
 // gis接口请求线上geojson数据
-export async function extractGeojson(url) {
-    return await gisService.get(url);
+export async function extractGeojson(path) {
+    return await gisService.get('/data/whln-cad-service/' + path);
 }
