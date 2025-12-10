@@ -12,7 +12,7 @@ const $config_api = {
         publicServiceUrl: 'https://api-ali.wh-ge.com/'
     }
 };
-const $config_wx_api = 'https://api.weixin.qq.com/';
+
 const $config_oss = {
     development: {
         bucketname: 'whln-test-private',

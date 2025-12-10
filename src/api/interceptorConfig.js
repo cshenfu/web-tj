@@ -6,11 +6,6 @@ import router from '@/router/router.js';
 // import { userStore } from '@/utils/store/module/userStore';
 
 export async function requestInterceptor(config) {
-    console.log(config, '接口config');
-    if (config.url.includes('/sns/')) {
-        console.log('进入替换逻辑');
-        config.baseURL = $config_wx_api;
-    }
     config.headers = config.headers || {};
     config.headers['Authorization'] = sessionStorage.getItem('accessToken') || '';
     config.headers['Content-Type'] = config.__isModifyHeader

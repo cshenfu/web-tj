@@ -24,3 +24,7 @@ export async function sendPersonalPhoneCode(data) {
 export async function registerPersonalPhone(data) {
     return await publicService.post('/web/user/verify_code_2_register_user', data);
 }
+// 获取微信授权标识
+export async function getWxAuthCode(data) {
+    return await publicService.get('/web/user/user_wechat_auth', data);
+}

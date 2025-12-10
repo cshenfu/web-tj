@@ -18,7 +18,6 @@ export class ServiceModule {
                 'Content-Type': 'application/json;charset=utf8',
             },
         });
-        console.log('接口地址:', url);
         axiosInstance.interceptors.request.use(requestInterceptor);
 
         axiosInstance.interceptors.response.use((e)=>responseInterceptor(e,axiosInstance), (e)=>responseInterceptorRejected(e,axiosInstance));
