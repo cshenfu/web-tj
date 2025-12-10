@@ -1257,9 +1257,9 @@
     };
     // 请求线上geojson数据
     const getLineGeoJsonData = async (path) => {
-        // const result = await axios.get('/gisApi/' + path.split('https://gis.wh-ge.com/')[1]);
+        const result = await axios.get('/gisApi/' + path.split('https://gis.wh-ge.com/')[1]);
         // const result = await extractGeojson(path.split('https://gis.wh-ge.com/')[1]);
-        const result = await extractGeojson(path.split('https://gis.wh-ge.com/data/whln-cad-service/')[1]);
+        // const result = await extractGeojson(path.split('https://gis.wh-ge.com/data/whln-cad-service/')[1]);
         // console.log('newResult', newResult);
         console.log('在线geojson数据返回值', result);
         if (result.status == 200) {
