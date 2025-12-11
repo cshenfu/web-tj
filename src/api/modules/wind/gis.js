@@ -9,5 +9,12 @@ export async function extractTaskStatus(taskId) {
 }
 // gis接口请求线上geojson数据
 export async function extractGeojson(path) {
-    return await gisService.get('/data/whln-cad-service/' + path);
+    return await gisService.get('/data/whln-cad-service/' + path, {}, {
+        headers: {
+            'User-Agent': 'Apifox/1.0.0 (https://apifox.com)',
+            'Accept': '*/*',
+            'Host': 'gis.wh-ge.com',
+            'Connection': 'keep-alive'
+        }
+    });
 }

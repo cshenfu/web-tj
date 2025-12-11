@@ -1268,16 +1268,35 @@
     const getLineGeoJsonData = async (path) => {
 
         // const result = await axios.get('/gisApi/' + path.split('https://gis.wh-ge.com/')[1]);
-        // const result = await extractGeojson(
+        // const result1 = await extractGeojson(
         //     path.split('https://gis.wh-ge.com/data/whln-cad-service/')[1],
         // );
-        const result = await axios.get('/gisApi/' + path.split('https://gis.wh-ge.com/')[1]);
+        // console.log(result1);
+        var config = {
+            method: 'get',
+            url: path,
+            headers: {
+                'User-Agent': 'Apifox/1.0.0 (https://apifox.com)',
+                'Accept': '*/*',
+                'Host': 'gis.wh-ge.com',
+                'Connection': 'keep-alive'
+            }
+        };
+
+        const result =  await axios(config)
         console.log(result);
-        // console.log('newResult', newResult);
-        console.log('在线geojson数据返回值', result);
         if (result.status == 200) {
             return result.data;
+        } else {
+            return null;
         }
+        
+        // console.log(result);
+        // // console.log('newResult', newResult);
+        // console.log('在线geojson数据返回值', result);
+        // if (result.status == 200) {
+        //     return result.data;
+        // }
     };
     // 轮询查看任务状态
     const getTaskStatus = async (taskId) => {
@@ -1374,7 +1393,7 @@
                     dwgUrl: path,
                     epsgCode: degree3EPSG.value,
                     fillTif: 1,
-                    forceReExtract: 0,
+                    forceReExtract: 1,
                     demResolution: 30,
                     projectId: sessionStorage.getItem('projectID'),
                     regions: areaPoints.value,
