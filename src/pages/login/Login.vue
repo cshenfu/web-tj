@@ -127,6 +127,7 @@
     import { setThemeVariables, themes } from '@/utils/theme.js';
     import Register from './Register.vue';
     import BindMobile from './BindMobile.vue';
+    import { TTPlatform } from '@/assets/js/static.js';
     const bucketname = ossClientInfo.bucketname; // 替换为你的OSS桶名
     const region = ossClientInfo.region; // 替换为你的OSS区域
     let areaDataStore = useAreaDataStore();
@@ -232,7 +233,8 @@
                                         );
                                         sessionStorage.setItem('userId', rek.data?.userId);
                                         sessionStorage.setItem('userName', wxName.value);
-                                        loginSuccessEvent(rek);
+                                        // 当前版本个人扫码登录要跳转到天同平台
+                                        loginSuccessEvent(rek,'weather');
                                     } else {
                                         // 没有存在，先去绑定手机号
                                         isBindMobile.value = true;
@@ -269,12 +271,26 @@
     const stopBackEvent = () => {
         history.pushState(null, document.title, location.href);
     };
+    let targetWindow = null;
+    // 给气象精灵页面发送消息
+    const postMessageEvent = () => {
+        targetWindow.postMessage(JSON.stringify(sessionStorage), '*');
+        window.close();
+    };
+    const getMessageEvent = (e) => {
+        console.log('接收到来自气象精灵平台消息', e);
+        if (e.data == 'weather' && loginType.value == 1) {
+            // 代表个人扫码登录，给气象精灵平台发消息
+            postMessageEvent();
+        }
+    };
     onMounted(async () => {
         sessionStorage.setItem('dogKey', dogKey);
         window.addEventListener('resize', handleResize);
         eventBus.on('loginResult', updateLoginResult);
         history.pushState(null, document.title, location.href);
         window.addEventListener('popstate', stopBackEvent);
+        window.addEventListener('message', getMessageEvent);
         //console.log('3.-组件挂载到页面之后执行-------onMounted')
         // if (route.query.origin) {
         //     formLoading.value = true;
@@ -291,7 +307,7 @@
     });
     watchEffect(() => {});
 
-    const loginSuccessEvent = (res) => {
+    const loginSuccessEvent = (res, platform) => {
         gtag('event', 'user_login', {
             user_info_id: res.data?.userId,
         });
@@ -336,6 +352,11 @@
         softDog.beforeMount(null, {
             value: {
                 callback: () => {
+                    if (platform == 'weather') {
+                        // 个人扫码登录跳转到天同平台
+                        location.href = `${TTPlatform[process.env.NODE_ENV]}?info=${JSON.stringify(sessionStorage)}`;
+                        return false;
+                    }
                     if (route.query.origin == 'weather') {
                         if (route.query.to == 'wind') {
                             router.push({
