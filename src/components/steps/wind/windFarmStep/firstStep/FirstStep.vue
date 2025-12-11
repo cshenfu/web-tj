@@ -2401,9 +2401,23 @@
     };
     // 请求线上geojson数据
     const getLineGeoJsonData = async (path) => {
-        const result = await axios.get('/gisApi' + path.split('https://gis.wh-ge.com/')[1]);
+        var config = {
+            method: 'get',
+            url: path,
+            headers: {
+                'User-Agent': 'Apifox/1.0.0 (https://apifox.com)',
+                'Accept': '*/*',
+                'Host': 'gis.wh-ge.com',
+                'Connection': 'keep-alive'
+            }
+        };
+
+        const result =  await axios(config)
+        console.log(result);
         if (result.status == 200) {
             return result.data;
+        } else {
+            return null;
         }
     };
     // 处理地形解析出来的数据，渲染到地图上
