@@ -22,7 +22,7 @@
                         :topographicSureKey="topographicSureKey"
                         @showTopographicRendering="showTopographicRenderingEvent"
                         @getTopographicRenderingData="getTopographicRenderingData"
-                        @handleHideTopographicRendering="isHide = false"
+                        @handleHideTopographicRendering="handleHideTopographicRendering"
                     ></second-step>
                     <ThreeStep v-show="slotProps.stepCount == 2"></ThreeStep>
                 </template>
@@ -90,6 +90,7 @@
                     <iconpark-icon size="14" name="huidaoyuandian"></iconpark-icon>
                 </span>
             </div>
+            
             <div class="topographic-rendering" v-if="showTopographicRendering" :class="isHide ? 'hide-topographic-rendering' : ''">
                 <header>
                     <img src="@/assets/img/customer-icon.png" alt="">
@@ -185,12 +186,10 @@ import { ExclamationCircleOutlined } from '@ant-design/icons-vue';
     const showTopographicRendering = ref(false);
     // 地形图解析
     const showTopographicRenderingEvent = (value) => {
-        console.log(value, '解析完应该渲染的数据');
         showTopographicRendering.value = value.isShow || false;
         isHide.value = false;
         topographicRenderingData.value = value.data || [];
         topographicSureKey.value = false;
-        console.log(topographicRenderingData.value, '用于渲染的数据结构');
     }
     // 获取地形图解析数据
     const getTopographicRenderingData = async () => {
@@ -217,6 +216,10 @@ import { ExclamationCircleOutlined } from '@ant-design/icons-vue';
             shpKey: item.shpFileName,
             fileType: val
         })
+    }
+    const handleHideTopographicRendering = (val) => {
+        console.log('啥情况没进来？', val);
+        isHide.value = val;
     }
 </script>
 <style scoped lang="scss">

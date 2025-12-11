@@ -580,7 +580,7 @@
 
 <script setup>
     import { useDebounceFn } from '@vueuse/core';
-    import { ref, nextTick, onMounted, watch, h, createVNode } from 'vue';
+    import { ref, nextTick, onMounted, watch, h, createVNode, onBeforeUnmount } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import eventBus from '@/utils/eventBus';
     import {
@@ -1591,6 +1591,10 @@
                 if (res.code === 200) {
                     message.success('保存成功');
                     if (type === 'next') {
+                        emit('showTopographicRendering', {
+                            show: false,
+                            data: []
+                        });
                         eventBus.emit('validateStep', 3);
                     } else {
                         gtag('event', 'save_draft', {
@@ -1636,6 +1640,10 @@
                 if (res.code === 200) {
                     message.success('更新成功');
                     if (type === 'next') {
+                        emit('showTopographicRendering', {
+                            show: false,
+                            data: []
+                        });
                         eventBus.emit('validateStep', 3);
                     }
                 } else {
@@ -2027,7 +2035,7 @@
                 console.log(props.topographicRenderingData);
                 if (!props.topographicSureKey) {
                     // 如果弹窗被隐藏了，需要显示弹窗
-                    emit('handleHideTopographicRendering');
+                    emit('handleHideTopographicRendering', false);
                     message.warning('请确认地形图解析结果！');
                     formLoading.value = false;
                     return false;
@@ -2436,6 +2444,8 @@
     defineExpose({
         getTerrainDataInfo,
     });
+    onBeforeUnmount(() => {
+    })
 </script>
 
 <style scoped lang="scss">
