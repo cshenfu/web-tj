@@ -1268,13 +1268,10 @@
     const getLineGeoJsonData = async (path) => {
 
         // const result = await axios.get('/gisApi/' + path.split('https://gis.wh-ge.com/')[1]);
-        // const result = await extractGeojson(
+        // const result1 = await extractGeojson(
         //     path.split('https://gis.wh-ge.com/data/whln-cad-service/')[1],
         // );
-        // const result = await axios.get('/gisApi/' + path.split('https://gis.wh-ge.com/')[1]);
-        // fetch('/gisApi/' + path.split('https://gis.wh-ge.com/')[1]).then(response => response.json()).then(geojson => {
-        //     console.log('获取json数据', geojson);
-        // })
+        // console.log(result1);
         var config = {
             method: 'get',
             url: path,
@@ -1288,8 +1285,11 @@
 
         const result =  await axios(config)
         console.log(result);
-        return result.data;
-
+        if (result.status == 200) {
+            return result.data;
+        } else {
+            return null;
+        }
         
         // console.log(result);
         // // console.log('newResult', newResult);
@@ -1393,7 +1393,7 @@
                     dwgUrl: path,
                     epsgCode: degree3EPSG.value,
                     fillTif: 1,
-                    forceReExtract: 0,
+                    forceReExtract: 1,
                     demResolution: 30,
                     projectId: sessionStorage.getItem('projectID'),
                     regions: areaPoints.value,
