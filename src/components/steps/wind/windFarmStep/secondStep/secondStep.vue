@@ -580,7 +580,7 @@
 
 <script setup>
     import { useDebounceFn } from '@vueuse/core';
-    import { ref, nextTick, onMounted, watch, h, createVNode } from 'vue';
+    import { ref, nextTick, onMounted, watch, h, createVNode, onBeforeUnmount } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import eventBus from '@/utils/eventBus';
     import {
@@ -1160,9 +1160,9 @@
         const hasDLSS_CENTERLINEIndex = gisData.data.result.extractResults.findIndex(
             (item) => item.outputFormat == 'shp' && item.layerName == 'DLSS_CENTERLINE',
         );
-        if (hasDLSS_CENTERLINEIndex != -1) {
-            gisData.data.result.extractResults.splice(hasDLSS_CENTERLINEIndex, 1);
-        }
+        // if (hasDLSS_CENTERLINEIndex != -1) {
+        //     gisData.data.result.extractResults.splice(hasDLSS_CENTERLINEIndex, 1);
+        // }
 
         // if (hasDLSSIndex != -1 && hasDLSS_CENTERLINEIndex != -1) {
         //     gisData.data.result.extractResults[hasDLSSIndex]['filePath'] = gisData.data.result.extractResults[hasDLSS_CENTERLINEIndex]['filePath'];
@@ -1374,6 +1374,7 @@
             console.log('进来', val);
             // 拿到地形图线上链接给gis去解析
             ossUpload.getFileUrl(decodeURIComponent(val.filePath)).then((path) => {
+                console.log('path', path);
                 formLoading.value = true;
                 loadingTip.value = '地形图文件解析中，请勿关闭页面';
                 // 需要把场区数据格式处理成数字格式
@@ -1590,6 +1591,10 @@
                 if (res.code === 200) {
                     message.success('保存成功');
                     if (type === 'next') {
+                        emit('showTopographicRendering', {
+                            show: false,
+                            data: []
+                        });
                         eventBus.emit('validateStep', 3);
                     } else {
                         gtag('event', 'save_draft', {
@@ -1635,6 +1640,10 @@
                 if (res.code === 200) {
                     message.success('更新成功');
                     if (type === 'next') {
+                        emit('showTopographicRendering', {
+                            show: false,
+                            data: []
+                        });
                         eventBus.emit('validateStep', 3);
                     }
                 } else {
@@ -2026,7 +2035,7 @@
                 console.log(props.topographicRenderingData);
                 if (!props.topographicSureKey) {
                     // 如果弹窗被隐藏了，需要显示弹窗
-                    emit('handleHideTopographicRendering');
+                    emit('handleHideTopographicRendering', false);
                     message.warning('请确认地形图解析结果！');
                     formLoading.value = false;
                     return false;
@@ -2435,6 +2444,8 @@
     defineExpose({
         getTerrainDataInfo,
     });
+    onBeforeUnmount(() => {
+    })
 </script>
 
 <style scoped lang="scss">
