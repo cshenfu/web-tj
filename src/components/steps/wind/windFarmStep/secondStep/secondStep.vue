@@ -1160,9 +1160,9 @@
         const hasDLSS_CENTERLINEIndex = gisData.data.result.extractResults.findIndex(
             (item) => item.outputFormat == 'shp' && item.layerName == 'DLSS_CENTERLINE',
         );
-        if (hasDLSS_CENTERLINEIndex != -1) {
-            gisData.data.result.extractResults.splice(hasDLSS_CENTERLINEIndex, 1);
-        }
+        // if (hasDLSS_CENTERLINEIndex != -1) {
+        //     gisData.data.result.extractResults.splice(hasDLSS_CENTERLINEIndex, 1);
+        // }
 
         // if (hasDLSSIndex != -1 && hasDLSS_CENTERLINEIndex != -1) {
         //     gisData.data.result.extractResults[hasDLSSIndex]['filePath'] = gisData.data.result.extractResults[hasDLSS_CENTERLINEIndex]['filePath'];
@@ -1374,6 +1374,7 @@
             console.log('进来', val);
             // 拿到地形图线上链接给gis去解析
             ossUpload.getFileUrl(decodeURIComponent(val.filePath)).then((path) => {
+                console.log('path', path);
                 formLoading.value = true;
                 loadingTip.value = '地形图文件解析中，请勿关闭页面';
                 // 需要把场区数据格式处理成数字格式
