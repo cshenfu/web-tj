@@ -125,6 +125,7 @@
             }
         });
     };
+    const polygonPointsArr = ref([]);
     // 添加多边形拐点
     const addPolygon = async (pointData, type, key) => {
         console.log(key);
@@ -167,6 +168,8 @@
                         styleObj.fillColor = '#7df9ff';
                         styleObj.type = 'boosterPolygon';
                         styleObj.customKey = key;
+                    } else if (type == 'point') {
+                        polygonPointsArr.value = points || [];
                     }
                     const polygon = new T.Polygon([ele], styleObj);
                     const handler = new T.PolygonTool(map, {});
@@ -541,6 +544,9 @@
                 map.zoomOut();
             }
         } else {
+            if (polygonPointsArr.value.length) {
+                map.setViewport(polygonPointsArr.value.flat(Infinity));
+            }
             map.setZoom(zoom.value);
         }
     };

@@ -1395,7 +1395,7 @@
                     epsgCode: degree3EPSG.value,
                     fillTif: 1,
                     forceReExtract: 1,
-                    demResolution: 30,
+                    demResolution: 2,
                     projectId: sessionStorage.getItem('projectID'),
                     regions: areaPoints.value,
                 }).then((res) => {
