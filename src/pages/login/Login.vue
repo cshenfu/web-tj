@@ -11,56 +11,87 @@
                 alt=""
             />
             <div>
-                <h2></h2>
-                <a-form ref="loginFormRef" :model="loginForm" :rules="rules">
-                    <p class="login-form-title">账号</p>
-                    <a-form-item label="" name="username" class="input-mobile">
-                        <a-input
-                            :allowClear="true"
-                            autocomplete="off"
-                            v-model:value.trim="loginForm.username"
-                            placeholder="请输入账号"
-                            size="large"
-                        />
-                    </a-form-item>
-                    <p class="login-form-title">密码</p>
-                    <a-form-item label="" name="password">
-                        <a-input
-                            autocomplete="off"
-                            :type="isPassword ? 'password' : 'text'"
-                            size="large"
-                            v-model:value.trim="loginForm.password"
-                            placeholder="请输入密码"
-                        >
-                            <template #suffix>
-                                <iconpark-icon
-                                    style="cursor: pointer"
-                                    @click="isPassword = !isPassword"
-                                    :name="isPassword ? 'yincang' : 'xianshi'"
-                                ></iconpark-icon>
-                            </template>
-                        </a-input>
-                    </a-form-item>
-                    <a-form-item>
-                        <a-button
-                            :disabled="!(loginForm.password && loginForm.username)"
-                            class="submit-btn"
-                            html-type="submit"
-                            size="large"
-                            style="width: 100%"
-                            type="primary"
-                            @click="customLogin()"
-                            >登录
-                        </a-button>
-                        <!-- <p class="login-other">
-                            <span @click="isLogin = false">新用户注册</span>
-                            <span>忘记密码</span>
-                        </p> -->
-                    </a-form-item>
-                </a-form>
+                <template v-if="!isBindMobile">
+                    <div class="login-title">
+                        <h2 @click="loginType = 0" :class="loginType == 0 ? 'active' : ''"></h2>
+                        <!-- <h4 @click="loginType = 1" :class="loginType == 1 ? 'active' : ''"></h4> -->
+                    </div>
+                    <a-form
+                        ref="loginFormRef"
+                        :model="loginForm"
+                        :rules="rules"
+                        v-if="loginType == 0"
+                    >
+                        <p class="login-form-title">账号</p>
+                        <a-form-item label="" name="username" class="input-mobile">
+                            <a-input
+                                :allowClear="true"
+                                autocomplete="off"
+                                v-model:value.trim="loginForm.username"
+                                placeholder="请输入账号"
+                                size="large"
+                            />
+                        </a-form-item>
+                        <p class="login-form-title">密码</p>
+                        <a-form-item label="" name="password">
+                            <a-input
+                                autocomplete="off"
+                                :type="isPassword ? 'password' : 'text'"
+                                size="large"
+                                v-model:value.trim="loginForm.password"
+                                placeholder="请输入密码"
+                            >
+                                <template #suffix>
+                                    <iconpark-icon
+                                        style="cursor: pointer"
+                                        @click="isPassword = !isPassword"
+                                        :name="isPassword ? 'yincang' : 'xianshi'"
+                                    ></iconpark-icon>
+                                </template>
+                            </a-input>
+                        </a-form-item>
+                        <a-form-item>
+                            <a-button
+                                :disabled="!(loginForm.password && loginForm.username)"
+                                class="submit-btn"
+                                html-type="submit"
+                                size="large"
+                                style="width: 100%"
+                                type="primary"
+                                @click="customLogin()"
+                                >登录
+                            </a-button>
+                            <!-- <p class="login-other">
+                                <span @click="isLogin = false">新用户注册</span>
+                                <span>忘记密码</span>
+                            </p> -->
+                        </a-form-item>
+                    </a-form>
+                    <div class="wx-login-content" v-if="loginType == 1">
+                        <div id="wx-login" style="width: 200px; height: 200px"> </div>
+                        <p> 请使用 <i class="msg-weixin">微信</i> 扫码进行注册或登录 </p>
+                    </div>
+                </template>
+                <template v-else>
+                    <div class="bind-mobile">
+                        <BindMobile
+                            :openId="openId"
+                            :wxName="wxName"
+                            @checkLogin="
+                                isBindMobile = false;
+                                loginType = 0;
+                            "
+                            @loginSuccess="loginSuccessEvent"
+                            @showOrHideLoading="showOrHideLoading"
+                        ></BindMobile>
+                    </div>
+                </template>
             </div>
         </div>
         <Register @toLogin="isLogin = true" class="register-component" v-else></Register>
+    </div>
+    <div class="loading-template" v-if="formLoading">
+        <a-spin size="large" />
     </div>
     <CopyRight></CopyRight>
 </template>
@@ -77,8 +108,11 @@
         watchEffect,
         computed,
         h,
+        watch,
+        nextTick,
     } from 'vue';
-    import { login } from '@/api/modules/login';
+    import axios from 'axios';
+    import { login, personalLogin, getWxAuthCode } from '@/api/modules/login';
     import { getObsToken } from '@/api/modules/base';
 
     import { useRoute, useRouter } from 'vue-router';
@@ -92,11 +126,17 @@
     import useAreaDataStore from '@/pinia/modules/areaData';
     import { setThemeVariables, themes } from '@/utils/theme.js';
     import Register from './Register.vue';
+    import BindMobile from './BindMobile.vue';
+    import { TTPlatform } from '@/assets/js/static.js';
     const bucketname = ossClientInfo.bucketname; // 替换为你的OSS桶名
     const region = ossClientInfo.region; // 替换为你的OSS区域
     let areaDataStore = useAreaDataStore();
     const btnDisabled = ref(true);
     const isLogin = ref(true);
+    const isBindMobile = ref(false);
+    const loginType = ref(0);
+    const openId = ref('');
+    const wxName = ref('');
     // let CPU = 1;
 
     // const checkCPU = () => {
@@ -152,32 +192,71 @@
     /**
      * 数据部分
      */
-    const data = reactive({});
+    let msgKey = true;
     onBeforeMount(() => {
         //console.log('2.组件挂载页面之前执行----onBeforeMount')
         areaDataStore.allDataCount = {};
         setThemeVariables(themes.dark);
-        // window.addEventListener('message', (e) => {
-        //     console.log('收到消息：' + e.data);
-        //     if (e.data) {
-        //         const sessionStorageData = JSON.parse(e.data);
-        //         for (const key in sessionStorageData) {
-        //             if (Object.hasOwnProperty.call(sessionStorageData, key)) {
-        //                 const element = sessionStorageData[key];
-        //                 sessionStorage.setItem(key, element);
-        //             }
-        //         }
-        //         formLoading.value = false;
-        //         loginSuccessEvent({
-        //             data: {
-        //                 userId: sessionStorage.userId,
-        //                 isExistPackage: false,
-        //             },
-        //         });
-        //     }
-        // });
+        window.onmessage = function (e) {
+            if (!msgKey) {
+                return false;
+            }
+            console.log('收到消息：' + e.data);
+            let data = e.data ? JSON.parse(e.data) : null;
+            if (data.state && data.state === 'test_snsapi_userinfo') {
+                formLoading.value = true;
+                getWxAuthCode({
+                    code: data.code,
+                })
+                    .then((res) => {
+                        console.log(res);
+                        if (res.code == 200 && res.data) {
+                            // 继续后面的登录流程
+                            const result = JSON.parse(res.data);
+                            wxName.value = result.nickname;
+                            openId.value = result.openid;
+                            personalLogin({
+                                openId: result.openid,
+                            }).then((rek) => {
+                                console.log(rek);
+                                formLoading.value = false;
+                                if (rek.code === 200 && rek.data) {
+                                    if (rek.data.isExistUserAccount) {
+                                        // 已经存在用户账号
+                                        sessionStorage.setItem(
+                                            'accessToken',
+                                            rek.data?.accessToken,
+                                        );
+                                        sessionStorage.setItem(
+                                            'refreshToken',
+                                            rek.data?.refreshToken,
+                                        );
+                                        sessionStorage.setItem('userId', rek.data?.userId);
+                                        sessionStorage.setItem('userName', wxName.value);
+                                        // 当前版本个人扫码登录要跳转到天同平台
+                                        loginSuccessEvent(rek,'weather');
+                                    } else {
+                                        // 没有存在，先去绑定手机号
+                                        isBindMobile.value = true;
+                                    }
+                                } else {
+                                    formLoading.value = false;
+                                    message.error(rek.msg);
+                                }
+                            });
+                        } else {
+                            formLoading.value = false;
+                            loadWXTemplate();
+                        }
+                    })
+                    .catch((err) => {
+                        console.log(err);
+                        formLoading.value = false;
+                    });
+                msgKey = false;
+            }
+        };
     });
-
     const loginBgLeft = ref(0);
     const handleResize = () => {
         if (window.innerWidth < 1400) {
@@ -192,12 +271,26 @@
     const stopBackEvent = () => {
         history.pushState(null, document.title, location.href);
     };
+    let targetWindow = null;
+    // 给气象精灵页面发送消息
+    const postMessageEvent = () => {
+        targetWindow.postMessage(JSON.stringify(sessionStorage), '*');
+        window.close();
+    };
+    const getMessageEvent = (e) => {
+        console.log('接收到来自气象精灵平台消息', e);
+        if (e.data == 'weather' && loginType.value == 1) {
+            // 代表个人扫码登录，给气象精灵平台发消息
+            postMessageEvent();
+        }
+    };
     onMounted(async () => {
         sessionStorage.setItem('dogKey', dogKey);
         window.addEventListener('resize', handleResize);
         eventBus.on('loginResult', updateLoginResult);
         history.pushState(null, document.title, location.href);
         window.addEventListener('popstate', stopBackEvent);
+        window.addEventListener('message', getMessageEvent);
         //console.log('3.-组件挂载到页面之后执行-------onMounted')
         // if (route.query.origin) {
         //     formLoading.value = true;
@@ -214,7 +307,7 @@
     });
     watchEffect(() => {});
 
-    const loginSuccessEvent = (res) => {
+    const loginSuccessEvent = (res, platform) => {
         gtag('event', 'user_login', {
             user_info_id: res.data?.userId,
         });
@@ -222,12 +315,12 @@
         getCertificate().then((res) => {
             if (res && res.data) {
                 const credentials = {
-                    // accessKeyId: response.data.access, // 
+                    // accessKeyId: response.data.access, //
                     // accessKeySecret: response.data.secret,
                     // stsToken: response.data.securityToken,
                     // expiration: response.data.expiration,
-                    accessKeyId:'LTAI5tSJAqRhUoAPCSeQWcpM' , // 
-                    accessKeySecret:'OB4XVKwsivfe9KLFpAy7w16lqZZErp' ,
+                    accessKeyId: 'LTAI5tSJAqRhUoAPCSeQWcpM', //
+                    accessKeySecret: 'OB4XVKwsivfe9KLFpAy7w16lqZZErp',
                     bucket: bucketname,
                     region: region,
                     refreshSTSToken: async () => {
@@ -235,9 +328,9 @@
                         return {
                             accessKeyId: res.data.access,
                             accessKeySecret: res.data.secret,
-                            stsToken: res.data.securityToken
+                            stsToken: res.data.securityToken,
                         };
-                    }
+                    },
                 };
                 sessionStorage.setItem('ossCredentials', JSON.stringify(credentials));
             }
@@ -254,10 +347,16 @@
             }
         });
         console.log('登录成功', res);
+        formLoading.value = false;
         // 加密狗业务逻辑验证
         softDog.beforeMount(null, {
             value: {
                 callback: () => {
+                    if (platform == 'weather') {
+                        // 个人扫码登录跳转到天同平台
+                        location.href = `${TTPlatform[process.env.NODE_ENV]}?info=${JSON.stringify(sessionStorage)}`;
+                        return false;
+                    }
                     if (route.query.origin == 'weather') {
                         if (route.query.to == 'wind') {
                             router.push({
@@ -281,8 +380,8 @@
     };
     const errMsg = {
         1002000001: '您的账户被禁用',
-        1002000002: '您的服务已停用'
-    }
+        1002000002: '您的服务已停用',
+    };
 
     const customLogin = useDebounceFn(() => {
         let data = {
@@ -356,6 +455,57 @@
                 // message.error('用户名或密码错误，请重新输入');
             });
     }, 300);
+    const showOrHideLoading = (value) => {
+        formLoading.value = value;
+    };
+    const loadWXTemplate = () => {
+        nextTick(() => {
+            // 微信登录
+            const wxObj = new WxLogin({
+                id: 'wx-login',
+                appid: 'wxd7d6813d52a9a521',
+                scope: 'snsapi_login',
+                redirect_uri: encodeURIComponent('https://wh-ge.com/TJLogin'),
+                state: 'test_snsapi_userinfo',
+                style: 'black',
+                self_redirect: true,
+                href: 'https://whln-prod-public.oss-cn-beijing.aliyuncs.com/website/wx.css',
+                onRead: function (isReady) {
+                    console.log('isReady', isReady);
+                },
+                onQRcodeReady: function (qrcode) {
+                    console.log('qrcode', qrcode);
+                    // qrCodeTemplate.value = true;
+                    // axios
+                    //     .get(
+                    //         `https://api.weixin.qq.com/sns/oauth2/access_token?appid=wx511735ba42f5777b&secret=SECRET&code=${qrcode}&grant_type=authorization_code`,
+                    //     )
+                    //     .then((res) => {});
+                },
+            });
+        });
+    };
+    watch(
+        () => route.query,
+        () => {
+            // 监听到微信login成功，给后端传code
+        },
+        {
+            deep: true,
+        },
+    );
+    watch(
+        () => loginType.value,
+        () => {
+            if (loginType.value == 1) {
+                loadWXTemplate();
+            }
+        },
+        {
+            deep: true,
+            immediate: true,
+        },
+    );
 </script>
 <style scoped lang="scss">
     @import './Login.scss';
