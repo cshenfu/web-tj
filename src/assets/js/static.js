@@ -61,7 +61,7 @@ const fileIconList = {
   const TTPlatform = {
     development: 'https://t-tt.wh-ge.com/platform/home',
     test: 'https://t-tt.wh-ge.com/platform/home',
-    production: 'https://tt.wh-ge.com/wh/login'
+    production: 'https://tt.wh-ge.com/platform/home'
   }
 export {
     fileIconList,
