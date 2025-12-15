@@ -1203,7 +1203,7 @@
                         isShow: 0,
                         fileType: 4,
                         subFileType: null,
-                        isCalculate: 0,
+                        isCalculate: 1,
                         shpGeoDataFilePath: null,
                     };
                     tifFileDataJson.push(tifFileDataItem);
