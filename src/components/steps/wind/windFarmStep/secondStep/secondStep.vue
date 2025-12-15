@@ -1195,7 +1195,7 @@
                         shpFileList: [
                             {
                                 fileName: item.layerName,
-                                filePath: tifOriginPath + '/' + item.layerName + '.tif',
+                                filePath: item.filePath,
                                 fileSuffix: '.tif',
                             },
                         ],
