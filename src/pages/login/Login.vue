@@ -14,7 +14,7 @@
                 <template v-if="!isBindMobile">
                     <div class="login-title">
                         <h2 @click="loginType = 0" :class="loginType == 0 ? 'active' : ''"></h2>
-                        <!-- <h4 @click="loginType = 1" :class="loginType == 1 ? 'active' : ''"></h4> -->
+                        <h4 @click="loginType = 1" :class="loginType == 1 ? 'active' : ''"></h4>
                     </div>
                     <a-form
                         ref="loginFormRef"
@@ -352,7 +352,7 @@
         softDog.beforeMount(null, {
             value: {
                 callback: () => {
-                    if (platform == 'weather') {
+                    if (loginType.value == 1) {
                         // 个人扫码登录跳转到天同平台
                         location.href = `${TTPlatform[process.env.NODE_ENV]}?info=${JSON.stringify(sessionStorage)}`;
                         return false;
