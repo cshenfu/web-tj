@@ -47,3 +47,7 @@ export async function getDictionary(data) {
 export async function checkClimateFile(data) {
     return await publicService.post('/web/project/file/check-weather', data);
 }
+// 获取暂停运行服务周期
+export async function getPauseRunCycle() {
+    return await publicService.get('/web/tool/getStopErp');
+}

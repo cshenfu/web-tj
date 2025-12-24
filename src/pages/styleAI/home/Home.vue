@@ -230,14 +230,9 @@
             itemType: type, // 字符串类型 1风电可研 2AI找风资源
         };
 
-        // 针对2025年端午节，服务暂停start
-
-
-        if (isWithinDateRange()) {
+        if (await isWithinDateRange()) {
             return false;
         }
-
-        // end
 
         try {
             const data = await checkPackageEffective(params, PACKAGE_TYPE.default);
