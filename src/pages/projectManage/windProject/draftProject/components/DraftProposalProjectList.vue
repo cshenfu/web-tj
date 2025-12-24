@@ -132,8 +132,8 @@
         });
     };
     // 编辑
-    const editFile = (file) => {
-        if (isWithinDateRange()) {
+    const editFile = async(file) => {
+        if (await isWithinDateRange()) {
             return;
         }
         sessionStorage.setItem('projectID', file.id);

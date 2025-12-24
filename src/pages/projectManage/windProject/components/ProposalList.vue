@@ -454,7 +454,7 @@
     };
     // 调整
     const handleChangeFile = async (file) => {
-        if  (isWithinDateRange()) {
+        if  (await isWithinDateRange()) {
             return;
         }
         // 用户行为日志--调整

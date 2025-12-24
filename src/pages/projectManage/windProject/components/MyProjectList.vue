@@ -481,7 +481,7 @@
 
     // 调整
     const handleChangeFile = async (file) => {
-        if (isWithinDateRange()) {
+        if (await isWithinDateRange()) {
             return;
         }
         let { checkPackage } = await useProjectHandle();

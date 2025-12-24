@@ -352,7 +352,7 @@
         softDog.beforeMount(null, {
             value: {
                 callback: () => {
-                    if (platform == 'weather') {
+                    if (loginType.value == 1) {
                         // 个人扫码登录跳转到天同平台
                         location.href = `${TTPlatform[process.env.NODE_ENV]}?info=${JSON.stringify(sessionStorage)}`;
                         return false;
