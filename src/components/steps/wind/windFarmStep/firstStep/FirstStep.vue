@@ -178,10 +178,15 @@
                             placeholder="请选择轮毂高度"
                             :getPopupContainer="(trigger) => trigger.parentNode"
                         >
-                            <a-select-option
+                            <!-- <a-select-option
                                 v-for="item in formState.hubType == 0
                                     ? preferHubHeightOptions
                                     : preferHubHeightOptions.filter((ele) => ele.value >= 115)"
+                                :value="item['value']"
+                                >{{ item['label'] }}</a-select-option
+                            > -->
+                            <a-select-option
+                                v-for="item in preferHubHeightOptions"
                                 :value="item['value']"
                                 >{{ item['label'] }}</a-select-option
                             >
