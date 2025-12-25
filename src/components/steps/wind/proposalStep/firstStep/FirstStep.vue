@@ -145,10 +145,17 @@
                         v-model:value="formState.preferHubHeight"
                         placeholder="请选择轮毂高度"
                     >
-                        <a-select-option
+                        <!-- <a-select-option
                             v-for="item in formState.hubType == 0
                                 ? preferHubHeightOptions
                                 : preferHubHeightOptions.filter((ele) => ele.value >= 115)"
+                            :value="item['value']"
+                            >{{ item['label'] }}</a-select-option
+                        > -->
+                        <a-select-option
+                            v-for="item in formState.hubType == 0
+                                ? preferHubHeightOptions
+                                : preferHubHeightOptions.filter((ele) => ele.value)"
                             :value="item['value']"
                             >{{ item['label'] }}</a-select-option
                         >
