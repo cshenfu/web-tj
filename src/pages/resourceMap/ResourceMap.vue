@@ -1,39 +1,21 @@
 <template>
     <div class="resourceMap-template">
         <div id="tianditu" style="width: 100%; height: calc(100vh)"></div>
-        <!-- <div class="tiandituInfo">
-            <a-input-group compact>
-                <a-input-number
-                    :controls="false"
-                    placeholder="输入经度"
-                    v-model:value="formLngLat.lng"
-                ></a-input-number>
-                <a-input-number
-                    :controls="false"
-                    placeholder="输入纬度"
-                    v-model:value="formLngLat.lat"
-                ></a-input-number>
-            </a-input-group>
-            <a-button class="tiandituSearchBtn" type="primary" @click="searchMapFromLngLat"
-                >查询</a-button
-            >
-        </div> -->
-        <!-- <div class="gradientInfo">
-            <ul>
-                <li v-for="item in Object.keys(gradient)" :style="{ background: gradient[item] }">
-                    {{ (item * 100).toFixed(0) }} %
-                </li>
-            </ul>
-        </div> -->
     </div>
 </template>
 <script setup>
     import { onMounted, nextTick, ref } from 'vue';
-    import geo_center_points from './geo_center_points.json'
-    import sys_fj_polygon from './sys_fj_polygon.json'
+    import geo_center_points from './geo_center.json';
+    import sys_fj_polygon from './sys_fj_polygon.json';
     import { useGeoJsonData } from './useGeoJsonData';
     import iconImg from '@/assets/img/fan.png';
-    const { geoJsonMapFormat, customGetGeoJsonData, geoJsonToMapAdaptiveAlgorithm, resetGeoJsonData } = useGeoJsonData()
+    import axios from 'axios';
+    const {
+        geoJsonMapFormat,
+        customGetGeoJsonData,
+        geoJsonToMapAdaptiveAlgorithm,
+        resetGeoJsonData,
+    } = useGeoJsonData();
     let data = [
         { name: '海门', value: 9 },
         { name: '鄂尔多斯', value: 12 },
@@ -471,15 +453,15 @@
                 lat: lat,
             };
         });
-        zoom.value = 9.5
+        zoom.value = 9.5;
         map.centerAndZoom(new T.LngLat(lng, lat), zoom.value);
         const sw = new T.LngLatBounds();
-            console.log(sw);
-            const bs = map.getBounds();
-            const bsSW = bs.getSouthWest(); // 可视区左下角
-            const bsNE = bs.getNorthEast(); // 可视区右上角
-            console.log('坐标范围：', bsSW, bsNE);
-            console.log('中心点：', map.getCenter().getLng(), map.getCenter().getLat());
+        console.log(sw);
+        const bs = map.getBounds();
+        const bsSW = bs.getSouthWest(); // 可视区左下角
+        const bsNE = bs.getNorthEast(); // 可视区右上角
+        console.log('坐标范围：', bsSW, bsNE);
+        console.log('中心点：', map.getCenter().getLng(), map.getCenter().getLat());
     };
 
     const getLngLat = (lnglat) => {
@@ -538,30 +520,29 @@
         // map.addOverLay(heatmapOverlay);
         // heatmapOverlay.setDataSet({ data: points, max: maxNum });
 
-        map.addEventListener('zoomend', ({type, target}) => {
-            // 监听缩放等级
-            zoom.value = target['KW'][Object.keys(target['KW'])[0]]['Ce']['zoom'];
-            console.log('zoom:', zoom.value);
-            console.log(target);
-            const sw = new T.LngLatBounds();
-            console.log(sw);
-            const bs = map.getBounds();
-            const bsSW = bs.getSouthWest(); // 可视区左下角
-            const bsNE = bs.getNorthEast(); // 可视区右上角
-            console.log('坐标范围：', bsSW, bsNE);
-            console.log('中心点：', map.getCenter().getLng(), map.getCenter().getLat());
-        });
-        map.addEventListener('moveend', ({type, target}) => {
-            console.log(type);
-            console.log(target);
-            zoom.value = target['KW'][Object.keys(target['KW'])[0]]['Ce']['zoom'];
-            const bs = map.getBounds();
-            const bsSW = bs.getSouthWest(); // 可视区左下角
-            const bsNE = bs.getNorthEast(); // 可视区右上角
-            console.log('坐标范围：', bsSW, bsNE);
-            console.log('中心点：', map.getCenter().getLng(), map.getCenter().getLat());
-        })
-
+        // map.addEventListener('zoomend', ({type, target}) => {
+        //     // 监听缩放等级
+        //     zoom.value = target['KW'][Object.keys(target['KW'])[0]]['Ce']['zoom'];
+        //     console.log('zoom:', zoom.value);
+        //     console.log(target);
+        //     const sw = new T.LngLatBounds();
+        //     console.log(sw);
+        //     const bs = map.getBounds();
+        //     const bsSW = bs.getSouthWest(); // 可视区左下角
+        //     const bsNE = bs.getNorthEast(); // 可视区右上角
+        //     console.log('坐标范围：', bsSW, bsNE);
+        //     console.log('中心点：', map.getCenter().getLng(), map.getCenter().getLat());
+        // });
+        // map.addEventListener('moveend', ({type, target}) => {
+        //     console.log(type);
+        //     console.log(target);
+        //     zoom.value = target['KW'][Object.keys(target['KW'])[0]]['Ce']['zoom'];
+        //     const bs = map.getBounds();
+        //     const bsSW = bs.getSouthWest(); // 可视区左下角
+        //     const bsNE = bs.getNorthEast(); // 可视区右上角
+        //     console.log('坐标范围：', bsSW, bsNE);
+        //     console.log('中心点：', map.getCenter().getLng(), map.getCenter().getLat());
+        // })
 
         const localSearchResult = (result) => {
             console.log(result.getPois());
@@ -585,131 +566,59 @@
         let imageURL3 =
             'http://t0.tianditu.gov.cn/ibo_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=cia&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=429657aadca28e2e467243852a0b388d';
         let lay3 = new T.TileLayer.TDT(imageURL3, { minZoom: 1, maxZoom: 18 });
-        let imageURL4 = 'http://localhost:8080/geoserver/weather/wms?service=WMS&version=1.1.0&request=GetMap&layers=weather%3Aweather_43S_20230101-20240101&bbox=71.68045058053528%2C31.964594535201293%2C78.31954941946474%2C40.03876708123152&width=631&height=768&srs=EPSG%3A4326&format=image%2Fpng%3B%20mode%3D8bit'
-        let lay4 = new T.TileLayer(imageURL4, { minZoom: 1, maxZoom: 18 });
         map.addLayer(lay);
         map.addLayer(lay2);
         map.addLayer(lay3);
-        // map.addLayer(lay4);
-        customGetGeoJsonData(geo_center_points).then((res) => { 
-            console.log(res)
-            const icon = new T.Icon({
-                iconUrl: iconImg,
-                iconSize: new T.Point(20, 22),
-            });
-            console.log(geoJsonMapFormat)
-        //     if (res) {
-        //         console.log(res)
-                 // 点
-				    geoJsonMapFormat.point?.forEach((pointCoordinate) => {
-                        // console.log(pointCoordinate)
-    				    // addMapMarker(pointCoordinate)
-                        
-                        const point = new T.LngLat(pointCoordinate.split(',')[0], pointCoordinate.split(',')[1]);
-                        marker = new T.Marker(point, {
-                            type: 'point',
-                            icon: icon,
-                            zIndexOffset: 100,
-                        });
-                        map.addOverLay(marker);
-       				})
-                    // 线
-	    			geoJsonMapFormat.line?.forEach((lineCoordinate) => {
-    				    addMapLine(lineCoordinate)
-			    	})
-                    // 面
-				    geoJsonMapFormat.polygon?.forEach((polygonCoordinate) => {
-				        // addMapPolygon(polygonCoordinate)
-	    			})
-		    		// 调整自适应地图视角
-			    	// geoJsonToMapAdaptiveAlgorithm().then((res) => {
-				    //     let { coordinate, zoom } = res
-	    			// 	setMapScale(coordinate, zoom)
-		    		// })
-        //     }
-        });
+        customGetGeoJsonData(geo_center_points).then((res) => {});
+        // axios.get('./geo_center_points.json').then((res) => {
+        //     console.log(res);
+        // });
+        // var countriesOverlay = new T.D3Overlay(init, redraw);
+        // d3.json('./geo_center_points.json', function (data) {
+        //     const datas = data.features;
+        // });
+        console.log(geo_center_points);
+        geo_center_points.geometries.forEach((feature) => {
+            // var geometry = feature.geometry;
+            var coordinates = feature.coordinates;
+            // var properties = feature.properties;
 
-        customGetGeoJsonData(sys_fj_polygon).then((res) => { 
-            console.log(res)
-            const icon = new T.Icon({
-                iconUrl: iconImg,
-                iconSize: new T.Point(20, 22),
-            });
-            console.log(geoJsonMapFormat)
-        //     if (res) {
-        //         console.log(res)
-                 // 点
-				    geoJsonMapFormat.point?.forEach((pointCoordinate) => {
-                        // console.log(pointCoordinate)
-    				    // addMapMarker(pointCoordinate)
-                        
-                        const point = new T.LngLat(pointCoordinate.split(',')[0], pointCoordinate.split(',')[1]);
-                        marker = new T.Marker(point, {
-                            type: 'point',
-                            icon: icon,
-                            zIndexOffset: 100,
-                        });
-                        map.addOverLay(marker);
-       				})
-                    // 线
-	    			geoJsonMapFormat.line?.forEach((lineCoordinate) => {
-    				    addMapLine(lineCoordinate)
-			    	})
-                    const formatPolygonData = (data) => {
-                        console.log(data);
-                        const result = [];
-                        data &&
-                            data.length &&
-                            data.map((ele, eleIndex) => {
-                                result[eleIndex] = [];
-                                ele.map((p) => {
-                                    result[eleIndex].push(new T.LngLat(p['lng'], p['lat']));
-                                });
-                            });
-                        return result;
-                    };
-                    // 面
-				    geoJsonMapFormat.polygon?.forEach((polygonCoordinate) => {
-				        // addMapPolygon(polygonCoordinate)
-                        console.log(polygonCoordinate, '面')
-                        const points = formatPolygonData(polygonCoordinate);
-                        console.log(points);
-                        points.length && points.map(ele => {
-                            const polygon = new T.Polygon([ele], {
-                                color: '#fcba5f',
-                                weight: 2,
-                                opacity: 1,
-                                fillColor: '#fcba5f',
-                                fillOpacity: 0.15,
-                            });
-                            map.addOverLay(polygon);
-                        });
-                        // 多维数组情况下需要转换成一维数组
-                        map.setViewport(geoJsonMapFormat.polygon.flat(Infinity));
-	    			})
-		    		// 调整自适应地图视角
-			    	// geoJsonToMapAdaptiveAlgorithm().then((res) => {
-				    //     let { coordinate, zoom } = res
-	    			// 	setMapScale(coordinate, zoom)
-		    		// })
-        //     }
+            // 根据几何类型创建不同的覆盖物
+            switch (feature.type) {
+                case 'Polygon':
+                    // 创建多边形覆盖物
+                    var paths = coordinates[0].map(function (coord) {
+                        return new T.LngLat(coord[0], coord[1]);
+                    });
+                    var polygon = new T.Polygon(paths, {
+                        color: 'blue',
+                        weight: 2,
+                        opacity: 0.5,
+                        fillColor: 'blue',
+                        fillOpacity: 0.2,
+                    });
+                    map.addOverLay(polygon);
+                    break;
+                case 'LineString':
+                    // 创建折线覆盖物
+                    var points = coordinates.map(function (coord) {
+                        return new T.LngLat(coord[0], coord[1]);
+                    });
+                    var polyline = new T.Polyline(points, {
+                        color: 'red',
+                        weight: 3,
+                        opacity: 0.7,
+                    });
+                    map.addOverLay(polyline);
+                    break;
+                case 'Point':
+                    // 创建点标记覆盖物
+                    var marker = new T.Marker(new T.LngLat(coordinates[0], coordinates[1]));
+                    map.addOverLay(marker);
+                    break;
+                // 可以继续处理其他几何类型...
+            }
         });
-        // var vectorLayer = T.GeoJSON(geo_center_points)
-        // map.addOverlay(vectorLayer)
-    };
-
-    const searchMapFromLngLat = () => {
-        if (formLngLat.value.lng && formLngLat.value.lat) {
-            getGeocoderFun(formLngLat.value.lng, formLngLat.value.lat);
-            console.log({
-                lng: formLngLat.value.lng * 1,
-                lat: formLngLat.value.lat * 1,
-            });
-            getLngLat({
-                lng: formLngLat.value.lng * 1,
-                lat: formLngLat.value.lat * 1,
-            });
-        }
     };
     const createRandom = (min, max) => {
         return Math.random() * (max - min) + min;
@@ -731,11 +640,9 @@
     };
     onMounted(() => {
         console.log(gtag);
-        nextTick(async() => {
+        nextTick(async () => {
             // initMap();
             createCustomData();
-            let uploadResult = await ossUpload.getFileUrl('fd/reverse/app/20250626/reverse_1938052092607922176.dwg');
-            console.log(uploadResult)
         });
     });
 </script>

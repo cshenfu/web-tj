@@ -1,17 +1,21 @@
 const $config_api = {
     development: {
         publicServiceUrl: 'https://testapi.wh-ge.com/',
+        gisServiceUrl: 'https://gis.wh-ge.com/'
         // publicServiceUrl: 'https://47.94.242.53:10000/' // 晓勇本地
     },
     test: {
         publicServiceUrl: 'https://testapi.wh-ge.com/',
+        gisServiceUrl: 'https://gis.wh-ge.com/'
         // publicServiceUrl: 'https://47.94.242.53:10000/',
     },
     production: {
         // publicServiceUrl: 'https://api.wh-ge.com/',
         publicServiceUrl: 'https://api-ali.wh-ge.com/',
+        gisServiceUrl: 'https://gis.wh-ge.com/'
     }
 };
+
 const $config_oss = {
     development: {
         bucketname: 'whln-test-private',
