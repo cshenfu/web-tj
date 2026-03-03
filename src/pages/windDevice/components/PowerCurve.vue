@@ -125,10 +125,11 @@
                             placeholder="请输入"
                             :min="1"
                             :max="100000"
-                            :precision="5"
+                            :precision="2"
                             v-model:value="col.power"
                             @paste="(e) => handlePaste(e, index, 'power')"
                             @focus="setActiveCell(index, 'power')"
+                            @blur="col.power = truncateToTwoDecimals(col.power)"
                             :class="{
                                 'error-input': hasError(index, 'power'),
                             }"
@@ -355,6 +356,12 @@
     const setActiveCell = (index, field) => {
         activeCell.value = { index, field };
     };
+
+      // 截断到2位小数，不四舍五入
+      const truncateToTwoDecimals = (value) => {
+    if (value == null || value === '') return ''
+    return Math.floor(parseFloat(value) * 100) / 100
+    }
 
     // 处理滚动事件（虚拟滚动）
     const handleScroll = debounce(() => {
