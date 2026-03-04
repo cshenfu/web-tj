@@ -378,6 +378,8 @@
             clearFileAndData();
         }
     };
+
+    // xlsx文件预处理
     const proFormatExcelFileNew = async (file) => {
         // 数据重置
         const clearFileAndData = () => {
@@ -402,10 +404,24 @@
             const resultData = [];
             if (jsonData && jsonData.length) { 
                 for (let index = 0; index < jsonData.length; index++) { 
+                    const item = jsonData[index];
+                // 新增：打印每一行的原始字段，确认字段名
+                console.log(`第${index}行数据：`, item);
+                // 修复：先校验字段是否存在，再转换数值（兼容不同表头）
+                const lon = item['经度/X'] || item['经度'] || item['x'] || item['longitude'];
+                const lat = item['纬度/Y'] || item['纬度'] || item['y'] || item['latitude'];
+                // 修复：清理数值中的隐藏字符，再转换
+                const cleanLon = lon ? String(lon).trim().replace(/\s+/g, '') : '';
+                const cleanLat = lat ? String(lat).trim().replace(/\s+/g, '') : '';
+                // 修复：只添加有效数值
+                if (cleanLon && cleanLat && !isNaN(cleanLon) && !isNaN(cleanLat)) {
                     resultData.push({
-                        longitude: jsonData[index]['经度/X'],
-                        latitude: jsonData[index]['纬度/Y'],
+                        longitude: parseFloat(cleanLon),
+                        latitude: parseFloat(cleanLat),
                     })
+                } else {
+                    console.warn(`第${index}行坐标无效，跳过：`, item);
+                }
                 }
                     let resultPolygonData = [];
                         if (props.boosterLocationHandleForm == 0) {

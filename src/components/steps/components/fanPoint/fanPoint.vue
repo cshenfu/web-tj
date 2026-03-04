@@ -297,6 +297,7 @@
     };
     // 风机点位文件上传
     const upFileList = async (file) => {
+        console.log(file);
         fanPointFileList.value = [file];
         fanPointFileInfo.value = [];
         if (!fieldFanDataStore.pointData.length) {
