@@ -58,10 +58,10 @@ module.exports = defineConfig({
                 //     '^/api': '' // 将路径中的'/api'重写为空字符串  
                 // }  
             },
-            '/gisApi': {
-                target: 'https://gis.wh-ge.com/',
+            '/wxApi': {
+                target: 'https://api.weixin.qq.com/',
                 changeOrigin: true,
-                rewrite: (path) => path.replace(/^\/gisApi/, '')
+                rewrite: (path) => path.replace(/^\/wxApi/, '')
             }
         }
     },

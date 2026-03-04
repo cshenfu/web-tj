@@ -144,6 +144,7 @@
                         style="width: 190px"
                         v-model:value="formState.preferHubHeight"
                         placeholder="请选择轮毂高度"
+                        :getPopupContainer="(trigger) => trigger.parentNode"
                     >
                         <!-- <a-select-option
                             v-for="item in formState.hubType == 0

@@ -172,7 +172,6 @@
             if (kmlFile) {
                 const kmlText = await kmlFile.async('text');
                 kmlResultData = formatKMLFileEvent(kmlText);
-                console.log('kmlResultData', kmlResultData);
                 if (kmlResultData.polygonData && kmlResultData.polygonData.length) {
                     handleKmlFileData(kmlResultData);
                 } else {
@@ -189,9 +188,7 @@
             const reader = new FileReader();
             reader.onload = function (e) {
                 const kmlText = e.target.result;
-                console.log(kmlText, 'kmlText');
                 kmlResultData = formatKMLFileEvent(kmlText);
-                console.log(kmlResultData, 'kmlResultData');
                 if (kmlResultData.polygonData && kmlResultData.polygonData.length) {
                     handleKmlFileData(kmlResultData);
                 } else {

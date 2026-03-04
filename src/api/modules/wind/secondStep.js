@@ -27,11 +27,3 @@ export async function checkClimateFile(data) {
 export async function checkAccessAndBooster(data) {
     return await publicService.post('/web/project/checkStepTwo', data);
 }
-// 提交地形图解析后的数据接口
-export async function postTerrainData(data) {
-    return await publicService.post('/web/project/topographicShpData/updateOrSave', data);
-}
-// 获取地形图解析后的数据接口
-export async function getTerrainData(data) {
-    return await publicService.get('/web/project/topographicShpData/queryShpDataByProjectId', data);
-}

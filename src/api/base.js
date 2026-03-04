@@ -31,10 +31,3 @@ export const post = publicService.post.bind(publicService);
 export const put = publicService.put.bind(publicService);
 
 export const del = publicService.del.bind(publicService);
-
-// gis服务
-export const gisService = new ServiceModule(envUrl.gisServiceUrl);
-export const gisGet = gisService.get.bind(gisService);
-export const gisPost = gisService.post.bind(gisService);
-export const gisPut = gisService.put.bind(gisService);
-export const gisDel = gisService.del.bind(gisService);
