@@ -125,11 +125,11 @@
                             placeholder="请输入"
                             :min="1"
                             :max="100000"
+                            :precision="2"
                             v-model:value="col.power"
                             @paste="(e) => handlePaste(e, index, 'power')"
                             @focus="setActiveCell(index, 'power')"
                             @blur="col.power = truncateToTwoDecimals(col.power)"
-                            @keyup.enter="col.power = truncateToTwoDecimals(col.power)"
                             :class="{
                                 'error-input': hasError(index, 'power'),
                             }"
@@ -151,7 +151,6 @@
                             :max="2"
                             :precision="4"
                             @focus="setActiveCell(index, 'thrust')"
-                            
                             :class="{
                                 'error-input': hasError(index, 'thrust'),
                             }"
@@ -360,19 +359,10 @@
 
       // 截断到2位小数，不四舍五入
       const truncateToTwoDecimals = (value) => {
-        console.log('value', value);
-        if (value == null || value === '' || isNaN(parseFloat(value))) return '';
-        
-        const numStr = value.toString();
-        const [integerPart, decimalPart = ''] = numStr.split('.');
+    if (value == null || value === '') return ''
+    return Math.floor(parseFloat(value) * 100) / 100
+    }
 
-        // 3. 处理小数部分：只取前两位，不足则补0
-        const truncatedDecimal = decimalPart.slice(0, 2).padEnd(2, '0');
-
-        // 4. 拼接并转回数字
-        const resultStr = `${integerPart}.${truncatedDecimal}`;
-        return Number(resultStr);
-    };
     // 处理滚动事件（虚拟滚动）
     const handleScroll = debounce(() => {
         if (tableBody.value) {
