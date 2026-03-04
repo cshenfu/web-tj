@@ -120,16 +120,16 @@
                         class="data-cell data-cell-tip"
                         :style="{ height: errorState.visible ? '60px' : '70px' }"
                     >
-                        <a-input-number
+                    <a-input-number
                             :style="{ width: isChangeColumn == 'vertical' ? 'auto' : '170px' }"
                             placeholder="请输入"
                             :min="1"
                             :max="100000"
-                            :precision="2"
+                            @blur="col.power = truncateToTwoDecimals(col.power)"
+                            @keyup.enter="col.power = truncateToTwoDecimals(col.power)"
                             v-model:value="col.power"
                             @paste="(e) => handlePaste(e, index, 'power')"
                             @focus="setActiveCell(index, 'power')"
-                            @blur="col.power = truncateToTwoDecimals(col.power)"
                             :class="{
                                 'error-input': hasError(index, 'power'),
                             }"
@@ -191,6 +191,22 @@
         } else {
             dynamicColumns.value = [];
         }
+    };
+
+     // 截断到2位小数，不四舍五入
+     const truncateToTwoDecimals = (value) => {
+        console.log('value', value);
+        if (value == null || value === '' || isNaN(parseFloat(value))) return '';
+        
+        const numStr = value.toString();
+        const [integerPart, decimalPart = ''] = numStr.split('.');
+
+        // 3. 处理小数部分：只取前两位，不足则补0
+        const truncatedDecimal = decimalPart.slice(0, 2).padEnd(2, '0');
+
+        // 4. 拼接并转回数字
+        const resultStr = `${integerPart}.${truncatedDecimal}`;
+        return Number(resultStr);
     };
 
     // 表格相关
@@ -356,12 +372,6 @@
     const setActiveCell = (index, field) => {
         activeCell.value = { index, field };
     };
-
-      // 截断到2位小数，不四舍五入
-      const truncateToTwoDecimals = (value) => {
-    if (value == null || value === '') return ''
-    return Math.floor(parseFloat(value) * 100) / 100
-    }
 
     // 处理滚动事件（虚拟滚动）
     const handleScroll = debounce(() => {
