@@ -314,7 +314,7 @@
                 }
             }
             if (partent.hubHeight <= 140) {
-                if (column.dataIndex == 'material' || column.dataIndex == 'tmm') {
+                if (column.dataIndex == 'material' || (column.dataIndex == 'material' && index == 0)) {
                     return true;
                 }
             }
