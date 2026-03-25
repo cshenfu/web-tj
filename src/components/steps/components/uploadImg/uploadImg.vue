@@ -98,6 +98,7 @@
     };
     // 根据项目ID回显图片信息
     const updateFileData = async (data) => {
+        console.log('根据项目ID回显图片信息', data);
         fileList.value = [];
         fileListInfo.value = [];
         if (data && data.length) {
@@ -107,6 +108,7 @@
                 const ele = data[index];
                 const path = ele.filePath;
                 const formatPath = decodeURIComponent(path.split('?')[0]);
+                console.log(formatPath);
                 files.value[index] = {
                     file: null,
                     url: await ossUpload.getFileUrl(decodeURIComponent(formatPath ? formatPath : path)),
@@ -116,6 +118,8 @@
                     filePath: ele.filePath,
                     suffix: '.' + ele.fileName.split('.')[ele.fileName.split('.').length - 1],
                 };
+                console.log(infos.value);
+                console.log(files.value);
                 if (index === data.length - 1) {
                     fileList.value = files.value;
                     fileListInfo.value = infos.value;
