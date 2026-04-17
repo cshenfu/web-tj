@@ -121,6 +121,7 @@
     };
     // 获取中尺度数据文件
     const getTowerUploadFileList = async (val) => {
+        console.log(val)
         // 当前版本中尺度只能传一个文件
         formState.value.mesoscaleFile = [];
         pointList.value = [];
@@ -128,6 +129,7 @@
         let { name } = val;
         const formData = new FormData();
         formData.append('file', val);
+        console.log(formData)
         // 判断测风塔中是否存在数据
         let isExist = formState.value.mesoscaleFile.some((item) => item.fileName === name);
         if (isExist) {
