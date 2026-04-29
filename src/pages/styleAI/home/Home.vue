@@ -265,7 +265,7 @@
                         path: path,
                     });
                 } else {
-                    if (data.data.notInitiateType) {
+                    if (data.data.notInitiateType && data.data.notInitiateType != 6) {
                         messageType.value = data.data.notInitiateType;
                         TipsDialogVisible.value = true;
                     }
