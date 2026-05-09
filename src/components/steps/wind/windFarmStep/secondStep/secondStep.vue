@@ -429,7 +429,7 @@
                         ></uploadFolder>
                     </a-form-item>
                 </a-form-item>
-                <a-form-item class="auto-form-item" label="线路铺设方式" name="cableLayingMethod">
+                <a-form-item class="auto-form-item" label="集电线路铺设方式" name="cableLayingMethod">
                     <a-select class="special-select" v-model:value="formState.cableLayingMethod">
                         <a-select-option
                             v-for="item in LAYING_METHOD_OPTIONS"
