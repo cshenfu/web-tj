@@ -322,6 +322,15 @@ export const routes = [{
         children: routesResult
     },
     {
+        path: '/tianliang',
+        name: 'pointcloud',
+        component: () => import('@/pages/tianliang/index.vue'),
+        meta: {
+            title: 'tianlaing',
+            leftMenu: false,
+        },
+    },
+    {
         path: '/pdfPreview',
         name: 'pdfPreview',
         component: () => import('@/pages/pdfPreview/pdfPreview.vue'),
