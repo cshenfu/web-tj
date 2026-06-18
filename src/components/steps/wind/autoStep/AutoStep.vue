@@ -796,7 +796,7 @@
     // 切换规划装机容量
     const onChangeCapacityMode = () => {
         if (formState.value.capacityMode == 2) {
-            formState.value.currentProjectCapacity = null;
+            formState.value.currentProjectCapacity = 9999;
         }
     };
     // 校验测风塔文件
@@ -1102,6 +1102,7 @@
             projectName: checkProjectName(formState.value.projectName), // 项目名称
             capacityMode: formState.value.capacityMode, // 容量模式 1：按照指定容量 2：最大限度规则
             currentProjectCapacity: formState.value.currentProjectCapacity, // 本期装机容量
+            totalProjectCapacity: formState.value.currentProjectCapacity,
             spareDeviceNum:
                 formState.value.capacityMode == 1
                     ? formState.value.spareDeviceNum
@@ -1245,7 +1246,7 @@
         // debugger;
         console.log(params, 'params');
         // return false;
-
+        
         if (route.query.type == 'edit') {
             // 如果是编辑需要验证调整内容是否需要扣减次数
             checkAdjustProjectIsDeductTimesByAutoEvent(params);
