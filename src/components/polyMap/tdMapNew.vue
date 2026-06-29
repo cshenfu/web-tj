@@ -18,6 +18,7 @@
     import geoJsonData from './JBNT.json';
     import { useGeoJsonData } from './useGeoJsonData';
     import usePublicDataStore from '@/pinia/modules/public';
+    import { convertTuplePointGroups } from '@/utils/pointDistance';
     import axios from 'axios';
     let tdKey = tdKeyList[Math.floor(Math.random() * tdKeyList.length)];
     const publicDataStore = usePublicDataStore();
@@ -507,9 +508,9 @@
                 console.log(data, '事件传过来的风机多边形data');
                 data && addPolygon(data, 'fanPolygon');
             });
-            eventBus.on('uploadBooster', (data) => {
-                console.log(data, '事件传过来的升压站data');
-                data && addMarkerFan(data.data, 'booster', data.key);
+            eventBus.on('uploadBoosterPolygon', (data) => {
+                console.log(data, '事件传过来的升压站多边形data', data.key);
+                data && addPolygon(convertTuplePointGroups(data.data), 'boosterPolygon', data.key);
             });
             eventBus.on('uploadBoosterPolygon', (data) => {
                 console.log(data, '事件传过来的升压站多边形data', data.key);
