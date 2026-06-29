@@ -508,13 +508,13 @@
                 console.log(data, '事件传过来的风机多边形data');
                 data && addPolygon(data, 'fanPolygon');
             });
-            eventBus.on('uploadBoosterPolygon', (data) => {
-                console.log(data, '事件传过来的升压站多边形data', data.key);
-                data && addPolygon(convertTuplePointGroups(data.data), 'boosterPolygon', data.key);
+            eventBus.on('uploadBooster', (data) => {
+                console.log(data, '事件传过来的升压站data');
+                data && addMarkerFan(data.data, 'booster', data.key);
             });
             eventBus.on('uploadBoosterPolygon', (data) => {
                 console.log(data, '事件传过来的升压站多边形data', data.key);
-                data && addPolygon(data.data, 'boosterPolygon', data.key);
+                data && addPolygon(convertTuplePointGroups(data.data), 'boosterPolygon', data.key);
             });
         });
     });
