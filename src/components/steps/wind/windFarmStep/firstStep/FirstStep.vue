@@ -2052,6 +2052,7 @@
                         const subElement = fanBoosterRefEle.boosterPointPolygonFileData[subIndex];
                         for (let itemIndex = 0; itemIndex < subElement.length; itemIndex++) {
                             const itemElement = subElement[itemIndex];
+                            console.log(itemElement)
                             polygonPoints.push({
                                 lng: itemElement[1],
                                 lat: itemElement[0],
