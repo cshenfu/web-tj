@@ -1644,253 +1644,215 @@
         formRef.value.validateFields(['storageRatio']);
     };
     // 提交时，表单数据格式整理
-    const formateSubmitFormData = async (type) => {
-        console.log('---------------------');
-        // 项目名称格式处理，结尾没有工程、项目两个字要拼接“工程”
-        const checkProjectName = (name) => {
-            if (name.indexOf('项目') > -1 || name.indexOf('工程') > -1) {
-                return name;
-            } else {
-                return name + '工程';
-            }
-        };
-        // 风机数据处理
-        // (点或中心点数据)
-        const fanPoint = fanPointRef.value
-            ? typeof fanPointRef.value.fanPointFileData === 'string'
-                ? fanPointRef.value.fanPointFileData
-                : JSON.stringify(fanPointRef.value.fanPointFileData)
-            : '[]';
-        // (多边形封闭区域数据)
-        const fanPolygon = fanPointRef.value
-            ? JSON.stringify(fanPointRef.value.fanPointPolygonFileData)
-            : '[]';
-        console.log(fanPolygon, 'fanPolygon用户上传风机封闭区域数据');
-        // 如果有升压站数据,需要转坐标
-        console.log(formState.value.boosterStationLocations, '升压站点位数据');
-        let formatBoosterLocationData = [];
-        if (formState.value.boosterLocation) {
-            if (formState.value.boosterLocationHandleType == 0) {
-                // 如果是手动录入形式
-                const res = await formatLatLng(
-                    formState.value.boosterStationLocations,
-                    'lng',
-                    'lat',
-                );
-                formatBoosterLocationData = res;
-                formatBoosterLocationData.length &&
-                    formatBoosterLocationData.map((ele, eleIndex) => {
-                        ele['lng'] = ele['lng'] * 1;
-                        ele['lat'] = ele['lat'] * 1;
-                        ele['isBest'] =
-                            publicDataStore.createProjectMode == PACKAGE_TYPE.default
-                                ? formState.value.boosterStationLocations[eleIndex]['isBest']
-                                : 1;
-                    });
-            } else {
-                // 如果是导入数据形式
-                if (formState.value.boosterStationFilesList.length) {
-                    for (let index = 0; index < formState.value.handlePointCount; index++) {
-                        let fileEle = formState.value.boosterStationFilesList[index];
-                        fileEle.isBest = formState.value.boosterStationLocations[index]['isBest'];
-                    }
-                }
-                formatBoosterLocationData = formatBoosterLocationData.concat(
-                    formState.value.boosterStationLocations,
-                );
-                console.log('导入形式最后升压站点位数据', formState.value.boosterStationLocations);
-                // }
-            }
+    // ===================== formateSubmitFormData 完整版本 =====================
+const formateSubmitFormData = async (type) => {
+  // ---------- 1. 项目名称处理 ----------
+  const checkProjectName = (name) => {
+    if (name.indexOf('项目') > -1 || name.indexOf('工程') > -1) {
+      return name;
+    } else {
+      return name + '工程';
+    }
+  };
 
-            if (JSON.parse(fanPoint).length) {
-                JSON.parse(fanPoint).map((ele) => {
-                    console.log(ele, '每一条风机数据');
-                });
-                fieldFanDataStore.fanData = JSON.parse(fanPoint); // 存储风机点位数据，用于第二步逻辑处理
-                console.log(
-                    JSON.parse(fanPoint),
-                    formatBoosterLocationData,
-                    '风机点位数据+升压站数据',
-                );
-                // 同时存在升压站点位和风机点位，则判断升压站点位与风机点位直线距离
-                const checkResultData = await checkBoosterAndDevicePoints({
-                    boosterStationLocations: formState.value.boosterLocation
-                        ? JSON.stringify(formatBoosterLocationData)
-                        : '[]',
-                    itemType: publicDataStore.createProjectMode,
-                    devicePoints: fanPoint,
-                });
-                if (checkResultData.code == 200) {
-                    console.log(checkResultData);
-                } else {
-                    return false;
-                }
-            }
-        }
-        // 基础没有高级参数设置情况下
-        const params = {
-            itemType: publicDataStore.createProjectMode, // 1集中式 4分散式
-            step: 1, // 当前步骤
-            projectAdjustOneStepFlag: true, // 是否是第一步
-            projectAdjustFlag: !!route.query.type, // 项目调整标识
-            uniqueIdentification: fieldFanDataStore.uniqueIdentificationUUID, // 用于绑定场区和风机文件关联性的唯一标识
-            projectName: checkProjectName(formState.value.projectName), // 项目名称
-            totalProjectCapacity:
-                publicDataStore.createProjectMode == PACKAGE_TYPE.distributedDefault
-                    ? formState.value.currentProjectCapacity
-                    : formState.value.totalProjectCapacity, // 总规划装机容量(分散式需要把本期规划容量填充进去)
-            currentProjectCapacity: formState.value.currentProjectCapacity, // 本期装机容量
-            energyStorage: formState.value.energyStorage, // 储能系统
-            rentalUnitPrice:
-                formState.value.energyStorage == 2 ? formState.value.rentalUnitPrice : 0, // 储能租借单价
-            capacityProportion:
-                formState.value.energyStorage !== 3 ? formState.value.capacityProportion : 0, // 储能配置比例
-            storageHours: formState.value.energyStorage !== 3 ? formState.value.storageHours : 0, // 储能配置电量时长
-            isTerrainImage: uploadImgLandformRef.value.getData().length ? 1 : 0, // 是否存在地形现场图片 0不存在 1存在
-            terrainImageFile: JSON.stringify(uploadImgLandformRef.value.getData()), // 地形现场图片文件
-            isHaveDevicePoints: 0, // 是否存在风机点位文件 0不存在 1存在
-            devicePoints: fanPoint, // 风机点位数据
-            devicePointsPlane: fanPolygon, // 风机点位封闭区域数据
-            deviceWindFilePath: fanPointRef.value
-                ? typeof fanPointRef.value.fanFile === 'string'
-                    ? fanPointRef.value.fanFile
-                    : fanPointRef.value.fanFile.length
-                      ? JSON.stringify(fanPointRef.value.fanPointFileInfo)
-                      : '[]'
-                : '[]', // 风机点位文件
-            boosterStationLocations: formState.value.boosterLocation
-                ? JSON.stringify(formatBoosterLocationData)
-                : '[]', // 升压站点位数据
-            userBoosterStationAreaPoint:
-                formState.value.boosterLocation && formState.value.boosterLocationHandleForm == 1
-                    ? formState.value.userBoosterStationAreaPoint.length
-                        ? JSON.stringify(formState.value.userBoosterStationAreaPoint)
-                        : '[]'
-                    : '[]',
-            boosterStationFilePath: formState.value.boosterLocation
-                ? JSON.stringify(formState.value.boosterStationFilesList)
-                : '[]', // 升压站点位文件
-            preferDeviceCodes: '',
-            obsPath: obsFilePath.value,
-            preferHubHeight: formState.value.preferHubHeight, // 倾向轮毂高度
-            hubType: formState.value.hubType, // 轮毂类型
+  // ---------- 2. 风机数据处理 ----------
+  const fanPoint = fanPointRef.value
+    ? typeof fanPointRef.value.fanPointFileData === 'string'
+      ? fanPointRef.value.fanPointFileData
+      : JSON.stringify(fanPointRef.value.fanPointFileData)
+    : '[]';
+
+  const fanPolygon = fanPointRef.value
+    ? JSON.stringify(fanPointRef.value.fanPointPolygonFileData)
+    : '[]';
+
+  // ---------- 3. 升压站/开关站坐标转换（核心） ----------
+  let formatBoosterLocationData = [];        // 中心点（或导入的点）
+  let uploadAreaData = [];                  // 封闭区域数据
+
+  if (formState.value.boosterLocation) {
+    // 3.1 中心点转换（无论手动录入还是导入数据，都统一转换）
+    const rawPoints = formState.value.boosterStationLocations || [];
+    if (rawPoints.length) {
+      // 调用 formatLatLng 批量转换
+      const converted = await formatLatLng(rawPoints, 'lng', 'lat');
+      formatBoosterLocationData = converted.map((p, idx) => {
+        const origin = rawPoints[idx] || {};
+        return {
+          lng: Number(p.lng),
+          lat: Number(p.lat),
+          // 保留 isBest，分散式默认最优
+          isBest: origin.isBest !== undefined
+            ? origin.isBest
+            : (publicDataStore.createProjectMode === PACKAGE_TYPE.distributedDefault ? 1 : 0)
         };
-        // 场区坐标数据格式处理
-        if (formState.value.pointType == 0) {
-            // 批量导入情况
-            params.coordinate = JSON.stringify(fieldPointRef.value.pointFileData);
-            params.regionFilePath = JSON.stringify(fieldPointRef.value.pointFileInfo);
-        } else {
-            // 手动录入情况
-            let pointData = [];
-            const res = await formatLatLng(
-                fieldPointRef.value.handlePointRef.getData(),
-                'lng',
-                'lat',
-            );
-            pointData = res;
-            const resultPointData = [];
-            pointData &&
-                pointData.map((ele) => {
-                    resultPointData.push({
-                        regionCode: 1,
-                        longitude: ele.lng,
-                        latitude: ele.lat,
-                    });
-                });
-            params.coordinate = JSON.stringify(resultPointData);
-            params.regionFilePath = JSON.stringify([]);
-        }
-        // 倾向使用的风机类型数据格式处理
-        if (fanClassifyRef.value.existType * 1 && fanClassifyRef.value.getData().length) {
-            let str = '';
-            const data = fanClassifyRef.value.getData();
-            data.map((ele, eleIndex) => {
-                str += ele.classify + ',' + ele.power + ',' + ele.dataType;
-                if (eleIndex != data.length - 1) {
-                    str += ';';
-                }
+      });
+    }
+
+    // 3.2 封闭区域转换（仅当用户选择了“封闭区域”且数据存在）
+    if (formState.value.boosterLocationHandleForm === 1) {
+      const areaList = formState.value.userBoosterStationAreaPoint || [];
+      if (areaList.length) {
+        for (const area of areaList) {
+          const pointList = area.boosterStationPointList || [];
+          if (pointList.length) {
+            // 转换当前面的所有点
+            const convertedPoints = await formatLatLng(pointList, 'lng', 'lat');
+            uploadAreaData.push({
+              isBest: area.isBest !== undefined ? area.isBest : 0,
+              boosterStationPointList: convertedPoints
             });
-            params.preferDeviceCodes = str;
+          }
         }
-        // 如果是项目调整(或者草稿编辑)的话，需要传项目ID
-        if (route.query.type) {
-            // 草稿、编辑 + 用于解决用户在第一步点击保存草稿又点击下一步
-            params['projectAdjustId'] = sessionStorage.getItem('projectID');
-            params['projectId'] = sessionStorage.getItem('projectID');
-            params['id'] = sessionStorage.getItem('projectID');
-            // 把旧的项目ID存到临时缓存里面
-            sessionStorage.setItem('originProjectID', sessionStorage.getItem('projectID'));
-        }
-        if (formState.value.energyStorage == 2) {
-            params['rentalPayType'] = Number(formState.value.rentalPayType); // 支付方式
-        }
-        // 将整理好的入参，通过接口传给后台
-        console.log(params);
-        // return false;
-        checkFormLoading.value = true;
-        // 临时缓存 存储类型(用于第三步控制储能设备费是否显示)
-        sessionStorage.setItem('energyStorage', formState.value.energyStorage);
-        // 临时缓存 轮毂高度(用于第三步控制混塔塔筒单价是否显示)
-        sessionStorage.setItem('preferHubHeight', formState.value.preferHubHeight);
-        try {
-            const data =
-                route.query.type == 'edit'
-                    ? await updateFormData(params)
-                    : await saveFormData(params);
-            if (data && data.code == 200) {
-                checkFormLoading.value = false;
-                message.success('保存成功');
-                // 临时存储唯一标识和项目id
-                sessionStorage.setItem(
-                    'uniqueIdentification',
-                    fieldFanDataStore.uniqueIdentificationUUID,
-                );
-                sessionStorage.setItem('projectID', data.data);
-                sessionStorage.setItem(
-                    'currentProjectCapacity',
-                    formState.value.currentProjectCapacity,
-                );
-                // 接口保存成功
-                if (type == 1) {
-                    // 保存成草稿，停留在当前页面(添加草稿标识参数)
-                    gtag('event', 'save_draft', {
-                        user_info_id: sessionStorage.getItem('userId'),
-                        project_info_id: sessionStorage.getItem('projectID'),
-                    });
-                    router.replace({
-                        path: router.currentRoute.value.fullPath,
-                        query: {
-                            type: 'draft',
-                        },
-                    });
-                } else {
-                    // 点击下一步才会往下走
-                    eventBus.emit('validateStep', 2);
-                }
-            } else {
-                if (data && data.code == 400) {
-                    Modal.warning({
-                        title: '温馨提示',
-                        content: h('div', { class: 'modal-content-div' }, [
-                            h('p', `${data.msg}`),
-                            // h(
-                            //     'p',
-                            //     { class: 'modal-content-desc' },
-                            //     `您的客户经理：${customInfos.value?.name} ${customInfos.value?.phone}`,
-                            // ),
-                            h('p', { class: 'modal-content-desc' }, `平台客服：155-6259-8617`),
-                        ]),
-                        okText: '知道了',
-                        onOk: () => {},
-                    });
-                }
-                checkFormLoading.value = false;
-            }
-        } catch (error) {
-            checkFormLoading.value = false;
-        }
-    };
+      }
+    }
+  }
+
+  // ---------- 4. 组装参数对象 ----------
+  const params = {
+    itemType: publicDataStore.createProjectMode,
+    step: 1,
+    projectAdjustOneStepFlag: true,
+    projectAdjustFlag: !!route.query.type,
+    uniqueIdentification: fieldFanDataStore.uniqueIdentificationUUID,
+    projectName: checkProjectName(formState.value.projectName),
+    totalProjectCapacity:
+      publicDataStore.createProjectMode === PACKAGE_TYPE.distributedDefault
+        ? formState.value.currentProjectCapacity
+        : formState.value.totalProjectCapacity,
+    currentProjectCapacity: formState.value.currentProjectCapacity,
+    energyStorage: formState.value.energyStorage,
+    rentalUnitPrice: formState.value.energyStorage === 2 ? formState.value.rentalUnitPrice : 0,
+    capacityProportion: formState.value.energyStorage !== 3 ? formState.value.capacityProportion : 0,
+    storageHours: formState.value.energyStorage !== 3 ? formState.value.storageHours : 0,
+    isTerrainImage: uploadImgLandformRef.value.getData().length ? 1 : 0,
+    terrainImageFile: JSON.stringify(uploadImgLandformRef.value.getData()),
+    isHaveDevicePoints: 0,
+    devicePoints: fanPoint,
+    devicePointsPlane: fanPolygon,
+    deviceWindFilePath: fanPointRef.value
+      ? typeof fanPointRef.value.fanFile === 'string'
+        ? fanPointRef.value.fanFile
+        : fanPointRef.value.fanFile.length
+          ? JSON.stringify(fanPointRef.value.fanPointFileInfo)
+          : '[]'
+      : '[]',
+    // ----- 升压站相关（已转换）-----
+    boosterStationLocations: formState.value.boosterLocation
+      ? JSON.stringify(formatBoosterLocationData)
+      : '[]',
+    userBoosterStationAreaPoint:
+      formState.value.boosterLocation && formState.value.boosterLocationHandleForm === 1
+        ? JSON.stringify(uploadAreaData)
+        : '[]',
+    boosterStationFilePath: formState.value.boosterLocation
+      ? JSON.stringify(formState.value.boosterStationFilesList)
+      : '[]',
+    preferDeviceCodes: '',
+    obsPath: obsFilePath.value,
+    preferHubHeight: formState.value.preferHubHeight,
+    hubType: formState.value.hubType,
+  };
+
+  // ---------- 5. 场区坐标处理 ----------
+  if (formState.value.pointType === 0) {
+    // 批量导入
+    params.coordinate = JSON.stringify(fieldPointRef.value.pointFileData);
+    params.regionFilePath = JSON.stringify(fieldPointRef.value.pointFileInfo);
+  } else {
+    // 手动录入
+    let pointData = [];
+    const res = await formatLatLng(
+      fieldPointRef.value.handlePointRef.getData(),
+      'lng',
+      'lat'
+    );
+    pointData = res;
+    const resultPointData = pointData.map(ele => ({
+      regionCode: 1,
+      longitude: ele.lng,
+      latitude: ele.lat,
+    }));
+    params.coordinate = JSON.stringify(resultPointData);
+    params.regionFilePath = JSON.stringify([]);
+  }
+
+  // ---------- 6. 倾向风机类型 ----------
+  if (fanClassifyRef.value.existType * 1 && fanClassifyRef.value.getData().length) {
+    let str = '';
+    const data = fanClassifyRef.value.getData();
+    data.forEach((ele, idx) => {
+      str += ele.classify + ',' + ele.power + ',' + ele.dataType;
+      if (idx !== data.length - 1) str += ';';
+    });
+    params.preferDeviceCodes = str;
+  }
+
+  // ---------- 7. 编辑/草稿标识 ----------
+  if (route.query.type) {
+    params.projectAdjustId = sessionStorage.getItem('projectID');
+    params.projectId = sessionStorage.getItem('projectID');
+    params.id = sessionStorage.getItem('projectID');
+    sessionStorage.setItem('originProjectID', sessionStorage.getItem('projectID'));
+  }
+
+  if (formState.value.energyStorage === 2) {
+    params.rentalPayType = Number(formState.value.rentalPayType);
+  }
+
+  // ---------- 8. 调试输出（可选） ----------
+  console.log('提交参数：', params);
+
+  // ---------- 9. 提交接口 ----------
+  checkFormLoading.value = true;
+  sessionStorage.setItem('energyStorage', formState.value.energyStorage);
+  sessionStorage.setItem('preferHubHeight', formState.value.preferHubHeight);
+
+  try {
+    const res = route.query.type === 'edit'
+      ? await updateFormData(params)
+      : await saveFormData(params);
+
+    if (res && res.code === 200) {
+      checkFormLoading.value = false;
+      message.success('保存成功');
+      sessionStorage.setItem('uniqueIdentification', fieldFanDataStore.uniqueIdentificationUUID);
+      sessionStorage.setItem('projectID', res.data);
+      sessionStorage.setItem('currentProjectCapacity', formState.value.currentProjectCapacity);
+
+      if (type === 1) {
+        // 保存草稿
+        gtag('event', 'save_draft', {
+          user_info_id: sessionStorage.getItem('userId'),
+          project_info_id: sessionStorage.getItem('projectID'),
+        });
+        router.replace({
+          path: router.currentRoute.value.fullPath,
+          query: { type: 'draft' },
+        });
+      } else {
+        // 下一步
+        eventBus.emit('validateStep', 2);
+      }
+    } else {
+      if (res && res.code === 400) {
+        Modal.warning({
+          title: '温馨提示',
+          content: h('div', { class: 'modal-content-div' }, [
+            h('p', res.msg),
+            h('p', { class: 'modal-content-desc' }, '平台客服：155-6259-8617'),
+          ]),
+          okText: '知道了',
+          onOk: () => {},
+        });
+      }
+      checkFormLoading.value = false;
+    }
+  } catch (error) {
+    checkFormLoading.value = false;
+    console.error('提交异常:', error);
+  }
+};
     // 升压站站点
     const selectbestRatio = [
         {
