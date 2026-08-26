@@ -323,7 +323,7 @@
         }
     };
     onMounted(() => {
-        getHightAndName(1, 120);
+        getHightAndName(1, 140);
     });
     defineExpose({
         getData,
