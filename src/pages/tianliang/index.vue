@@ -13,7 +13,7 @@
               <div class="pop-item" @click="goTianTong()">
                 <img src="@/assets/img/head/tiantong.png" alt="" />
               </div>
-              <div class="pop-item" @click="goPlatFrom2('weather')">
+              <div v-if="isTestUser" class="pop-item" @click="goPlatFrom2('weather')">
                 <img src="@/assets/img/head/tflogo.png" alt="" />
               </div>
               <div class="pop-item">
@@ -81,6 +81,7 @@
   const popOpen = ref(false)
   const dropShow = ref(false)
   const userName = ref('')
+  const isTestUser = ref(false);
   
   // 渐变背景、固定满屏高度
   const bgStyle = computed(() => ({
@@ -111,6 +112,8 @@
   
   onMounted(() => {
     userName.value = sessionStorage.getItem('userName') || ''
+    isTestUser.value = sessionStorage.getItem('userName') == 'WHLN-YANSHI';
+
   })
   </script>
   
