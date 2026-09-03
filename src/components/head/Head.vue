@@ -15,41 +15,6 @@
                             <div class="platform-template-content">
                                 <ul>
                                     <li>
-                                        <!-- <i>天机平台</i> -->
-                                        <!-- <span
-                                            @click="
-                                                goJump(item, itemIndex),
-                                                    (isShowPlatform = !isShowPlatform)
-                                            "
-                                            v-for="(item, itemIndex) in menu"
-                                            :key="item.route"
-                                            :class="
-                                                item.meta?.disabled
-                                                    ? ''
-                                                    : activeIndex == item.meta.activeKey
-                                                      ? item.meta.activeKey == 'wind'
-                                                          ? 'windActive'
-                                                          : 'lightActive'
-                                                      : ''
-                                            "
-                                        >
-                                            <template v-if="!item.meta.isShowHeadMenu">
-                                                <div
-                                                    class="wind-head platform-head"
-                                                    v-if="item.meta.activeKey == 'wind'"
-                                                >
-                                                    <img src="@/assets/img/head/wind.png" alt="" />
-                                                </div>
-                                                <div
-                                                    class="light-head platform-head"
-                                                    v-if="
-                                                        item.meta.activeKey == 'light'
-                                                    "
-                                                >
-                                                    <img src="@/assets/img/head/light.png" alt="" />
-                                                </div>
-                                            </template>
-                                        </span> -->
                                         <span>
                                             <div>
                                                 <img src="@/assets/img/head/tianji.png" alt="">
@@ -65,13 +30,19 @@
                                         </span>
                                     </li>
                                     <li>
-                                        <!-- <i>天同平台</i> -->
-                                        <span class="" @click="goTianliang()">
-                                            <div
-                                                    class="wind-head platform-head"
-                                                >
-                                                    <img src="@/assets/img/head/tianliang.png" alt="" />
-                                                </div>
+                                        <!-- <i>天府平台</i> -->
+                                        <span @click="(isShowPlatform = !isShowPlatform),goPlatFrom2('weather')">
+                                            <div class="weather-head platform-head">
+                                                <img src="@/assets/img/head/tflogo.png" alt="" />
+                                            </div>
+                                        </span>
+                                    </li>
+                                    <li>
+                                        <!-- 天梁平台 -->
+                                        <span @click="(isShowPlatform = !isShowPlatform),goPointCloud('pointcloud')">
+                                            <div class="weather-head platform-head">
+                                                <img src="@/assets/img/head/tianliang.png" alt="" />
+                                            </div>
                                         </span>
                                     </li>
                                 </ul>
@@ -83,68 +54,10 @@
                             name="sanjiaoxiala"
                             :size="8"
                         ></iconpark-icon>
-                        <!-- <template #content>
-                            <a-row type="flex">
-                                <a-col
-                                    :flex="plat.platform == '天同平台' ? '500px' : '150px'"
-                                    v-for="plat in platformData"
-                                >
-                                    <div class="platform-header"> {{ plat.platform }} </div>
-                                    <a-row>
-                                        <a-col
-                                            :span="24 / plat.platList.length"
-                                            v-for="item in plat.platList"
-                                        >
-                                            <div
-                                                v-if="item.subPlatForm"
-                                                class="sub-platform-header"
-                                            >
-                                                {{ item.subPlatForm }}
-                                            </div>
-                                            <a-row class="platform-list">
-                                                <a-col
-                                                    :span="24"
-                                                    v-for="subItem in item.subPlatList"
-                                                    >{{ subItem.platName }}</a-col
-                                                >
-                                            </a-row>
-                                        </a-col>
-                                    </a-row>
-                                </a-col>
-                            </a-row>
-                        </template> -->
                     </a-popover>
                 </div>
-
-                <!-- <span
-                    @click="goJump(item, itemIndex)"
-                    v-for="(item, itemIndex) in menu"
-                    :key="item.route"
-                    :class="
-                        item.meta?.disabled
-                            ? ''
-                            : activeIndex == item.meta.activeKey
-                              ? 'active'
-                              : ''
-                    "
-                >
-                    <template v-if="!item.meta.isShowHeadMenu">
-                        <div class="wind-head" v-if="item.meta.activeKey == 'wind'">
-                            <img src="@/assets/img/head/wind.png" alt="" />
-                        </div>
-                        <div
-                            class="light-head"
-                            v-if="item.meta.activeKey == 'light' && isDevelopment"
-                        >
-                            <img src="@/assets/img/head/light.png" alt="" />
-                        </div>
-                    </template>
-                </span> -->
             </div>
         </div>
-        <!-- <div class="head-menu">
-            <img style="height: 24px" src="@/assets/img/head/guoqi.png" alt="" />
-        </div> -->
         
         <div class="head-menu">
             <span
@@ -166,6 +79,10 @@
                 <div class="light-head" v-if="item.meta.activeKey =='light'">
                     <img src="@/assets/img/head/light.png" alt=""/>
                     <!-- <img src="@/assets/img/head/light-info.png" alt="" class="light-pop"/> -->
+                </div>
+                <div class="cangqiong-head" v-if="item.meta.activeKey == 'cangqiong'">
+                    <img src="@/assets/img/head/cangqiong.png" alt=""/>
+                    <!-- 如果有beta标签也可以加 -->
                 </div>
             </template>
             </span>
@@ -262,7 +179,7 @@
     import windPlatformIcon from '@/assets/img/head/wind.png';
     import lightPlatformIcon from '@/assets/img/head/light.png';
     import tianjiPlatformIcon from '@/assets/img/head/tianji.png';
-    import { TTPlatform } from '@/assets/js/static.js';
+    import { TTPlatform,TFPlatform } from '@/assets/js/static.js';
     import { Modal } from 'ant-design-vue';
     const publicDataStore = usePublicDataStore();
     const router = useRouter();
@@ -435,11 +352,24 @@
             });
         }
     };
+
+    const goPointCloud = () => {
+        router.push({
+            path: '/tianliang',
+        });
+    }
     const platFormPath = {
         wind: window.location.origin + '/styleAI/home',
         light: window.location.origin + '/light/home',
         // weather: window.location.origin + '/weather/home',
         weather: TTPlatform[process.env.NODE_ENV] + '?origin=wh',
+    };
+
+    const platFormPath2 = {
+        wind: window.location.origin + '/styleAI/home',
+        light: window.location.origin + '/light/home',
+        // weather: window.location.origin + '/weather/home',
+        weather: TFPlatform[process.env.NODE_ENV] + '?origin=wh',
     };
     let targetWindow = null;
     // 给气象精灵页面发送消息
@@ -447,21 +377,20 @@
         targetWindow.postMessage(JSON.stringify(sessionStorage), '*');
     };
     const getMessageEvent = (e) => {
-        console.log('接收到来自气象精灵平台消息', e);
-        if (e.data == 'weather') {
-            // 给气象精灵平台发消息
+        console.log('接收到消息', e);
+        if (e.data === 'weather' && targetWindow && !targetWindow.closed) {
             postMessageEvent();
         }
     };
     const goPlatFrom = (item) => {
+        console.log(item)
         targetWindow = window.open(platFormPath[item]);
     };
 
-    const goTianliang = () => {
-        router.push({
-            path:'/tianliang'
-        })
-    }
+    const goPlatFrom2 = (item) => {
+        console.log(item)
+        targetWindow = window.open(platFormPath2[item]);
+    };
     const visibleChange = (value) => {
         isShow.value = value;
     };

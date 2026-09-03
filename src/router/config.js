@@ -307,12 +307,91 @@ const PHOTOVOLTAICAI_ROUTES = [
     ]
     }
 ]
+// 新增苍穹AI路由
+const CANGQIONG_ROUTES = [
+    {
+      path: '/cangqiong',
+      name: 'cangqiong',
+      component: () => import('@/pages/cangqiong/Index.vue'), // 需要创建这个布局组件，类似 styleAI/Index.vue
+      redirect: '/cangqiong/home',
+      meta: {
+        title: '苍穹AI',
+        activeKey: 'cangqiong', // 用于头部高亮
+        isBeta: false,
+      },
+      children: [
+        {
+          path: '/cangqiong/home',
+          name: 'cangqiongHome',
+          component: () => import('@/pages/cangqiong/home/Home.vue'), // 暂时用首页组件，也可以复用现有Home
+          meta: {
+            title: '首页',
+            parentActiveKey: 'cangqiong',
+            leftMenu: true,
+            iconActive: 'shouyexuanzhong',
+            icon: 'shouyemoren',
+          },
+        },
+        {
+          path: '/cangqiong/project',
+          name: 'cangqiongProject',
+          component: () => import('@/pages/cangqiong/home/Home.vue'), // 暂时跳转首页
+          meta: {
+            title: '项目',
+            parentActiveKey: 'cangqiong',
+            leftMenu: true,
+            iconActive: 'wodexiangmuxuanzhong',
+            icon: 'wodexiangmumoren',
+          },
+        },
+        {
+          path: '/cangqiong/draft',
+          name: 'cangqiongDraft',
+          component: () => import('@/pages/cangqiong/home/Home.vue'),
+          meta: {
+            title: '草稿',
+            parentActiveKey: 'cangqiong',
+            leftMenu: true,
+            iconActive: 'xiangmucaogaoxuanzhong',
+            icon: 'xiangmucaogaomoren',
+          },
+        },
+        {
+          path: '/cangqiong/package',
+          name: 'cangqiongPackage',
+          component: () => import('@/pages/cangqiong/home/Home.vue'),
+          meta: {
+            title: '服务',
+            parentActiveKey: 'cangqiong',
+            leftMenu: true,
+            iconActive: 'fuwuxuanzhong',
+            icon: 'fuwumoren',
+          },
+        },
+        {
+          path: '/cangqiong/device',
+          name: 'cangqiongDevice',
+          component: () => import('@/pages/cangqiong/home/Home.vue'),
+          meta: {
+            title: '设备',
+            parentActiveKey: 'cangqiong',
+            leftMenu: true,
+            iconActive: 'shebeixuanzhong',
+            icon: 'fengjishebei',
+          },
+        },
+      ],
+    },
+  ];
 // 根据环境变量切换路由
-let  routesResult= []
-if(process.env.PACK_NAME){
-    routesResult =  process.env.PACK_NAME === 'styleAI'? STYLEAI_ROUTES : PHOTOVOLTAICAI_ROUTES;
-}else {
-    routesResult = [...STYLEAI_ROUTES,...PHOTOVOLTAICAI_ROUTES];
+let routesResult = [];
+if (process.env.PACK_NAME) {
+  // 如果环境变量指定了某个平台，则只加载对应平台
+  if (process.env.PACK_NAME === 'styleAI') routesResult = STYLEAI_ROUTES;
+  else if (process.env.PACK_NAME === 'photovoltaicAI') routesResult = PHOTOVOLTAICAI_ROUTES;
+  else if (process.env.PACK_NAME === 'cangqiong') routesResult = CANGQIONG_ROUTES;
+} else {
+  routesResult = [...STYLEAI_ROUTES, ...PHOTOVOLTAICAI_ROUTES, ...CANGQIONG_ROUTES];
 }
 export const routes = [{
         path: '/',
@@ -321,6 +400,7 @@ export const routes = [{
         redirect: '/wh/login',
         children: routesResult
     },
+    
     {
         path: '/tianliang',
         name: 'pointcloud',

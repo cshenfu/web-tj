@@ -315,9 +315,9 @@
         getCertificate().then((res) => {
             if (res && res.data) {
                 const credentials = {
-                    accessKeyId: response.data.access, //
-                    accessKeySecret: response.data.secret,
-                    stsToken: response.data.securityToken,
+                    accessKeyId: res.data.access, //
+                    accessKeySecret: res.data.secret,
+                    stsToken: res.data.securityToken,
                     // expiration: response.data.expiration,
                     // accessKeyId: 'LTAI5tSJAqRhUoAPCSeQWcpM', //
                     // accessKeySecret: 'OB4XVKwsivfe9KLFpAy7w16lqZZErp',
