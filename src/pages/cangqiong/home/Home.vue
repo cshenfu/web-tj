@@ -1,11 +1,11 @@
 <template>
     <div class="ai-hero">
-        <!-- 卫星地图仅作背景，禁用交互，避免和前景内容抢事件 -->
+        <!-- 背景地图图片，禁用交互 -->
         <div class="ai-hero__map" aria-hidden="true">
-            <TdMapNew />
+            <img src="@/assets/img/index/mapbg.png" alt="背景地图" />
         </div>
 
-        <!-- 暗角渐变，保证文字在任意地形底图上都可读 -->
+        <!-- 半屏蓝色渐变遮罩，保证底部文字可读 -->
         <div class="ai-hero__scrim"></div>
 
         <main class="ai-hero__content">
@@ -19,15 +19,7 @@
 
             <form class="ai-hero__command" @submit.prevent="handleSubmit">
                 <span class="ai-hero__mark" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path
-                            d="M12 3v4M12 17v4M12 7a5 5 0 0 1 5 5M12 7a5 5 0 0 0-5 5M12 17a5 5 0 0 0 5-5M12 17a5 5 0 0 1-5-5"
-                            stroke="currentColor"
-                            stroke-width="1.6"
-                            stroke-linecap="round"
-                        />
-                        <circle cx="12" cy="12" r="1.4" fill="currentColor" />
-                    </svg>
+                    <img src="@/assets/img/index/zhineng.png" alt="智能" />智能
                 </span>
 
                 <input
@@ -41,57 +33,25 @@
 
                 <button class="ai-hero__submit" type="submit" :disabled="!query.trim()" aria-label="发送">
                     <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M5 4.5 19.5 12 5 19.5 8.2 12 5 4.5Z" fill="currentColor" />
+                        <path d="M3 12H21M21 12L15 6M21 12L15 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </button>
             </form>
         </main>
-
-        <!-- 勘测坐标读数：呼应选址/测绘这一真实业务场景，而非纯装饰标签 -->
-        <div class="ai-hero__coords" aria-hidden="true">
-            <span>{{ coordLabel }}</span>
-        </div>
     </div>
 </template>
 
 <script setup>
-    import { ref, onMounted, onBeforeUnmount } from 'vue';
-    import TdMapNew from '@/components/polyMap/tdMapNew.vue';
+    import { ref } from 'vue';
 
     const emit = defineEmits(['submit']);
 
     const query = ref('');
-    const coordLabel = ref('N39°55′14″ E116°23′08″');
 
     const handleSubmit = () => {
         const value = query.value.trim();
         if (!value) return;
         emit('submit', value);
-    };
-
-    // 坐标读数缓慢漂移，营造"正在勘测"的氛围，幅度很小，不喧宾夺主
-    let driftTimer = null;
-    onMounted(() => {
-        let lat = 39.9206;
-        let lng = 116.3847;
-        driftTimer = setInterval(() => {
-            lat += (Math.random() - 0.5) * 0.004;
-            lng += (Math.random() - 0.5) * 0.004;
-            coordLabel.value = `${toDms(lat, 'N', 'S')} ${toDms(lng, 'E', 'W')}`;
-        }, 2600);
-    });
-    onBeforeUnmount(() => {
-        driftTimer && clearInterval(driftTimer);
-    });
-
-    const toDms = (value, posLabel, negLabel) => {
-        const label = value >= 0 ? posLabel : negLabel;
-        const abs = Math.abs(value);
-        const deg = Math.floor(abs);
-        const minFloat = (abs - deg) * 60;
-        const min = Math.floor(minFloat);
-        const sec = Math.round((minFloat - min) * 60);
-        return `${label}${deg}°${String(min).padStart(2, '0')}′${String(sec).padStart(2, '0')}″`;
     };
 </script>
 
@@ -111,17 +71,14 @@
         position: absolute;
         inset: 0;
         z-index: 0;
-        // 天地图内部瓦片/控件层会带很高的 z-index（通常几百），
-        // isolate 让它们被“关”在这个容器自己的层叠上下文里，
-        // 不会跑到外层盖住 scrim 和 content。
-        isolation: isolate;
-        // 地图纯粹作背景：屏蔽所有交互，避免拦截前景点击 / 被误触缩放
         pointer-events: none;
         user-select: none;
 
-        :deep(.tdMap-template) {
+        img {
             width: 100%;
             height: 100%;
+            object-fit: cover;
+            display: block;
         }
     }
 
@@ -129,12 +86,10 @@
         position: absolute;
         inset: 0;
         z-index: 1;
-        background: radial-gradient(
-                120% 90% at 50% 8%,
-                rgba(6, 11, 16, 0.15) 0%,
-                rgba(6, 11, 16, 0.55) 55%,
-                rgba(4, 8, 12, 0.78) 100%
-            );
+        // 半屏渐变，从底部往上占 70% 高度
+        top: 0;
+        height: 70%;
+        background: linear-gradient(0deg, rgba(3, 137, 234, 0.0504) 0%, rgba(91, 184, 255, 0.84) 100%);
         pointer-events: none;
     }
 
@@ -157,7 +112,7 @@
         font-weight: 700;
         font-size: 40px;
         letter-spacing: 0.06em;
-        color: #f2f6f1;
+        color: #ffffff;
         text-shadow: 0 2px 24px rgba(0, 0, 0, 0.45);
     }
 
@@ -166,7 +121,7 @@
         max-width: 620px;
         font-size: 14.5px;
         line-height: 1.9;
-        color: rgba(238, 244, 236, 0.82);
+        color: rgba(255, 255, 255, 0.92);
         text-shadow: 0 1px 12px rgba(0, 0, 0, 0.4);
     }
 
@@ -177,17 +132,17 @@
         width: 100%;
         max-width: 620px;
         margin-top: 8px;
-        padding: 9px 10px 9px 14px;
-        background: rgba(20, 26, 30, 0.55);
-        border: 1px solid rgba(95, 227, 201, 0.28);
-        border-radius: 999px;
-        backdrop-filter: blur(14px);
+        padding: 6px 6px 6px 18px;
+        background: rgba(255, 255, 255, 0.59);
+        border: 1px solid rgba(255, 255, 255, 0.59);
+        border-radius: 30px;
+        backdrop-filter: blur(12px);
         box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
         transition: border-color 0.2s ease, box-shadow 0.2s ease;
 
         &:focus-within {
-            border-color: rgba(95, 227, 201, 0.65);
-            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35), 0 0 0 3px rgba(95, 227, 201, 0.14);
+            border-color: rgba(255, 255, 255, 0.4);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35), 0 0 0 3px rgba(91, 184, 255, 0.2);
         }
     }
 
@@ -196,16 +151,17 @@
         align-items: center;
         justify-content: center;
         flex: none;
-        width: 30px;
-        height: 30px;
-        border-radius: 50%;
-        background: rgba(95, 227, 201, 0.14);
-        color: #5fe3c9;
+        color: #2b7fff;
+        font-weight: 600;
+        cursor: pointer;
 
-        svg {
-            width: 17px;
-            height: 17px;
+        img {
+            width: 20px;
+            height: 20px;
+            display: block;
+            object-fit: contain;
         }
+        
     }
 
     .ai-hero__input {
@@ -215,11 +171,12 @@
         outline: none;
         background: transparent;
         font-size: 13.5px;
-        color: #f2f6f1;
+        color: #6a6a6a;
         font-family: inherit;
+        padding: 10px 0;
 
         &::placeholder {
-            color: rgba(230, 238, 232, 0.48);
+            color: rgba(230, 238, 232, 0.6);
         }
     }
 
@@ -228,41 +185,30 @@
         align-items: center;
         justify-content: center;
         flex: none;
-        width: 32px;
-        height: 32px;
+        width: 35px;
+        height: 35px;
         border: none;
         border-radius: 50%;
-        background: #5fe3c9;
-        color: #06110e;
+        background: #2b7fff;
+        color: #ffffff;
         cursor: pointer;
-        transition: opacity 0.2s ease, transform 0.2s ease;
+        transition: opacity 0.2s ease, transform 0.2s ease, background 0.2s ease;
 
         svg {
-            width: 14px;
-            height: 14px;
+            width: 20px;
+            height: 20px;
         }
 
         &:hover:not(:disabled) {
-            transform: scale(1.06);
+            transform: scale(1.05);
+            background: #4a90ff;
         }
 
         &:disabled {
             opacity: 0.35;
             cursor: default;
+            background: #4a5568;
         }
-    }
-
-    .ai-hero__coords {
-        position: absolute;
-        right: 20px;
-        bottom: 18px;
-        z-index: 2;
-        font-family: 'Noto Sans SC', sans-serif;
-        font-variant-numeric: tabular-nums;
-        font-size: 11.5px;
-        letter-spacing: 0.04em;
-        color: rgba(95, 227, 201, 0.75);
-        text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
     }
 
     @media (max-width: 640px) {
@@ -280,10 +226,18 @@
             font-size: 13px;
         }
 
-        .ai-hero__coords {
-            right: 12px;
-            bottom: 12px;
-            font-size: 10px;
+        .ai-hero__command {
+            padding: 4px 4px 4px 14px;
+        }
+
+        .ai-hero__submit {
+            width: 36px;
+            height: 36px;
+
+            svg {
+                width: 18px;
+                height: 18px;
+            }
         }
     }
 </style>
