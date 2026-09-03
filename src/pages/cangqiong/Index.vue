@@ -10,7 +10,7 @@
 <style scoped>
     .cangqiong{
         border-radius: 16px 0 0 0;
-        margin: 18px 0 0 16px;
+        margin: 12px 0 0 16px;
         overflow: hidden;
     }
 </style>
