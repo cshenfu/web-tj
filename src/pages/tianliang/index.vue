@@ -13,6 +13,9 @@
               <div class="pop-item" @click="goTianTong()">
                 <img src="@/assets/img/head/tiantong.png" alt="" />
               </div>
+              <div class="pop-item" @click="goPlatFrom2('weather')">
+                <img src="@/assets/img/head/tflogo.png" alt="" />
+              </div>
               <div class="pop-item">
                 <img src="@/assets/img/head/tianliang.png" alt="" />
               </div>
@@ -60,12 +63,19 @@
   import { ref, computed, onMounted } from 'vue'
   import { useRouter } from 'vue-router'
   import { logout } from '@/api/modules/login'
-  import { TTPlatform } from '@/assets/js/static.js'
+  import { TTPlatform,TFPlatform } from '@/assets/js/static.js'
   const platFormPath = {
         wind: window.location.origin + '/styleAI/home',
         light: window.location.origin + '/light/home',
         // weather: window.location.origin + '/weather/home',
         weather: TTPlatform[process.env.NODE_ENV] + '?origin=wh',
+    };
+
+    const platFormPath2 = {
+        wind: window.location.origin + '/styleAI/home',
+        light: window.location.origin + '/light/home',
+        // weather: window.location.origin + '/weather/home',
+        weather: TFPlatform[process.env.NODE_ENV] + '?origin=wh',
     };
   const router = useRouter()
   const popOpen = ref(false)
@@ -84,6 +94,11 @@
         path: '/styleAI/home',
     });
   }
+
+  const goPlatFrom2 = (item) => {
+        console.log(item)
+        targetWindow = window.open(platFormPath2[item]);
+    };
   const goTianTong = () => window.open(TTPlatform[process.env.NODE_ENV] + '?origin=wh')
   
   // 退出登录
