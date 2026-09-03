@@ -285,6 +285,7 @@
         }
     };
     onMounted(async () => {
+        console.log("dogKey",dogKey)
         sessionStorage.setItem('dogKey', dogKey);
         window.addEventListener('resize', handleResize);
         eventBus.on('loginResult', updateLoginResult);
