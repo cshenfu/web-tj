@@ -2,7 +2,7 @@
     <div class="ai-hero">
         <!-- 背景地图图片，禁用交互 -->
         <div class="ai-hero__map" aria-hidden="true">
-            <img src="@/assets/img/index/mapbg.png" alt="背景地图" />
+            <img src="@/assets/img/index/mapbg.jpg" alt="背景地图" />
         </div>
 
         <!-- 半屏蓝色渐变遮罩，保证底部文字可读 -->
