@@ -110,6 +110,14 @@ $primary-gradation-color: var(--themeGradation);
                     background: $primary-gradation-color;
                 }
             }
+            &.active.menu-cangqiong::after {
+                // 直接使用你指定的渐变
+                background: linear-gradient(97.12deg, #2883FF 9.57%, #2BB7FF 94.62%);
+                // 如果你希望宽度/高度也与众不同，可在此调整：
+                // width: 60px;
+                // height: 3px;
+                // border-radius: 4px;
+            }
 
             .wind-head,
             .light-head,.cangqiong-head {

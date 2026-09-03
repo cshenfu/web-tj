@@ -42,8 +42,10 @@
     <!-- 主体内容盒子：高度 = 100vh - head高度，宽度 100% -->
     <div class="main-box">
       <div class="title-row">
-        <h1>五环绿能天梁平台</h1>
+        <!-- ① “敬请期待”移到标题上方，成为独立标签 -->
         <span class="tag">敬请期待</span>
+        <!-- ② 标题改成带中文引号的“五环绿能「天梁平台」” -->
+        <h1>五环绿能<span class="tl">「天梁平台」</span></h1>
       </div>
       <div class="desc-text">
         <p>聚焦建设期的智能监理场景，通过AI数字监理系统实现施工过程数据化采集、异常识别与智能预警，构建</p>
@@ -169,91 +171,106 @@
     }
   }
   
-  // ─── 主体盒子 ─────────────────────────────────────────────────────────────────
-  // 高度 = 100vh 减去 header，宽度 100% 自适应
-  // 内部 flex 纵向排列，图片区自动填满剩余空间
-  .main-box {
-    height: calc(100vh - #{$header-height});
-    width: 100%;
-    box-sizing: border-box;
-    padding: clamp(10px, 1.5vh, 20px) clamp(24px, 4vw, 80px) clamp(10px, 1.5vh, 20px);
-    overflow: hidden;
-  
+// ─── 主体 ───
+.main-box {
+  height: calc(100vh - #{$header-height});
+  width: 100%;
+  box-sizing: border-box;
+  padding: clamp(10px, 1.5vh, 20px) clamp(24px, 4vw, 80px) clamp(10px, 1.5vh, 20px);
+  overflow: hidden;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+
+  // ── 标题行 ──
+  // ③ 改为纵向排列：tag 在上，h1 在下，居中
+  .title-row {
+    flex-shrink: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
-    text-align: center;
-  
-    // ── 标题行 ─────────────────────────────────────────────────────────────────
-    .title-row {
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      margin-bottom: clamp(8px, 1.2vh, 15px);
-      width: 100%;
-  
-      h1 {
-        font-size: clamp(22px, 2.8vw, 35px);
-        margin: 0;
-        font-weight: 500;
-        line-height: 1.2;
-        white-space: nowrap;
-      }
-  
-      .tag {
-        flex-shrink: 0;
-        border: 1px solid #555;
-        padding: 4px 6px;
-        border-radius: 2px;
-        font-size: 12px;
-        white-space: nowrap;
-        align-self: flex-end;
-        margin-bottom: 2px;
-      }
+    justify-content: center;
+    gap: clamp(4px, 0.6vh, 10px);
+    margin-bottom: clamp(8px, 1.2vh, 15px);
+    width: 100%;
+
+    .tl{
+      color: rgba(84,142,252,1);
     }
-  
-    // ── 描述文字 ───────────────────────────────────────────────────────────────
-    .desc-text {
+
+    // ④ “敬请期待”标签样式：蓝底白字、圆角
+    .tag {
       flex-shrink: 0;
-      font-size: clamp(13px, 1.1vw, 16px);
-      line-height: 1.7;
-      margin-bottom: clamp(10px, 2vh, 35px);
-      width: 100%;
-  
-      p { margin: 0; }
+      background: #4A7CF7;
+      color: #fff;
+      border: none;
+      padding: 4px 18px;
+      border-radius: 20px;
+      font-size: clamp(12px, 0.9vw, 14px);
+      font-weight: 500;
+      letter-spacing: 1px;
+      white-space: nowrap;
+      line-height: 1.6;
     }
-  
-    // ── 图片区：占满剩余高度，2×2 网格均分 ────────────────────────────────────
-    .img-container {
-      flex: 1;
-      min-height: 0;         // 关键：允许 flex 子项缩小
-      width: 100%;
-      max-width: 1260px;     // 超宽屏不过分撑开
-  
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      grid-template-rows: 1fr 1fr;   // 两行等分剩余高度
-      gap: clamp(10px, 1.5vh, 26px);
-  
-      .img-card {
-        min-height: 0;
-        overflow: hidden;
-  
-        // 左列（1、3）内边距
-        &:nth-child(odd)  { padding-left: 5%; }
-        // 右列（2、4）内边距
-        &:nth-child(even) { padding-right: 5%; }
-  
-        img {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-          border-radius: 8px;
-          display: block;
-        }
+
+    // ⑤ 标题字体调大，保留中文引号「」
+    h1 {
+      font-size: clamp(28px, 3.4vw, 42px);
+      margin: 0;
+      font-weight: 500;
+      line-height: 1.2;
+      white-space: nowrap;
+      color: #1a2a4a;
+    }
+  }
+
+  // ── 描述文字 ──
+  .desc-text {
+    flex-shrink: 0;
+    font-size: clamp(13px, 1.1vw, 16px);
+    line-height: 1.7;
+    margin-bottom: clamp(10px, 2vh, 35px);
+    width: 100%;
+    color: #2c3e50;
+
+    p {
+      margin: 0;
+    }
+  }
+
+  // ── 图片区 ──
+  .img-container {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    max-width: 1260px;
+
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: clamp(10px, 1.5vh, 26px);
+
+    .img-card {
+      min-height: 0;
+      overflow: hidden;
+
+      &:nth-child(odd) {
+        padding-left: 5%;
+      }
+      &:nth-child(even) {
+        padding-right: 5%;
+      }
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 8px;
+        display: block;
       }
     }
   }
+}
   </style>

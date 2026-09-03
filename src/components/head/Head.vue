@@ -64,7 +64,11 @@
                 @click="goJump(item, itemIndex)"
                 v-for="(item, itemIndex) in menu"
                 :key="item.route"
-                :class="item.meta?.disabled ? '' : activeIndex == item.meta.activeKey ? 'active' : ''"
+                :class="[
+                    item.meta?.disabled ? 'disabled' : '',
+                    activeIndex == item.meta.activeKey ? 'active' : '',
+                    item.meta.activeKey === 'cangqiong' ? 'menu-cangqiong' : ''
+                ]"
             >
             <template  v-if="!item.meta.isShowHeadMenu">
                 <div class="wind-head" v-if="item.meta.activeKey =='wind'">
