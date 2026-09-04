@@ -11,7 +11,7 @@ dayjs.locale('zh-cn');
 import { setThemeVariables, themes } from '@/utils/theme.js';
 onMounted(() => {
   setThemeVariables(themes.light);
-  checkLogIsOpen();
+  // checkLogIsOpen();
 });
 // onBeforeUpdate(()=> {
 //   //
