@@ -440,7 +440,7 @@
         // 获取当前路由
         const currentRoute = router.currentRoute.value.path;
         findParentRoute(menu.value, currentRoute, null);
-        isTestUser.value = sessionStorage.getItem('userName') == 'WHLN-YANSHI';
+        isTestUser.value = userName.value == 'WHLN-YANSHI';
         console.log(isTestUser.value)
     });
     // 筛选路由
