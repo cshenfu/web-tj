@@ -188,7 +188,7 @@
     const isDevelopment = ref(true);
     const currentPlatformIcon = ref(null);
 
-    // ★ 改成 computed，收到 userName 后自动响应
+    // 改成 computed，收到 userName 后自动响应
     const isTestUser = computed(() => userName.value === 'WHLN-YANSHI');
 
     const goJump = (menu, index) => {
@@ -279,11 +279,12 @@
     const getMessageEvent = (e) => {
         // ① 握手请求（兼容 'wh' 和旧的 'weather'）
         if (e.data === SESSION_HANDSHAKE || e.data === 'weather') {
-            if (
-                sessionStorage.getItem('accessToken') ||
-                sessionStorage.getItem('manualLogout')
-            ) {
-                console.log('[天机Head] 本地已登录/已退出，不回传');
+            if (sessionStorage.getItem('manualLogout')) {
+                console.log('[天机Head] 用户主动退出，不回传');
+                return;
+            }
+            if (!sessionStorage.getItem('accessToken')) {
+                console.log('[天机Head] 本地无登录数据，不回传');
                 return;
             }
             postMessageEvent(e.source, e.origin);
@@ -310,7 +311,7 @@
                 }
             });
 
-            // ★ 关键：更新响应式变量，isTestUser（computed）自动重算
+            // 关键：更新响应式变量，isTestUser（computed）自动重算
             userName.value = sessionStorage.getItem('userName') || '';
         } catch (err) {}
     };
@@ -325,7 +326,7 @@
     onMounted(() => {
         window.addEventListener('message', getMessageEvent);
 
-        // 作为被打开方，主动请求 opener 的 sessionStorage
+        // 作为被打开方，主动请求 opener
         if (window.opener && window.opener !== window) {
             try {
                 window.opener.postMessage(SESSION_HANDSHAKE, '*');
