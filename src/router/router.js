@@ -7,18 +7,38 @@ const routers = createRouter({
     routes,
 });
 
-// 免登录白名单
-const WHITE_LIST = [
-    '/wh/login',
-    '/guide',
-    '/tianliang',
-    // '/pdfPreview',
-    // '/wordPreview',
-    // '/costEstimate/templatePreview',
+const WHITE_LIST = ['/wh/login', '/guide', '/tianliang'];
+
+const PASS_THROUGH = [
+    // 天机跳天同的调整页
+    { path: '/costEstimate/set', required: ['id', 'fromType'] },
+    { path: '/financeEval/create', required: ['projectId', 'fromType'] },
+
+    // 天府/天同跳天机的入口（origin + to 双字段）
+    { path: '/styleAI/home', required: ['origin', 'to'] },
+    { path: '/light/home', required: ['origin', 'to'] },
+
+    // 天机自己的首页（如果有）
+    { path: '/platform/home', required: ['origin'] },
 ];
 
-// token 与登录页写入的 key 一致
-const getToken = () => sessionStorage.getItem('accessToken') || '';
+const getToken = () => {
+    return (
+        localStorage.getItem('accessToken') ||
+        sessionStorage.getItem('accessToken') ||
+        ''
+    );
+};
+
+const matchPassThrough = (to) => {
+    return PASS_THROUGH.find((rule) => {
+        if (rule.path !== to.path) return false;
+        return rule.required.every((key) => {
+            const val = to.query[key];
+            return val !== undefined && val !== null && val !== '';
+        });
+    });
+};
 
 const versionCheck = async (to) => {
     try {
@@ -29,9 +49,7 @@ const versionCheck = async (to) => {
         if (__APP_VERSION__ !== response.data.version) {
             window.location.href = window.location.origin + to.fullPath;
         }
-    } catch (e) {
-        // 拉不到版本文件不阻塞
-    }
+    } catch (e) {}
 };
 
 let toPath;
@@ -39,29 +57,29 @@ let toPath;
 routers.beforeEach(async (to, from, next) => {
     toPath = to;
 
-    const token = getToken();
+    console.log('[天机守卫] 进入:', to.path, 'query:', JSON.stringify(to.query));
 
-    // 1. 已登录访问登录页 → 回首页
-    if (token && to.path === '/wh/login') {
+    if (getToken() && to.path === '/wh/login') {
         return next('/platform/home');
     }
 
-    // 2. 白名单直接放行
     if (WHITE_LIST.includes(to.path)) {
         return next();
     }
 
-    // 3. 未登录 → 去登录页，带原目标
-    if (!token) {
+    if (matchPassThrough(to)) {
+        console.log('[天机守卫] 命中放行规则:', to.path, to.query);
+        return next();
+    }
+
+    if (!getToken()) {
         return next({
             path: '/wh/login',
             query: { redirect: to.fullPath },
         });
     }
 
-    // 4. 已登录才做版本检测
     await versionCheck(to);
-
     next();
 });
 

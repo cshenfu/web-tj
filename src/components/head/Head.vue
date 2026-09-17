@@ -1,7 +1,6 @@
 <template>
     <div class="head-component">
         <div class="head-logo">
-            <!-- <img src="@/assets/img/login/login-logo-new.png" alt="" /> -->
             <img
                 style="cursor: pointer"
                 src="@/assets/img/login/login-logo.png"
@@ -17,29 +16,26 @@
                                     <li>
                                         <span>
                                             <div>
-                                                <img src="@/assets/img/head/tianji.png" alt="">
+                                                <img src="@/assets/img/head/tianji.png" alt="" />
                                             </div>
                                         </span>
                                     </li>
                                     <li>
-                                        <!-- <i>天同平台</i> -->
-                                        <span @click="(isShowPlatform = !isShowPlatform),goPlatFrom('weather')">
+                                        <span @click="(isShowPlatform = !isShowPlatform), goPlatFrom('weather')">
                                             <div class="weather-head platform-head">
                                                 <img src="@/assets/img/head/tiantong.png" alt="" />
                                             </div>
                                         </span>
                                     </li>
                                     <li v-if="isTestUser">
-                                        <!-- <i>天府平台</i> -->
-                                        <span @click="(isShowPlatform = !isShowPlatform),goPlatFrom2('weather')">
+                                        <span @click="(isShowPlatform = !isShowPlatform), goPlatFrom2('weather')">
                                             <div class="weather-head platform-head">
                                                 <img src="@/assets/img/head/tflogo.png" alt="" />
                                             </div>
                                         </span>
                                     </li>
                                     <li>
-                                        <!-- 天梁平台 -->
-                                        <span @click="(isShowPlatform = !isShowPlatform),goPointCloud('pointcloud')">
+                                        <span @click="(isShowPlatform = !isShowPlatform), goPointCloud('pointcloud')">
                                             <div class="weather-head platform-head">
                                                 <img src="@/assets/img/head/tianliang.png" alt="" />
                                             </div>
@@ -53,12 +49,13 @@
                             :class="isShowPlatform ? 'platform-template-iconpark-active' : ''"
                             name="sanjiaoxiala"
                             :size="8"
+                            style="color: #999;"
                         ></iconpark-icon>
                     </a-popover>
                 </div>
             </div>
         </div>
-        
+
         <div class="head-menu">
             <span
                 @click="goJump(item, itemIndex)"
@@ -67,28 +64,26 @@
                 :class="[
                     item.meta?.disabled ? 'disabled' : '',
                     activeIndex == item.meta.activeKey ? 'active' : '',
-                    item.meta.activeKey === 'cangqiong' ? 'menu-cangqiong' : ''
+                    item.meta.activeKey === 'cangqiong' ? 'menu-cangqiong' : '',
                 ]"
             >
-            <template  v-if="!item.meta.isShowHeadMenu">
-                <div class="wind-head" v-if="item.meta.activeKey =='wind'">
-                    <img src="@/assets/img/head/wind.png" alt=""/>
-                    <img
-                        class="ment-icon"
-                        v-if="item.meta.isBeta"
-                        src="@/assets/img/index/beta.png"
-                        alt=""
-                    />
-                </div>
-                <div class="light-head" v-if="item.meta.activeKey =='light'">
-                    <img src="@/assets/img/head/light.png" alt=""/>
-                    <!-- <img src="@/assets/img/head/light-info.png" alt="" class="light-pop"/> -->
-                </div>
-                <div class="cangqiong-head" v-if="item.meta.activeKey == 'cangqiong'">
-                    <img src="@/assets/img/head/cangqiong.png" alt=""/>
-                    <!-- 如果有beta标签也可以加 -->
-                </div>
-            </template>
+                <template v-if="!item.meta.isShowHeadMenu">
+                    <div class="wind-head" v-if="item.meta.activeKey == 'wind'">
+                        <img src="@/assets/img/head/wind.png" alt="" />
+                        <img
+                            class="ment-icon"
+                            v-if="item.meta.isBeta"
+                            src="@/assets/img/index/beta.png"
+                            alt=""
+                        />
+                    </div>
+                    <div class="light-head" v-if="item.meta.activeKey == 'light'">
+                        <img src="@/assets/img/head/light.png" alt="" />
+                    </div>
+                    <div class="cangqiong-head" v-if="item.meta.activeKey == 'cangqiong'">
+                        <img src="@/assets/img/head/cangqiong.png" alt="" />
+                    </div>
+                </template>
             </span>
         </div>
 
@@ -102,9 +97,6 @@
                 </div>
                 <template #overlay>
                     <a-menu class="account-management system-wrap" @click="onClick">
-                        <!-- <a-menu-item key="package">
-                            <div class="item">我的服务</div>
-                        </a-menu-item> -->
                         <a-menu-item key="logout">
                             <div class="item">退出系统</div>
                         </a-menu-item>
@@ -114,6 +106,7 @@
         </div>
     </div>
 </template>
+
 <style scoped lang="scss">
     @import './Head.scss';
     $primary-color: var(--theme);
@@ -132,14 +125,12 @@
         top: 40px;
         left: 30px;
         border-radius: 8px;
-        // width: 258px;
         padding: 0px 8px;
         ul {
             li {
                 list-style: none;
                 display: flex;
                 align-items: center;
-                // margin: 16px 0;
                 i {
                     flex: none;
                     font-style: normal;
@@ -172,8 +163,9 @@
         }
     }
 </style>
+
 <script setup>
-    import { reactive, ref, onBeforeMount, onMounted, onUnmounted, watch,computed, h } from 'vue';
+    import { reactive, ref, onBeforeMount, onMounted, onUnmounted, watch, computed, h } from 'vue';
     import { message } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import eventBus from '../../utils/eventBus';
@@ -183,8 +175,9 @@
     import windPlatformIcon from '@/assets/img/head/wind.png';
     import lightPlatformIcon from '@/assets/img/head/light.png';
     import tianjiPlatformIcon from '@/assets/img/head/tianji.png';
-    import { TTPlatform,TFPlatform } from '@/assets/js/static.js';
+    import { TTPlatform, TFPlatform } from '@/assets/js/static.js';
     import { Modal } from 'ant-design-vue';
+
     const publicDataStore = usePublicDataStore();
     const router = useRouter();
     const activeIndex = ref(-1);
@@ -194,282 +187,159 @@
     const userName = ref('');
     const isDevelopment = ref(true);
     const currentPlatformIcon = ref(null);
-
     const isTestUser = ref(false);
 
-    const platformData = ref([
-        {
-            platform: '天机平台',
-            platTheme: '#3654ff',
-            platList: [
-                {
-                    subPlatForm: '',
-                    subPlatList: [
-                        {
-                            platName: '风范AI',
-                        },
-                        {
-                            platName: '光御AI',
-                        },
-                    ],
-                },
-            ],
-        },
-        {
-            platform: '天同平台',
-            platTheme: '#ffa500',
-            platList: [
-                {
-                    subPlatForm: '风电设计工具套件',
-                    subPlatList: [
-                        {
-                            platName: 'AI测风塔分析',
-                        },
-                        {
-                            platName: 'AI发电量计算',
-                        },
-                        {
-                            platName: '技经概算',
-                        },
-                        {
-                            platName: '财务评价分析',
-                        },
-                        {
-                            platName: '以大代小技经测算',
-                        },
-                        {
-                            platName: 'AI集电线路设计',
-                        },
-                        {
-                            platName: 'AI道路设计',
-                        },
-                        {
-                            platName: 'AI升压站选址',
-                        },
-                    ],
-                },
-                {
-                    subPlatForm: '光伏设计工具套件',
-                    subPlatList: [
-                        {
-                            platName: '光伏总平面布置',
-                        },
-                        {
-                            platName: 'AI道路设计',
-                        },
-                        {
-                            platName: 'AI集电线路设计',
-                        },
-                        {
-                            platName: 'AI升压站选址',
-                        },
-                    ],
-                },
-                {
-                    subPlatForm: '气象精灵平台',
-                    subPlatList: [
-                        {
-                            platName: '气象精灵',
-                        },
-                    ],
-                },
-            ],
-        },
-        {
-            platform: '天相平台',
-            platTheme: '#ff0000',
-            platList: [
-                {
-                    subPlatForm: '',
-                    subPlatList: [
-                        {
-                            platName: '智能绑扎机器人',
-                        },
-                    ],
-                },
-            ],
-        },
-        {
-            platform: '天梁平台',
-            platTheme: '#ffff00',
-            platList: [
-                {
-                    subPlatForm: '',
-                    subPlatList: [
-                        {
-                            platName: 'AI数字监理',
-                        },
-                    ],
-                },
-            ],
-        },
-    ]);
     const goJump = (menu, index) => {
-        console.log(menu, '胆大');
-        // if (menu['route'] == '/project') {
-        //     // 用户行为日志--项目列表查看
-        //     gtag('event', 'view_project_list', {
-        //         user_info_id: sessionStorage.getItem('userId'),
-        //     });
-        // }
         if (!menu.meta?.disabled) {
-            // 专门开放给测试用户逻辑
-            // if (menu.meta.activeKey == 'light' && !isTestUser.value && process.env.NODE_ENV === 'production') {
-            //     Modal.info({
-            //         title: '温馨提示',
-            //         content: h(
-            //             'div',
-            //             {
-            //                 class: 'softdog-modal-content',
-            //             },
-            //             [
-            //                 h('p', '该服务升级更新中，敬请期待。'),
-            //                 h(
-            //                     'p',
-            //                     {
-            //                         class: 'softdog-modal-description',
-            //                     },
-            //                     [
-            //                         '',
-            //                         h('div', [
-            //                             '如有问题可联系平台客服：',
-            //                             h(
-            //                                 'span',
-            //                                 {
-            //                                     class: 'self-bar',
-            //                                 },
-            //                                 '155-6259-8617',
-            //                             ),
-            //                         ]),
-            //                     ],
-            //                 ),
-            //             ],
-            //         ),
-            //     });
-            //     return false;
-            // }
             activeIndex.value = menu.meta.activeKey;
             publicDataStore.headActiveKey = menu.meta.activeKey;
-            console.log(menu, '菜单情况');
-            router.push({
-                path: menu.children[0].path,
-            });
+            router.push({ path: menu.children[0].path });
         }
     };
 
     const goPointCloud = () => {
-        router.push({
-            path: '/tianliang',
-        });
-    }
+        router.push({ path: '/tianliang' });
+    };
+
     const platFormPath = {
         wind: window.location.origin + '/styleAI/home',
         light: window.location.origin + '/light/home',
-        // weather: window.location.origin + '/weather/home',
         weather: TTPlatform[process.env.NODE_ENV] + '?origin=wh',
     };
 
     const platFormPath2 = {
         wind: window.location.origin + '/styleAI/home',
         light: window.location.origin + '/light/home',
-        // weather: window.location.origin + '/weather/home',
         weather: TFPlatform[process.env.NODE_ENV] + '?origin=wh',
     };
+
     let targetWindow = null;
-    // 给气象精灵页面发送消息
-    const postMessageEvent = () => {
-        targetWindow.postMessage(JSON.stringify(sessionStorage), '*');
+
+    // ============ 跨平台免登录握手 ============
+    const SESSION_HANDSHAKE = 'wh';
+
+    const dumpSession = () => {
+        const data = {};
+        for (let i = 0; i < sessionStorage.length; i++) {
+            const key = sessionStorage.key(i);
+            if (key) data[key] = sessionStorage.getItem(key);
+        }
+        return data;
     };
-    const getMessageEvent = (e) => {
-        console.log('接收到消息', e);
-        if (e.data === 'weather' && targetWindow && !targetWindow.closed) {
-            postMessageEvent();
+
+    // 保留原函数名，改用 e.source 回传
+    const postMessageEvent = (source, origin) => {
+        if (source && typeof source.postMessage === 'function') {
+            source.postMessage(JSON.stringify(dumpSession()), origin || '*');
+            return;
+        }
+        // 兼容旧逻辑
+        if (targetWindow && !targetWindow.closed) {
+            targetWindow.postMessage(JSON.stringify(dumpSession()), '*');
         }
     };
+
+    const getMessageEvent = (e) => {
+        // ① 握手请求：兼容 'wh' 和旧的 'weather'
+        if (e.data === SESSION_HANDSHAKE || e.data === 'weather') {
+            postMessageEvent(e.source, e.origin);
+            return;
+        }
+
+        // ② 接收数据
+        try {
+            const data = JSON.parse(e.data);
+            if (!data || typeof data !== 'object') return;
+            Object.keys(data).forEach((key) => {
+                if (data[key] !== null && data[key] !== undefined) {
+                    sessionStorage.setItem(key, data[key]);
+                }
+            });
+            userName.value = sessionStorage.getItem('userName') || '';
+        } catch (err) {
+            // 非 JSON 忽略
+        }
+    };
+
     const goPlatFrom = (item) => {
-        console.log(item)
         targetWindow = window.open(platFormPath[item]);
     };
 
     const goPlatFrom2 = (item) => {
-        console.log(item)
         targetWindow = window.open(platFormPath2[item]);
     };
+
     const visibleChange = (value) => {
         isShow.value = value;
     };
+
     const onClick = ({ key }) => {
         activeIndex.value = -1;
         publicDataStore.headActiveKey = -1;
         if (key === 'logout') {
-            gtag('event', 'user_logout', {
-                user_info_id: sessionStorage.getItem('userId'),
-            });
-            logout().then(() => {
-                // message.success('退出成功')
-                sessionStorage.clear();
-                // 退出操作
-                router.push({
-                    path: '/wh/login',
+            if (typeof gtag === 'function') {
+                gtag('event', 'user_logout', {
+                    user_info_id: sessionStorage.getItem('userId'),
                 });
+            }
+            logout().then(() => {
+                sessionStorage.clear();
+                router.push({ path: '/wh/login' });
             });
         }
         if (key === 'package') {
-            // 用户行为日志--我的服务查看
-            gtag('event', 'view_user_package', {
-                user_info_id: sessionStorage.getItem('userId'),
-            });
-            router.push({
-                path: '/myPackage',
-            });
+            if (typeof gtag === 'function') {
+                gtag('event', 'view_user_package', {
+                    user_info_id: sessionStorage.getItem('userId'),
+                });
+            }
+            router.push({ path: '/myPackage' });
         }
         isShow.value = false;
     };
+
     onBeforeMount(() => {
         menu.value = routes[0]['children'].filter((item) => !item.meta.isShowHeadMenu);
         eventBus.on('updateUserInfo', (name) => {
             userName.value = name;
-        })
+        });
     });
+
     onMounted(() => {
         window.addEventListener('message', getMessageEvent);
-        // 判断是否是开发环境
+
+        // 作为被打开方，主动请求 opener 的 sessionStorage
+        if (window.opener && window.opener !== window) {
+            try {
+                window.opener.postMessage(SESSION_HANDSHAKE, '*');
+            } catch (e) {}
+        }
+
         isDevelopment.value = process.env.NODE_ENV === 'development';
-        // 获取用户信息
         userName.value = sessionStorage.getItem('userName') || '';
-        // 获取当前路由
         const currentRoute = router.currentRoute.value.path;
         findParentRoute(menu.value, currentRoute, null);
         isTestUser.value = userName.value == 'WHLN-YANSHI';
-        console.log(isTestUser.value)
     });
-    // 筛选路由
+
     const findParentRoute = (routes, targetPath, parent = null) => {
         activeIndex.value = -1;
         publicDataStore.headActiveKey = -1;
         for (let route of routes) {
-            // 检查当前路由是否是目标路径
             if (route.path === targetPath) {
                 activeIndex.value = parent?.meta?.activeKey;
                 publicDataStore.headActiveKey = parent?.meta?.activeKey;
-                console.log(activeIndex.value, publicDataStore.headActiveKey);
-                // currentPlatformIcon.value =
-                //     publicDataStore.headActiveKey == 'wind' ? windPlatformIcon : lightPlatformIcon;
                 currentPlatformIcon.value = tianjiPlatformIcon;
                 return parent;
             }
-
-            // 如果有子路由，递归查找
             if (route.children && route.children.length > 0) {
                 const result = findParentRoute(route.children, targetPath, route);
-                if (result) {
-                    return result;
-                }
+                if (result) return result;
             }
         }
-        return null; // 如果未找到匹配的路径，返回null
+        return null;
     };
-    //监听路由
+
     watch(
         () => router.currentRoute.value.path,
         (nl) => {
@@ -477,7 +347,9 @@
         },
         { immediate: true, deep: true },
     );
+
     onUnmounted(() => {
         eventBus.off('updateUserInfo');
+        window.removeEventListener('message', getMessageEvent);
     });
 </script>
