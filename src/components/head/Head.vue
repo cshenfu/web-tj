@@ -187,7 +187,9 @@
     const userName = ref('');
     const isDevelopment = ref(true);
     const currentPlatformIcon = ref(null);
-    const isTestUser = ref(false);
+
+    // ★ 改成 computed，收到 userName 后自动响应
+    const isTestUser = computed(() => userName.value === 'WHLN-YANSHI');
 
     const goJump = (menu, index) => {
         if (!menu.meta?.disabled) {
@@ -214,53 +216,6 @@
     };
 
     let targetWindow = null;
-
-    // ============ 跨平台免登录握手 ============
-    const SESSION_HANDSHAKE = 'wh';
-
-    const dumpSession = () => {
-        const data = {};
-        for (let i = 0; i < sessionStorage.length; i++) {
-            const key = sessionStorage.key(i);
-            if (key) data[key] = sessionStorage.getItem(key);
-        }
-        return data;
-    };
-
-    // 保留原函数名，改用 e.source 回传
-    const postMessageEvent = (source, origin) => {
-        if (source && typeof source.postMessage === 'function') {
-            source.postMessage(JSON.stringify(dumpSession()), origin || '*');
-            return;
-        }
-        // 兼容旧逻辑
-        if (targetWindow && !targetWindow.closed) {
-            targetWindow.postMessage(JSON.stringify(dumpSession()), '*');
-        }
-    };
-
-    const getMessageEvent = (e) => {
-        // ① 握手请求：兼容 'wh' 和旧的 'weather'
-        if (e.data === SESSION_HANDSHAKE || e.data === 'weather') {
-            postMessageEvent(e.source, e.origin);
-            return;
-        }
-
-        // ② 接收数据
-        try {
-            const data = JSON.parse(e.data);
-            if (!data || typeof data !== 'object') return;
-            Object.keys(data).forEach((key) => {
-                if (data[key] !== null && data[key] !== undefined) {
-                    sessionStorage.setItem(key, data[key]);
-                }
-            });
-            userName.value = sessionStorage.getItem('userName') || '';
-        } catch (err) {
-            // 非 JSON 忽略
-        }
-    };
-
     const goPlatFrom = (item) => {
         targetWindow = window.open(platFormPath[item]);
     };
@@ -284,6 +239,7 @@
             }
             logout().then(() => {
                 sessionStorage.clear();
+                sessionStorage.setItem('manualLogout', '1');
                 router.push({ path: '/wh/login' });
             });
         }
@@ -296,6 +252,67 @@
             router.push({ path: '/myPackage' });
         }
         isShow.value = false;
+    };
+
+    // ============ 跨平台免登录握手 ============
+    const SESSION_HANDSHAKE = 'wh';
+
+    const dumpSession = () => {
+        const data = {};
+        for (let i = 0; i < sessionStorage.length; i++) {
+            const key = sessionStorage.key(i);
+            if (key) data[key] = sessionStorage.getItem(key);
+        }
+        return data;
+    };
+
+    const postMessageEvent = (source, origin) => {
+        if (source && typeof source.postMessage === 'function') {
+            source.postMessage(JSON.stringify(dumpSession()), origin || '*');
+            return;
+        }
+        if (targetWindow && !targetWindow.closed) {
+            targetWindow.postMessage(JSON.stringify(dumpSession()), '*');
+        }
+    };
+
+    const getMessageEvent = (e) => {
+        // ① 握手请求（兼容 'wh' 和旧的 'weather'）
+        if (e.data === SESSION_HANDSHAKE || e.data === 'weather') {
+            if (
+                sessionStorage.getItem('accessToken') ||
+                sessionStorage.getItem('manualLogout')
+            ) {
+                console.log('[天机Head] 本地已登录/已退出，不回传');
+                return;
+            }
+            postMessageEvent(e.source, e.origin);
+            return;
+        }
+
+        // ② 接收数据
+        try {
+            const data = JSON.parse(e.data);
+            if (!data || typeof data !== 'object') return;
+
+            if (
+                sessionStorage.getItem('accessToken') ||
+                sessionStorage.getItem('userName') ||
+                sessionStorage.getItem('manualLogout')
+            ) {
+                console.log('[天机Head] 本地已有登录信息/主动退出，忽略握手数据');
+                return;
+            }
+
+            Object.keys(data).forEach((key) => {
+                if (data[key] !== null && data[key] !== undefined) {
+                    sessionStorage.setItem(key, data[key]);
+                }
+            });
+
+            // ★ 关键：更新响应式变量，isTestUser（computed）自动重算
+            userName.value = sessionStorage.getItem('userName') || '';
+        } catch (err) {}
     };
 
     onBeforeMount(() => {
@@ -319,7 +336,6 @@
         userName.value = sessionStorage.getItem('userName') || '';
         const currentRoute = router.currentRoute.value.path;
         findParentRoute(menu.value, currentRoute, null);
-        isTestUser.value = userName.value == 'WHLN-YANSHI';
     });
 
     const findParentRoute = (routes, targetPath, parent = null) => {
