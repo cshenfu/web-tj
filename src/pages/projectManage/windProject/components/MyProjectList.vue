@@ -14,15 +14,8 @@
             :page="page"
             @changePage="changePage"
         >
-            <!-- DRAFT(1, "草稿", List.of(1)),
-        QUEUE(2, "排队中", List.of(2，3，8)),
-        ING(3, "计算中", List.of(4, 7)),
-        STOP(4, "计算终止", List.of(5, 6)),
-        FINISH(5, "已完成", List.of(9)); -->
             <template #projectStatus="record">
-                <!-- 状态为1的草稿数据 -->
                 <div class="status-tag default-icon" v-if="record.projectStatus == 1">草稿</div>
-                <!-- 计算中（包含： 初始化、计算中、文件待解析、计算完成） -->
                 <div
                     v-if="record.projectStatus == 3"
                     class="status-content"
@@ -31,7 +24,6 @@
                     <div class="status-tag compute-icon">计算中</div>
                     <div class="long-time"> 预计剩 {{ record.unDoneHours }} 小时 </div>
                 </div>
-                <!-- 排队中 -->
                 <div
                     v-if="record.projectStatus == 2"
                     class="status-tag pending-icon status-content"
@@ -39,7 +31,6 @@
                 >
                     排队中
                 </div>
-                <!-- 计算终止（包含：异常暂停、计算终止） -->
                 <div style="display: flex; align-items: center" v-if="record.projectStatus == 4">
                     <div
                         class="status-content status-tag error-icon"
@@ -59,7 +50,6 @@
                         ></iconpark-icon>
                     </a-popover>
                 </div>
-                <!-- 审核计算已完成 -->
                 <div
                     class="status-tag finish-icon status-content"
                     v-if="record.projectStatus == 5"
@@ -80,7 +70,6 @@
                 <template v-if="record.cityName">{{ record.cityName }}/</template>
                 <template v-else>--</template>
                 <template v-if="record.districtName">{{ record.districtName }}</template>
-                <!-- <div>{{ record.areaName }}</div> -->
             </template>
             <template #capacity="record">
                 <div>{{ record.totalProjectCapacity }} / {{ record.currentProjectCapacity }}</div>
@@ -97,15 +86,10 @@
                 <span v-if="!record.fundingRatio">--</span>
             </template>
             <template #internalRateReturnAfterTax="record">
-                <!-- <div>{{ record.internalRateReturnAfterTax }}</div>
-                <span v-if="!record.internalRateReturnAfterTax">--</span> -->
-                <!-- 收益率后端数据取反了，暂时显示 -->
                 <div>{{ record.internalRateReturnBeforeTax }}</div>
                 <span v-if="!record.internalRateReturnBeforeTax">--</span>
             </template>
             <template #internalRateReturnBeforeTax="record">
-                <!-- <div>{{ record.internalRateReturnBeforeTax }}</div>
-                <span v-if="!record.internalRateReturnBeforeTax">--</span> -->
                 <div>{{ record.internalRateReturnAfterTax }}</div>
                 <span v-if="!record.internalRateReturnAfterTax">--</span>
             </template>
@@ -174,7 +158,6 @@
                 </div>
             </template>
             <template #operation="record">
-                <!-- 只有审核计算完成、计算终止状态才显示按钮 -->
                 <div
                     class="operation-btn"
                     v-if="record.projectStatus == 5 || record.projectStatus == 4"
@@ -198,6 +181,31 @@
                         }"
                         v-if="record.projectStatus == 5"
                         >下载</span
+                    >
+                    <span
+                        class="operation-btn-item"
+                        v-softDog="{
+                            callback: budgetAdjustment,
+                            params: record,
+                            packageType: props.itemType,
+                        }"
+                        v-if="record.projectStatus == 5"
+                        :style="{ 
+                            opacity: budgetLoading ? 0.6 : 1, 
+                            cursor: budgetLoading ? 'not-allowed' : 'pointer' 
+                        }"
+                    >
+                        {{ budgetLoading ? '调整中...' : '调整概算' }}
+                    </span>
+                    <span
+                        class="operation-btn-item"
+                        v-softDog="{
+                            callback: financeAdjustment,
+                            params: record,
+                            packageType: props.itemType,
+                        }"
+                        v-if="record.projectStatus == 5"
+                        >调整财务</span
                     >
                     <span
                         class="operation-btn-item"
@@ -258,7 +266,6 @@
                 </div>
             </template>
         </table-list>
-        <!-- 删除项目 -->
         <delete-modal-project
             ref="openDeleteModalRef"
             msg="确定删除此项目及所有历史版本么？删除后不可恢复"
@@ -266,7 +273,6 @@
             v-if="openDeleteModal"
         >
         </delete-modal-project>
-        <!-- 一键优化 -->
         <optimization-modal
             ref="openTuningModalRef"
             v-if="openTuningModal"
@@ -296,16 +302,18 @@
     import { message, Modal } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import printJS from 'print-js';
-    import { PACKAGE_TYPE } from '@/assets/js/static.js';
-    import { checkPackageEffective } from '@/api/modules/reportIndex.js';
+    import { PACKAGE_TYPE, TTPlatform } from '@/assets/js/static.js';
+    import { checkPackageEffective, reportEstAdjust,reportFinAdjust } from '@/api/modules/reportIndex.js';
     import dayjs from 'dayjs';
     import { useProjectHandle } from '../useProject.js';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
     import { useOssUpload } from '@/components/ossClient/modifytUpload.js';
     import { postLog } from '@/api/modules/userLog.js';
+
     import { getProjectListIsCheck } from '@/api/modules/home.js';
     import usePublicDataStore from '@/pinia/modules/public';
     import { isWithinDateRange } from '@/utils/isWithinDateRange.js';
+
     const publicDataStore = usePublicDataStore();
     const ossUpload = useOssUpload();
     const props = defineProps({
@@ -322,13 +330,15 @@
     const router = useRouter();
     const TipsDialogVisible = ref(false);
     const messageType = ref(4);
-    // 一键优化参数变量
     const tuningTips = ref(null);
+
+    // 调整概算 loading 状态
+    const budgetLoading = ref(false);
+
     let validateCheckAdjusting = async (_rule, value) => {
         if (!value && value !== 0) {
             return Promise.reject('请输入项目收益');
         } else {
-            // 检查
             if (tuningTips.value) {
                 if (
                     Number(value) > tuningTips.value.maxYield ||
@@ -369,13 +379,13 @@
         totalNum: 0,
     });
     const loading = ref(true);
-    // 搜索
+    
     const handleSearch = (e) => {
         searchCont.value = { ...e.searchKey };
         page.value.pageNo = e.page || 1;
         initData();
     };
-    // 初始化数据
+    
     const initData = async () => {
         dataList.value = [];
         searchCont.value.itemType = props.itemType;
@@ -400,14 +410,12 @@
             loading.value = res.loading.value;
         });
     };
-    // 预览文件
+    
     const checkFile = (data) => {
-        // 用户行为日志--预览报告
         gtag('event', 'report_preview', {
             user_info_id: sessionStorage.getItem('userId'),
             project_info_id: data.id,
         });
-        // 用户行为日志--预览报告（给后端记录）
         postLog({ type: 1 });
         chooseListDetil.value = data;
         if (!data.pdfReportObjectKey) {
@@ -417,22 +425,19 @@
         sessionStorage.setItem('pdfReportObjectKey', data.pdfReportObjectKey || '');
         window.open(location.origin + '/pdfPreview');
     };
-    // 下载
+    
     const downloadFile = async (file) => {
         let { checkPackage } = await useProjectHandle();
-        // 用户行为日志--下载报告
         gtag('event', 'report_download', {
             user_info_id: sessionStorage.getItem('userId'),
             project_info_id: file.id,
         });
-        // 用户行为日志--下载报告（给后端记录）
         postLog({ type: 3 });
 
         if (!file.pdfReportObjectKey) {
             message.error('暂无生成报告');
             return;
         }
-        // 试用用户无法使用下载功能
         checkPackage(props.itemType, true).then((res) => {
             if (res.isEffective || res.isTry == 0) {
                 file.pdfReportObjectKey &&
@@ -442,16 +447,179 @@
             }
         });
     };
-    // 打印
+
+
+    const buildTtDirectUrl = (path, query = {}) => {
+    const env = process.env.NODE_ENV || 'production';
+    const entryUrl = TTPlatform[env] || TTPlatform.production;
+
+    const targetOrigin = new URL(entryUrl).origin;
+    const targetUrl = new URL(path, targetOrigin);
+
+    Object.keys(query).forEach((key) => {
+        targetUrl.searchParams.set(key, query[key]);
+    });
+
+    targetUrl.searchParams.set('origin', 'wh');
+
+    return targetUrl.toString();
+};
+    
+    /**
+ * 调整概算
+ */
+const budgetAdjustment = async (record) => {
+    if (budgetLoading.value) {
+        console.warn('调整概算正在进行中，请勿重复点击');
+        return;
+    }
+
+    budgetLoading.value = true;
+
+    try {
+        console.log('开始调整概算，项目ID：', record.id);
+
+        // 1. 检查概算服务是否有效
+        const packageRes = await checkPackageEffective({
+            companyId: sessionStorage.getItem('userId'),
+            itemType: 102,
+        });
+
+        if (packageRes.code !== 200) {
+            message.error(packageRes.msg || '服务检查失败');
+            return;
+        }
+
+        if (!packageRes.data?.isInitiate) {
+            if (
+                packageRes.data?.notInitiateType &&
+                packageRes.data.notInitiateType !== 6
+            ) {
+                messageType.value = packageRes.data.notInitiateType;
+                TipsDialogVisible.value = true;
+            }
+
+            return;
+        }
+
+        // 2. 调整概算，获取新的概算项目 ID
+        const adjustRes = await reportEstAdjust({
+            portalType: 'customer',
+            projectId: record.id,
+        });
+
+        if (adjustRes.code !== 200) {
+            message.error(adjustRes.msg || '调整概算失败');
+            return;
+        }
+
+        const newProjectId = adjustRes.data;
+
+        if (!newProjectId) {
+            message.error('调整概算成功，但未获取到新的项目ID');
+            return;
+        }
+
+        // 3. 进入概算编辑页面
+        const targetUrl = buildTtDirectUrl('/costEstimate/set', {
+            id: newProjectId,
+            quotaCatalogId: record.quotaCatalogId || 1,
+            fromType: 'costEstimate',
+        });
+
+        window.open(targetUrl, '_blank');
+
+        message.success('正在进入概算编辑页面');
+    } catch (error) {
+        console.error('调整概算失败：', error);
+        message.error('调整概算请求异常，请稍后重试');
+    } finally {
+        budgetLoading.value = false;
+    }
+};
+
+/**
+ * 调整财务
+ */
+ const financeLoading = ref(false);
+
+const financeAdjustment = async (record) => {
+    if (financeLoading.value) {
+        console.warn('调整财务正在进行中，请勿重复点击');
+        return;
+    }
+
+    financeLoading.value = true;
+
+    try {
+        // 1. 检查财务服务是否有效
+        const packageRes = await checkPackageEffective({
+            companyId: sessionStorage.getItem('userId'),
+            itemType: 105, // 财务服务对应的 itemType，请根据实际情况修改（概算是 102）
+        });
+
+        if (packageRes.code !== 200) {
+            message.error(packageRes.msg || '服务检查失败');
+            return;
+        }
+
+        if (!packageRes.data?.isInitiate) {
+            if (packageRes.data?.notInitiateType && packageRes.data.notInitiateType !== 6) {
+                messageType.value = packageRes.data.notInitiateType;
+                TipsDialogVisible.value = true;
+            }
+            return;
+        }
+
+        // 2. 调用调整财务接口
+        const adjustRes = await reportFinAdjust({
+            portalType: 'customer',
+            projectId: record.id,
+            projectName: record.projectName, // 从行数据获取
+        });
+
+        if (adjustRes.code !== 200) {
+            message.error(adjustRes.msg || '调整财务失败');
+            return;
+        }
+
+        // 3. 从返回数据中提取新项目 ID
+        const newProjectId = adjustRes.data?.id;
+        if (!newProjectId) {
+            message.error('调整财务成功，但未获取到新的项目ID');
+            return;
+        }
+
+        // 4. 跳转到财务编辑页面（使用新 ID）
+        const targetUrl = buildTtDirectUrl('/financeEval/create', {
+            projectId: newProjectId,
+            fromType: 'financeEval',
+        });
+
+        window.open(targetUrl, '_blank');
+        message.success('正在进入财务编辑页面');
+    } catch (error) {
+        console.error('调整财务失败：', error);
+        message.error('调整财务请求异常，请稍后重试');
+    } finally {
+        financeLoading.value = false;
+    }
+};
+
+    const platFormPath = {
+        wind: window.location.origin + '/styleAI/home',
+        light: window.location.origin + '/light/home',
+        weather: TTPlatform[process.env.NODE_ENV] + '?origin=wh',
+    };
+    let targetWindow = null;
+    
     const printFile = async (file) => {
         let { checkPackage } = await useProjectHandle();
         chooseListDetil.value = file;
-        // 用户行为日志--打印报告
         gtag('event', 'report_print', {
             user_info_id: sessionStorage.getItem('userId'),
             project_info_id: file.id,
         });
-        // 用户行为日志--打印报告（给后端记录）
         postLog({ type: 2 });
         if (!file.pdfReportObjectKey) {
             message.error('暂无生成报告');
@@ -461,8 +629,6 @@
             if (res.isEffective) {
                 ossUpload.getFileUrl(file.pdfReportObjectKey).then((res) => {
                     printJS({
-                        // printable:
-                        //     'https://test-dt.obs.cn-east-3.myhuaweicloud.com/c1/Final-%E5%8D%97%E5%B1%B1%E5%BE%AE%E8%AF%BE%E9%A1%B9%E7%9B%AE%E6%96%B0%E9%97%BB%E7%A8%BF-1211.pdf',
                         printable: res,
                         type: 'pdf',
                         header: null,
@@ -479,18 +645,15 @@
         });
     };
 
-    // 调整
     const handleChangeFile = async (file) => {
         if (await isWithinDateRange()) {
             return;
         }
         let { checkPackage } = await useProjectHandle();
-        // 用户行为日志--调整
         gtag('event', 'adjust_project', {
             user_info_id: sessionStorage.getItem('userId'),
             project_info_id: file.id,
         });
-        // 验证此项目是否可以调整
         const res = await getProjectListIsCheck(file.id);
         if (res.code !== 200 || !res.data) {
             message.warning('目前存在该项目其他版本计算，暂不能调整');
@@ -512,28 +675,16 @@
                 });
             }
         });
-        // sessionStorage.setItem('projectID', file.id);
-        // router.push({
-        //     path: publicDataStore.headActiveKey == 'light' ? '/light/create' : '/styleAI/create',
-        //     query: {
-        //         type: 'edit',
-        //     },
-        // });
     };
-    // 一键优化--打开弹窗
+    
     const openTuningModal = ref(false);
     const openTuningModalRef = ref(null);
     const handleChangeAllFile = async (file) => {
         let { checkPackage } = await useProjectHandle();
-        // 用户行为日志--项目一键优化
         gtag('event', 'optimize_project', {
             user_info_id: sessionStorage.getItem('userId'),
             project_info_id: file.id,
         });
-        // openTuningModal.value = true;
-        // nextTick(() => {
-        //     openTuningModalRef.value.openTuningModalFn(file);
-        // });
         checkPackage(props.itemType).then((res) => {
             if (res.isEffective) {
                 openTuningModal.value = true;
@@ -547,11 +698,9 @@
         });
     };
 
-    // 删除
     const openDeleteModal = ref(false);
     const openDeleteModalRef = ref(null);
     const handleDeleteFile = (file) => {
-        // 用户行为日志--项目删除
         gtag('event', 'delete_project', {
             user_info_id: sessionStorage.getItem('userId'),
             project_info_id: file.id,
@@ -561,9 +710,8 @@
             openDeleteModalRef.value.openDeleteModalFn(file);
         });
     };
-    // 资质盖章
+    
     const showModalEvent = () => {
-        // 资质盖章服务弹出提示
         Modal.info({
             width: 400,
             title: '资质盖章',
@@ -599,7 +747,7 @@
             ),
         });
     };
-    // 弹窗操作之后更新列表
+    
     const getUpdateList = (val) => {
         openDeleteModal.value = false;
         openTuningModal.value = false;
@@ -607,7 +755,7 @@
             initData();
         }
     };
-    // 获取页面分页
+    
     const changePage = (val) => {
         let { pageNo, pageSize } = val;
         page.value.pageNo = pageNo;
@@ -615,7 +763,6 @@
         handleSearch({ searchKey: searchCont.value, page: pageNo });
     };
 
-    // 查看报告结果生成页
     const goToResult = (record) => {
         sessionStorage.setItem('projectID', record.id);
         router.push({
@@ -628,7 +775,7 @@
             },
         });
     };
-    // 查看历史版本
+    
     const goToHistory = (record) => {
         console.log(props.itemType);
         publicDataStore.createProjectMode = props.itemType;
