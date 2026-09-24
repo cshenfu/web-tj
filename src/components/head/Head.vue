@@ -35,7 +35,7 @@
                                         </span>
                                     </li>
                                     <li>
-                                        <span @click="(isShowPlatform = !isShowPlatform), goPointCloud('pointcloud')">
+                                        <span @click="(isShowPlatform = !isShowPlatform), goTianliang()">
                                             <div class="weather-head platform-head">
                                                 <img src="@/assets/img/head/tianliang.png" alt="" />
                                             </div>
@@ -175,7 +175,7 @@
     import windPlatformIcon from '@/assets/img/head/wind.png';
     import lightPlatformIcon from '@/assets/img/head/light.png';
     import tianjiPlatformIcon from '@/assets/img/head/tianji.png';
-    import { TTPlatform, TFPlatform } from '@/assets/js/static.js';
+    import { TTPlatform, TFPlatform,TLPlatform } from '@/assets/js/static.js';
     import { Modal } from 'ant-design-vue';
 
     const publicDataStore = usePublicDataStore();
@@ -199,9 +199,14 @@
         }
     };
 
-    const goPointCloud = () => {
-        router.push({ path: '/tianliang' });
-    };
+    // 原：const goPointCloud = () => { router.push({ path: '/tianliang' }); };
+
+// 改成：
+const goTianliang = () => {
+    targetWindow = window.open(
+        TLPlatform[process.env.NODE_ENV] + '?origin=wh'
+    );
+};
 
     const platFormPath = {
         wind: window.location.origin + '/styleAI/home',

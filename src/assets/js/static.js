@@ -68,6 +68,12 @@ const TFPlatform = {
   test: 'https://t-tf.wh-ge.com/platform/home',
   production: 'https://tf.wh-ge.com/platform/home'
 }
+// 天梁平台地址配置
+const TLPlatform = {
+  development: 'https://t-tl.wh-ge.com/projectOverview',
+  test:        'https://t-tl.wh-ge.com/projectOverview',
+  production:  'https://tl.wh-ge.com/projectOverview',
+};
 // 地形图解析类型
 const topographicType = {
   SXSS: {
@@ -184,5 +190,6 @@ export {
   topographicTypeOptions,
   isCalculateTopographicType,
   topographicTypeColor,
-  TFPlatform
+  TFPlatform,
+  TLPlatform
 }
