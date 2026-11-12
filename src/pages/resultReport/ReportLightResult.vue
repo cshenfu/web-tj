@@ -153,20 +153,20 @@
                     <a-col :span="8">
                         <img
                             v-if="reportCoverIndex || reportCoverIndex === 0"
-                            :src="coverList[reportCoverIndex]['picUrl']"
+                            :src="coverList[reportCoverIndex]['fullPicUrl']"
                             alt=""
                             class="report-cover-img-main"
                         />
                         <img
                             class="report-cover-img-main"
                             v-else-if="reportCoverSelectIndex || reportCoverSelectIndex === 0"
-                            :src="coverList[reportCoverSelectIndex]['picUrl']"
+                            :src="coverList[reportCoverSelectIndex]['fullPicUrl']"
                             alt=""
                         />
                         <img
                             class="report-cover-img-main"
                             v-else
-                            :src="coverList[0]['picUrl']"
+                            :src="coverList[0]['fullPicUrl']"
                             alt=""
                         />
                     </a-col>
@@ -188,7 +188,7 @@
                                         : 'report-cover-item-box'
                                 "
                             >
-                                <img :src="item.picUrl" alt="" class="report-cover-img" />
+                                <img :src="item.fullPicUrl" alt="" class="report-cover-img" />
                                 <template v-if="reportCoverSelectIndex === itemIndex">
                                     <div class="cover-item-selected">
                                         <img :src="publicDataStore.headActiveKey == 'light' ? lightSelectIcon : selectIcon" alt="" />
@@ -224,6 +224,7 @@
     import { message } from 'ant-design-vue';
     import { submitPhone, getProjectStatus, submitVersion } from '@/api/modules/wind/threeStep';
     import { getCoverList, getDefaultCover, saveCover } from '@/api/modules/cover';
+    import { getFullPathByPath } from '@/api/modules/reportIndex';
     import usePublicDataStore from '@/pinia/modules/public';
     import selectIcon from '@/assets/img/select-icon.png';
     import lightSelectIcon from '@/assets/img/light-select-icon.png';
@@ -386,10 +387,35 @@
     const getCoverListEvent = () => {
         getCoverList({
             itemType: 1 // 光伏传1
-        }).then((res) => {
+        }).then(async (res) => {
             if (res.code === 200) {
-                console.log(res);
-                coverList.value = res.data;
+                const list = res.data || [];
+                coverList.value = await Promise.all(
+                    list.map(async (item) => {
+                        // picUrl 带 URL 编码（中文/特殊字符），先解码成正常文字
+                        let decodedPath = item.picUrl || '';
+                        try {
+                            decodedPath = decodeURIComponent(decodedPath);
+                        } catch (e) {
+                            // 极端情况下存在孤立 % 会抛错，兜底保留原值
+                            decodedPath = item.picUrl || '';
+                        }
+                        // 换取完整地址
+                        let fullPicUrl = '';
+                        try {
+                            const pathRes = await getFullPathByPath(decodedPath);
+                            if (pathRes && pathRes.code === 200 && pathRes.data) {
+                                fullPicUrl = pathRes.data;
+                            }
+                        } catch (e) {
+                            fullPicUrl = '';
+                        }
+                        return {
+                            ...item,
+                            fullPicUrl,
+                        };
+                    })
+                );
                 getDefaultCoverEvent();
             }
         });

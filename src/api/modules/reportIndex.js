@@ -30,3 +30,9 @@ export function reportEstAdjust(params) {
 export function reportFinAdjust(params) { 
     return publicService2.post('/admin-api/fin/finance-project/reportFinAdjust', params);
 }
+
+
+// 获取文件路径
+export function getFullPathByPath(path) { 
+    return publicService2.get(`/admin-api/basic/obs/get/temp-url?objectKey=${path}`);
+}
